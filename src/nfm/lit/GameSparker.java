@@ -158,6 +158,8 @@ public class GameSparker extends Panel implements Runnable {
      */
     static final long SCENE_TICK_NANOS = 53_000_000L;
     private static final long MENU_TICK_NANOS = 40_000_000L;
+    /** With no frame limit the car select's frames between ticks still come at most this often (240 a second). */
+    private static final long SELECT_FRAME_LEAST_NANOS = 4_166_667L;
     /**
      * Ticks the loop may run back to back to catch up after a slow frame before it
      * presents again. Keeps the world at real-time speed when drawing is slow.
@@ -6149,6 +6151,8 @@ public class GameSparker extends Panel implements Runnable {
 
     /** How long a hidden test run stays in the main menu before going on, for watching it: -Dnfm.autotest.menuhold=<ms>. */
     private static final long MENU_HOLD_MILLIS = Long.getLong("nfm.autotest.menuhold", 0L);
+    /** How long a hidden test run stays in the car select, for measuring its frames: -Dnfm.autotest.carhold=<ms>. */
+    private static final long CAR_HOLD_MILLIS = Long.getLong("nfm.autotest.carhold", 0L);
 
     /**
      * Window sizes a hidden test run changes to during the race, as a player
@@ -7404,6 +7408,9 @@ public class GameSparker extends Panel implements Runnable {
             // a test run plays as a new player (no progress read), so Play Game shows the instructions first
             boolean menu = phase == Phase.MAINMENU && settingsStep == 3 || phase == Phase.INSTRUCTIONS
                     || phase == Phase.CARSELECT || phase == Phase.STAGESELECT || phase == Phase.PREGAME;
+            if (phase == Phase.CARSELECT && now - phaseSettledAt < CAR_HOLD_MILLIS) {
+                menu = false;
+            }
             if (menu && now - lastMenuPress > 700L && now - phaseSettledAt >= 300L) {
                 if (phase == Phase.MAINMENU) {
                     // Play Game, wherever the menu came back to from the settings (not Split Screen)
@@ -7969,7 +7976,9 @@ public class GameSparker extends Panel implements Runnable {
                     mouses = 2;
             }
             if (gameUi.fase == Phase.CARSELECT) {
+                SelectFrames.begin(offImage instanceof BufferedImage drawn ? drawn : null, gameUi.getTarget());
                 gameUi.carselect(u[0], models, drivers[0]);
+                SelectFrames.end(gameUi, gameUi.selectSteady() && gameUi.fase == Phase.CARSELECT);
                 gameUi.ctachm(xm, ym, mouses, u[0]);
                 if (mouses == 2)
                     mouses = 0;
@@ -8604,7 +8613,17 @@ public class GameSparker extends Panel implements Runnable {
             } else {
                 keptStale = true; // the presenter starts again from a scene handed over then
             }
-            if (!unpaced && !presented && (scenePhase ? frameDue : ticked)) {
+            // the car select between its ticks: the car on its turntable at the display's rate (SelectFrames)
+            boolean selectFrame = !scenePhase && !unpaced && gameUi.fase == Phase.CARSELECT && SelectFrames.valid();
+            boolean selectDue = selectFrame && !ticked && frameNow - nextRenderNanos >= 0L;
+            if (selectFrame && renderNanos == 0L && selectDue) {
+                nextRenderNanos = frameNow + SELECT_FRAME_LEAST_NANOS; // no frame limit: still not a busy loop
+            }
+            if (selectDue) {
+                double share = (double) (frameNow - tickStartNanos) / (double) currentTickNanos;
+                SelectFrames.draw((float) Math.max(0D, Math.min(1D, share)));
+            }
+            if (!unpaced && !presented && (scenePhase ? frameDue : ticked || selectDue)) {
                 if (renderNanos > 0L) {
                     nextRenderNanos += renderNanos;
                     if (frameNow - nextRenderNanos > renderNanos * 4L || nextRenderNanos - frameNow > renderNanos) {
@@ -8778,6 +8797,10 @@ public class GameSparker extends Panel implements Runnable {
             long wakeAt = nextTickNanos;
             if (presenter != null && presenter.drawingRaces()) {
                 wakeAt = Math.min(wakeAt - System.nanoTime(), KEY_CHECK_NANOS) + System.nanoTime();
+            } else if (gameUi.fase == Phase.CARSELECT && SelectFrames.valid()) {
+                if (nextRenderNanos - wakeAt < 0L) {
+                    wakeAt = nextRenderNanos; // the car select's next frame between ticks
+                }
             } else if (isScenePhase(gameUi.fase)) {
                 if (renderNanos == 0L) {
                     Thread.yield();

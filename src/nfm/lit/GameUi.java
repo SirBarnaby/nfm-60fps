@@ -5570,6 +5570,11 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         }
     }
 
+    /** True while the car select stands still: no car sliding in or out, the screen in (see SelectFrames). */
+    boolean selectSteady() {
+        return flipo == 0 && flatrstart == 6;
+    }
+
     public void carselect(Control control, ContO models[], Madness car) {
         /* this is a mess... */
 
@@ -5583,7 +5588,12 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         }
         intertrack.play();
         rd.drawImage(selectcar, Utility.centeredImageX(selectcar), 12, null);
+        SelectFrames.beforeCar(models[sc[0]], sc[0]);
         drawSelectCar(rd, models[sc[0]], sc[0]);
+        Graphics2D overCar = SelectFrames.afterCar();
+        if (overCar != null) {
+            rd = overCar; // the rest over the car, on its own layer: the frames between ticks turn the car under it
+        }
 
         if (GameSparker.DEBUG) {
             if (debugmode) {
