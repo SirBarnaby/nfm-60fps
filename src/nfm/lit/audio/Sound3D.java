@@ -3659,7 +3659,7 @@ public final class Sound3D implements Runnable {
             layers.update(car, kit, bandShare(car), b[0], b[2], dt, muted);
             float blown = layers.takeBlowOff();
             if (blown > 0F) {
-                playAt(index, EngineLayers.BLOW_OFF_CLIP, 0.6F * blown, variation());
+                playAt(index, EngineLayers.BLOW_OFF_CLIP, 0.28F * blown, variation()); // a breath, not a bang
             }
             layerVoices(position, velocity);
         }

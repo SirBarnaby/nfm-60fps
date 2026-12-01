@@ -20,10 +20,10 @@ rasp	backfire2	0.15	2.40	11025	loop	highpass=f=70	a broken exhaust, a vehicle ru
 crackle	antilag	1.05	1.90	11025	loop	highpass=f=200	an engine running harsh and crackling
 blowoff	turbo	0.05	1.20	11025	shot	highpass=f=300	a turbo's blow-off when the throttle lifts
 airbrake	airbrake	0.00	1.50	11025	shot	-	a truck's air brakes breathing out (EL KING)
-creak1	creak	0.82	0.48	11025	shot	highpass=f=150	suspension creak
-creak2	creak	5.36	0.48	11025	shot	highpass=f=150	suspension creak
-creak3	creak	17.86	0.42	11025	shot	highpass=f=150	suspension creak
-squeak	creak	12.30	0.40	11025	shot	highpass=f=150	a hurt suspension squeaking in a turn
+creak1	creak	0.82	0.48	22050	shot	highpass=f=180	suspension creak
+creak2	creak	5.36	0.48	22050	shot	highpass=f=180	suspension creak
+creak3	creak	17.86	0.42	22050	shot	highpass=f=180	suspension creak
+squeak	creak	12.30	0.40	22050	shot	highpass=f=180	a hurt suspension squeaking in a turn
 washer	wipewet	0.15	0.65	11025	shot	-	the washer's spray
 wipewet	wipewet	3.40	1.45	11025	shot	-	a wiper across wet glass
 wipedry	wipedry	1.30	1.85	11025	shot	-	a wiper across dry glass (CC BY 3.0: NoiseCollector)
@@ -32,8 +32,8 @@ turbo	dyno	4.00	2.50	22050	loop	highpass=f=2800	a turbo's whistle, bent by the r
 blower	blower	1.00	1.10	11025	loop	highpass=f=700	a supercharger's whine, bent by the revs
 whine	revwhine	2.00	2.00	11025	loop	highpass=f=350	the gear whine of reverse (CC BY 3.0: jessepash)
 beep	beep	0.00	1.00	11025	loop	-	a truck's reverse beeper
-road	road	1.00	2.50	11025	loop	highpass=f=60	tyres rolling on a hard road
-gravel	gravel	1.00	2.50	11025	loop	-	tyres rolling on loose ground
+road	road	1.00	4.00	22050	loop	highpass=f=60	tyres rolling on a hard road
+gravel	gravel	0.40	4.40	22050	loop	highpass=f=110	tyres rolling on loose ground
 nitro	gashiss	0.50	2.00	11025	loop	-	nitrous rushing out, on the ground
 afterburner	afterburner	0.50	2.50	11025	loop	-	nitrous in the air: an afterburner
 fuse	fuseburn	1.00	2.00	22050	loop	-	the dynamite's fuse burning

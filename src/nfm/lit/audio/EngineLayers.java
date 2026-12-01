@@ -84,9 +84,15 @@ public final class EngineLayers {
     static final float AIR_DOWN = 0.12F;
     /** A turbo spinning faster than this when the throttle lifts blows off. */
     static final float BLOW_OFF_FROM = 0.55F;
-    /* levels, against the engine's own (the charger, whine and fan) or the game's effects (road, beeper) */
-    static final float TURBO_LEVEL = 0.5F;
-    static final float BLOWER_LEVEL = 0.45F;
+    /*
+     * levels, against the engine's own (the charger, whine and fan) or the game's effects (road, beeper). A
+     * turbo's whistle and a blower's whine sit under the engine, a delicate extra: "they are overly loud, and
+     * they mask the cars sound" (owner, 2026-12-01); they were 0.5 and 0.45.
+     */
+    public static final float TURBO_LEVEL = 0.14F;
+    /** The loudest a charger's layer may be against the engine: under it, never over it. */
+    public static final float DELICATE = 0.2F;
+    static final float BLOWER_LEVEL = 0.12F;
     static final float WHINE_LEVEL = 0.55F;
     static final float BEEP_LEVEL = 0.5F;
     static final float ROAD_LEVEL = 0.4F;
@@ -139,7 +145,7 @@ public final class EngineLayers {
             pitch[CHARGER] = 0.75F + 0.65F * spool;
         } else if (kit.charger == BLOWER) {
             // belt-driven: it follows the revs at once, and howls under load
-            float target = running ? (on ? 1F : 0.3F) * (0.25F + 0.75F * revs) : 0F;
+            float target = running ? (on ? 1F : 0.2F) * (0.15F + 0.85F * revs * revs) : 0F;
             blower += (target - blower) * ease(dt, FOLLOW);
             gain[CHARGER] = blower * BLOWER_LEVEL;
             pitch[CHARGER] = 0.7F + 0.8F * revs;
@@ -160,7 +166,9 @@ public final class EngineLayers {
         float loose = Integer.bitCount(car.loose & 15) / 4F;
         gain[ROAD] = level * (1F - loose);
         gain[GRAVEL] = level * loose;
-        pitch[ROAD] = pitch[GRAVEL] = 0.75F + 0.6F * roll;
+        // rolling tyres are a noise: bent far down it turns to mush ("gravel sound ... like some slushie",
+        // owner, 2026-12-01), so they bend little and speed shows in the level instead
+        pitch[ROAD] = pitch[GRAVEL] = 0.92F + 0.2F * roll;
 
         float standing = running && kit.fan ? Math.max(0F, 1F - speed / Math.max(1F, 0.25F * top)) : 0F;
         gain[FAN] += (standing * FAN_LEVEL - gain[FAN]) * ease(dt, 0.5F);

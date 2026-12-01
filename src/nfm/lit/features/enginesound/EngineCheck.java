@@ -215,9 +215,11 @@ public final class EngineCheck {
         float blown = l.takeBlowOff();
         run(l, car, kit, 0.9F, 1F);
         float after = l.gain[EngineLayers.CHARGER];
-        check(F, "a turbo spools up and blows off", early < 0.5F * spun && spun > 0.3F && spunPitch > earlyPitch
+        check(F, "a turbo spools up and blows off", early < 0.5F * spun && spun > 0.6F * EngineLayers.TURBO_LEVEL
+                && spun <= EngineLayers.DELICATE && spunPitch > earlyPitch
                 && none == 0F && blown > 0.5F && after < 0.1F * spun && l.takeBlowOff() == 0F,
-                "its whistle " + n(early) + " after 0.1 s of throttle, " + n(spun) + " after 2 s and bent from "
+                "its whistle " + n(early) + " after 0.1 s of throttle, " + n(spun) + " after 2 s (at most "
+                        + n(EngineLayers.DELICATE) + " of the engine, a delicate extra) and bent from "
                         + n(earlyPitch) + " to " + n(spunPitch) + "; the throttle lifted: a blow-off of " + n(blown)
                         + ", the whistle down to " + n(after));
 
@@ -236,7 +238,8 @@ public final class EngineCheck {
         car.throttle = false;
         run(l, car, kit, 0.9F, 0.3F);
         float coasting = l.gain[EngineLayers.CHARGER];
-        check(F, "a supercharger follows the revs", high > 1.5F * low && high > 0.9F * settled && highPitch > 1.3F * lowPitch
+        check(F, "a supercharger follows the revs", high > 1.5F * low && high > 0.9F * settled
+                && settled <= EngineLayers.DELICATE && highPitch > 1.3F * lowPitch
                 && coasting < 0.5F * settled && l.takeBlowOff() == 0F,
                 "its whine " + n(low) + " low in the revs, " + n(high) + " 0.3 s after they rose (" + n(settled)
                         + " settled), bent from " + n(lowPitch) + " to " + n(highPitch) + "; off the throttle " + n(coasting)
