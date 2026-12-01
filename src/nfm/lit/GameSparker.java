@@ -543,6 +543,18 @@ public class GameSparker extends Panel implements Runnable {
      * each took, so the card's side of a tick can be measured without one.
      */
     private static final boolean KEPT_BENCH = Boolean.getBoolean("nfm.keptbench");
+    /**
+     * A tick's kept scene is made ready for the card on a thread of its own
+     * (see {@link #handOverKept}), while the game thread goes on with the
+     * next tick; -Dnfm.cardthread=false makes it ready on the game thread, as
+     * before.
+     */
+    private static final boolean CARD_THREAD = !"false".equalsIgnoreCase(System.getProperty("nfm.cardthread"));
+    private java.util.concurrent.ExecutorService cardThread;
+    /** The scene being made ready for the card on {@link #cardThread}, null for none. */
+    private java.util.concurrent.Future<?> cardJob;
+    /** How long the card scene thread took for its last scene, read once {@link #cardJob} is done. */
+    private volatile long cardJobNanos;
     private final SceneRecorder benchRecorder = new SceneRecorder();
     private final RetainedScene benchScene = new RetainedScene();
     private final nfm.lit.gpu.ProjectedScene benchProjected = new nfm.lit.gpu.ProjectedScene();
@@ -3314,7 +3326,14 @@ public class GameSparker extends Panel implements Runnable {
         }
         GpuDisplay card = gpu;
         long cardNanos = 0L;
-        if (card != null && card.projecting()) {
+        boolean projecting = card != null && card.projecting();
+        // made ready for the card on its own thread while the next tick runs; a race's first scene here, at once
+        boolean later = projecting && CARD_THREAD && !firstScene;
+        if (later) {
+            finishCardJob(); // one at a time, so the frames get the scenes in order
+            kept.cardSpan.copyFrom(first);
+        } else if (projecting) {
+            finishCardJob();
             // made ready for the card here, once, so no frame of the presenter's pays for it
             long projectStart = System.nanoTime();
             projectKept(kept, first);
@@ -3353,7 +3372,14 @@ public class GameSparker extends Panel implements Runnable {
             presenter.handOverSpan(first, second);
             firstSceneNanos = now;
         }
-        presenter.handOver(kept);
+        if (later) {
+            presenter.handOverLater(kept);
+            Object row = FrameLog.tracingTicks()
+                    ? FrameLog.handedOver(aheadNanos, handed, keptNanos, 0L, System.nanoTime()) : null;
+            startCardJob(kept, row);
+        } else {
+            presenter.handOver(kept);
+        }
         // what syncBackBuffer redraws in software: this scene, at the moment it was recorded
         shownRecorder = kept.shown();
         gpuSceneHud = kept.hud;
@@ -3362,10 +3388,61 @@ public class GameSparker extends Panel implements Runnable {
         backBufferStale = true;
         keptStale = false;
         keptAhead = ahead;
-        if (FrameLog.tracingTicks()) {
+        if (FrameLog.tracingTicks() && !later) {
             FrameLog.handedOver(aheadNanos, handed, keptNanos, cardNanos, System.nanoTime());
         }
         return true;
+    }
+
+    /**
+     * Makes {@code kept}, recorded and handed over to come, ready for the card
+     * on the card scene thread, which then hands it to the presenter: the
+     * game thread goes on with the next tick meanwhile, and the frames place
+     * the scene before for the new poses until it is ready (as they do while
+     * a scene is recorded). {@code row} is its hand-over in the frame log.
+     */
+    private void startCardJob(Presenter.Kept kept, Object row) {
+        if (cardThread == null) {
+            cardThread = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "nfm-card-scene");
+                t.setDaemon(true);
+                t.setPriority(Thread.NORM_PRIORITY + 2);
+                return t;
+            });
+        }
+        Presenter p = presenter;
+        cardJob = cardThread.submit(() -> {
+            long start = System.nanoTime();
+            try {
+                projectKept(kept, kept.cardSpan);
+            } catch (RuntimeException | Error ex) {
+                p.dropLater(kept);
+                HLogger.error("The scene for the card could not be made ready: " + ex);
+                throw ex;
+            }
+            long done = System.nanoTime();
+            cardJobNanos = done - start;
+            p.handOverReady(kept);
+            FrameLog.madeReady(row, done - start, done);
+        });
+    }
+
+    /** Waits for the scene being made ready for the card on its own thread, if one is. Game thread. */
+    private void finishCardJob() {
+        java.util.concurrent.Future<?> job = cardJob;
+        if (job == null) {
+            return;
+        }
+        cardJob = null;
+        try {
+            job.get();
+            profileProjectNanos += cardJobNanos;
+            profileProjects++;
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        } catch (java.util.concurrent.ExecutionException ex) {
+            keptBlocked = true; // logged there; the game thread draws until the next tick
+        }
     }
 
     /**
@@ -3638,6 +3715,8 @@ public class GameSparker extends Panel implements Runnable {
             final float[] vignetteEnd = new float[2];
             /** The span its scene was made for ({@link Presenter#spanVersion}); see {@link #stencilBands}. */
             long spanVersion;
+            /** Its own copy of the span its scene is made ready for the card with, on the card scene thread. */
+            final PoseSpan cardSpan = new PoseSpan();
 
             /** Its {@link #panes}, made the first time a split-screen race needs them. */
             KeptPanes panes() {
@@ -3700,12 +3779,17 @@ public class GameSparker extends Panel implements Runnable {
             }
         }
 
-        /* three, so one is drawn, one waits and the game thread fills the third */
-        private final Kept[] kept = {new Kept(), new Kept(), new Kept()};
+        /*
+         * four, so one is drawn, one waits, one is being made ready for the
+         * card on the card scene thread and the game thread fills the fourth
+         */
+        private final Kept[] kept = {new Kept(), new Kept(), new Kept(), new Kept()};
         private final Object lock = new Object();
         /* guarded by lock */
         private Kept drawing;
         private Kept latest;
+        /** Being made ready for the card on the card scene thread, not yet handed over. */
+        private Kept building;
         private final PoseSpan handedSpan = new PoseSpan();
         /** Split screen's second player's; the first's when it is not split. */
         private final PoseSpan handedSpan2 = new PoseSpan();
@@ -3794,7 +3878,7 @@ public class GameSparker extends Panel implements Runnable {
         Kept free() {
             synchronized (lock) {
                 for (Kept k : kept) {
-                    if (k != drawing && k != latest) {
+                    if (k != drawing && k != latest && k != building) {
                         return k;
                     }
                 }
@@ -3826,6 +3910,42 @@ public class GameSparker extends Panel implements Runnable {
                 k.spanVersion = spanVersion;
                 latest = k;
                 lock.notifyAll();
+            }
+        }
+
+        /**
+         * Game thread: {@code k}, made for the span handed over last, is
+         * the scene for the frames once the card scene thread has made it
+         * ready for the card ({@link #handOverReady}); until then the frames
+         * place the one before for the newer spans.
+         */
+        void handOverLater(Kept k) {
+            synchronized (lock) {
+                k.version = ++keptVersion;
+                k.spanVersion = spanVersion;
+                building = k;
+            }
+        }
+
+        /** Card scene thread: {@code k} of {@link #handOverLater} is ready; the frames show it while races are drawn here. */
+        void handOverReady(Kept k) {
+            synchronized (lock) {
+                if (building == k) {
+                    building = null;
+                }
+                if (races) {
+                    latest = k;
+                    lock.notifyAll();
+                }
+            }
+        }
+
+        /** Card scene thread: {@code k} of {@link #handOverLater} could not be made ready; it is free again. */
+        void dropLater(Kept k) {
+            synchronized (lock) {
+                if (building == k) {
+                    building = null;
+                }
             }
         }
 
@@ -4853,6 +4973,8 @@ public class GameSparker extends Panel implements Runnable {
         if (!backBufferStale) {
             return;
         }
+        finishCardJob(); // the card scene thread places the shown recording's corners
+
         backBufferStale = region != null;
         Color color = rd.getColor();
         Shape clip = rd.getClip();
@@ -8714,6 +8836,9 @@ public class GameSparker extends Panel implements Runnable {
             if (firstSceneNanos != 0L) {
                 nextTickNanos = firstSceneNanos + tickNanosFor(gameUi.fase); // from the race's first frame (see handOverKept)
                 firstSceneNanos = 0L;
+            }
+            if (!presented) {
+                finishCardJob(); // no scene of this race comes after the frames stop
             }
             if (presenter != null) {
                 presenter.drawRaces(presented);

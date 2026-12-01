@@ -388,17 +388,17 @@ final class FrameLog {
      * {@code keptNanos}, making it ready for the card {@code cardNanos}, and
      * it was all done at {@code done}.
      */
-    static void handedOver(long aheadNanos, long handed, long keptNanos, long cardNanos, long done) {
+    static Object handedOver(long aheadNanos, long handed, long keptNanos, long cardNanos, long done) {
         synchronized (LOCK) {
             Part p = current;
             if (p == null) {
-                return;
+                return null;
             }
             int last = (p.tickCount - 1) * TICK_FIELDS;
             if (p.tickCount == 0 || p.ticks[last + T_DONE] != 0L) {
                 last = p.newTickRow(); // a run-ahead for changed keys, no tick of its own
                 if (last < 0) {
-                    return;
+                    return null;
                 }
             }
             p.ticks[last + T_AHEAD] = aheadNanos;
@@ -406,6 +406,27 @@ final class FrameLog {
             p.ticks[last + T_KEPT] = keptNanos;
             p.ticks[last + T_CARD] = cardNanos;
             p.ticks[last + T_DONE] = done;
+            return new HandOver(p, last);
+        }
+    }
+
+    /** A hand-over {@link #handedOver} kept, for {@link #madeReady} to finish. */
+    private record HandOver(Part part, int at) {
+    }
+
+    /**
+     * Any thread, with {@link #tracingTicks}: the scene of hand-over
+     * {@code handOver} (what {@link #handedOver} returned, null for none) was
+     * made ready for the card on a thread of its own, in {@code cardNanos},
+     * and the presenter had it at {@code done}: the hand-over ends then.
+     */
+    static void madeReady(Object handOver, long cardNanos, long done) {
+        if (!(handOver instanceof HandOver h)) {
+            return;
+        }
+        synchronized (LOCK) {
+            h.part().ticks[h.at() + T_CARD] = cardNanos;
+            h.part().ticks[h.at() + T_DONE] = done;
         }
     }
 
