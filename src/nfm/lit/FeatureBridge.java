@@ -343,11 +343,20 @@ final class FeatureBridge {
         return wanted;
     }
 
-    /** The game is in {@code phase}: out of the race (results, menus), the race's extras end. */
+    /**
+     * The game is in {@code phase}: out of the race (results, menus), the race's extras end. The settings
+     * opened from the pause menu are still the race: the extras go on behind them ("ALL custom mods seem to
+     * stop immediately, when a setting is changed in the settings menu", owner, 2026-12-01).
+     */
     static void phase(Phase phase) {
         switch (phase) {
             case INGAME, PAUSEMENU, PAUSETRIGGER, INSTANTREPLAY, NOTENOUGHREPLAYDATA, LOADSTAGE, LOADING, PREGAME,
                     PREGAMEMUSIC, AWAITLOADDISMISSAL, DRAWENVIRONMENT -> {
+            }
+            case SETTINGS -> {
+                if (ui == null || !ui.settingsOverRace()) {
+                    Features.leftRace();
+                }
             }
             default -> Features.leftRace();
         }
