@@ -179,6 +179,11 @@ public final class HandlingFeature implements Feature, CarBody {
     }
 
     @Override
+    public boolean bendsEachFrame() {
+        return true; // a kept scene bends the body on its springs for each frame (RetainedScene.carBody)
+    }
+
+    @Override
     public boolean body(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY, int[] outZ) {
         if (car < 0 || car >= cars || view == null || !moved[car] && !bendStill) {
             return false;

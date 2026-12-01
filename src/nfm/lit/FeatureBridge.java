@@ -736,6 +736,36 @@ final class FeatureBridge {
         return n <= bentX.length && Features.carBody(lookCar, lookPlane, x, y, z, n, bentX, bentY, bentZ);
     }
 
+    /** The corners {@link #body} last gave, before the springs, for a kept scene: its own {@link #framesX} or the model's. */
+    static int[] framesX;
+    static int[] framesY;
+    static int[] framesZ;
+    private static int[] keptX = new int[64];
+    private static int[] keptY = new int[64];
+    private static int[] keptZ = new int[64];
+
+    /**
+     * True if the polygon {@link #body} last moved is bent on the springs for
+     * each frame: {@link #framesX}, {@link #framesY}, {@link #framesZ} are
+     * then its corners as a car's own quirk leaves them (EL KING's cab, Kool
+     * Kat's tail), before the springs, for the kept scene to bend.
+     */
+    static boolean bodyForFrames(int[] x, int[] y, int[] z, int n) {
+        if (!Features.bodyBentEachFrame()) {
+            return false;
+        }
+        if (keptX.length < n) {
+            keptX = new int[n];
+            keptY = new int[n];
+            keptZ = new int[n];
+        }
+        boolean moved = Features.carBodyForFrames(lookCar, lookPlane, x, y, z, n, keptX, keptY, keptZ);
+        framesX = moved ? keptX : x;
+        framesY = moved ? keptY : y;
+        framesZ = moved ? keptZ : z;
+        return true;
+    }
+
     private static final float[] poseScratch = new float[3];
 
     /**

@@ -21,4 +21,14 @@ public interface CarBody {
      * true; false to draw it as it is.
      */
     boolean body(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY, int[] outZ);
+
+    /**
+     * True if what this feature does to a body is worked out again for every
+     * frame (the springs' pose), so a kept scene keeps the corners as they
+     * were before it and bends them for each frame itself; false if a kept
+     * scene keeps the corners as this feature gives them for the tick.
+     */
+    default boolean bendsEachFrame() {
+        return false;
+    }
 }

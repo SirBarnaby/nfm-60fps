@@ -39,6 +39,10 @@ final class Precise {
      */
     static Plane bodyOf;
     static float bodyAxle;
+    /** Its corners before the springs, as a car's own quirk leaves them (FeatureBridge.bodyForFrames). */
+    static int[] bodyX;
+    static int[] bodyY;
+    static int[] bodyZ;
 
     /** How far the camera really is past {@code Medium.x/y/z/xz/zy}. */
     static float camX;
@@ -238,7 +242,7 @@ final class Precise {
             Plane body = objectSlot >= 0 && !mirror && wx == 0 && wz == 0 ? bodyOf : null;
             for (int v = 0; v < n; v++) {
                 int point = body != null
-                        ? retained.carBody(objectSlot, body.ox[v], body.oy[v], body.oz[v], bodyAxle)
+                        ? retained.carBody(objectSlot, bodyX[v], bodyY[v], bodyZ[v], bodyAxle)
                         : objectSlot >= 0
                         ? retained.car(objectSlot, mirror ? -ox[v] : ox[v], oy[v], mirror ? -oz[v] : oz[v], wx, wy, wz)
                         : retained.camera(xs[v], ys[v], zs[v], 1, Medium.cz);

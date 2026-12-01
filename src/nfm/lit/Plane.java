@@ -449,8 +449,12 @@ public class Plane {
         Precise.bodyOf = null;
         if (FeatureBridge.lookCar >= 0 && (wz != 0 ? FeatureBridge.bend(ox, oy, oz, n, wheelTurn, wheelSpin)
                 : FeatureBridge.body(ox, oy, oz, n))) {
-            if (wz == 0) {
-                Precise.bodyOf = this; // a kept scene keeps the corners off the springs, and bends them each frame
+            if (wz == 0 && Precise.on && FeatureBridge.bodyForFrames(ox, oy, oz, n)) {
+                // a kept scene keeps the corners off the springs (a quirk's moves kept), and bends them each frame
+                Precise.bodyOf = this;
+                Precise.bodyX = FeatureBridge.framesX;
+                Precise.bodyY = FeatureBridge.framesY;
+                Precise.bodyZ = FeatureBridge.framesZ;
                 Precise.bodyAxle = FeatureBridge.bodyAxle();
             }
             ox = FeatureBridge.bentX;

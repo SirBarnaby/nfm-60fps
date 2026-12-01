@@ -57,6 +57,9 @@ public final class Features {
     /** A second feature that moves parts of the cars' bodies, after {@link #body} (a car's own quirk on its springs), and its place. */
     private static CarBody body2;
     private static int body2Owner = -1;
+    /** True if the last {@link #carBody} moved its polygon with a feature that {@link CarBody#bendsEachFrame}. */
+    private static boolean bentEachFrame;
+
     /** A polygon's corners between two features that both move it. */
     private static int[] chainX = new int[64];
     private static int[] chainY = new int[64];
@@ -649,9 +652,49 @@ public final class Features {
     }
 
     /** {@link CarBody#body}; false when no feature moves the cars' bodies (or it threw, and is off). */
+    /**
+     * True if the last {@link #carBody} moved its polygon with a feature that
+     * bends it for each frame (the springs): a kept scene then keeps the
+     * corners {@link #carBodyForFrames} gives and bends them itself.
+     */
+    public static boolean bodyBentEachFrame() {
+        return bentEachFrame;
+    }
+
+    /**
+     * Car {@code car}'s body polygon as the features that do not bend it for
+     * each frame move it (a car's own quirk), for a kept scene to bend on the
+     * springs for each frame: true and the corners in {@code outX, outY,
+     * outZ}, or false if none moves it (the model's corners). After a
+     * {@link #carBody} that {@link #bodyBentEachFrame}.
+     */
+    public static boolean carBodyForFrames(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX,
+            int[] outY, int[] outZ) {
+        boolean moved = false;
+        for (int k = 0; k < 2; k++) {
+            CarBody b = k == 0 ? body : body2;
+            if (b == null || b.bendsEachFrame()) {
+                continue;
+            }
+            try {
+                if (moved) {
+                    chain(outX, outY, outZ, n);
+                    b.body(car, plane, chainX, chainY, chainZ, n, outX, outY, outZ);
+                } else {
+                    moved = b.body(car, plane, x, y, z, n, outX, outY, outZ);
+                }
+            } catch (RuntimeException e) {
+                fail(k == 0 ? bodyOwner : body2Owner, e);
+                return false;
+            }
+        }
+        return moved;
+    }
+
     public static boolean carBody(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY,
             int[] outZ) {
         CarBody b = body;
+        bentEachFrame = false;
         if (b == null) {
             return false;
         }
@@ -666,6 +709,7 @@ public final class Features {
         if (COST) {
             cost(bodyOwner, C_CARS, from);
         }
+        bentEachFrame = moved && b.bendsEachFrame();
         CarBody second = body2;
         if (second != null) {
             try {
