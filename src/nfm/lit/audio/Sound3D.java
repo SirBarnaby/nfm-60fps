@@ -165,6 +165,12 @@ public final class Sound3D implements Runnable {
         public int player;
         /** Sound effects are switched off in the game (Control.mutes). */
         public boolean muted;
+        /**
+         * A race, or a replay of one, is on screen and moving: the sound
+         * paths' bake waits for the menus then (SteamAcoustics), so it never
+         * takes the processor from a race's frames.
+         */
+        public boolean raceShown;
     }
 
     /* ------------------------------------------------------------- tuning */
@@ -956,6 +962,7 @@ public final class Sound3D implements Runnable {
 
     /** Where everything is at the end of this tick; from the game thread, once a tick. */
     public static void publish(Moment moment) {
+        SteamAcoustics.raceShown(moment.raceShown);
         Sound3D sound = instance;
         if (sound != null && !SoundManager.isDiscarding()) {
             if (sound.lockstep) {

@@ -6377,6 +6377,7 @@ public class GameSparker extends Panel implements Runnable {
                 || ui.fase == Phase.CAUGHTHIGHLIGHT;
         int n = Math.min(GameFacts.numberOfPlayers, Math.min(racers.length, sceneObjects.length));
         m.cars = new nfm.lit.audio.Sound3D.Car[n];
+        m.raceShown = ui.fase == Phase.INGAME || replay;
         if (!replay) {
             replayHeard = false;
         }
