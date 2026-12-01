@@ -877,6 +877,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                     page -> CustomGamePage.rows(page, names, () -> customRaceChosen = true));
         }
         CustomGame.on = true;
+        CustomGame.playLive();
         customRaceChosen = false;
         customGameScreen.open(-1);
         fase = Phase.CUSTOMGAME;

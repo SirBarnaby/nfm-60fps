@@ -63,6 +63,8 @@ public final class CustomGame {
     private static final int[] fieldPicks = new int[GameFacts.numberOfCars];
     /** The staggered start's ticks between groups the race is played with: today's, or a recorded race's own. */
     private static int fieldLaunchGap = StaggeredStart.LAUNCH_GAP_TICKS;
+    /** True while the race being set up is a recorded one's, whose own gap {@link #fixField} keeps. */
+    private static boolean gapRecorded;
 
     /* which choices were changed since they were last saved: only those are saved, so a choice given for one run is not */
     private static volatile boolean rivalsChanged;
@@ -145,8 +147,15 @@ public final class CustomGame {
         fieldRivals = rivals;
         fieldLineup = lineup;
         System.arraycopy(picks, 0, fieldPicks, 0, picks.length);
-        fieldLaunchGap = StaggeredStart.LAUNCH_GAP_TICKS;
+        if (!gapRecorded) {
+            fieldLaunchGap = StaggeredStart.LAUNCH_GAP_TICKS;
+        }
         return fieldCars();
+    }
+
+    /** A custom game played now, not a recorded one: its races start with today's gap. */
+    public static void playLive() {
+        gapRecorded = false;
     }
 
     /** The race ticks between two groups' starts in the race being set up (see {@link #fixField}, {@link #replay}). */
@@ -371,12 +380,14 @@ public final class CustomGame {
      */
     public static void replay(String recorded) {
         on = !recorded.isEmpty();
+        gapRecorded = false;
         if (on) {
             String[] parts = recorded.split(";");
             set(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), parts[2]);
             fixField();
             // a race recorded before the gap was kept started its groups a second apart
             fieldLaunchGap = parts.length > 3 ? Integer.parseInt(parts[3]) : StaggeredStart.FIRST_LAUNCH_GAP_TICKS;
+            gapRecorded = true; // the race's set-up fixes the field again (carspergame): it keeps this gap
         }
     }
 
