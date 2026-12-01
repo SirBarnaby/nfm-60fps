@@ -1203,7 +1203,7 @@ public final class WeatherCheck {
                         + n(Storm.THUNDER_PACE) + " units); " + thundered + " for " + struck + " bolts");
     }
 
-    /** The wet road mirrors the cars and their lights; fast cars throw rooster tails and bow spray. */
+    /** The wet tarmac shows the cars' lights (not on dirt); fast cars throw rooster tails and bow spray. */
     private void wetRoad() {
         start(Weather.RAIN);
         for (int t = 0; t < 5; t++) {
@@ -1235,12 +1235,19 @@ public final class WeatherCheck {
         drive(8F, 0F, true);
         frame(v.x[0], 120F, v.z[0] - 500F, 0F, 10F);
         int inSnow = weather.reflections.drawnCars;
-        check(F, "the wet road mirrors the cars and their lights", mirrored == 1 && tail == 2 && !coasting && braking
-                && head == 2 && inAir == 0 && inSnow == 0,
-                mirrored + " car mirrored under itself with " + tail + " streaks from its tail lights seen from"
+        // on dirt: no shine
+        start(Weather.RAIN);
+        drive(8F, 0F, true);
+        java.util.Arrays.fill(v.surface, 1);
+        weather.reflections.tick(v);
+        frame(v.x[0], 120F, v.z[0] - 500F, 0F, 10F);
+        int onDirt = weather.reflections.drawnCars;
+        check(F, "the wet tarmac shows the cars' lights, nothing on dirt", mirrored == 1 && tail == 2 && !coasting
+                && braking && head == 2 && inAir == 0 && inSnow == 0 && onDirt == 0,
+                mirrored + " car's lights on the road with " + tail + " streaks from its tail lights seen from"
                         + " behind (glowing while it brakes: " + braking + ", coasting: " + coasting + "), " + head
                         + " from its headlights seen from ahead; " + inAir + " under a car in the air, " + inSnow
-                        + " in snow");
+                        + " in snow, " + onDirt + " on dirt");
         check(F, "a fast car throws a rooster tail and bow spray", tails >= 20 && bows >= 8 && slowTails == 0,
                 tails + " puffs of rooster tail and " + bows + " of bow spray in 40 ticks at 60 a tick; "
                         + slowTails + " at 8 a tick");

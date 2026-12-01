@@ -6,12 +6,14 @@ import nfm.lit.features.DrawQueue;
 import nfm.lit.features.RaceView;
 
 /**
- * The wet road as a mirror (weather, "Rain and snow have more oomph"):
- * under each car near the eye its colour lies smeared on the road towards
- * whoever looks, and its lights draw long streaks on the wet: red from its
- * tail seen from behind (longer and glowing while it brakes), pale from
- * its headlights seen from ahead. All on the ground, so the cars and
- * everything that stands cover it. Only a look.
+ * The wet tarmac's shine (weather, "Rain reflects the lights on the
+ * tarmac"): each car's lights leave a slight streak on the wet road towards
+ * whoever looks, red from its tail seen from behind (a little stronger
+ * while it brakes), pale from its headlights seen from ahead; only on the
+ * road's tarmac, not on dirt, grass or ramps. The car's own body is not
+ * mirrored (the owner, 2026-12-01: "slight reflection of head and
+ * taillights on tarmac only"). On the ground, so the cars and everything
+ * that stands cover it. Only a look.
  */
 final class Reflections {
 
@@ -31,11 +33,8 @@ final class Reflections {
     private float[] halfWide = new float[0];
     private float[] front = new float[0];
     private float[] back = new float[0];
-    private float[] high = new float[0];
-    private int[] rgb = new int[0];
     private boolean[] braking = new boolean[0];
     private boolean[] shows = new boolean[0];
-    private int roadRgb;
 
     private float eyeX;
     private float eyeZ;
@@ -43,7 +42,7 @@ final class Reflections {
     private final float[] cy = new float[4];
     private final float[] cz = new float[4];
 
-    /** Drawn in the last frame: cars mirrored, and streaks of light. */
+    /** Drawn in the last frame: cars whose lights shine on the road, and streaks of light. */
     int drawnCars;
     int drawnLights;
     /** The last frame's streaks glowed (a car braking). */
@@ -63,42 +62,15 @@ final class Reflections {
             halfWide = new float[cars];
             front = new float[cars];
             back = new float[cars];
-            high = new float[cars];
-            rgb = new int[cars];
             braking = new boolean[cars];
             shows = new boolean[cars];
         }
-        roadRgb = Air.mix(r.skyColor, 0x000000, 0.55F);
-        float[] normal = new float[3];
         for (int c = 0; c < cars; c++) {
             CarShape s = r.shape[c];
             boolean sized = s != null && s.maxX > s.minX && s.maxZ > s.minZ;
             halfWide[c] = sized ? (s.maxX - s.minX) / 2F : 40F;
             front[c] = sized ? s.maxZ : 80F;
             back[c] = sized ? s.minZ : -80F;
-            high[c] = sized ? Math.max(40F, s.maxY - s.minY) : 60F;
-            // the body's colour: the one most of its panels have, by their size
-            int best = 0x808890;
-            float most = 0F;
-            for (int i = 0; s != null && i < s.planes; i++) {
-                if (s.glass[i] || s.wheel[i] >= 0 || s.light[i] != 0 || s.count[i] < 3) {
-                    continue;
-                }
-                float area = 0F;
-                for (int j = 0; j < s.planes; j++) {
-                    if (s.rgb[j] == s.rgb[i] && !s.glass[j] && s.wheel[j] < 0) {
-                        area += s.normal(j, normal);
-                    }
-                }
-                if (area > most) {
-                    most = area;
-                    best = s.rgb[i];
-                }
-                if (i > 40) {
-                    break; // the first panels are the body's: enough to know its colour
-                }
-            }
-            rgb[c] = best;
             shows[c] = false;
         }
     }
@@ -113,7 +85,7 @@ final class Reflections {
             int n = 0;
             for (int w = 0; w < RaceView.WHEELS; w++) {
                 int at = c * RaceView.WHEELS + w;
-                if (r.contact[at] && !r.onRamp[at]) {
+                if (r.contact[at] && !r.onRamp[at] && r.surface[at] == 0) { // tarmac: the road, not loose or bumpy
                     sum += r.wheelY[at];
                     n++;
                 }
@@ -177,52 +149,21 @@ final class Reflections {
         ez /= e;
         float ax = ez;
         float az = -ex;
-        // the car's footprint seen from there: how far it reaches towards the eye, and from where to where across
-        float nearest = -Float.MAX_VALUE;
-        float left = Float.MAX_VALUE;
-        float right = -Float.MAX_VALUE;
-        for (int k = 0; k < 4; k++) {
-            float lx = (k & 1) == 0 ? -halfWide[c] : halfWide[c];
-            float lz = k < 2 ? front[c] : back[c];
-            float wx = lx * headZ[c] + lz * headX[c];
-            float wz = lx * -headX[c] + lz * headZ[c];
-            nearest = Math.max(nearest, wx * ex + wz * ez);
-            float across = wx * ax + wz * az;
-            left = Math.min(left, across);
-            right = Math.max(right, across);
-        }
         float yy = y[c] - 0.6F;
         float fade = 1F - e / SEEN;
-        int smear = canvas.fog(Air.mix(rgb[c], roadRgb, 0.5F), x[c], yy, z[c]);
-        canvas.glow(0F);
-        canvas.color(smear);
-        // the car upside down on the road: strongest right under it, thinning towards the eye
-        float reach = high[c] * 1.5F;
-        for (int band = 0; band < 2; band++) {
-            float from = band == 0 ? nearest - 30F : nearest + reach * 0.5F;
-            float to = band == 0 ? nearest + reach * 0.5F : nearest + reach;
-            float pinch = band == 0 ? 1F : 0.82F;
-            float tip = band == 0 ? 0.82F : 0.55F;
-            canvas.dither((band == 0 ? 0.36F : 0.18F) * fade);
-            corner(0, c, ex, ez, ax, az, from, left * pinch, yy);
-            corner(1, c, ex, ez, ax, az, from, right * pinch, yy);
-            corner(2, c, ex, ez, ax, az, to, right * tip, yy);
-            corner(3, c, ex, ez, ax, az, to, left * tip, yy);
-            canvas.moving(cx, cy, cz, vx[c], 0F, vz[c], 4);
-        }
-        drawnCars++;
         // its lights: the tail's from behind, the headlights' from ahead
         float facing = ex * headX[c] + ez * headZ[c];
         if (Math.abs(facing) < 0.2F) {
             return;
         }
+        drawnCars++;
         boolean tail = facing < 0F;
         float lz = tail ? back[c] : front[c];
-        float length = tail ? braking[c] ? 300F : 170F : 240F;
+        float length = tail ? braking[c] ? 230F : 150F : 190F;
         boolean glows = tail && braking[c];
         canvas.color(canvas.fog(tail ? TAIL : HEAD, x[c], yy, z[c]));
-        canvas.glow(glows ? 0.8F : tail ? 0.2F : 0.35F);
-        canvas.dither((glows ? 0.7F : tail ? 0.42F : 0.34F) * fade);
+        canvas.glow(glows ? 0.45F : tail ? 0.12F : 0.2F);
+        canvas.dither((glows ? 0.42F : tail ? 0.26F : 0.22F) * fade);
         glowed |= glows;
         for (int side = -1; side <= 1; side += 2) {
             float lx = side * halfWide[c] * 0.66F;
