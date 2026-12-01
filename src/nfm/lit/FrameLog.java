@@ -135,6 +135,10 @@ final class FrameLog {
         long[] motionShown = new long[1024];
         long[] motionAt = new long[1024];
         long[] motionChosen = new long[1024];
+        /** The frame is the first after a test run's screenshot, which held the game up (see {@link Motion}). */
+        boolean[] motionAfterShot = new boolean[1024];
+        /** A screenshot was taken since the last frame of motion: the next one is after it. */
+        boolean shotSince;
         int motionKept;
         long motionFrames;
         /* with CSV: each tick's times on the game thread, TICK_FIELDS a tick (see {@link #tick}) */
@@ -178,11 +182,14 @@ final class FrameLog {
                 motionShown = Arrays.copyOf(motionShown, motionKept * 2);
                 motionAt = Arrays.copyOf(motionAt, motionKept * 2);
                 motionChosen = Arrays.copyOf(motionChosen, motionKept * 2);
+                motionAfterShot = Arrays.copyOf(motionAfterShot, motionKept * 2);
             }
             int i = motionKept < motionShown.length ? motionKept++ : (int) (motionFrames % motionShown.length);
             motionShown[i] = shown;
             motionAt[i] = motion;
             motionChosen[i] = chosen;
+            motionAfterShot[i] = shotSince;
+            shotSince = false;
             motionFrames++;
         }
 
@@ -335,6 +342,7 @@ final class FrameLog {
             if (lastShown != 0L) {
                 if (screenshot || afterScreenshot) {
                     p.screenshotFrames++;
+                    p.shotSince = true;
                 } else {
                     p.add(nanos - lastShown, nanos);
                 }
@@ -584,9 +592,11 @@ final class FrameLog {
             off = new long[n];
             long[] shown = new long[n];
             long[] lag = new long[n];
+            boolean[] afterShot = new boolean[n];
             for (int k = 0; k < n; k++) {
                 int i = p.motionIndex(k);
                 shown[k] = p.motionShown[i];
+                afterShot[k] = p.motionAfterShot[i];
                 lag[k] = p.motionShown[i] - p.motionAt[i];
             }
             // the window's lags, kept sorted as it slides
@@ -622,6 +632,15 @@ final class FrameLog {
             for (int k = 0; k < n; k++) {
                 long away = Math.abs(off[k]);
                 boolean inside = shown[n - 1] - shown[k] >= MOTION_END_NANOS;
+                /*
+                 * A test run's screenshot holds the game up for 0.5-2.5 s while the frame is read back and
+                 * drawn for the file (owner's PC, round 8: 13 of 14 such holes): frames off after it are
+                 * judged from the first one after it, not from before the hole the test made.
+                 */
+                boolean resumed = afterShot[k];
+                if (resumed) {
+                    from = -1L;
+                }
                 if (!inside || away <= MOTION_STRAY_NANOS) {
                     from = -1L;
                     if (!inside) {
@@ -630,7 +649,7 @@ final class FrameLog {
                 } else {
                     over++;
                     if (from < 0L) {
-                        from = shown[k > 0 ? k - 1 : k];
+                        from = shown[k > 0 && !resumed ? k - 1 : k];
                     }
                     if (shown[k] - from > stretch) {
                         stretch = shown[k] - from;
