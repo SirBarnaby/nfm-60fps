@@ -515,11 +515,12 @@ final class Snow {
                 // a powerslide shoots the snow out from under the wheel, the harder and faster the more
                 // (the owner, 2026-12-01: "many more snow particles shooting from under the wheels with speed")
                 float slide = Math.min(1F, (slip - DRIFT_FROM) / 14F);
-                float fast = 0.6F + 0.4F * Math.min(1F, speed / 40F);
+                float pace = Math.min(1F, speed / 40F);
+                float fast = 0.6F + 0.4F * pace;
                 float ox = x - r.x[c];
                 float oz = z - r.z[c];
                 float o = (float) Math.sqrt(ox * ox + oz * oz) + 1F;
-                for (int k = 0; k < 1 + (int) (4F * slide); k++) {
+                for (int k = 0; k < 1 + (int) (slide * (2F + 3F * pace)); k++) {
                     float out = dice.between(2F, 5F + 8F * slide) * fast;
                     puff(x, y, z, r.vx[c] * 0.5F + ox / o * out + dice.between(-2F, 2F),
                             -dice.between(3F, 6F + 6F * slide) * fast,

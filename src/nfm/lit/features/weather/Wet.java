@@ -123,9 +123,11 @@ final class Wet {
                 float ox = x - r.x[c];
                 float oz = z - r.z[c];
                 float o = (float) Math.sqrt(ox * ox + oz * oz) + 1F;
-                // a powerslide throws a sheet of it, fast, the harder the slide the more (the owner, 2026-12-01)
-                int drops = 2 + (int) (throwing * 6F);
-                float fast = 0.6F + 0.4F * Math.min(1F, speed / 40F);
+                // a powerslide throws a sheet of it, fast, the harder and faster the slide the more (the owner,
+                // 2026-12-01: "many more ... particles shooting from under the wheels with speed")
+                float pace = Math.min(1F, speed / 40F);
+                int drops = 2 + (int) (throwing * (3F + 5F * pace));
+                float fast = 0.6F + 0.4F * pace;
                 for (int k = 0; k < drops; k++) {
                     float out = dice.between(3F, 6F + 9F * throwing) * fast;
                     drop(x, y, z, r.vx[c] * 0.5F + ox / o * out + dice.between(-2F, 2F),
