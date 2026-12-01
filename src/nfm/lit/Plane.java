@@ -959,21 +959,19 @@ public class Plane {
         }
 
         if (objectSize != -1) {
-            int width = 0;
-            int height = 0;
-            for (int corner = 0; corner < n; corner++) {
-                for (int other = corner; other < n; other++) {
-                    if (corner != other) {
-                        if (Math.abs(screenX[corner] - screenX[other]) > width) {
-                            width = Math.abs(screenX[corner] - screenX[other]);
-                        }
-                        if (Math.abs(screenY[corner] - screenY[other]) > height) {
-                            height = Math.abs(screenY[corner] - screenY[other]);
-                        }
-                    }
-                }
-
+            // the widest and tallest spread between two corners: the span of the corners (it was every pair)
+            int leftX = screenX[0];
+            int rightX = screenX[0];
+            int topY = screenY[0];
+            int bottomY = screenY[0];
+            for (int corner = 1; corner < n; corner++) {
+                leftX = Math.min(leftX, screenX[corner]);
+                rightX = Math.max(rightX, screenX[corner]);
+                topY = Math.min(topY, screenY[corner]);
+                bottomY = Math.max(bottomY, screenY[corner]);
             }
+            int width = rightX - leftX;
+            int height = bottomY - topY;
 
             if (width == 0 || height == 0) {
                 visible = false;
@@ -1033,58 +1031,20 @@ public class Plane {
             if (Medium.lightson && light == 2) {
                 bias -= 40;
             }
-            int maxY = 0;
-            int minY = 0;
-            int maxX = 0;
-            int minX = 0;
-            int maxZ = 0;
-            int minZ = 0;
-            for (int corner = 0; corner < n; corner++) {
-                int geY = 0;
-                int leY = 0;
-                int geX = 0;
-                int leX = 0;
-                int geZ = 0;
-                int leZ = 0;
-                for (int other = 0; other < n; other++) {
-                    if (py[corner] >= py[other]) {
-                        geY++;
-                    }
-                    if (py[corner] <= py[other]) {
-                        leY++;
-                    }
-                    if (px[corner] >= px[other]) {
-                        geX++;
-                    }
-                    if (px[corner] <= px[other]) {
-                        leX++;
-                    }
-                    if (pz[corner] >= pz[other]) {
-                        geZ++;
-                    }
-                    if (pz[corner] <= pz[other]) {
-                        leZ++;
-                    }
-                }
-
-                if (geY == n) {
-                    maxY = py[corner];
-                }
-                if (leY == n) {
-                    minY = py[corner];
-                }
-                if (geX == n) {
-                    maxX = px[corner];
-                }
-                if (leX == n) {
-                    minX = px[corner];
-                }
-                if (geZ == n) {
-                    maxZ = pz[corner];
-                }
-                if (leZ == n) {
-                    minZ = pz[corner];
-                }
+            // the corners' extent (it compared every pair: the same highest and lowest of each)
+            int maxY = py[0];
+            int minY = py[0];
+            int maxX = px[0];
+            int minX = px[0];
+            int maxZ = pz[0];
+            int minZ = pz[0];
+            for (int corner = 1; corner < n; corner++) {
+                maxY = Math.max(maxY, py[corner]);
+                minY = Math.min(minY, py[corner]);
+                maxX = Math.max(maxX, px[corner]);
+                minX = Math.min(minX, px[corner]);
+                maxZ = Math.max(maxZ, pz[corner]);
+                minZ = Math.min(minZ, pz[corner]);
             }
 
             int midY = (maxY + minY) / 2;
@@ -1116,6 +1076,14 @@ public class Plane {
             if (flx != 0 && Medium.fxRandom() > 0.29999999999999999D) {
                 visible = false;
             }
+        }
+        /*
+         * The unseen step a race tick draws keeps only what drawing leaves behind (the depth, the projection
+         * factor, the animations and the random draws above); what follows only colours and fills, into a
+         * graphics that keeps nothing. Not when a checkpoint's flicker would draw from the effects' stream.
+         */
+        if (FeatureBridge.stepDraw && !Precise.on && !(Medium.cpflik && Medium.hit == 5000)) {
+            return;
         }
         if (visible) {
             float shade = (float) (projf / deltaf + 0.29999999999999999D);

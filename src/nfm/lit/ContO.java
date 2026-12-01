@@ -645,6 +645,8 @@ public class ContO {
         if (Utility.cXs(viewX + maxR * 2, depth) > -Medium.cullX && Utility.cXs(viewX - maxR * 2, depth) < Medium.w + Medium.cullX && depth > -maxR && (depth < Medium.fade[disline] + maxR || Medium.trk)
                 && (screenSize > disp || Medium.trk)) {
             if (shadow) {
+                // the unseen step a race tick draws casts no shadows: they leave nothing behind (Plane.s)
+                boolean cast = !FeatureBridge.stepDraw;
                 if (!Medium.crs) {
                     if (depth < 2000) {
                         boolean overPiece = false;
@@ -660,7 +662,7 @@ public class ContO {
 
                         rd.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                         if (overPiece) {
-                            for (int poly = 0; poly < npl; poly++) {
+                            for (int poly = 0; cast && poly < npl; poly++) {
                                 p[poly].s(rd, x - Medium.x, y - Medium.y, z - Medium.z, xz, xy, zy, 0);
                             }
 
@@ -670,7 +672,7 @@ public class ContO {
                             int groundDepth = Medium.cz + (int) ((Medium.ground - Medium.cy) * RadicalMath.sin(Medium.zy)
                                     + (viewZ - Medium.cz) * RadicalMath.cos(Medium.zy));
                             if (Utility.cYs(groundY + maxR, groundDepth) > -Medium.cullY && Utility.cYs(groundY - maxR, groundDepth) < Medium.h + Medium.cullY) {
-                                for (int poly = 0; poly < npl; poly++) {
+                                for (int poly = 0; cast && poly < npl; poly++) {
                                     p[poly].s(rd, x - Medium.x, y - Medium.y, z - Medium.z, xz, xy, zy, 1);
                                 }
 
@@ -678,11 +680,11 @@ public class ContO {
                         }
                         Medium.addSp(x - Medium.x, z - Medium.z, (int) (maxR * 0.80000000000000004D));
                         rd.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
-                    } else {
+                    } else if (cast) {
                         lowshadow(rd, depth);
                     }
                 } else {
-                    for (int poly = 0; poly < npl; poly++) {
+                    for (int poly = 0; cast && poly < npl; poly++) {
                         p[poly].s(rd, x - Medium.x, y - Medium.y, z - Medium.z, xz, xy, zy, 2);
                     }
                 }
