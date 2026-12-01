@@ -78,6 +78,16 @@ public final class Features {
     private static volatile GameHooks hooks = new GameHooks() {
     };
 
+    /**
+     * The nitrous rules of 2026-12-01 (the owner: nitrous turned the car round
+     * and made it reverse): nitrous no longer adds to reversing, and the
+     * suspension handling keeps the nose within reach of the car's path while
+     * nitrous burns. True for every race played now; false while a race
+     * recorded before them (format 7 or older) is played back, so it plays as
+     * it was recorded. Set as a race is set up, before its first tick.
+     */
+    public static boolean nitrousFixed = true;
+
     private Features() {
     }
 

@@ -93,6 +93,11 @@ Powerups change races, so everything `PowerupRace` changes is race state:
   `custom` field (a custom game's choices, format 6), and the input byte's
   bit 64 is the key (masked out of the canonical state). The verifier plays a
   recording with the extras it names, whatever the switches.
+- `RaceLog` format 8 (2026-12-01) marks the nitrous rules of that day:
+  nitrous no longer adds to reversing (`backBoost` in `Madness.drive`), and
+  the suspension handling keeps the nose within 50 degrees of the car's path
+  while nitrous burns. `Features.nitrousFixed` is false while an older
+  recording plays, so it plays by the rules it was made with.
 - The boost is one line in `Madness.drive` after the game's own:
   `boost += FeatureBridge.raceBoost(im)`, 0 without a race extra; the grip
   one more, `grip = FeatureBridge.raceGrip(im, grip)`, which hands the grip

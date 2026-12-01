@@ -78,7 +78,8 @@ final class HandlingRace {
     /** Steered without the handbrake, the nose turns no further than this many degrees past where the car goes. */
     static final float NOSE_LIMIT = 50F;
     /** True while car c's nitrous burns (the powerups' race state); the check sets its own. */
-    static java.util.function.IntPredicate onNitrous = c -> nfm.lit.features.powerups.PowerupsFeature.FEATURE.nitrousKind(c) > 0;
+    static java.util.function.IntPredicate onNitrous = c -> nfm.lit.features.Features.nitrousFixed
+            && nfm.lit.features.powerups.PowerupsFeature.FEATURE.nitrousKind(c) > 0;
     /** Below this speed (forwards) nothing turns the car but the game. */
     static final float MIN_SPEED = 20F;
     /** Below this speed, units a tick, a car is not sliding. */

@@ -35,7 +35,9 @@ import java.util.zip.GZIPOutputStream;
 final class RaceLog {
 
     private static final int MAGIC = 0x4E464D52; // "NFMR"
-    private static final int VERSION = 7;
+    private static final int VERSION = 8;
+    /** The last format recorded before the nitrous rules of 2026-12-01 ({@link nfm.lit.features.Features#nitrousFixed}); still read, played by the old rules. */
+    private static final int VERSION_WITHOUT_NITROUS_RULES = 7;
     /** The last format without the race extras that played (powerups); still read, as a race without them. */
     private static final int VERSION_WITHOUT_EXTRAS = 6;
     /** The last format without a custom game's choices; still read, as a classic race. */
@@ -125,6 +127,8 @@ final class RaceLog {
     String custom = "";
     /** The race extras that played, see {@link nfm.lit.features.Features#raceIds}: empty for a race without them. */
     String extras = "";
+    /** False for a race recorded before the nitrous rules of 2026-12-01, which plays back by the old ones. */
+    boolean nitrousFixed = true;
 
     /* Ticks. */
     private int ticks;
@@ -404,6 +408,7 @@ final class RaceLog {
             }
             RaceLog log = new RaceLog();
             log.hasSounds = version != VERSION_WITHOUT_SOUND;
+            log.nitrousFixed = version > VERSION_WITHOUT_NITROUS_RULES;
             log.note = in.readUTF();
             log.seed = in.readLong();
             log.stage = in.readInt();
