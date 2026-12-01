@@ -1790,6 +1790,7 @@ public class GameSparker extends Panel implements Runnable {
         world.seed(seed);
         Medium.seedRace(seed);
         trackers.nt = 0;
+        TrackGrid.forget(); // the stage's pieces are new
         nob = GameFacts.numberOfPlayers;
         notb = 0;
         checkpoints.n = 0;

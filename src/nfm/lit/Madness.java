@@ -658,6 +658,41 @@ class Madness {
         }
     }
 
+    /**
+     * The box round the wheels not yet settled, into {@code reach} as lowest
+     * and highest x, y and z; false if every wheel is settled. Only plain
+     * comparisons, so a wheel at no number (which no piece takes) is left out
+     * rather than spoiling the box for the others.
+     */
+    private static boolean wheelReach(float[] wheelX, float[] wheelY, float[] wheelZ, boolean[] settled, float[] reach) {
+        float lowX = Float.POSITIVE_INFINITY;
+        float highX = Float.NEGATIVE_INFINITY;
+        float lowY = Float.POSITIVE_INFINITY;
+        float highY = Float.NEGATIVE_INFINITY;
+        float lowZ = Float.POSITIVE_INFINITY;
+        float highZ = Float.NEGATIVE_INFINITY;
+        boolean any = false;
+        for (int wheel = 0; wheel < 4; wheel++) {
+            if (settled[wheel]) {
+                continue;
+            }
+            any = true;
+            if (wheelX[wheel] < lowX) lowX = wheelX[wheel];
+            if (wheelX[wheel] > highX) highX = wheelX[wheel];
+            if (wheelY[wheel] < lowY) lowY = wheelY[wheel];
+            if (wheelY[wheel] > highY) highY = wheelY[wheel];
+            if (wheelZ[wheel] < lowZ) lowZ = wheelZ[wheel];
+            if (wheelZ[wheel] > highZ) highZ = wheelZ[wheel];
+        }
+        reach[0] = lowX;
+        reach[1] = highX;
+        reach[2] = lowY;
+        reach[3] = highY;
+        reach[4] = lowZ;
+        reach[5] = highZ;
+        return any;
+    }
+
     public void drive(Control control, ContO car, Trackers trackers, CheckPoints checkpoints) {
         int sign = 1;
         int factor = 1;
@@ -1000,11 +1035,22 @@ class Madness {
             wheelZ[surface] += (scz[0] + scz[1] + scz[2] + scz[3]) / 4F;
         } while (++surface < 4);
         surface = 1;
-        for (int piece = 0; piece < trackers.nt; piece++)
+        TrackGrid grid = TrackGrid.of(trackers);
+        /*
+         * The last piece under the car gives the surface: looked for from the
+         * end, so the first found is it, among the pieces of the cell under the
+         * car (every piece that holds the car is listed there).
+         */
+        int[] under = grid.at(car.x, car.z);
+        for (int at = under.length - 1; at >= 0; at--) {
+            int piece = under[at];
             if (Math.abs(trackers.zy[piece]) != 90 && Math.abs(trackers.xy[piece]) != 90
                     && Math.abs(car.x - trackers.x[piece]) < trackers.radx[piece]
-                    && Math.abs(car.z - trackers.z[piece]) < trackers.radz[piece])
+                    && Math.abs(car.z - trackers.z[piece]) < trackers.radz[piece]) {
                 surface = trackers.skd[piece];
+                break;
+            }
+        }
 
         if (mtouch) {
             float grip = stat.grip;
@@ -1189,7 +1235,37 @@ class Madness {
             settled[onRoad] = false;
         } while (++onRoad < 4);
         onRoad = 0;
-        for (int piece = 0; piece < trackers.nt; piece++) {
+        /*
+         * The box round the wheels not yet settled: a piece it does not reach
+         * touches none of them, so it is passed over (it changed nothing). A
+         * piece looked at may move or settle wheels, so the box is measured
+         * again after it; with every wheel settled no piece does anything.
+         * The pieces are taken in the stage's order from those near the box
+         * (TrackGrid); once a wheel is moved out of the cells they came from,
+         * every piece after the last one taken is looked at again.
+         */
+        float[] reach = new float[6];
+        boolean reaching = wheelReach(wheelX, wheelY, wheelZ, settled, reach);
+        boolean nearOnly = reaching && grid.findNear(reach[0], reach[1], reach[4], reach[5]);
+        int nearAt = 0;
+        int piece = -1;
+        while (reaching) {
+            if (nearOnly && grid.stillNear(reach[0], reach[1], reach[4], reach[5])) {
+                if (nearAt >= grid.nearCount) {
+                    break;
+                }
+                piece = grid.near[nearAt++];
+            } else {
+                nearOnly = false;
+                if (++piece >= trackers.nt) {
+                    break;
+                }
+            }
+            if (!(reach[1] > trackers.x[piece] - trackers.radx[piece] && reach[0] < trackers.x[piece] + trackers.radx[piece]
+                    && reach[5] > trackers.z[piece] - trackers.radz[piece] && reach[4] < trackers.z[piece] + trackers.radz[piece]
+                    && reach[3] > trackers.y[piece] - trackers.rady[piece] && reach[2] < trackers.y[piece] + trackers.rady[piece])) {
+                continue;
+            }
             int onSlip = 0;
             int onTop = 0;
             int wheel = 0;
@@ -1397,6 +1473,7 @@ class Madness {
                 mtouch = true;
             if (onTop == 4)
                 onGround = 4;
+            reaching = wheelReach(wheelX, wheelY, wheelZ, settled, reach);
         }
 
         if (onRoad == 4)
