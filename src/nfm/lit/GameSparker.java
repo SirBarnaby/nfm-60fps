@@ -332,6 +332,8 @@ public class GameSparker extends Panel implements Runnable {
      * {@link #drawSimulationStep()}.
      */
     private final Graphics2D stepGraphics = new NullGraphics();
+    /** A real tick's poses, handed to the presenter after the tick (Presenter#handOverTick). */
+    private final PoseSpan tickSpan = new PoseSpan();
     /** Each scene object's distance from the camera, kept across presented frames. */
     private int[] savedDist = new int[0];
 
@@ -550,6 +552,12 @@ public class GameSparker extends Panel implements Runnable {
      * before.
      */
     private static final boolean CARD_THREAD = !"false".equalsIgnoreCase(System.getProperty("nfm.cardthread"));
+    /**
+     * While the player's car is held, the presenter's frames are shown a
+     * little behind the race, where every tick has come ({@link PlayOut});
+     * -Dnfm.playout=false shows them as in the race, as before.
+     */
+    private static final boolean PLAY_OUT = !"false".equalsIgnoreCase(System.getProperty("nfm.playout"));
     private java.util.concurrent.ExecutorService cardThread;
     /** The scene being made ready for the card on {@link #cardThread}, null for none. */
     private java.util.concurrent.Future<?> cardJob;
@@ -3534,6 +3542,26 @@ public class GameSparker extends Panel implements Runnable {
         helmetSpan(0, out);
         // placed as frames are drawn: in the picture as it is shown (see Medium.showView)
         placeCamera(out, -GameFacts.sceneMarginX(), -GameFacts.sceneMarginY());
+        out.heldNanos = playerHeldNanos();
+    }
+
+    /**
+     * How long from this tick's start until the player's car can first move
+     * ({@link PoseSpan#heldNanos}): the countdown's ticks left, and a big
+     * custom game's staggered start's until the player's group goes. 0 once
+     * it can, outside a race and in split screen.
+     */
+    private long playerHeldNanos() {
+        if (ui.fase != Phase.INGAME || SplitRace.active != null) {
+            return 0L;
+        }
+        long ticks = ui.starcnt;
+        if (world.staggered()) {
+            int cars = GameFacts.numberOfPlayers;
+            int go = StaggeredStart.launchTick(StaggeredStart.launchGroup(0, cars), world.launchGap);
+            ticks += Math.max(0, go - (ui.starcnt > 0 ? 0 : world.ticksSinceGo));
+        }
+        return ticks * currentTickNanos;
     }
 
     /**
@@ -3579,6 +3607,7 @@ public class GameSparker extends Panel implements Runnable {
      */
     private void paneSpan(int player, Rectangle pane, PoseSpan out) {
         poseCars(false, out);
+        out.heldNanos = 0L; // split screen's frames are never shown behind (PlayOut)
         lastCamera(player, out.cameraStart);
         currentCamera(out.cameraEnd);
         helmetSpan(player, out);
@@ -3794,6 +3823,12 @@ public class GameSparker extends Panel implements Runnable {
         /** Split screen's second player's; the first's when it is not split. */
         private final PoseSpan handedSpan2 = new PoseSpan();
         private long spanVersion;
+        /* every real tick's poses as the game thread hands them over (handOverTick), the last PlayOut.KEPT */
+        private final PoseSpan[] tickSpans = new PoseSpan[PlayOut.KEPT];
+        private final long[] tickHandedAt = new long[PlayOut.KEPT];
+        private long tickCount;
+        /** The frames start a race again: {@link #playOut} forgets what it kept. */
+        private boolean playOutReset = true;
         private boolean job;
         private boolean jobCapture;
         private boolean jobDone;
@@ -3810,6 +3845,10 @@ public class GameSparker extends Panel implements Runnable {
         /** The darkened edges of the frame being drawn here. */
         private final float[] shade = new float[2 * VIGNETTE_VALUES];
         private final FramePose carried = new FramePose();
+        /** How far behind the frames are shown while the player's car is held; presenter thread. */
+        private final PlayOut playOut = new PlayOut();
+        /** The ticks {@link #playOut} has taken of {@link #tickSpans}. */
+        private long ticksTaken;
         /** -Dnfm.projectiontest=N: compares N frames placed on the card with the same frames placed here. */
         private int projectionTests = Integer.getInteger("nfm.projectiontest", 0);
         private int projectionTestFrame;
@@ -3858,6 +3897,9 @@ public class GameSparker extends Panel implements Runnable {
         private long statSince = System.nanoTime();
 
         Presenter() {
+            for (int i = 0; i < tickSpans.length; i++) {
+                tickSpans[i] = new PoseSpan();
+            }
             thread.setDaemon(true);
             thread.setPriority(Thread.NORM_PRIORITY + 2);
         }
@@ -3900,6 +3942,21 @@ public class GameSparker extends Panel implements Runnable {
                 handedSpan.copyFrom(s);
                 handedSpan2.copyFrom(second != null ? second : s);
                 spanVersion++;
+            }
+        }
+
+        /**
+         * Game thread: a real tick has run (not the run-ahead one), and moved
+         * the cars and the camera as {@code s}. Every tick's are kept, so
+         * frames shown behind the race while the player's car is held move
+         * through each one ({@link PlayOut}), however late and bunched they come.
+         */
+        void handOverTick(PoseSpan s, long now) {
+            synchronized (lock) {
+                int at = (int) (tickCount % PlayOut.KEPT);
+                tickSpans[at].copyFrom(s);
+                tickHandedAt[at] = now;
+                tickCount++;
             }
         }
 
@@ -3956,6 +4013,7 @@ public class GameSparker extends Panel implements Runnable {
             }
             synchronized (lock) {
                 races = on;
+                playOutReset = true; // shown behind from what comes from now on
                 if (!on) {
                     latest = null; // a later race starts from a scene handed over then
                 }
@@ -4024,6 +4082,7 @@ public class GameSparker extends Panel implements Runnable {
                             spanChanged = placedSpanVersion != -1L;
                             placedSpanVersion = spanVersion;
                         }
+                        takeTicks();
                     }
                 }
                 if (doJob) {
@@ -4061,18 +4120,41 @@ public class GameSparker extends Panel implements Runnable {
             }
         }
 
+        /** Under {@link #lock}: the ticks handed over since the last frame, to {@link #playOut}. */
+        private void takeTicks() {
+            if (playOutReset) {
+                playOutReset = false;
+                playOut.reset();
+                ticksTaken = tickCount;
+            }
+            for (long c = Math.max(ticksTaken, tickCount - PlayOut.KEPT); c < tickCount; c++) {
+                int at = (int) (c % PlayOut.KEPT);
+                playOut.add(tickSpans[at], tickHandedAt[at]);
+            }
+            ticksTaken = tickCount;
+        }
+
         /** Places the kept scene for now, shows it and waits for the next frame. */
         private void drawFrame(Kept k) {
             long start = System.nanoTime();
             // 0: the card gets this scene with this frame
             int place = k.version != shownVersion ? 0 : Math.min(shownPlace + 1, SHOW_PLACES - 1);
             long showAt = start + showNanos[place];
-            float alpha = span.alphaAt(showAt, true);
+            // while the player's car is held, a little behind the race, where every tick has come (PlayOut)
+            long behind = k.split || !PLAY_OUT ? 0L : playOut.delay(showAt, span, showNanos[place]);
+            PoseSpan placedFor = span;
+            float alpha;
+            if (behind > 0L && playOut.pick(showAt + (span.ahead ? span.lengthNanos : 0L) - behind, span)) {
+                placedFor = playOut.chosen;
+                alpha = playOut.alpha;
+            } else {
+                alpha = span.alphaAt(showAt, true);
+            }
             if (alpha > 1F) {
                 statCarried++;
             }
-            span.at(alpha, pose);
-            if (PROFILE_LOOP && spanChanged) {
+            placedFor.at(alpha, pose);
+            if (PROFILE_LOOP && spanChanged && placedFor == span) {
                 // how far the motion carried on from the last tick was from where the new one has things
                 previousSpan.at(previousSpan.alphaAt(showAt, true), carried);
                 if (statCorrectionCount < statCorrections.length) {
@@ -4091,7 +4173,7 @@ public class GameSparker extends Panel implements Runnable {
             }
             if (onCard) {
                 // the card places every point: only what the frame's moment changes goes to it
-                k.stencilBands(placedSpanVersion);
+                k.stencilBands(placedFor == span ? placedSpanVersion : -2L); // a tick behind: not the scene's span
                 k.frameConstants(pose, pose2);
                 if (projectionTests > 0 && ++projectionTestFrame % 30 == 0) {
                     projectionTests--;
@@ -4112,7 +4194,7 @@ public class GameSparker extends Panel implements Runnable {
             boolean shown;
             try {
                 shown = showOnGpu(false, k.shown().list(), onCard ? k.cardScenes() : null, k.hud, k.version, k.version,
-                        flash, shade, true, span.motionAt(alpha), showAt);
+                        flash, shade, true, placedFor.motionAt(alpha), showAt);
             } catch (RuntimeException | LinkageError ex) {
                 HLogger.warn("The graphics card stopped drawing a race: " + ex);
                 shown = false;
@@ -4128,13 +4210,13 @@ public class GameSparker extends Panel implements Runnable {
             showNanos[place] += (reached - showNanos[place]) / (place < SHOW_PLACES - 1 ? 4L : 16L);
             shownPlace = place;
             shownVersion = k.version;
-            if (span.keysNanos != keysShown) {
-                long took = end - span.keysNanos;
+            if (placedFor.keysNanos != keysShown) {
+                long took = end - placedFor.keysNanos;
                 // a change more than a second old is from before the race (or a pause), not a frame late
                 if (keysShown != -1L && took < 1_000_000_000L && statKeyCount < statKeys.length) {
                     statKeys[statKeyCount++] = took;
                 }
-                keysShown = span.keysNanos;
+                keysShown = placedFor.keysNanos;
             }
             statFrames++;
             statPlaceNanos += placed - start;
@@ -8801,6 +8883,13 @@ public class GameSparker extends Panel implements Runnable {
                 if (gameUi.fase != Phase.LOADING) {
                     // the performance overlay: on the HUD layer over a race, on the picture elsewhere
                     PerfOverlay.draw(isScenePhase(gameUi.fase) ? hudG : rd, isScenePhase(gameUi.fase));
+                }
+                if (PLAY_OUT && raceNanos != 0L && presenter != null && presenter.drawingRaces() && prevFrameValid
+                        && SplitRace.inPicture() == null) {
+                    // every real race tick's moves, for frames shown behind while the player's car is held (PlayOut)
+                    poseSpan(false, tickSpan);
+                    tickSpan.keysNanos = tickKeysNanos;
+                    presenter.handOverTick(tickSpan, System.nanoTime());
                 }
                 long tickEnded = System.nanoTime();
                 profileTickNanos += tickEnded - now;

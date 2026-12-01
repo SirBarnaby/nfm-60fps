@@ -58,6 +58,12 @@ final class PoseSpan {
     long handedLate;
     /** For the profile: when the keys this span's tick read last changed, as System.nanoTime. */
     long keysNanos;
+    /**
+     * How long after {@link #startNanos} the player's car can first move: in
+     * the countdown and while a staggered start holds the player's group;
+     * 0 once it can, and always in split screen (see {@link PlayOut}).
+     */
+    long heldNanos;
 
     void setCar(int i, int mode, int x, int y, int z, int xz, int xy, int zy, int wxz, int wzy) {
         this.mode[i] = mode;
@@ -106,6 +112,7 @@ final class PoseSpan {
         ahead = o.ahead;
         handedLate = o.handedLate;
         keysNanos = o.keysNanos;
+        heldNanos = o.heldNanos;
     }
 
     /**
