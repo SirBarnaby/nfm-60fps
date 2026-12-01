@@ -16,10 +16,12 @@ final class TrackGrid {
     /** At most this many cells a side, however large the stage. */
     private static final int MOST_CELLS = 96;
 
+    /* the last two tracks asked for (the race's, and any other a model was made with), most recent first */
     private static TrackGrid current;
-    private static Trackers currentOf;
-    private static int currentPieces = -1;
+    private static TrackGrid other;
 
+    private final Trackers of;
+    private final int madeFrom;
     private final double originX;
     private final double originZ;
     private final double cell;
@@ -42,6 +44,8 @@ final class TrackGrid {
     private int toZ;
 
     private TrackGrid(Trackers t) {
+        of = t;
+        madeFrom = t.nt;
         int count = t.nt;
         double lowX = Double.POSITIVE_INFINITY;
         double highX = Double.NEGATIVE_INFINITY;
@@ -93,19 +97,30 @@ final class TrackGrid {
 
     /** The grid for {@code t}, worked out again if its pieces are not the ones it was made from. Game thread only. */
     static TrackGrid of(Trackers t) {
-        if (current == null || currentOf != t || currentPieces != t.nt) {
-            current = new TrackGrid(t);
-            currentOf = t;
-            currentPieces = t.nt;
+        TrackGrid g = current;
+        if (g != null && g.of == t && g.madeFrom == t.nt) {
+            return g;
         }
+        TrackGrid o = other;
+        if (o != null && o.of == t && o.madeFrom == t.nt) {
+            other = g;
+            current = o;
+            return o;
+        }
+        other = g != null && g.of == t ? other : g; // an out-of-date grid of the same track goes
+        current = new TrackGrid(t);
         return current;
     }
 
-    /** A stage is loading: its pieces are new, so the grid is made again when next asked for. */
+    /** A stage is loading: its pieces are new, so the grids are made again when next asked for. */
     static void forget() {
         current = null;
-        currentOf = null;
-        currentPieces = -1;
+        other = null;
+    }
+
+    /** As {@link #at(float, float)}, for a point in whole units. */
+    int[] at(int x, int z) {
+        return pieces[cellZ(z) * across + cellX(x)];
     }
 
     private int cellX(double x) {

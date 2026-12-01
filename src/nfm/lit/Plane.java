@@ -1493,7 +1493,10 @@ public class Plane {
 
             int midX = (maxX + minX) / 2;
             int midZ = (maxZ + minZ) / 2;
-            for (int piece = t.nt - 1; piece >= 0; piece--) {
+            // the last piece under the shadow's middle: from the end of those of its cell, which holds every one
+            int[] cell = TrackGrid.of(t).at(midX + Medium.x, midZ + Medium.z);
+            for (int at = cell.length - 1; at >= 0; at--) {
+                int piece = cell[at];
                 int under = 0;
                 if (Math.abs(t.zy[piece]) != 90 && Math.abs(t.xy[piece]) != 90 && Math.abs(midX - (t.x[piece] - Medium.x)) < t.radx[piece]
                         && Math.abs(midZ - (t.z[piece] - Medium.z)) < t.radz[piece]) {

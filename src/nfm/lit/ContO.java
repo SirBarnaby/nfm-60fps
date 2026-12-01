@@ -123,7 +123,7 @@ public class ContO {
             int red = (Medium.cgrnd[0] * thickness + Medium.cfade[0] * 2 + Medium.csky[0]) / (3 + thickness);
             int green = (Medium.cgrnd[1] * thickness + Medium.cfade[0] * 2 + Medium.csky[1]) / (3 + thickness);
             int blue = (Medium.cgrnd[2] * thickness + Medium.cfade[0] * 2 + Medium.csky[2]) / (3 + thickness);
-            for (int piece = 0; piece < t.nt; piece++) {
+            for (int piece : TrackGrid.of(t).at(sx[puff], sz[puff])) { // every piece under the puff, in order
                 if (Math.abs(t.zy[piece]) != 90 && Math.abs(t.xy[piece]) != 90 && Math.abs(sx[puff] - t.x[piece]) < t.radx[piece]
                         && Math.abs(sz[puff] - t.z[piece]) < t.radz[piece]) {
                     if (t.skd[piece] == 0) {
