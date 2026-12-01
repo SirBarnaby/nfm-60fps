@@ -66,10 +66,10 @@ from the tick alone, so a race replayed rains the same.
   sways about its line; a flake is a small white diamond, a few pixels
   across at any distance. It stays a flake at any speed: at most 3.2 units
   long in the nearest layer (what it is seen from a standing car), never
-  drawn out into a streak. Driving thins the snowfall instead of thickening
-  it: the faster the camera moves the fewer flakes are shown, down to 45%
-  of them from 70 units a tick ("Snowfall stays light while driving",
-  Owner, 2026-11-27).
+  drawn out into a streak. Driving thins the snowfall only a little, so it
+  neither thickens nor disappears: the faster the camera moves the fewer
+  flakes are shown, down to 90% of them from 70 units a tick ("Snowfall
+  stays light while driving", Owner, 2026-11-27 and 2026-12-01).
 - Nothing falls nearer than 40 units ahead of the eye (the game leaves out
   a polygon that reaches the eye), below the flat ground, or outside the
   picture. The drops are queued by distance (one item per value of the
@@ -120,11 +120,13 @@ snow.
 
 ## The wet road's shine (`Reflections`)
 
-In rain, a car with two wheels or more on the ground is mirrored in the
-wet road for an eye within 3400 units: a smear of the body's main colour
-stretched towards the eye in two bands, and two streaks of light, red from
-the tail lights (longer and glowing while the car brakes) and pale from the
-headlights. Drawn with the ground, under the cars.
+In rain, a car with two wheels or more on tarmac (not dirt, grass or a
+bumpy surface) shows a slight reflection of its lights on the wet road for
+an eye within 3400 units: two faint streaks stretched towards the eye, red
+from the tail lights (longer and glowing while the car brakes) and pale
+from the headlights, brightest by the light and narrowing and fading
+towards the eye ("The wet tarmac shows the lights", Owner, 2026-12-01).
+No mirror of the body. Drawn with the ground, under the cars.
 
 ## On the roads and the cars
 
@@ -180,20 +182,13 @@ inside (`DrawQueue.afterFirst`). In snow a few flakes land and melt.
   puffs live at once).
 - **Only on the ground**: a wheel throws water only while it touches the
   ground (`RaceView.contact`); a car in the air throws none.
-- **Puddles**: up to 96 lie along the track, placed when the race starts
-  from the track's own points (`RaceView.pointX/Y/Z`, where they lie on the
-  flat ground), at least 900 units apart and up to 420 aside of the line
-  between two points. A puddle is three flat polygons on the ground, drawn
-  right after the road: a dark wet edge, the water (the sky's colour, paler
-  than the wet road) and a paler sheen off its middle. The rain's splashes
-  are drawn over them.
-- **Through a puddle**: a wheel faster than 5 units a tick throws drops and
-  a burst of mist, a splash is heard at the car (the 3D sound; at most one
-  every six ticks a car), and a player's screen gets two large drops.
-- **Craters**: every explosion's look reports where it went off
-  (`Weather.blast`, from `Explosions.explode`). A crater fills over twelve
-  seconds of rain to 72% of its bowl: a rounder small puddle, lying as deep
-  and as wide as the bowl is at that height.
+- **Powerslides**: a hard slide throws 2 to 8 drops a wheel a tick, more
+  with speed, and one to three puffs of mist, and splashes the player's own
+  screen ("Slides and rams throw spray and snow", Owner, 2026-12-01).
+- **Rams**: two cars that ram throw a burst of water from between them, a
+  splash is heard, and the screens of the players in it are splashed.
+- **No puddles** (Owner, 2026-12-01: "NO puddles, remove them"): none lie
+  along the track and none fill a crater.
 
 The spray's particles are the extras' shared `Particles`, marked as water so
 the rain does not beat them down as it does smoke.
@@ -203,15 +198,18 @@ the rain does not beat them down as it does smoke.
 In rain every puff of the extras' particles (smoke, dust, steam; not sparks,
 not clods, not the spray) ages 1.4 ticks a tick, keeps a quarter of its lift
 and is pushed down 0.16 units a tick more each tick (`Particles.tick`,
-`RAIN_AGES`, `RAIN_LIFT`, `RAIN_SINKS`): an explosion's smoke is thinner
-after five seconds (26 puffs against 42) and hangs about 19 units over the
-ground instead of 70.
+`RAIN_AGES`, `RAIN_LIFT`, `RAIN_SINKS`): an explosion's lasting cloud is
+thinner late in its life (250 ticks on, about half its puffs left against
+all of them in the dry) and hangs lower over the ground.
 
 ## The grid's dry spots (`DrySpots`)
 
-A race that starts in rain or snow leaves a spot the shape of each car
-where it stood: paler than the wet road in rain, the darker bare ground in
-snow (a thin layer over the ground as drawn, so it suits any road). Once
+A race that starts in rain or snow leaves a spot where each car stood, a
+little bigger than the car with a soft rim: in rain the ground's own colour
+16% brighter than the wet road round it ("a slightly brighter patch under
+each car", Owner, 2026-12-01), in snow the road's own colour showing through
+(a thin layer over the ground as drawn, so it suits any road). A car's
+stand on the grid presses no shape into the snow: the spot shows it. Once
 its car has driven off a spot fades: wet in twelve seconds, snowed over in
 forty. Weather switched on more than two seconds into a race lays none.
 
@@ -223,7 +221,7 @@ over a third of a second): rain all around, louder at speed; from the
 helmet cam of a car with a roof the rain is quieter and its drumming on the
 roof is heard; the player's tyres hiss on the wet road, louder with speed,
 while the car touches the ground; in snow, wind. A splash is heard where a
-car goes through a puddle. Classic sound hears none of it.
+car rams another in the rain. Classic sound hears none of it.
 
 ## Wipers (`Wiping`, `features/Wipers`)
 
@@ -313,23 +311,27 @@ strikes every three seconds ahead of the player's car and stands for two.
 
 "Snow is a bed over the whole map" (Owner, 2026-11-27): the snow lies as
 a bed everywhere, on the roads too (up to 92% of the road's colour is
-snow), and the cars shape it. The bed is `SnowBed.deep`: 8 units deep when
-a race starts and 38 after four minutes (the same depth "Snow gets deeper"
-has). Nothing of it is part of the race: grip and the cars' way are as in
+snow), and the cars shape it. The bed is `SnowBed.deep`: 2 units deep when
+a race starts and 6 (10 cm, at 60 units a metre) after four minutes ("Snow
+lies about ten centimetres deep at most", Owner, 2026-12-01). Nothing of it is part of the race: grip and the cars' way are as in
 the dry.
 
 - **Trails are cut into the bed**: within 1300 units of the eye a wheel's
   trail is drawn as a cut with a floor (darker, the ground showing through
   thin snow), a lit and a shaded wall and a pale lip on each side; farther
   off as the flat strip it was (a body's channel is a cut within 2600).
-  Deeper snow gives a deeper, darker cut. The distances are a wheel's
+  Deeper snow gives a deeper cut of packed snow; in thin snow the road
+  shows through. An edge is at least 3 units wide, so thin snow still shows it. The distances are a wheel's
   trail's own since 27 Nov 2026: a tyre's cut is too narrow to tell from
   the strip beyond them, and a scene has 385 of these polygons where it
   had 630.
-- **The body's channel**: where the bed is more than a unit deeper than
+- **The body's channel**: where the bed is more than two units deeper than
   the car's clearance, the body ploughs a channel as wide as the car (94%
   of it) between the wheel trails, drawn the same way, and breaks lumps
-  out of the bed (`Weather.lump`; with PhysX on they tumble as blocks).
+  out of the bed (`Weather.lump`; with PhysX on they tumble as blocks). In
+  snow no deeper than 10 cm no car on its wheels does: only its tyres
+  press tracks. A car cutting more than half a unit into the bed pushes a
+  small wave at its nose.
 - **The car's shape**: a car leaves its outline (the hull of its body's
   corners, at most twelve) pressed into the bed where it lands after eight
   ticks or more in the air (deeper the longer it flew), where it comes to
@@ -337,7 +339,7 @@ the dry.
   three seconds or more. The 192 newest stay; the snowfall fills one in
   within a minute and a half.
 - **Drifts**: low dunes lie over the open ground, one in about seven of
-  ten cells of 900 units, 240 to 500 long and up to 30 high, lying across
+  ten cells of 900 units, 240 to 500 long and up to 18 high, lying across
   the wind; none on or beside the stage's pieces. A car through one
   flattens it in a burst of powder and lumps, heard as a soft hit; it has
   drifted up again after 45 seconds.
@@ -372,9 +374,7 @@ screen, more behind another car, none beside it or in the dry; the snow's
 depth after 0, 2, 4 and 8 minutes; what is heard, and nothing through
 Classic sound; the same explosion's smoke in the dry and in the rain; a
 slide at speed on the ground (drops and mist), the same slide in the air
-(none) and slow rolling (none); puddles laid along a made-up track, a wheel
-through one, a crater right after its blast and after twelve seconds of
-rain; the grid's spots under the cars, a second after they left and after
+(none) and slow rolling (none); no puddle laid and a ram's burst of spray; the grid's spots under the cars, a second after they left and after
 the time each weather takes to hide them; the wipers of two closed cars
 through a wipe, their ends on the glass, none in snow, in the dry or on a
 car without glass; from the helmet, the blades beyond the dashboard and
@@ -391,7 +391,8 @@ now and then, more falling and farther aslant in one, the same in a race
 replayed); a strike (the bolt's pieces ahead of the eye, the picture's wash
 and none with the flash off, the thunder later by its distance, none in
 snow); the wet road (rooster tails and bow spray at speed, none slow or in
-the air; a car's smear and lights, the tail lights glowing under braking);
+the air; a car's lights on tarmac, the tail lights glowing under braking,
+nothing on dirt);
 the bed anywhere on the map, a car's shape in it after a landing, lying
 and standing, the same marks deeper later in the race, drifts flattened
 and grown back, and the mounds at the wheels and the nose.
