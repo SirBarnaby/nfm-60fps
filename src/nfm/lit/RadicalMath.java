@@ -27,21 +27,17 @@ class RadicalMath {
     }
 
     static public float cos(int i) {
-        for (/**/; i >= 360; i -= 360) {
-
-        }
-        for (/**/; i < 0; i += 360) {
-
+        i %= 360; // the same degree the loops that stepped by 360 came to, in one step
+        if (i < 0) {
+            i += 360;
         }
         return tcos[i];
     }
 
     static public float sin(int i) {
-        for (/**/; i >= 360; i -= 360) {
-
-        }
-        for (/**/; i < 0; i += 360) {
-
+        i %= 360; // the same degree the loops that stepped by 360 came to, in one step
+        if (i < 0) {
+            i += 360;
         }
         return tsin[i];
     }

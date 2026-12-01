@@ -365,11 +365,13 @@ public class Utility {
 
     public static void rot(float xs[], float ys[], int centerX, int centerY, int angle, int count) {
         if (angle != 0) {
+            float cos = RadicalMath.cos(angle); // looked up once, not twice for every point
+            float sin = RadicalMath.sin(angle);
             for (int point = 0; point < count; point++) {
                 float u = xs[point];
                 float v = ys[point];
-                xs[point] = centerX + ((u - centerX) * RadicalMath.cos(angle) - (v - centerY) * RadicalMath.sin(angle));
-                ys[point] = centerY + ((u - centerX) * RadicalMath.sin(angle) + (v - centerY) * RadicalMath.cos(angle));
+                xs[point] = centerX + ((u - centerX) * cos - (v - centerY) * sin);
+                ys[point] = centerY + ((u - centerX) * sin + (v - centerY) * cos);
             }
 
         }
@@ -377,11 +379,13 @@ public class Utility {
 
     public static void rot(int xs[], int ys[], int centerX, int centerY, int angle, int count) {
         if (angle != 0) {
+            float cos = RadicalMath.cos(angle); // looked up once, not twice for every point
+            float sin = RadicalMath.sin(angle);
             for (int point = 0; point < count; point++) {
                 int u = xs[point];
                 int v = ys[point];
-                xs[point] = centerX + (int) ((u - centerX) * RadicalMath.cos(angle) - (v - centerY) * RadicalMath.sin(angle));
-                ys[point] = centerY + (int) ((u - centerX) * RadicalMath.sin(angle) + (v - centerY) * RadicalMath.cos(angle));
+                xs[point] = centerX + (int) ((u - centerX) * cos - (v - centerY) * sin);
+                ys[point] = centerY + (int) ((u - centerX) * sin + (v - centerY) * cos);
             }
 
         }
