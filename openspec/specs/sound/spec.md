@@ -108,3 +108,17 @@ No car's audio SHALL be overly loud beside the others', also with a speaker for 
 #### Scenario: Check: two cars, a speaker each
 - **WHEN** a strong-engined car and a quiet one are each heard from their own chase camera
 - **THEN** both engines play at the same level
+
+### Requirement: Turbo and supercharger are a delicate extra
+The turbo and supercharger sounds SHALL NOT mask the engine: they are a delicate extra over it. (Owner, 2026-12-01.)
+
+#### Scenario: Check: full boost
+- **WHEN** a car with a turbo or a supercharger is at full boost
+- **THEN** the boost's sound is at most a fifth as loud as the engine
+
+### Requirement: Gravel and suspension do not sound like slush
+The gravel and suspension sounds SHALL NOT sound like slush. (Owner, 2026-12-01: they "sound like some slushie".)
+
+#### Scenario: Check: listening on gravel
+- **WHEN** the owner drives on gravel and over bumps
+- **THEN** the gravel crunches and the suspension knocks, and the owner signs it off

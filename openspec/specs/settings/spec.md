@@ -39,3 +39,17 @@ A cheat code SHALL unlock everything. (Owner, 2026-11-26.)
 #### Scenario: Check: entering the code
 - **WHEN** the player enters the cheat code
 - **THEN** every car and every stage is unlocked
+
+### Requirement: Changing a setting never freezes the game
+Changing a setting SHALL NOT freeze the game: settings are saved when changing them is over, not on each change. (Owner, 2026-12-01.)
+
+#### Scenario: Check: changing settings quickly
+- **WHEN** several settings are changed one after another
+- **THEN** no frame waits on saving, and the settings are saved once after the last change
+
+### Requirement: Extras keep running after a setting is changed
+The extras and custom mods SHALL keep working when a setting is changed. (Owner, 2026-12-01: "all custom mods stop as soon as a setting is changed".)
+
+#### Scenario: Check: settings from the pause menu
+- **WHEN** the settings are opened from a paused race and closed again
+- **THEN** every extra that was on is still running

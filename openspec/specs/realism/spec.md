@@ -160,12 +160,12 @@ When Sword of Justice rams a car, there SHALL be a light metal glint and spark e
 - **WHEN** Sword of Justice rams another car
 - **THEN** a short glint and sparks show where they touched, and another car ramming the same way shows none
 
-### Requirement: Every car has wipers and an exhaust pipe
-All cars SHALL have windscreen wipers, at least simple low-poly ones, and an exhaust pipe if they do not have one already (around 8 polygons). (Owner, 2026-11-26.)
+### Requirement: Every car has wipers; no fitted exhaust pipes
+All cars SHALL have windscreen wipers, at least simple low-poly ones. (Owner, 2026-11-26.) The fitted exhaust pipes SHALL be removed, and the exhaust's effects (smoke, pops, flames) kept. (Owner, 2026-12-01: the pipes "look weird"; this replaces the pipes of 2026-11-26.)
 
 #### Scenario: Check: looking at each car
-- **WHEN** each car is looked at in the car select
-- **THEN** it has wipers on its windscreen and an exhaust pipe
+- **WHEN** each car is looked at in the car select and its exhaust pops
+- **THEN** it has wipers on its windscreen, no fitted pipe is drawn, and the exhaust's smoke and pops still show at its tail
 
 ### Requirement: Electrical damage sets the wipers off
 If a car is badly damaged and is hit near the windscreen, electrical damage SHALL be able to happen: the wipers start working and water sprays onto the windscreen. After 2 to 3 minutes the water runs out. Both cases have a sound: a normal wipe on wet glass, and a quieter one once the water has run out. (Owner, 2026-11-26.)
@@ -212,3 +212,10 @@ The damage model SHALL NOT warp wheels outside the car's bounding box. (Owner, 2
 #### Scenario: Check: a bent wheel seen by two players
 - **WHEN** a car with a bent wheel is close to one player's camera and far from the other's in split screen
 - **THEN** in both pictures every corner of the wheel stays at the wheel, within the car's bounding box
+
+### Requirement: Brakes glow only from braking
+The brake discs SHALL glow only when the brake or the handbrake is used on the road: not in a drift without braking, and not in mid-air. (Owner, 2026-12-01; this replaces the drifting heat of 2026-11-27.)
+
+#### Scenario: Check: a drift without the brakes
+- **WHEN** a car drifts on the road without braking, and when it brakes in mid-air
+- **THEN** its discs get no hotter; braking on the road heats them

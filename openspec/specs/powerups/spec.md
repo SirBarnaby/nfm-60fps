@@ -117,3 +117,17 @@ The explosion of a wasted car SHALL push the cars close to the wreck and do some
 #### Scenario: Check: a car next to an exploding wreck
 - **WHEN** a wreck explodes with another car close to it
 - **THEN** that car is pushed away and takes some damage, less than from a dynamite stick, and a car far from the wreck is untouched
+
+### Requirement: Explosions leave big craters
+Explosions SHALL deform the ground, leaving craters about four times larger than before. (Owner, 2026-12-01.)
+
+#### Scenario: Check: a dynamite stick and a bomb
+- **WHEN** a dynamite stick explodes on the ground, and a bomb bangs under a car
+- **THEN** each leaves a crater, the stick's scorch reaching 400 units out (it was 200)
+
+### Requirement: Explosion smoke stands like a wall
+Explosion smoke SHALL be much stronger and wider, physically present like smoke in CS:GO, and moved by driving through it. (Owner, 2026-12-01.)
+
+#### Scenario: Check: the cloud
+- **WHEN** a dynamite stick explodes and a car drives through the cloud seconds later
+- **THEN** a thick cloud about 800 units across stands for most of twenty seconds, and the car shoves a tunnel through it

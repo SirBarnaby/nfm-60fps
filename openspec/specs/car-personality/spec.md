@@ -67,3 +67,10 @@ After a hard stop, EL KING's cab SHALL rock forward. On releasing the brake ther
 #### Scenario: Check: a hard stop
 - **WHEN** EL KING stops hard, then its brake is released
 - **THEN** its cab rocks forward and settles back, with one short breath of compressed air on the release
+
+### Requirement: EL KING's cab rocks in one piece
+When EL KING's cab rocks, the cab SHALL move as one piece: its rear SHALL NOT come away from the rest when braking. (Owner, 2026-12-01: the jigglebone "looks bad".)
+
+#### Scenario: Check: a hard stop
+- **WHEN** EL KING stops hard
+- **THEN** every corner of the cab moves with it, the rear fading smoothly into the chassis, with no gap

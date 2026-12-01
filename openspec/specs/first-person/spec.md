@@ -25,3 +25,10 @@ In the helmet cam the bottom half of the screen SHALL NOT be one polygon, and it
 #### Scenario: Check: a lap in the helmet cam
 - **WHEN** the owner drives a lap in the helmet cam in several cars
 - **THEN** an interior is seen around the view (not one flat polygon), nothing clips through it, and the owner signs it off
+
+### Requirement: The first-person view is playable
+The first-person camera SHALL be tuned for playability: the road ahead well in view over the dashboard, the HUD never drawn over the car's pillars or roof, and the head's look into corners calm. (Owner, 2026-12-01: the first-person camera "needs major playability tweaks".)
+
+#### Scenario: Check: a lap in first person
+- **WHEN** the owner drives a lap in first person in several cars
+- **THEN** the road and the bonnet take a good share of the view, the lap, position and rank list are on clear sky, and the owner signs it off

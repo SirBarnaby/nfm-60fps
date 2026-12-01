@@ -54,3 +54,17 @@ Input lag SHALL be kept as low as it is now or lower; no change may add lag. (Ow
 #### Scenario: Check: latency readout
 - **WHEN** the game runs with `-Dnfm.profile=true` before and after a change
 - **THEN** the `[draw]` line's "key to screen" time is no longer than before
+
+### Requirement: The car select runs at the display's rate
+The car select SHALL NOT run at 25 frames a second. (Owner, 2026-12-01.)
+
+#### Scenario: Check: the car select's frames
+- **WHEN** a hidden run stays in the car select with a 120 fps limit and `-Dnfm.profile=true`
+- **THEN** once the screen is in it draws more than 100 frames a second
+
+### Requirement: The game loads without clicks
+Launching the game SHALL load straight through, without stopping part way for a click. (Owner, 2026-12-01: "loads smoothly to 30%, then stops and needs clicks".)
+
+#### Scenario: Check: a launch
+- **WHEN** the game is launched
+- **THEN** it loads to the main menu without any key or click

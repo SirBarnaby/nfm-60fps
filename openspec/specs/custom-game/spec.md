@@ -51,3 +51,10 @@ In a staggered start, each group SHALL launch at most 2 seconds after the group 
 #### Scenario: Check: launch times
 - **WHEN** a hidden custom run races with 32 computer cars
 - **THEN** the group starts in its log are at most 38 ticks apart (2 seconds of 53 ms ticks)
+
+### Requirement: Staggered launches have a bigger pause
+In a staggered start the groups SHALL launch with a bigger pause between them than one second: two seconds, the most allowed. (Owner, 2026-12-01: "staggered launches need a bigger pause".)
+
+#### Scenario: Check: the gap between groups
+- **WHEN** a hidden custom run races with 32 computer cars
+- **THEN** its groups start 38 ticks (two seconds) apart

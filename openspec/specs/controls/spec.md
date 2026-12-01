@@ -18,3 +18,17 @@ The player SHALL be able to rebind the controls in the game, for one player and 
 #### Scenario: Check: rebind a key
 - **WHEN** the player rebinds accelerate to another key in the settings and restarts the game
 - **THEN** the new key accelerates the car and the choice is kept
+
+### Requirement: Escape goes back
+In the menus Escape SHALL go back a screen, never forwards. The menus SHALL be friendly to use. (Owner, 2026-12-01.)
+
+#### Scenario: Check: Escape in the menus
+- **WHEN** Escape is pressed in the car select, the stage select, the instructions and the credits
+- **THEN** each goes back to the screen before it
+
+### Requirement: Credits are near the end of the menu
+Credits SHALL be almost last in the main menu. (Owner, 2026-12-01.)
+
+#### Scenario: Check: the main menu
+- **WHEN** the main menu is shown
+- **THEN** Credits is the second last entry

@@ -40,12 +40,12 @@ In rain, drifting SHALL throw up water particles as well. The rear tyres SHALL N
 - **WHEN** a car drifts in the rain, then jumps
 - **THEN** water sprays from its sliding tyres on the road and none while it is in the air
 
-### Requirement: Puddles
-Puddles SHALL look like they belong in the game. Small ones SHALL also form inside the foxholes that explosions made. (Owner, 2026-11-26.)
+### Requirement: No puddles
+Rain SHALL leave no puddles, on the ground or in craters. (Owner, 2026-12-01: "NO puddles, remove them"; this replaces the puddles of 2026-11-26.)
 
 #### Scenario: Check: a crater in the rain
 - **WHEN** it rains on a stage with a crater
-- **THEN** puddles lie on the ground and a small one fills the crater
+- **THEN** no puddle lies on the ground or in the crater
 
 ### Requirement: Wipers and droplets in the rain
 In rain the windscreen wipers SHALL be on by default, and the screen SHALL have droplets on it. When tailing another car the droplets are intensified. (Owner, 2026-11-26.)
@@ -91,7 +91,7 @@ Snow SHALL collect slightly in the cars' wheel arches, and in some cases on the 
 - **THEN** the snow is knocked out or flies off
 
 ### Requirement: Dry spots under the cars at the start
-If a race starts in rain or snow, the ground under each car on the starting grid SHALL be dry. (Owner, 2026-11-26.)
+If a race starts in rain or snow, the ground under each car on the starting grid SHALL be dry. (Owner, 2026-11-26.) In rain the dry spot SHALL be a slightly brighter patch under each car. (Owner, 2026-12-01.)
 
 #### Scenario: Check: the grid in the rain
 - **WHEN** a race starts in rain or snow and the cars drive off
@@ -141,8 +141,36 @@ Blocks of snow under a car, and snow as it accumulates, SHALL NOT render through
 - **THEN** the snow under it, at its wheels and heaped against it is hidden where the car stands in front of it
 
 ### Requirement: Snowfall stays light while driving
-The snowfall SHALL look while driving, even slowly, as it does at a standstill: it SHALL NOT get stronger, and the snowflakes SHALL NOT get long at speed. (Owner, 2026-11-27: "Snow effect looked okay when on a standstill, but was wayy too strong when driving, even slowly. I see the snowflakes get very "long" when driving at speed, so this needs to be scaled down majorly.")
+The snowfall SHALL look while driving, even slowly, as it does at a standstill: it SHALL NOT get stronger, and the snowflakes SHALL NOT get long at speed. (Owner, 2026-11-27: "Snow effect looked okay when on a standstill, but was wayy too strong when driving, even slowly. I see the snowflakes get very "long" when driving at speed, so this needs to be scaled down majorly.") Nor SHALL the snowfall disappear while driving. (Owner, 2026-12-01.)
 
 #### Scenario: Check: standing and at speed
 - **WHEN** the same snowfall is seen from a standing car, a slow one and one at top speed
 - **THEN** no more of the picture is covered by flakes while driving than standing, and no flake is drawn out into a streak
+
+### Requirement: Rain streaks stay short while driving
+Raindrops SHALL NOT stretch into long streaks when driving; the amount of rain is right as it is. (Owner, 2026-12-01.)
+
+#### Scenario: Check: rain at speed
+- **WHEN** the same rain is seen from a standing car and from one at 110 a tick
+- **THEN** the longest drop at speed is at most three times the longest standing, and about as many drops are shown
+
+### Requirement: The wet tarmac shows the lights
+Rain SHALL leave a slight reflection of the cars' head and tail lights on tarmac only. (Owner, 2026-12-01.)
+
+#### Scenario: Check: lights on the wet road
+- **WHEN** a car stands on wet tarmac, and then on dirt, seen from behind and from ahead
+- **THEN** a faint streak of its tail lights (stronger while it brakes) or its headlights shows on the tarmac, and nothing on dirt
+
+### Requirement: Slides and rams throw spray and snow
+A powerslide or a ram SHALL throw many more snow and rain particles from under the wheels, more with speed, and put more of them on the screen. (Owner, 2026-12-01.)
+
+#### Scenario: Check: a slide and a ram
+- **WHEN** a car powerslides fast in rain and in snow, and when two cars ram
+- **THEN** spray or snow bursts from the sliding wheels and from between the rammed cars, and the player's screen is splashed
+
+### Requirement: Snow lies about ten centimetres deep at most, and cars press tracks in it
+Snow SHALL be dynamic and 3D, SHALL accumulate during the race up to about 10 cm visually, and SHALL be flattened by driving, like Forza Horizon 3. (Owner, 2026-12-01.)
+
+#### Scenario: Check: the bed at its cap
+- **WHEN** snow has fallen until the bed stops growing, and a car drives through it
+- **THEN** the bed is at most 6 units deep (10 cm at 60 units a metre), and the car leaves tyre tracks in it, not a channel as wide as its body
