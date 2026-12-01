@@ -816,6 +816,7 @@ public class GameSparker extends Panel implements Runnable {
         return switch (menus.fase) {
             case MAINMENU, CARSELECT, INSTRUCTIONS, CREDITS, PAUSEMENU -> true;
             case STAGESELECT -> !SplitRace.on;
+            case PREGAME -> true; // the stage loaded, waiting to start: Escape no longer starts the race (escapeBack)
             default -> false;
         };
     }

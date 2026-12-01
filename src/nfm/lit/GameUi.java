@@ -5481,6 +5481,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 return false;
             }
             case MAINMENU -> opselect = MENU_EXIT;
+            // PREGAME: the loaded stage waits for Start; Escape, which was Enter, no longer starts the race
             default -> {
             }
         }
