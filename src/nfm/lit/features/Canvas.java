@@ -59,6 +59,13 @@ public interface Canvas {
      */
     void screen(float[] x, float[] y, int n);
 
+    /**
+     * A polygon that follows car {@code car}'s middle but stays upright and does not turn with it (a marker
+     * over its roof): its corners as offsets from the car's middle along the world's axes. Each frame puts it
+     * where the car is in that frame, as smoothly as the car itself.
+     */
+    void atCar(int car, float[] x, float[] y, float[] z, int n);
+
     /** A polygon on car {@code car}, in the car's own frame (as its model's corners are): it moves with the car. */
     void onCar(int car, float[] x, float[] y, float[] z, int n);
 

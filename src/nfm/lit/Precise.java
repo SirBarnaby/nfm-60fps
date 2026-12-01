@@ -33,6 +33,12 @@ final class Precise {
     static SceneRecorder recorder;
     /** While a scene is recorded for a whole tick, where its points go; null otherwise. */
     private static RetainedScene retained;
+    /**
+     * The plane being drawn bent on its car's springs (Plane.d sets it, null for any other), and the height of
+     * that car's axles: a kept scene keeps its corners as the model has them and bends them for each frame.
+     */
+    static Plane bodyOf;
+    static float bodyAxle;
 
     /** How far the camera really is past {@code Medium.x/y/z/xz/zy}. */
     static float camX;
@@ -229,8 +235,11 @@ final class Precise {
         rotate(ys, zs, fj, fk, pitch + objZY, n);
         rotate(xs, zs, fi, fk, yaw + objXZ, n);
         if (retained != null) {
+            Plane body = objectSlot >= 0 && !mirror && wx == 0 && wz == 0 ? bodyOf : null;
             for (int v = 0; v < n; v++) {
-                int point = objectSlot >= 0
+                int point = body != null
+                        ? retained.carBody(objectSlot, body.ox[v], body.oy[v], body.oz[v], bodyAxle)
+                        : objectSlot >= 0
                         ? retained.car(objectSlot, mirror ? -ox[v] : ox[v], oy[v], mirror ? -oz[v] : oz[v], wx, wy, wz)
                         : retained.camera(xs[v], ys[v], zs[v], 1, Medium.cz);
                 outX[v] = outY[v] = RetainedScene.handle(point);
@@ -503,6 +512,40 @@ final class Precise {
      * {@code x/y/z}: turned and placed as the car is in this frame, and in a
      * kept scene kept as the car's own points, which follow it.
      */
+    /**
+     * An extra's polygon following car {@code car}'s middle, upright: its corners offsets from the car's
+     * middle along the world's axes, placed where the car is in this frame; in a kept scene kept as points of
+     * the car's that the car's turning leaves alone (RetainedScene.carAt).
+     */
+    static boolean featureAtCar(ContO car, float[] x, float[] y, float[] z, int n, int[] sx, int[] sy) {
+        fit(n);
+        object(car);
+        int slot = objectSlot;
+        float fi = car.x - Medium.x + objX;
+        float fj = car.y - Medium.y + objY;
+        float fk = car.z - Medium.z + objZ;
+        objectNone();
+        for (int v = 0; v < n; v++) {
+            xs[v] = fi + x[v];
+            ys[v] = fj + y[v];
+            zs[v] = fk + z[v];
+        }
+        if (!featurePixels(n, sx, sy)) {
+            return false;
+        }
+        if (on) {
+            if (retained != null) {
+                for (int v = 0; v < n; v++) {
+                    int point = slot >= 0 ? retained.carAt(slot, x[v], y[v], z[v])
+                            : retained.camera(xs[v], ys[v], zs[v], 1, Medium.cz);
+                    outX[v] = outY[v] = RetainedScene.handle(point);
+                }
+            }
+            recorder.bind(sx, sy, outX, outY, n);
+        }
+        return true;
+    }
+
     static boolean featureOnCar(ContO car, float[] x, float[] y, float[] z, int n, int[] sx, int[] sy) {
         return featureOnWheel(car, x, y, z, n, 0, 0, 0, sx, sy);
     }

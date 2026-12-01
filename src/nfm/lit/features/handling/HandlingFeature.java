@@ -51,6 +51,8 @@ public final class HandlingFeature implements Feature, CarBody {
     private float[] cosRoll = new float[0];
     private float[] low = new float[0];
     private boolean[] moved = new boolean[0];
+    /** While a kept scene is recorded, a body at rest is bent too: its frames move it from there (see pose). */
+    public static boolean bendStill;
 
     private HandlingFeature() {
     }
@@ -131,10 +133,35 @@ public final class HandlingFeature implements Feature, CarBody {
         view = null;
     }
 
-    /** Before each scene: the bodies' pose for the frame, between the last two real ticks as the cars are drawn. */
+    /**
+     * Car {@code c}'s body pose after the last real tick ({@code latest}) or the one before, into
+     * {@code out}: pitch, roll (degrees) and lowering; false (and zeros) for a car not on springs.
+     * The kept scenes move each body from the one to the other through a tick's frames, so it rides
+     * smoothly between the ticks (see nfm.lit.FramePose).
+     */
+    public boolean pose(int c, boolean latest, float[] out) {
+        if (c < 0 || c >= cars || view == null) {
+            out[0] = out[1] = out[2] = 0F;
+            return false;
+        }
+        float[] from = latest ? now : was;
+        System.arraycopy(from, c * POSE, out, 0, POSE);
+        return true;
+    }
+
+    /** The height of car {@code c}'s axles in its own numbers, which its body turns about (0 if unknown). */
+    public float axle(int c) {
+        return c >= 0 && c < cars ? axles[c] : 0F;
+    }
+
+    /**
+     * Before each scene: the bodies' pose for the frame, between the last two real ticks. With run-ahead the
+     * frame's own share of its span, not the extras' (1 there, the last real tick): the bodies have no
+     * run-ahead pose, so they ride a tick behind, smoothly, instead of jumping once a tick.
+     */
     @Override
     public void queue(DrawQueue queue) {
-        float t = queue.share();
+        float t = queue.frameShare();
         for (int c = 0, at = 0; c < cars; c++, at += POSE) {
             float pitch = was[at] + (now[at] - was[at]) * t;
             float roll = was[at + 1] + (now[at + 1] - was[at + 1]) * t;
@@ -153,7 +180,7 @@ public final class HandlingFeature implements Feature, CarBody {
 
     @Override
     public boolean body(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY, int[] outZ) {
-        if (car < 0 || car >= cars || !moved[car] || view == null) {
+        if (car < 0 || car >= cars || view == null || !moved[car] && !bendStill) {
             return false;
         }
         CarShape shape = car < view.shape.length ? view.shape[car] : null;

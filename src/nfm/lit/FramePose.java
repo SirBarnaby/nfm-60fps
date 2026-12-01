@@ -35,6 +35,15 @@ final class FramePose {
     final float[] zy = new float[SLOTS];
     final float[] wxz = new float[SLOTS];
     final float[] wzy = new float[SLOTS];
+    /*
+     * each car's body on its springs (the suspension handling): pitched and rolled, degrees, and lowered, units,
+     * about its axles; 0 for a car whose body is not on springs. Moved between the ticks as the cars are, so the
+     * body rides smoothly in every frame ("suspension seems to be done at 25hz. Perhaps this can be interpolated
+     * in rendering?", owner, 2026-12-01).
+     */
+    final float[] bodyPitch = new float[SLOTS];
+    final float[] bodyRoll = new float[SLOTS];
+    final float[] bodyLow = new float[SLOTS];
 
     /** Car {@code i} at whole values. */
     void car(int i, int px, int py, int pz, int pxz, int pxy, int pzy, int pwxz, int pwzy) {
@@ -115,6 +124,9 @@ final class FramePose {
         System.arraycopy(other.zy, 0, zy, 0, slots);
         System.arraycopy(other.wxz, 0, wxz, 0, slots);
         System.arraycopy(other.wzy, 0, wzy, 0, slots);
+        System.arraycopy(other.bodyPitch, 0, bodyPitch, 0, slots);
+        System.arraycopy(other.bodyRoll, 0, bodyRoll, 0, slots);
+        System.arraycopy(other.bodyLow, 0, bodyLow, 0, slots);
     }
 
     /** The shorter way from angle {@code a} to {@code b}, in a circle of {@code period}. */

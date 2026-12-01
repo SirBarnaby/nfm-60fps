@@ -68,6 +68,7 @@ public final class DrawQueue {
     private float eyeZ;
     private int tick;
     private float share = 1F;
+    private float frameShare = 1F;
 
     /** Empties the queue for a frame seen from {@code (eyeX, eyeY, eyeZ)}, {@code tick} real ticks into the race. */
     public void begin(float eyeX, float eyeY, float eyeZ, int tick) {
@@ -76,7 +77,17 @@ public final class DrawQueue {
 
     /** As {@link #begin(float, float, float, int)}, the frame drawn {@code share} of the way between ticks ({@link #share}). */
     public void begin(float eyeX, float eyeY, float eyeZ, int tick, float share) {
+        begin(eyeX, eyeY, eyeZ, tick, share, share);
+    }
+
+    /**
+     * As {@link #begin(float, float, float, int, float)}, with the frame's own share of the span it is drawn
+     * in, {@code frameShare}: with run-ahead the extras are drawn at the last real tick ({@code share} 1) while
+     * the frame moves on between it and the tick ahead.
+     */
+    public void begin(float eyeX, float eyeY, float eyeZ, int tick, float share, float frameShare) {
         this.share = share;
+        this.frameShare = frameShare;
         count = 0;
         depthCount = 0;
         afterCount = 0;
@@ -177,6 +188,28 @@ public final class DrawQueue {
      */
     public float share() {
         return share;
+    }
+
+    /** The frame's own share of the span it is drawn in, 0 to 1 (see the six-argument {@code begin}). */
+    public float frameShare() {
+        return frameShare;
+    }
+
+    /**
+     * True if this frame is drawn with run-ahead: the cars move on from the last real tick towards the tick
+     * ahead, and a moving polygon is placed on from where it is given ({@link Canvas#moving}) by its move. A
+     * thing that knows only where it was a tick ago and where it is now gives the first, so it is shown
+     * between the two (a tick behind, smoothly) rather than guessed onwards and set right once a tick.
+     */
+    public boolean ahead() {
+        return aheadFrame;
+    }
+
+    private boolean aheadFrame;
+
+    /** Says whether the frame begun is drawn with run-ahead (see {@link #ahead}). */
+    public void ahead(boolean on) {
+        aheadFrame = on;
     }
 
     /** Item {@code item} lies on the road. */

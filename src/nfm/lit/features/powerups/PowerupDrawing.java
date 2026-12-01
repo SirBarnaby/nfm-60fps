@@ -286,20 +286,47 @@ final class PowerupDrawing {
             return;
         }
         CarShape shape = v.shape[c];
-        float bob = (float) Math.sin(f.tick * 0.3F) * 6F;
-        float bobNext = (float) Math.sin((f.tick + 1) * 0.3F) * 6F;
-        float top = shape.minY - 46F;
-        float mid = (shape.minZ + shape.maxZ) / 2F;
-        v.toWorld(c, 0F, top, mid, p);
-        float x = p[0];
-        float y = p[1];
-        float z = p[2];
         if (kind == PowerupRace.BOMB) {
-            bombShape(canvas, x, y + bob, z, BOMB_HELD, v.vx[c], v.vy[c] + bobNext - bob, v.vz[c], c);
+            float bob = (float) Math.sin(f.tick * 0.3F) * 6F;
+            float bobNext = (float) Math.sin((f.tick + 1) * 0.3F) * 6F;
+            v.toWorld(c, 0F, shape.minY - 46F, (shape.minZ + shape.maxZ) / 2F, p);
+            bombShape(canvas, p[0], p[1] + bob, p[2], BOMB_HELD, v.vx[c], v.vy[c] + bobNext - bob, v.vz[c], c);
             return;
         }
-        diamond(canvas, x, y + bob, z, 22F, bobNext - bob, v.vx[c], v.vy[c], v.vz[c], ICON_OUT[kind], 0.5F);
-        diamond(canvas, x, y + bob, z, 11F, bobNext - bob, v.vx[c], v.vy[c], v.vz[c], ICON_IN[kind], 0.8F);
+        // over the roof, upright, following the car exactly as the car is drawn in each frame (Canvas.atCar):
+        // it was moved on by the car's speed and so lagged or jumped where the car turned or hit something
+        // ("The powerup icon stutters behind the car a bit at times", owner, 2026-12-01). A slow bob, a step a tick
+        // too small to see.
+        float bob = (float) Math.sin(f.tick * 0.12F) * 4F;
+        float lift = shape.minY - 46F + bob;
+        upright(canvas, c, lift, 22F, ICON_OUT[kind], 0.5F);
+        upright(canvas, c, lift, 11F, ICON_IN[kind], 0.8F);
+    }
+
+    /** A diamond {@code size} high, {@code lift} over car {@code c}'s middle, facing the eye and following the car. */
+    private void upright(Canvas canvas, int c, float lift, float size, int rgb, float glow) {
+        RaceView v = f.view;
+        float dx = v.x[c] - f.eyeX;
+        float dz = v.z[c] - f.eyeZ;
+        float len = (float) Math.sqrt(dx * dx + dz * dz);
+        float ax = len > 1F ? dz / len : 1F;
+        float az = len > 1F ? -dx / len : 0F;
+        float w = size * 0.7F;
+        px[0] = 0F;
+        py[0] = lift - size;
+        pz[0] = 0F;
+        px[1] = ax * w;
+        py[1] = lift;
+        pz[1] = az * w;
+        px[2] = 0F;
+        py[2] = lift + size;
+        pz[2] = 0F;
+        px[3] = -ax * w;
+        py[3] = lift;
+        pz[3] = -az * w;
+        canvas.glow(glow);
+        canvas.color(canvas.fog(rgb, v.x[c], v.y[c] + lift, v.z[c]));
+        canvas.atCar(c, px, py, pz, 4);
     }
 
     /** A diamond {@code size} high facing the eye at {@code (x, y, z)}, moving {@code (vx, vy + rise, vz)} a tick. */

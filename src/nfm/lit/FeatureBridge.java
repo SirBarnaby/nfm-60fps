@@ -733,6 +733,32 @@ final class FeatureBridge {
         return n <= bentX.length && Features.carBody(lookCar, lookPlane, x, y, z, n, bentX, bentY, bentZ);
     }
 
+    private static final float[] poseScratch = new float[3];
+
+    /**
+     * Car {@code car}'s body on its springs after the tick before the last real one and after the last, into
+     * {@code span}'s start and end for slot {@code slot}: zeros where the suspension handling does not play.
+     */
+    static void bodyPose(int car, int slot, PoseSpan span) {
+        HandlingFeature h = HandlingFeature.FEATURE;
+        boolean plays = springs();
+        for (int end = 0; end < 2; end++) {
+            float[][] into = end == 0 ? span.bodyStart : span.bodyEnd;
+            if (plays && h.pose(car, end == 1, poseScratch)) {
+                into[0][slot] = poseScratch[0];
+                into[1][slot] = poseScratch[1];
+                into[2][slot] = poseScratch[2];
+            } else {
+                into[0][slot] = into[1][slot] = into[2][slot] = 0F;
+            }
+        }
+    }
+
+    /** The height of car {@link #lookCar}'s axles, which its body on springs turns about. */
+    static float bodyAxle() {
+        return HandlingFeature.FEATURE.axle(lookCar);
+    }
+
     /* ----------------------------------------------------- the helmet cam */
 
     /** The player whose frame is being drawn from the helmet cam, or -1: their car's polygons by the eyes are left out. */
@@ -835,8 +861,10 @@ final class FeatureBridge {
         }
         frameScene = scene;
         queue.cars(view);
+        float frameShare = Math.max(0F, Math.min(1F, share));
         queue.begin(Medium.x + Medium.cx + Precise.camX, Medium.y + Medium.cy + Precise.camY,
-                Medium.z + Precise.camZ, view.tick, ahead ? 1F : Math.max(0F, Math.min(1F, share)));
+                Medium.z + Precise.camZ, view.tick, ahead ? 1F : frameShare, frameShare);
+        queue.ahead(ahead);
         queue.view(framePlayer, Medium.xz + Precise.camXZ, Medium.zy + Precise.camZY,
                 (Medium.w - Medium.iw) / (float) Math.max(1, Medium.h - Medium.ih));
         HelmetCam.FEATURE.drawingFor(helmetFrame); // from the helmet: its dashboard

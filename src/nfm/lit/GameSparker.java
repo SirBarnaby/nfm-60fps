@@ -3149,6 +3149,7 @@ public class GameSparker extends Panel implements Runnable {
         retainedRecording = true;
         recordingRecorder = recorder;
         recordingScene = scene;
+        nfm.lit.features.handling.HandlingFeature.bendStill = true; // every body polygon kept as on springs
         try {
             span.at(RETAINED_AT, scene.recorded);
             // the kept scene is projected as the frames are drawn: in the race's picture (or the pane) as shown
@@ -3167,6 +3168,7 @@ public class GameSparker extends Panel implements Runnable {
             retainedRecording = false;
             recordingRecorder = null;
             recordingScene = null;
+            nfm.lit.features.handling.HandlingFeature.bendStill = false;
         }
         profileRecordNanos += System.nanoTime() - start;
         profileRecords++;
@@ -3380,6 +3382,7 @@ public class GameSparker extends Panel implements Runnable {
                         prevCarWXZ[i], prevCarWZY[i]);
                 out.setCar(i, PoseSpan.MOVING, c.x, c.y, c.z, c.xz, c.xy, c.zy, c.wxz, c.wzy);
             }
+            FeatureBridge.bodyPose(i, i, out);
         }
     }
 

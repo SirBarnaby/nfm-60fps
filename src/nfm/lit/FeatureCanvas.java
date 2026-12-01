@@ -167,6 +167,14 @@ final class FeatureCanvas implements Canvas {
     }
 
     @Override
+    public void atCar(int car, float[] x, float[] y, float[] z, int n) {
+        if (car >= 0 && car < cars && n >= 3 && n <= MAX_CORNERS
+                && Precise.featureAtCar(scene[car], x, y, z, n, sx, sy)) {
+            g.fillPolygon(sx, sy, n);
+        }
+    }
+
+    @Override
     public void onCar(int car, float[] x, float[] y, float[] z, int n) {
         if (car >= 0 && car < cars && n >= 3 && n <= MAX_CORNERS
                 && Precise.featureOnCar(scene[car], x, y, z, n, sx, sy)) {

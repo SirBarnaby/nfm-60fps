@@ -13,6 +13,8 @@ public final class CheckCanvas implements Canvas {
     public float maxGlow;
     public int moving;
     public int onCar;
+    /** Polygons drawn following a car upright (atCar). */
+    public int atCar;
     public int onWheel;
     /** Polygons drawn in each colour since the last reset. */
     public final java.util.Map<Integer, Integer> colors = new java.util.HashMap<>();
@@ -35,6 +37,7 @@ public final class CheckCanvas implements Canvas {
         corners = 0;
         moving = 0;
         onCar = 0;
+        atCar = 0;
         onWheel = 0;
         onScreen = 0;
         screenArea = 0F;
@@ -107,6 +110,12 @@ public final class CheckCanvas implements Canvas {
         polygons++;
         corners += n;
         colors.merge(lastColor, 1, Integer::sum);
+    }
+
+    @Override
+    public void atCar(int car, float[] x, float[] y, float[] z, int n) {
+        count(x, y, z, n);
+        atCar++;
     }
 
     @Override

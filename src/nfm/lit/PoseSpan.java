@@ -32,6 +32,9 @@ final class PoseSpan {
     /* x, y, z, xz, xy, zy, wxz, wzy of each car at the start and at the end */
     final int[][] start = new int[8][FramePose.SLOTS];
     final int[][] end = new int[8][FramePose.SLOTS];
+    /* each car's body on its springs, pitch, roll and lowering, at the start and at the end (see FramePose) */
+    final float[][] bodyStart = new float[3][FramePose.SLOTS];
+    final float[][] bodyEnd = new float[3][FramePose.SLOTS];
     int cameraMode;
     /* x, y, z, xz, zy */
     final int[] cameraStart = new int[5];
@@ -86,6 +89,10 @@ final class PoseSpan {
         for (int k = 0; k < 8; k++) {
             System.arraycopy(o.start[k], 0, start[k], 0, slots);
             System.arraycopy(o.end[k], 0, end[k], 0, slots);
+        }
+        for (int k = 0; k < 3; k++) {
+            System.arraycopy(o.bodyStart[k], 0, bodyStart[k], 0, slots);
+            System.arraycopy(o.bodyEnd[k], 0, bodyEnd[k], 0, slots);
         }
         cameraMode = o.cameraMode;
         System.arraycopy(o.cameraStart, 0, cameraStart, 0, 5);
@@ -144,6 +151,13 @@ final class PoseSpan {
                 int[][] s = m == AT_START ? start : end;
                 out.car(i, s[0][i], s[1][i], s[2][i], s[3][i], s[4][i], s[5][i], s[6][i], s[7][i]);
             }
+        }
+        // the bodies on their springs move through every span, whatever their cars do
+        float body = Math.max(0F, Math.min(1F, alpha));
+        for (int i = 0; i < slots; i++) {
+            out.bodyPitch[i] = bodyStart[0][i] + (bodyEnd[0][i] - bodyStart[0][i]) * body;
+            out.bodyRoll[i] = bodyStart[1][i] + (bodyEnd[1][i] - bodyStart[1][i]) * body;
+            out.bodyLow[i] = bodyStart[2][i] + (bodyEnd[2][i] - bodyStart[2][i]) * body;
         }
         boolean cameraMoving = between && cameraMode == MOVING;
         if (cameraMoving) {

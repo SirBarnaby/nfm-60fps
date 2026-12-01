@@ -28,7 +28,9 @@ import java.util.Arrays;
  * <li>{@link #SCREEN}: a corner the game worked out on screen only (dust,
  * sparks, a car breaking up), moved and scaled with the point it belongs to;
  * <li>{@link #MOVING}: a point moving through the world (an extra's
- * particle), placed where it is at the frame's moment.
+ * particle), placed where it is at the frame's moment;
+ * <li>{@link #CAR_AT}: an offset from a car's middle that does not turn with
+ * it (a marker over the car).
  * </ul>
  * Points are named in the recorded corners by {@link #handle} values, which
  * no real corner can have. Built on the game thread; once built, read by
@@ -45,6 +47,11 @@ final class RetainedScene {
     static final int SCREEN_TRAIL = 5;
     /** A point moving through the world at a steady speed (an extra's particle), see {@link #moving}. */
     static final int MOVING = 7;
+    /** An offset from a car's middle along the world's axes: follows the car, never turns with it (see {@link #carAt}). */
+    static final int CAR_AT = 8;
+
+    /** A CAR point's wheel height standing for "a body corner on springs" (it has no wheel): see carBody. */
+    static final float BODY = 1.0e9F;
 
     private static final int STRIDE = 8;
     /* handles are floats near -1.3e30, the point's number in the low 23 bits */
@@ -93,8 +100,13 @@ final class RetainedScene {
     private final float[] carX = new float[FramePose.SLOTS];
     private final float[] carY = new float[FramePose.SLOTS];
     private final float[] carZ = new float[FramePose.SLOTS];
-    /* per car: sin and cos of roll, pitch, yaw, steering and wheel spin */
-    private final float[][] carTurn = new float[FramePose.SLOTS][10];
+    /* per car: sin and cos of roll, pitch, yaw, steering and wheel spin, then of its body's roll and pitch on its springs */
+    private final float[][] carTurn = new float[FramePose.SLOTS][TURNS];
+    private static final int TURNS = 14;
+    /* per car: its body's pitch and roll on its springs (radians) and how far it is lowered, for the card */
+    private final float[] bodyPitch = new float[FramePose.SLOTS];
+    private final float[] bodyRoll = new float[FramePose.SLOTS];
+    private final float[] bodyLow = new float[FramePose.SLOTS];
 
     /** The value standing for point {@code id} in a recorded corner. */
     static float handle(int id) {
@@ -170,6 +182,22 @@ final class RetainedScene {
     int car(int slot, float x, float y, float z, int wx, int wy, int wz) {
         int id = add(CAR, slot, x, y, z, wx, wy, wz);
         return id;
+    }
+
+    /**
+     * Corner {@code (x, y, z)} of car {@code slot}'s body as its model has it, off its springs: each moment
+     * bends it by that moment's body pose (FramePose's), rolled then pitched about the axles {@code axle} high
+     * and lowered, as HandlingFeature.body does, before the car turns it.
+     */
+    int carBody(int slot, float x, float y, float z, float axle) {
+        int id = add(CAR, slot, x, y, z, 0F, BODY, 0F);
+        points[id * STRIDE + 7] = axle;
+        return id;
+    }
+
+    /** A point {@code (x, y, z)} from car {@code slot}'s middle along the world's axes: it follows the car upright. */
+    int carAt(int slot, float x, float y, float z) {
+        return add(CAR_AT, slot, x, y, z, 0F, 0F, 0F);
     }
 
     /** Corner {@code (x, z)} of car {@code slot}'s shadow, laid on the ground {@code y} from the camera as recorded. */
@@ -290,6 +318,9 @@ final class RetainedScene {
             System.arraycopy(t, 0, cars, at + 4, 8);
             cars[at + 12] = t[8];
             cars[at + 13] = t[9];
+            cars[at + 3] = bodyPitch[s];
+            cars[at + 14] = bodyRoll[s];
+            cars[at + 15] = bodyLow[s];
         }
         out.carCount = slots;
     }
@@ -382,8 +413,9 @@ final class RetainedScene {
         }
     }
 
-    /** Floats {@link #saveMoment} keeps: what all points share at a moment, then 13 for each car. */
-    private static final int MOMENT_FLOATS = 8 + 13 * FramePose.SLOTS;
+    /** Floats {@link #saveMoment} keeps: what all points share at a moment, then these for each car. */
+    private static final int PER_CAR = 3 + TURNS + 3;
+    private static final int MOMENT_FLOATS = 8 + PER_CAR * FramePose.SLOTS;
 
     /** Keeps what {@link #prepare} worked out for a moment with {@code slots} cars. */
     private void saveMoment(float[] m, int slots) {
@@ -395,11 +427,14 @@ final class RetainedScene {
         m[5] = moveX;
         m[6] = moveY;
         m[7] = moveZ;
-        for (int s = 0, at = 8; s < slots; s++, at += 13) {
+        for (int s = 0, at = 8; s < slots; s++, at += PER_CAR) {
             m[at] = carX[s];
             m[at + 1] = carY[s];
             m[at + 2] = carZ[s];
-            System.arraycopy(carTurn[s], 0, m, at + 3, 10);
+            System.arraycopy(carTurn[s], 0, m, at + 3, TURNS);
+            m[at + 3 + TURNS] = bodyPitch[s];
+            m[at + 4 + TURNS] = bodyRoll[s];
+            m[at + 5 + TURNS] = bodyLow[s];
         }
     }
 
@@ -413,11 +448,14 @@ final class RetainedScene {
         moveX = m[5];
         moveY = m[6];
         moveZ = m[7];
-        for (int s = 0, at = 8; s < slots; s++, at += 13) {
+        for (int s = 0, at = 8; s < slots; s++, at += PER_CAR) {
             carX[s] = m[at];
             carY[s] = m[at + 1];
             carZ[s] = m[at + 2];
-            System.arraycopy(m, at + 3, carTurn[s], 0, 10);
+            System.arraycopy(m, at + 3, carTurn[s], 0, TURNS);
+            bodyPitch[s] = m[at + 3 + TURNS];
+            bodyRoll[s] = m[at + 4 + TURNS];
+            bodyLow[s] = m[at + 5 + TURNS];
         }
     }
 
@@ -443,6 +481,11 @@ final class RetainedScene {
             angle(t, 4, pose.xz[s]);
             angle(t, 6, pose.wxz[s]);
             angle(t, 8, pose.wzy[s]);
+            angle(t, 10, pose.bodyRoll[s]);
+            angle(t, 12, pose.bodyPitch[s]);
+            bodyPitch[s] = pose.bodyPitch[s] * DEGREES;
+            bodyRoll[s] = pose.bodyRoll[s] * DEGREES;
+            bodyLow[s] = pose.bodyLow[s];
         }
         if (placedX.length < pointCount) {
             int size = Math.max(pointCount, placedX.length * 2);
@@ -489,6 +532,16 @@ final class RetainedScene {
                 float wx = p[at + 4];
                 float wy = p[at + 5];
                 float wz = p[at + 6];
+                if (wy == BODY && wx == 0F && wz == 0F) {
+                    // a body corner on its springs: rolled, then pitched, about the axles, then lowered
+                    float axle = p[at + 7];
+                    float py = y - axle;
+                    float rx = x * t[11] - py * t[10];
+                    float ry = x * t[10] + py * t[11];
+                    x = rx;
+                    y = ry * t[13] - z * t[12] + axle + bodyLow[slot];
+                    z = ry * t[12] + z * t[13];
+                }
                 if (wz != 0F) { // the wheel's spin about its axle
                     float da = y - wy;
                     float db = z - wz;
@@ -521,6 +574,10 @@ final class RetainedScene {
                 float x3 = x1 * t[5] - z2 * t[4];
                 float z3 = x1 * t[4] + z2 * t[5];
                 project(id, x3 + carX[slot], p[at + 4] + moveY, z3 + carZ[slot], cz);
+            }
+            case CAR_AT -> {
+                int slot = (int) p[at];
+                project(id, p[at + 1] + carX[slot], p[at + 2] + carY[slot], p[at + 3] + carZ[slot], cz);
             }
             case HORIZON -> {
                 float height = p[at] + (p[at + 2] != 0F ? moveY : 0F);

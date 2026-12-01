@@ -70,6 +70,8 @@ public final class PhysxFeature implements Feature {
     /** Each piece's place and turn after the last tick, and after the one before. */
     private final float[] now = new float[BODIES * 7];
     private final float[] was = new float[BODIES * 7];
+    /** The frame is drawn with run-ahead: the pieces are shown from where they were a tick ago (DrawQueue.ahead). */
+    private boolean behind;
     private boolean[] wasted = new boolean[0];
     private int[] bodyRgb = new int[0];
     private int[] trimRgb = new int[0];
@@ -413,6 +415,7 @@ public final class PhysxFeature implements Feature {
         eyeX = queue.eyeX();
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
+        behind = queue.ahead();
         for (int i = 0; i < BODIES; i++) {
             if (!live[i]) {
                 continue;
@@ -438,12 +441,16 @@ public final class PhysxFeature implements Feature {
         if (i < 0 || i >= BODIES || !live[i]) {
             return;
         }
-        corners(i, now, cornerX, cornerY, cornerZ);
-        corners(i, was, moveX, moveY, moveZ);
+        // with run-ahead the frames move on from what is given: from where it was a tick ago to where it is,
+        // never guessed past it (a tumbling piece guessed on was set right once a tick: "PhysX particles ...
+        // seemingly framerate capped to 25", owner, 2026-12-01)
+        corners(i, behind ? was : now, cornerX, cornerY, cornerZ);
+        corners(i, behind ? now : was, moveX, moveY, moveZ);
+        float sign = behind ? -1F : 1F;
         for (int k = 0; k < 8; k++) {
-            moveX[k] = cornerX[k] - moveX[k];
-            moveY[k] = cornerY[k] - moveY[k];
-            moveZ[k] = cornerZ[k] - moveZ[k];
+            moveX[k] = (cornerX[k] - moveX[k]) * sign;
+            moveY[k] = (cornerY[k] - moveY[k]) * sign;
+            moveZ[k] = (cornerZ[k] - moveZ[k]) * sign;
         }
         int left = lasts[i] - (tick - born[i]);
         canvas.dither(left >= FADES ? 1F : Math.max(0.05F, left / (float) FADES));

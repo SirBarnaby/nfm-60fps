@@ -446,8 +446,13 @@ public class Plane {
         }
         // a wheel's corners an extra gave as they lie after the spin and the steering: not turned again
         boolean baked = false;
+        Precise.bodyOf = null;
         if (FeatureBridge.lookCar >= 0 && (wz != 0 ? FeatureBridge.bend(ox, oy, oz, n, wheelTurn, wheelSpin)
                 : FeatureBridge.body(ox, oy, oz, n))) {
+            if (wz == 0) {
+                Precise.bodyOf = this; // a kept scene keeps the corners off the springs, and bends them each frame
+                Precise.bodyAxle = FeatureBridge.bodyAxle();
+            }
             ox = FeatureBridge.bentX;
             oy = FeatureBridge.bentY;
             oz = FeatureBridge.bentZ;

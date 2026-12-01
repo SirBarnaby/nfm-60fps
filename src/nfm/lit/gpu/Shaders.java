@@ -201,7 +201,7 @@ final class Shaders {
                 return float3((zx - focus) * (cx - x) / zx + x, (zy - focus) * (cy - y) / zy + y, z);
             }
 
-            float3 placeBasic(float4 a, float4 b)
+            float3 placeBasic(uint id, float4 a, float4 b)
             {
                 int kind = (int) a.x;
                 float cz = u_cam[0].z;
@@ -216,6 +216,20 @@ final class Shaders {
                     precise float x = a.z, y = a.w, z = b.x;
                     if (kind == 1) {
                         precise float wx = b.y, wy = b.z, wz = b.w;
+                        if (wy == 1.0e9 && wx == 0.0 && wz == 0.0) {
+                            // a body corner on its springs (RetainedScene.carBody): rolled, pitched about the axles, lowered
+                            float axle = texel(id, 2u).x;
+                            float4 pose = float4(u_car[s].w, u_car[s + 3u].zw, 0.0);
+                            float sp, cp, sr, cr;
+                            sincos(pose.x, sp, cp);
+                            sincos(pose.y, sr, cr);
+                            precise float py = y - axle;
+                            precise float rx = x * cr - py * sr;
+                            precise float ry = x * sr + py * cr;
+                            x = rx;
+                            y = ry * cp - z * sp + axle + pose.z;
+                            z = ry * sp + z * cp;
+                        }
                         if (wz != 0.0) {
                             precise float da = y - wy, db = z - wz;
                             y = wy + da * t89.y - db * t89.x;
@@ -250,6 +264,10 @@ final class Shaders {
                     precise float screen = (zy - u_cam[0].w) * (cy - y) / zy + y;
                     return float3(0.0, clamp(screen, u_cam[3].x, u_cam[3].y), z);
                 }
+                if (kind == 8) {
+                    // an offset from a car's middle that does not turn with it (RetainedScene.CAR_AT)
+                    return project(float3(a.z, a.w, b.x) + u_car[(uint) a.y * 4u].xyz, cz);
+                }
                 if (kind == 7) {
                     // an extra's particle: where it is at the frame's moment, from the last real tick
                     precise float s = u_cam[2].w - b.w;
@@ -264,7 +282,7 @@ final class Shaders {
                 float4 b = texel(id, 1u);
                 int kind = (int) a.x;
                 if (kind != 4 && kind != 5) {
-                    return placeBasic(a, b);
+                    return placeBasic(id, a, b);
                 }
                 precise float x = a.z, y = a.w;
                 if (kind == 5) {
@@ -273,7 +291,7 @@ final class Shaders {
                     y = c.x + (y - c.x) * u_cam[2].w;
                 }
                 uint anchor = (uint) a.y;
-                float3 at = placeBasic(texel(anchor, 0u), texel(anchor, 1u));
+                float3 at = placeBasic(anchor, texel(anchor, 0u), texel(anchor, 1u));
                 float cz = u_cam[0].z;
                 if (b.z < 10.0 || at.z < 10.0) {
                     return float3(x, y, at.z); // behind the camera: left where it was
