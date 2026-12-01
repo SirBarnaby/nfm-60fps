@@ -157,11 +157,11 @@ When Sword of Justice rams a car, there SHALL be a light metal glint and spark e
 - **THEN** a short glint and sparks show where they touched, and another car ramming the same way shows none
 
 ### Requirement: Every car has wipers; no fitted exhaust pipes
-All cars SHALL have windscreen wipers, at least simple low-poly ones. (Owner, 2026-11-26.) The fitted exhaust pipes SHALL be removed, and the exhaust's effects (smoke, pops, flames) kept. (Owner, 2026-12-01: the pipes "look weird"; this replaces the pipes of 2026-11-26.)
+All cars SHALL have windscreen wipers, at least simple low-poly ones. (Owner, 2026-11-26.) Formula 7, an open-wheeler with no windscreen, is exempt. (Owner, 2026-12-01.) The fitted exhaust pipes SHALL be removed, and the exhaust's effects (smoke, pops, flames) kept. (Owner, 2026-12-01: the pipes "look weird"; this replaces the pipes of 2026-11-26.)
 
 #### Scenario: Check: looking at each car
 - **WHEN** each car is looked at in the car select and its exhaust pops
-- **THEN** it has wipers on its windscreen, no fitted pipe is drawn, and the exhaust's smoke and pops still show at its tail
+- **THEN** every car but Formula 7 has wipers on its windscreen, no fitted pipe is drawn, and the exhaust's smoke and pops still show at its tail
 
 ### Requirement: Electrical damage sets the wipers off
 If a car is badly damaged and is hit near the windscreen, electrical damage SHALL be able to happen: the wipers start working and water sprays onto the windscreen. After 2 to 3 minutes the water runs out. Both cases have a sound: a normal wipe on wet glass, and a quieter one once the water has run out. (Owner, 2026-11-26.)

@@ -1439,7 +1439,8 @@ public final class RealismCheck {
                 noPipe.add(car);
             }
         }
-        ok &= read == CARS.length && noWipers.isEmpty() && noPipe.isEmpty();
+        // Formula 7, an open-wheeler with no windscreen, is exempt (the owner, 2026-12-01); every other car has them
+        ok &= read == CARS.length && noWipers.equals(List.of("formula7")) && noPipe.isEmpty();
         check(F, "every car has wipers and an exhaust pipe", ok, "of the game's " + read + " car models "
                 + (read - noWipers.size()) + " have wipers" + (noWipers.isEmpty() ? "" : " (none: " + noWipers
                 + ", which has no windscreen to carry them)") + " and " + (read - noPipe.size()) + " an exhaust pipe ("
