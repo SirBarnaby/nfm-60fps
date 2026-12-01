@@ -27,6 +27,8 @@ final class TrackGrid {
     private final int down;
     /** Each cell's pieces, lowest first. */
     private final int[][] pieces;
+    /** Every piece, in order. */
+    private final int[] every;
 
     /** The pieces near the box last asked for, lowest first: {@link #nearCount} of them. */
     final int[] near;
@@ -80,6 +82,10 @@ final class TrackGrid {
                     pieces[c][sizes[c]++] = p; // in the stage's order, so lowest first
                 }
             }
+        }
+        every = new int[count];
+        for (int p = 0; p < count; p++) {
+            every[p] = p;
         }
         near = new int[Math.max(1, count)];
         seen = new int[Math.max(1, count)];
@@ -164,10 +170,15 @@ final class TrackGrid {
         return cellX(lowX) >= fromX && cellX(highX) <= toX && cellZ(lowZ) >= fromZ && cellZ(highZ) <= toZ;
     }
 
-    /** The pieces of the one cell under the point {@code x}, {@code z}: every piece whose box holds the point is there. */
+    /**
+     * The pieces of the one cell under the point {@code x}, {@code z}: every
+     * piece whose box holds the point is there. A point at no number gets
+     * every piece, as the full search looked at them (a test of it against a
+     * box can come out either way).
+     */
     int[] at(float x, float z) {
         if (Float.isNaN(x) || Float.isNaN(z)) {
-            return new int[0];
+            return every;
         }
         return pieces[cellZ(z) * across + cellX(x)];
     }

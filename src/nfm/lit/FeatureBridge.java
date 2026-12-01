@@ -548,7 +548,7 @@ final class FeatureBridge {
             boolean sloped = false;
             int surface = 1; // off every piece: the stage's own ground, as the game has it
             int rgb = view.groundColor;
-            for (int p = 0; p < t.nt; p++) {
+            for (int p : TrackGrid.of(t).at(wx, wz)) { // every piece that holds the wheel, in the stage's order
                 if (Math.abs(wx - t.x[p]) >= t.radx[p] || Math.abs(wz - t.z[p]) >= t.radz[p]
                         || Math.abs(t.zy[p]) == 90 || Math.abs(t.xy[p]) == 90) {
                     continue;
@@ -1150,7 +1150,7 @@ final class FeatureBridge {
             if (t == null) {
                 return ground;
             }
-            for (int p = 0; p < t.nt; p++) {
+            for (int p : TrackGrid.of(t).at(x, z)) { // every piece that holds the point
                 if (t.xy[p] != 0 || t.zy[p] != 0 || t.y[p] == 250 || t.y[p] < y
                         || Math.abs(x - t.x[p]) >= t.radx[p] || Math.abs(z - t.z[p]) >= t.radz[p]) {
                     continue; // a wall, a slope, the flat ground, above the point or beside it
