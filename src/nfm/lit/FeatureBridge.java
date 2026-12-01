@@ -51,6 +51,8 @@ final class FeatureBridge {
      */
     /** The race car whose polygons are being drawn ({@link ContO#carSlot}), or -1. */
     static int lookCar = -1;
+    /** True during the unseen draw step of a race tick (GameSparker.drawSimulationStep): nothing of it is shown. */
+    static boolean stepDraw;
     /** Which of its polygons. */
     static int lookPlane;
     /** After {@link #look}: -1 lit as the game would, 0 dark, 1 lit as a lamp. */

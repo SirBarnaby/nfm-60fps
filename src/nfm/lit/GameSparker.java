@@ -2437,13 +2437,18 @@ public class GameSparker extends Panel implements Runnable {
      * frames then draw on top and take their side effects back.
      */
     private void drawSimulationStep() {
-        SplitRace split = SplitRace.active;
-        if (split != null) {
-            splitSimulationStep(split);
-            return;
+        FeatureBridge.stepDraw = true;
+        try {
+            SplitRace split = SplitRace.active;
+            if (split != null) {
+                splitSimulationStep(split);
+                return;
+            }
+            Medium.d(stepGraphics);
+            drawWorldObjects(stepGraphics);
+        } finally {
+            FeatureBridge.stepDraw = false;
         }
-        Medium.d(stepGraphics);
-        drawWorldObjects(stepGraphics);
     }
 
     /**

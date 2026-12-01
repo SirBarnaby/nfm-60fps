@@ -712,7 +712,9 @@ public class ContO {
                     Precise.object(this); // what is worked out on screen moves with the object again
                 }
                 long[] order = polygonOrder();
-                FeatureBridge.lookCar = carSlot; // an extra may recolour this car's polygons (-1: none)
+                // an extra may recolour this car's polygons (-1: none); not in the unseen step a tick draws, where
+                // the extras' bent wheels, springs and colours would only cost time (32-car races, owner 2026-12-01)
+                FeatureBridge.lookCar = FeatureBridge.stepDraw ? -1 : carSlot;
                 Plane.carPart = raceCar;
                 for (int rank = npl - 1; rank >= 0; rank--) {
                     int index = npl - 1 - (int) order[rank];
