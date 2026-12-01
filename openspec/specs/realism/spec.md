@@ -20,7 +20,7 @@ After a lot of braking, the brake discs SHALL turn red: dull red after long hard
 - **THEN** its front discs glow red, more than the rear ones, and fade over a few seconds once the braking stops
 
 ### Requirement: No disc heat in the air or from the handbrake alone
-The brakes SHALL NOT get red hot in mid-air, and SHALL NOT heat from the handbrake key pressed alone while the car stands still. (Owner, 2026-11-27: "Brakes get redhot even midair. This shouldnt happen. It shouldnt happen only on handbrake keypress, but it should happen when we are actively drifting.") The heat from drifting asked for then was replaced by the owner on 2026-12-01: the discs glow "ONLY when brakes or handbrakes are used", the handbrake used on the road included; see "Brakes glow only from braking".
+The brakes SHALL NOT get red hot in mid-air, and SHALL NOT heat from the handbrake key pressed alone while the car stands still. (Owner, 2026-11-27: "Brakes get redhot even midair. This shouldnt happen. It shouldnt happen only on handbrake keypress, but it should happen when we are actively drifting.") Drift heat: replaced on 2026-12-01, see "Brakes glow only from braking".
 
 #### Scenario: Check: in the air and on the handbrake
 - **WHEN** a car holds the brake or the handbrake through a long jump, and when it holds the handbrake standing still
