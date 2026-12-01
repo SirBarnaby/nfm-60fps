@@ -30,6 +30,7 @@ public final class HandlingCheck {
         circle();
         peak();
         drift();
+        nitrousRunsWide();
         turnedRound();
         fullLock();
         response();
@@ -112,6 +113,30 @@ public final class HandlingCheck {
     /** The degrees the suspension itself turns a car sliding 75 degrees off its nose in a tick the game steered {@code steer}. */
     private static int slideTurn(int steer) {
         return slideTurn(steer, false);
+    }
+
+    /**
+     * On nitrous a car can be steered deeper than its tyres follow: steered
+     * deeper into a 75-degree slide, that tick's steering is taken back, so
+     * the car runs wide instead of spinning round onto its back (the owner,
+     * 2026-12-01: on nitrous the camera turned round and the car tried to
+     * reverse). Without nitrous the handling is as before ({@link #drift}).
+     */
+    private static void nitrousRunsWide() {
+        java.util.function.IntPredicate kept = HandlingRace.onNitrous;
+        int deeper;
+        int counter;
+        try {
+            HandlingRace.onNitrous = c -> true;
+            deeper = slideTurn(-5);
+            counter = slideTurn(5);
+        } finally {
+            HandlingRace.onNitrous = kept;
+        }
+        check(F, "on nitrous, steered deeper into a slide the nose turns no further",
+                deeper == 5 && counter >= 3 && counter <= (int) HandlingRace.MAX_TURN,
+                "sliding 75 degrees on nitrous: steering deeper " + deeper + " (the steering taken back), countersteering 5 "
+                        + counter + " degrees more in a tick");
     }
 
     /**

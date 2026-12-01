@@ -77,6 +77,8 @@ final class HandlingRace {
     static final float MAX_TURN = 12F;
     /** Steered without the handbrake, the nose turns no further than this many degrees past where the car goes. */
     static final float NOSE_LIMIT = 50F;
+    /** True while car c's nitrous burns (the powerups' race state); the check sets its own. */
+    static java.util.function.IntPredicate onNitrous = c -> nfm.lit.features.powerups.PowerupsFeature.FEATURE.nitrousKind(c) > 0;
     /** Below this speed (forwards) nothing turns the car but the game. */
     static final float MIN_SPEED = 20F;
     /** Below this speed, units a tick, a car is not sliding. */
@@ -219,7 +221,9 @@ final class HandlingRace {
         if (!ch.stopped && ch.speed > MIN_SPEED) {
             turn = steer * BALANCE * (frontGrip - rearGrip) + assist(ch, steer);
             turn = clamp(turn, -MAX_TURN, MAX_TURN);
-            turn = understeer(ch, steer, turn);
+            if (onNitrous.test(c)) {
+                turn = understeer(ch, steer, turn); // only on nitrous: the handling is otherwise as it was
+            }
         }
         turnLeft[c] += turn;
         int whole = (int) turnLeft[c];
@@ -390,9 +394,9 @@ final class HandlingRace {
     }
 
     /**
-     * Steering deeper than the tyres can follow (on nitrous, on ice): the
-     * nose turns no further than {@link #NOSE_LIMIT} past where the car
-     * goes, so the car runs wide instead of spinning round onto its back
+     * Steering deeper than the tyres can follow on nitrous: the nose turns
+     * no further than {@link #NOSE_LIMIT} past where the car goes, so the
+     * car runs wide instead of spinning round onto its back
      * (the owner, 2026-12-01: on nitrous the camera turned round and the car
      * tried to reverse). Only this tick's steering is taken back, and never
      * with the handbrake held, which lets the tail go on purpose. Degrees
