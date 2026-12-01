@@ -7732,6 +7732,12 @@ public class GameSparker extends Panel implements Runnable {
                 checkpoints.stage = (int) (Math.random() * 17D) + 1;
             gameUi.opselect = 0;
         }
+        // -Dnfm.autotest.stage=N (a test run): the stage select starts at stage N, so runs that read the saved settings race the same stage
+        Integer pinnedStage = Integer.getInteger("nfm.autotest.stage");
+        if (pinnedStage != null && pinnedStage >= 1 && pinnedStage <= GameFacts.numberOfStages
+                && System.getProperty("nfm.autotest") != null) {
+            checkpoints.stage = pinnedStage;
+        }
         value = readcookie("usercar");
         if (value >= 0 && value <= GameFacts.numberOfCars - 1)
             gameUi.sc[0] = value;
