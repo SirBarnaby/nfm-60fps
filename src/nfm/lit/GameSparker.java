@@ -536,6 +536,22 @@ public class GameSparker extends Panel implements Runnable {
     private static final boolean GPU_SCENE_NATIVE = !"picture".equalsIgnoreCase(System.getProperty("nfm.gpuscene"));
     /** -Dnfm.motiontest=<dir>: write the scene at many points between two ticks, for checking smoothness. */
     private static final String MOTION_TEST = System.getProperty("nfm.motiontest");
+    /**
+     * -Dnfm.keptbench=true (developer, software picture only): after each race
+     * tick, records the kept scene and makes it ready for the card as the
+     * presenter's hand-over does, though nothing shows it, and logs how long
+     * each took, so the card's side of a tick can be measured without one.
+     */
+    private static final boolean KEPT_BENCH = Boolean.getBoolean("nfm.keptbench");
+    private final SceneRecorder benchRecorder = new SceneRecorder();
+    private final RetainedScene benchScene = new RetainedScene();
+    private final nfm.lit.gpu.ProjectedScene benchProjected = new nfm.lit.gpu.ProjectedScene();
+    private final PoseSpan benchSpan = new PoseSpan();
+    private int benchCount;
+    private long benchRecordNanos;
+    private long benchProjectNanos;
+    private long benchRecordMost;
+    private long benchProjectMost;
     private int motionTestDone;
     /** Records the scene of a frame drawn on the graphics card, see {@link #renderIngameScene}. */
     private final SceneRecorder sceneRecorder = new SceneRecorder();
@@ -3370,6 +3386,33 @@ public class GameSparker extends Panel implements Runnable {
             into.build(recorder.list(), pane);
         } finally {
             points.probe = null;
+        }
+    }
+
+    /** See {@link #KEPT_BENCH}: one tick's kept scene, recorded and made ready for the card, timed. */
+    private void keptBench() {
+        poseSpan(false, benchSpan);
+        long start = System.nanoTime();
+        if (!recordKept(false, benchRecorder, benchScene, benchSpan, 0, null)) {
+            return;
+        }
+        long recorded = System.nanoTime();
+        project(benchScene, benchRecorder, benchProjected, null, benchSpan);
+        long done = System.nanoTime();
+        benchRecordNanos += recorded - start;
+        benchProjectNanos += done - recorded;
+        benchRecordMost = Math.max(benchRecordMost, recorded - start);
+        benchProjectMost = Math.max(benchProjectMost, done - recorded);
+        if (++benchCount == 50) {
+            HLogger.info(String.format(java.util.Locale.ROOT,
+                    "Kept bench: recorded %.1f ms (most %.1f), for the card %.1f ms (most %.1f) over %d ticks",
+                    benchRecordNanos / 1e6D / benchCount, benchRecordMost / 1e6D, benchProjectNanos / 1e6D / benchCount,
+                    benchProjectMost / 1e6D, benchCount));
+            benchCount = 0;
+            benchRecordNanos = 0L;
+            benchProjectNanos = 0L;
+            benchRecordMost = 0L;
+            benchProjectMost = 0L;
         }
     }
 
@@ -8659,6 +8702,9 @@ public class GameSparker extends Panel implements Runnable {
              */
             followFrameLog();
             boolean presented = presenterDraws(scenePhase, unpaced) && handOverKept();
+            if (KEPT_BENCH && ticked && !presented && gameUi.fase == Phase.INGAME && SplitRace.active == null) {
+                keptBench();
+            }
             if (firstSceneNanos != 0L) {
                 nextTickNanos = firstSceneNanos + tickNanosFor(gameUi.fase); // from the race's first frame (see handOverKept)
                 firstSceneNanos = 0L;
