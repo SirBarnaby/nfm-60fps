@@ -3827,7 +3827,7 @@ public class GameSparker extends Panel implements Runnable {
         private final PoseSpan[] tickSpans = new PoseSpan[PlayOut.KEPT];
         private final long[] tickHandedAt = new long[PlayOut.KEPT];
         private long tickCount;
-        /** The frames start a race again: {@link #playOut} forgets what it kept. */
+        /** The frames show a race again after none did: {@link #playOut} goes on from where it was. */
         private boolean playOutReset = true;
         private boolean job;
         private boolean jobCapture;
@@ -4013,7 +4013,7 @@ public class GameSparker extends Panel implements Runnable {
             }
             synchronized (lock) {
                 races = on;
-                playOutReset = true; // shown behind from what comes from now on
+                playOutReset = true; // shown behind from where the last frame was, with what comes from now on
                 if (!on) {
                     latest = null; // a later race starts from a scene handed over then
                 }
@@ -4124,7 +4124,7 @@ public class GameSparker extends Panel implements Runnable {
         private void takeTicks() {
             if (playOutReset) {
                 playOutReset = false;
-                playOut.reset();
+                playOut.resume();
                 ticksTaken = tickCount;
             }
             for (long c = Math.max(ticksTaken, tickCount - PlayOut.KEPT); c < tickCount; c++) {

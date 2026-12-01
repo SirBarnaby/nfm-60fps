@@ -33,6 +33,12 @@ final class PlayOut {
     static final double FALL = 0.25D;
     /** How late ticks came is taken over this long. */
     static final long WINDOW_NANOS = 2_000_000_000L;
+    /**
+     * How fast the most the ticks needed lets go once they need less: a
+     * slow tick (the start's first, still compiling) holds the frames that
+     * far behind only for a few seconds.
+     */
+    static final double PEAK_FALL = 0.1D;
     /** A little more than the latest tick needed, for a frame or a tick a little later than any yet. */
     static final long MARGIN_NANOS = 3_000_000L;
     private static final long LONGEST_STEP_NANOS = 50_000_000L;
@@ -47,7 +53,7 @@ final class PlayOut {
     private int lateFirst;
     private int lateCount;
     private double delay;
-    /** The most the ticks have needed since the player's car was held: the delay does not shrink below it. */
+    /** The most the ticks have needed lately, letting go slowly ({@link #PEAK_FALL}): the delay aims at it. */
     private long peak;
     private long lastShowAt;
 
@@ -61,22 +67,29 @@ final class PlayOut {
         }
     }
 
-    /** A race is shown from now on, or again: nothing kept, not behind. */
-    void reset() {
+    /**
+     * Frames of a race are shown again after none were (a new race, a
+     * pause, a test's screenshot): the next frame goes on from as far behind
+     * as the last one was, as if no time had passed. Starting from nothing
+     * again would take the frames a third of a second to fall behind again,
+     * the race slowed all the while (owner's PC, round 8).
+     */
+    void resume() {
+        lastShowAt = 0L;
+    }
+
+    /** Nothing kept: the ticks' clock started again. */
+    private void forgetTicks() {
         count = 0;
         first = 0;
         lateCount = 0;
         lateFirst = 0;
-        delay = 0D;
-        peak = 0L;
-        lastShowAt = 0L;
-        chosen = null;
     }
 
     /** A real tick's poses (never the run-ahead tick's), come at {@code arrivedNanos}. */
     void add(PoseSpan s, long arrivedNanos) {
         if (count > 0 && s.startNanos <= spans[(first + count - 1) % KEPT].startNanos) {
-            reset(); // the ticks' clock started again (a stall dropped the backlog, a new race)
+            forgetTicks(); // the ticks' clock started again
         }
         int at;
         if (count < KEPT) {
@@ -106,6 +119,9 @@ final class PlayOut {
      * takes from being placed to being shown.
      */
     long delay(long showAt, PoseSpan newest, long lead) {
+        boolean firstFrame = lastShowAt == 0L;
+        long step = firstFrame ? 0L : Math.max(0L, Math.min(LONGEST_STEP_NANOS, showAt - lastShowAt));
+        lastShowAt = showAt;
         long target = 0L;
         long held = newest.heldNanos > 0L ? newest.startNanos + newest.heldNanos - showAt : 0L;
         if (held > 0L && count > 0) {
@@ -116,16 +132,14 @@ final class PlayOut {
                     need = Math.max(need, late[i]);
                 }
             }
-            // held as far behind as the slowest tick so far needed: shrinking and growing again would stop and jump
-            peak = Math.max(peak, Math.min(MOST_NANOS, need + lead + MARGIN_NANOS));
+            // as far behind as the slowest tick lately needed, letting go slowly: shrinking at once and growing
+            // again at the next slow tick would stop and jump
+            peak = Math.max(Math.min(MOST_NANOS, need + lead + MARGIN_NANOS), peak - (long) (step * PEAK_FALL));
             target = Math.min(peak, (long) (held * FALL)); // back to nothing as the player's car is let go
         } else {
             peak = 0L;
         }
-        boolean firstFrame = lastShowAt == 0L;
-        long step = firstFrame ? 0L : Math.max(0L, Math.min(LONGEST_STEP_NANOS, showAt - lastShowAt));
-        lastShowAt = showAt;
-        if (firstFrame) {
+        if (firstFrame && delay == 0D) {
             delay = target; // the race's first frame: nothing shown yet to jump from
         } else if (target > delay) {
             delay = Math.min(target, delay + step * RISE);
