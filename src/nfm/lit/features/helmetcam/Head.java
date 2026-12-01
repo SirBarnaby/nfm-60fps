@@ -32,10 +32,10 @@ final class Head {
     /** A car moved farther than this in one tick was put back on the road: the head starts again. */
     static final float JUMP = 400F;
     /** Degrees the head looks into a corner for each degree a tick the car turns, and for each degree it slides. */
-    static final float LOOK_TURN = 2.6F;
+    static final float LOOK_TURN = 1.6F;
     static final float LOOK_SLIDE = 0.5F;
     /** The farthest the head turns, degrees, and the share of the way it turns each tick. */
-    static final float LOOK_MAX = 20F;
+    static final float LOOK_MAX = 10F;
     static final float LOOK_FOLLOW = 0.3F;
     /** Below this speed over the ground (units a tick) a car is not sliding anywhere. */
     static final float SLIDE_SPEED = 6F;

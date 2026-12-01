@@ -61,7 +61,7 @@ final class Interior {
      */
     static final float[] ACROSS = {-8F, -3.4F, -2.4F, -1.6F, -1.05F, -0.55F, 0.55F, 1.05F, 1.6F, 2.4F, 3.4F, 8F};
     /** The steering wheel: its middle below the cowl, its outer and inner radius, as slopes; how far it turns, degrees. */
-    static final float WHEEL_DOWN = 0.33F;
+    static final float WHEEL_DOWN = 0.40F;
     static final float WHEEL_OUT = 0.27F;
     static final float WHEEL_IN = 0.225F;
     static final float WHEEL_TURN = 100F;
@@ -74,10 +74,10 @@ final class Interior {
     static final float DIAL_ROUND = 0.062F;
     static final float NEEDLE_SWEEP = 125F;
     /** The pillars' and the roof edge's places: where a pillar stands on the cowl, where it meets the roof, the roof's edge. */
-    static final float PILLAR_FOOT = 1.05F;
-    static final float PILLAR_HEAD = 0.80F;
-    static final float PILLAR_WIDE = 0.11F;
-    static final float ROOF_EDGE = -0.61F;
+    static final float PILLAR_FOOT = 1.3F;
+    static final float PILLAR_HEAD = 1.14F;
+    static final float PILLAR_WIDE = 0.085F;
+    static final float ROOF_EDGE = -0.70F;
     static final float ROOF_CUT = -0.9F;
     static final float ROOF_TOP = -1.5F;
 

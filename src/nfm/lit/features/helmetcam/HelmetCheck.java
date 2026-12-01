@@ -165,7 +165,7 @@ public final class HelmetCheck {
             tick(nx - vx, 0F, nz - vz);
         }
         Head h = head();
-        check(F, "a corner: the view moves to its outside and looks into it", h.offset[0] > 2.5F && h.look > 8F,
+        check(F, "a corner: the view moves to its outside and looks into it", h.offset[0] > 2.5F && h.look > 5F,
                 "a left corner at 0.6 g: " + n(h.offset[0]) + " to the right, looking " + n(h.look) + " degrees left");
         // and the other way round
         start();
@@ -175,7 +175,7 @@ public final class HelmetCheck {
             double r = Math.toRadians(yaw);
             tick((float) (-Math.sin(r) * speed) - vx, 0F, (float) (Math.cos(r) * speed) - vz);
         }
-        check(F, "a corner the other way: to its outside, looking into it", h.offset[0] < -2.5F && h.look < -8F,
+        check(F, "a corner the other way: to its outside, looking into it", h.offset[0] < -2.5F && h.look < -5F,
                 "a right corner: " + n(-h.offset[0]) + " to the left, looking " + n(-h.look) + " degrees right");
     }
 

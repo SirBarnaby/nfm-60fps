@@ -26,6 +26,9 @@ final class Cockpit {
     static final float OVER_OPEN_BODY = 6F;
     /** How far ahead of the eyes the foot of the windscreen is taken to be at least, units. */
     static final float DASH_AHEAD = 66F;
+    /** With glass the eyes are this part of the way down it (a quarter) and this far along it from the back. */
+    static final float EYE_DOWN = 4F;
+    static final float EYE_ALONG = 0.56F;
 
     /** The eyes, in the car's own numbers (x right, y down, z forward). */
     float eyeX;
@@ -66,9 +69,11 @@ final class Cockpit {
         float over;
         closed = glassTop < glassBottom && glassBack < glassFront;
         if (closed) {
-            over = (glassBottom - glassTop) / 3F;
+            // a quarter of the way down the glass and a little ahead of its middle: high and forward enough
+            // to see the road over the dashboard (the owner, 2026-12-01: first person "needs major playability tweaks")
+            over = (glassBottom - glassTop) / EYE_DOWN;
             eyeY = glassTop + over;
-            eyeZ = (glassBack + glassFront) / 2F;
+            eyeZ = glassBack + (glassFront - glassBack) * EYE_ALONG;
             bonnetFrom = glassFront;
         } else {
             openCar(s);
