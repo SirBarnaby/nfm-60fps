@@ -69,6 +69,8 @@ final class Snow {
     static final float LIGHT_Z = -0.8F;
     /** A car's body cuts its own channel once the bed is deeper than the car stands high; of the body's width. */
     static final float CHANNEL_WIDE = 0.94F;
+    /** A body cuts its channel only where the bed is this much deeper than its floor is high, units. */
+    static final float CHANNEL_FROM = 2F;
     /** Faster than this a car's rear wheels throw a plume of powder, units a tick, and the speed at which it is fullest. */
     static final float PLUME_FROM = 30F;
     static final float PLUME_FULL = 130F;
@@ -535,10 +537,11 @@ final class Snow {
         if (touching > 0 && speed > 4F) {
             arch[c] = Math.min(1F, arch[c] + 1F / ARCH_FILLS);
         }
-        // the body's own channel, where the bed is deeper than the car stands high
+        // the body's own channel, where the bed is well deeper than the car stands high: in snow no deeper
+        // than ten centimetres (the owner, 2026-12-01) no car on its wheels cuts one, only its tyres do
         int body = cars * RaceView.WHEELS + c;
         float cut = bedDeep - clearance[c];
-        if (touching >= 2 && trails && cut > 1F && !onRamp(r, c)) {
+        if (touching >= 2 && trails && cut > CHANNEL_FROM && !onRamp(r, c)) {
             rut(body, r.x[c], groundUnder(r, c), r.z[c], halfWide[c] * 2F * CHANNEL_WIDE,
                     Math.max(RUT_STEP_LEAST * 2F, Math.min(RUT_STEP_MOST, speed * 2F)), cut, true);
             if (speed > 10F && dice.next() < 0.1F + 0.012F * cut) {
@@ -1128,9 +1131,9 @@ final class Snow {
             return;
         }
         float cut = rutCut[i] * (0.35F + 0.65F * left);
-        float wall = Math.min(cut * 0.55F, Math.min(al, bl) * 0.3F);
+        float wall = Math.min(Math.max(cut * 0.55F, 3F), Math.min(al, bl) * 0.3F); // thin snow still shows its edge
         float lit = 0.5F + 0.5F * (ax / al * LIGHT_X + az / al * LIGHT_Z);
-        float deep = Math.min(1F, cut / 34F);
+        float deep = Math.min(1F, cut / (SnowBed.THIN + SnowBed.DEEPENS)); // of the deepest the bed lies
         // the floor: a body skims the top off, packed snow; a wheel presses through to what lies under thin snow
         int floor = rutWide[i] ? Air.mix(rutUnder[i], FLOOR, 0.45F + 0.4F * deep)
                 : Air.mix(Air.mix(rutUnder[i], 0x000000, 0.15F), FLOOR, 0.15F + 0.6F * deep);

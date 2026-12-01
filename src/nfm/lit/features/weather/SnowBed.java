@@ -31,9 +31,12 @@ import nfm.lit.features.Weather;
  */
 final class SnowBed {
 
-    /** How deep the bed is, units: thin when a race starts, and as much deeper at the snow's cap. */
-    static final float THIN = 8F;
-    static final float DEEPENS = 30F;
+    /**
+     * How deep the bed is, units (60 to a metre): thin when a race starts, and as much deeper at the snow's
+     * cap, about ten centimetres (the owner, 2026-12-01: "accumulate during the race up to about 10 cm").
+     */
+    static final float THIN = 2F;
+    static final float DEEPENS = 4F;
 
     /** The bed's depth in units for the snow's depth 0 to 1. */
     static float deep(float depth) {
@@ -71,7 +74,7 @@ final class SnowBed {
     static final float DRIFTS_SEEN = 4300F;
     static final int DRIFTS = 96;
     /** A drift's height at the snow's cap, units, and the ticks of snowfall that build a flattened one up again. */
-    static final float DRIFT_HIGH = 30F;
+    static final float DRIFT_HIGH = 18F;
     static final int REGROWS = 19 * 45;
     private static final int FLAT = 256;
     private static final int DEEP_SHADE = 0x93a2ba;
@@ -107,6 +110,8 @@ final class SnowBed {
     /** Items per car: one for each wheel, one for the wave at its nose. */
     static final int PER_CAR = 8;
     private static final int NOSE = 4;
+    /** A car cutting more than this into the bed, units (by its speed), pushes a wave of snow at its nose. */
+    private static final float PLOUGHS = 0.5F;
 
     private final Snow snow;
     private int cars;
@@ -686,13 +691,14 @@ final class SnowBed {
                 if (!wheelIn[at]) {
                     continue;
                 }
-                // a part of the car: among its polygons by how far it is, a tyre's width nearer than the
-                // wheel's foot, so it banks up over its own tyre and the rest of the car covers it as it should
-                float pull = wheelR[c] + 12F;
+                // a part of the car: among its polygons by how far it is, a little nearer than the wheel's
+                // foot, so it banks up over the bottom of its own tyre and the body and its arches, nearer
+                // still, cover it as they should (the owner, 2026-12-01: snow showed through the arches)
+                float pull = wheelR[c] * 0.5F;
                 queue.within(c, -1, wheelX[at] + ex * pull, wheelY[at] - 0.5F * wheelR[c], wheelZ[at] + ez * pull,
                         wheelBase + c * PER_CAR + w);
             }
-            if (plough[c] > 1F) {
+            if (plough[c] > PLOUGHS) {
                 float forwards = carVX[c] * headX[c] + carVZ[c] * headZ[c] >= 0F ? 1F : -1F;
                 float reach = forwards > 0F ? noseZ[c] + 14F : tailZ[c] - 14F;
                 queue.within(c, -1, carX[c] + headX[c] * reach, carY[c] - 8F, carZ[c] + headZ[c] * reach,
@@ -743,7 +749,7 @@ final class SnowBed {
             midZ += cz[k] / n;
         }
         float cut = printCut[i] * (0.35F + 0.65F * left);
-        float deepness = Math.min(1F, cut / 34F);
+        float deepness = Math.min(1F, cut / (THIN + DEEPENS));
         canvas.color(canvas.fog(Air.mix(Snow.LIT, Snow.FLOOR, 0.45F + 0.55F * deepness), midX, y, midZ));
         canvas.dither(Math.min(1F, 0.8F * (0.25F + 0.75F * left)));
         canvas.world(cx, cy, cz, n);
@@ -751,7 +757,7 @@ final class SnowBed {
         if (!near(midX, midZ, Snow.RELIEF)) {
             return;
         }
-        float wall = Math.min(cut * 0.6F, 16F);
+        float wall = Math.min(Math.max(cut * 0.6F, 4F), 16F); // thin snow still shows its edge
         canvas.dither(Math.min(1F, 0.3F + 0.7F * left));
         for (int k = 0; k < n; k++) {
             int next = (k + 1) % n;
@@ -897,7 +903,7 @@ final class SnowBed {
             snow.drawnSides = sides;
             snow.drawnPushed = pushed;
             drawnWheels++;
-        } else if (k == NOSE && plough[c] > 1F) {
+        } else if (k == NOSE && plough[c] > PLOUGHS) {
             float forwards = carVX[c] * headX[c] + carVZ[c] * headZ[c] >= 0F ? 1F : -1F;
             float out = (forwards > 0F ? noseZ[c] : -tailZ[c]) + 8F;
             float x = carX[c] + headX[c] * forwards * out;

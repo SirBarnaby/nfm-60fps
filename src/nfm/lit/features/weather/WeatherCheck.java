@@ -80,6 +80,8 @@ public final class WeatherCheck {
     private boolean glassCars;
     /** The next races' cars have an open back behind the cab and wheels, and this model's name; null for the usual. */
     private String backCars;
+    /** The back cars stand as low as a car can, 4 units: in snow at its cap their floor is in the bed. */
+    private boolean lowCars;
     private WeatherFeature weather;
     private Asked asked;
     private final CheckCanvas canvas = new CheckCanvas();
@@ -155,6 +157,9 @@ public final class WeatherCheck {
             if (backCars != null) {
                 v.shape[c] = backCar();
                 v.modelName[c] = backCars;
+                if (lowCars) {
+                    java.util.Arrays.fill(v.shape[c].wheelRadius, 1F);
+                }
             }
         }
         Weather.raceStarts(); // as the game does: no crater of another race is left to fill
@@ -1242,9 +1247,12 @@ public final class WeatherCheck {
     /** The bed lies everywhere: far from the track a car leaves the same marks, cut in relief. */
     private void bedAnywhere() {
         backCars = "check";
+        lowCars = true;
         start(Weather.SNOW);
         backCars = null;
+        lowCars = false;
         Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS); // the snow at its cap, about 10 cm: even the lowest car cuts no channel
         // far from anything the stage has: no track point, no piece
         v.x[0] = 61000F;
         v.z[0] = -47000F;
@@ -1261,12 +1269,12 @@ public final class WeatherCheck {
         int farRuts = snow.drawnRuts;
         frame(v.x[0], 100F, v.z[0] - 6000F, 0F, 0F);
         int farthest = snow.drawnRuts;
-        check(F, "a car leaves its marks in the bed anywhere on the map", ruts >= 20 && channels >= 5 && relief >= 20
-                && polygons >= relief * 3 && far == 0 && farRuts >= 20 && farthest > 0 && farthest <= channels,
+        check(F, "a car leaves its marks in the bed anywhere on the map", ruts >= 20 && channels == 0 && relief >= 20
+                && polygons >= relief * 3 && far == 0 && farRuts >= 20 && farthest == 0,
                 "61000 across and 47000 back from the start: " + ruts + " pieces of trail after 30 ticks, " + channels
-                        + " of them the channel its body cuts (it stands " + n(snow.clearance(0)) + " high in a bed "
+                        + " of them a channel cut by its body (none in snow this thin: it stands " + n(snow.clearance(0)) + " high in a bed "
                         + n(SnowBed.deep(weather.depth)) + " deep); " + relief + " drawn as cuts with walls near"
-                        + " the eye, flat strips from 4000 away (" + farRuts + ", " + far + " of them cuts), from 6000 away the channels only ("
+                        + " the eye, flat strips from 4000 away (" + farRuts + ", " + far + " of them cuts), from 6000 away none ("
                         + farthest + ": a wheel's trail is a pixel or two there)");
     }
 
@@ -1320,7 +1328,7 @@ public final class WeatherCheck {
         frame(v.x[0] - 300F, 80F, v.z[0] - 500F, 30F, 5F);
         int filled = bed.drawnPrints;
         check(F, "a landing presses the car's own shape into the bed", before == 0 && landed == 1 && corners >= 4
-                && Math.abs(along1 - along0 - 100F) < 8F && Math.abs(across1 - across0 - 40F) < 6F && cut[0] > 5F
+                && Math.abs(along1 - along0 - 100F) < 8F && Math.abs(across1 - across0 - 40F) < 6F && cut[0] > 2F
                 && prints == 1 && walls >= 4 && filled == 0,
                 landed + " imprint after a landing (" + before + " before), " + corners + " corners, "
                         + n(along1 - along0) + " along the car and " + n(across1 - across0) + " across it (the car"
@@ -1362,8 +1370,8 @@ public final class WeatherCheck {
         }
         ticks(WeatherFeature.SNOW_FULL_TICKS);
         float capped = SnowBed.deep(weather.depth);
-        check(F, "the bed gets deeper, and the marks in it with it", thin > 10F && deep > thin * 2F && capped == deep
-                && last > first * 2F && SnowBed.driftHigh(1F, deep) > SnowBed.driftHigh(1F, thin) * 1.8F,
+        check(F, "the bed gets deeper, and the marks in it with it", thin >= 2F && deep > thin * 1.5F && deep <= 6F && capped == deep
+                && last > first * 1.5F && SnowBed.driftHigh(1F, deep) > SnowBed.driftHigh(1F, thin) * 1.8F,
                 "the bed " + n(thin) + " units deep when a race starts, " + n(deep) + " after four minutes and "
                         + n(capped) + " after eight; the same landing presses " + n(first) + " deep at the start and "
                         + n(last) + " at the cap; a drift stands " + n(SnowBed.driftHigh(1F, thin)) + " then "
@@ -1462,9 +1470,12 @@ public final class WeatherCheck {
     /** The cars stand in the bed: snow about each wheel on the ground, a wave at the nose of one that ploughs, powder behind a fast one, spindrift over it all. */
     private void snowAboutTheCars() {
         backCars = "check";
+        lowCars = true;
         start(Weather.SNOW);
         backCars = null;
+        lowCars = false;
         Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS); // the snow at its cap: a low car's floor is in it
         SnowBed bed = snow.bed;
         for (int t = 0; t < 5; t++) {
             drive(10F, 0F, true);
