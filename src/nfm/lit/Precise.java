@@ -221,6 +221,18 @@ final class Precise {
             int yaw, int roll, int pitch, int wheelYaw, int wheelPitch, int wx, int wy, int wz,
             int[] sx, int[] sy) {
         fit(n);
+        if (retained != null && objectSlot >= 0) {
+            // a car's corner is kept in the car's own frame, and every frame turns it: nothing to turn here
+            Plane body = !mirror && wx == 0 && wz == 0 ? bodyOf : null;
+            for (int v = 0; v < n; v++) {
+                int point = body != null
+                        ? retained.carBody(objectSlot, bodyX[v], bodyY[v], bodyZ[v], bodyAxle)
+                        : retained.car(objectSlot, mirror ? -ox[v] : ox[v], oy[v], mirror ? -oz[v] : oz[v], wx, wy, wz);
+                outX[v] = outY[v] = RetainedScene.handle(point);
+            }
+            recorder.bind(sx, sy, outX, outY, n);
+            return;
+        }
         float fi = i + objX;
         float fj = j + objY;
         float fk = k + objZ;
@@ -239,14 +251,8 @@ final class Precise {
         rotate(ys, zs, fj, fk, pitch + objZY, n);
         rotate(xs, zs, fi, fk, yaw + objXZ, n);
         if (retained != null) {
-            Plane body = objectSlot >= 0 && !mirror && wx == 0 && wz == 0 ? bodyOf : null;
             for (int v = 0; v < n; v++) {
-                int point = body != null
-                        ? retained.carBody(objectSlot, bodyX[v], bodyY[v], bodyZ[v], bodyAxle)
-                        : objectSlot >= 0
-                        ? retained.car(objectSlot, mirror ? -ox[v] : ox[v], oy[v], mirror ? -oz[v] : oz[v], wx, wy, wz)
-                        : retained.camera(xs[v], ys[v], zs[v], 1, Medium.cz);
-                outX[v] = outY[v] = RetainedScene.handle(point);
+                outX[v] = outY[v] = RetainedScene.handle(retained.camera(xs[v], ys[v], zs[v], 1, Medium.cz));
             }
         } else {
             project(n, Medium.cz, outX, outY);
@@ -272,6 +278,15 @@ final class Precise {
     static void shadow(int[] ox, int[] oy, int[] oz, int n, int i, int j, int k, int yaw, int roll, int pitch,
             int[] sx, int[] sy) {
         fit(n);
+        if (retained != null && objectSlot >= 0) {
+            // a car's shadow corner is kept in the car's own frame with its ground, and every frame turns it
+            for (int v = 0; v < n; v++) {
+                outX[v] = outY[v] = RetainedScene.handle(retained.shadow(objectSlot, ox[v], oy[v], oz[v],
+                        ground[v] - camY));
+            }
+            recorder.bind(sx, sy, outX, outY, n);
+            return;
+        }
         float fi = i + objX;
         float fj = j + objY;
         float fk = k + objZ;
@@ -288,10 +303,7 @@ final class Precise {
         }
         if (retained != null) {
             for (int v = 0; v < n; v++) {
-                int point = objectSlot >= 0
-                        ? retained.shadow(objectSlot, ox[v], oy[v], oz[v], ys[v])
-                        : retained.camera(xs[v], ys[v], zs[v], 1, Medium.cz);
-                outX[v] = outY[v] = RetainedScene.handle(point);
+                outX[v] = outY[v] = RetainedScene.handle(retained.camera(xs[v], ys[v], zs[v], 1, Medium.cz));
             }
         } else {
             project(n, Medium.cz, outX, outY);
