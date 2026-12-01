@@ -87,9 +87,9 @@ final class Lens {
         }
     }
 
-    /** A splash of water on the screen (through a puddle): {@code drops} large drops at once. */
+    /** Water or snow thrown at the screen (a powerslide, a ram): {@code drops} drops or flakes at once. */
     void splash(int drops) {
-        for (int k = 0; k < drops && !snow; k++) {
+        for (int k = 0; k < drops; k++) {
             land(0F);
         }
     }

@@ -40,7 +40,6 @@ public final class WeatherFeature implements Feature {
     /** What it queues: the fall by distance, the splashes, each player's screen. */
     static final int FALL_ITEMS = 0;
     static final int DRY_ITEM = 90;
-    static final int PUDDLE_ITEM = 91;
     static final int SNOW_GROUND_ITEM = 92;
     static final int SNOW_BED_ITEM = 93;
     static final int REFLECT_ITEM = 94;
@@ -160,7 +159,6 @@ public final class WeatherFeature implements Feature {
         }
         if (snow) {
             wet.spray.clear();
-            wet.puddles = 0;
             wiping.stop();
             this.snow.wind(wind[0], wind[1], gusts);
             this.snow.start(race);
@@ -171,8 +169,7 @@ public final class WeatherFeature implements Feature {
             this.snow.stop();
         }
         dry.start(race, snow);
-        HLogger.info("[extras] weather: " + FeatureSettings.find(ID).name(kind) + " on stage " + race.stage + ", "
-                + wet.puddles + " puddles along " + race.points + " track points");
+        HLogger.info("[extras] weather: " + FeatureSettings.find(ID).name(kind) + " on stage " + race.stage);
         WeatherSounds.make();
         coveredAt = -1;
         depth = snowAt(tick);
@@ -233,6 +230,9 @@ public final class WeatherFeature implements Feature {
         dry.tick(race);
         if (snow) {
             this.snow.tick(race, depth);
+            for (int p = 0; p < players && p < race.cars && p < this.snow.atScreen.length; p++) {
+                lens[p].splash(this.snow.atScreen[p]); // a powerslide or a ram throws flakes at the screen
+            }
         } else {
             wet.tick(race, lens, players);
             wiping.tick(race, lens, players, inside, aspect);
@@ -298,12 +298,12 @@ public final class WeatherFeature implements Feature {
         boolean helmet = HelmetCam.FEATURE.framing() == p;
         inside[p] = helmet && HelmetCam.FEATURE.closed(p);
         fall.queue(queue, tick, camVX[p], camVY[p], camVZ[p], FALL_ITEMS);
-        // on the ground, in this order: the dry spots, the puddles over them, the rain's splashes over those
+        // on the ground, in this order: the dry spots, the rain's splashes over them
         if (dry.any()) {
             queue.ground(DRY_ITEM);
         }
         if (kind != Weather.SNOW) {
-            wet.queue(queue, PUDDLE_ITEM, SPRAY_ITEMS);
+            wet.queue(queue, SPRAY_ITEMS);
             reflections.queue(queue, REFLECT_ITEM);
             queue.ground(SPLASH_ITEM);
             storm.queue(queue, BOLT_ITEM, WASH_ITEM, FeatureSettings.on("flash"));
@@ -333,8 +333,6 @@ public final class WeatherFeature implements Feature {
             fall.splashes(canvas);
         } else if (item == DRY_ITEM) {
             dry.draw(canvas);
-        } else if (item == PUDDLE_ITEM) {
-            wet.drawPuddles(canvas);
         } else if (item >= SPRAY_ITEMS && item < SPRAY_ITEMS + Wet.SPRAY) {
             wet.drawSpray(canvas, item - SPRAY_ITEMS);
         } else if (item == SNOW_GROUND_ITEM) {

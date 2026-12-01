@@ -164,6 +164,8 @@ final class Snow {
     /** How much snow a car on its side or roof has pushed up ahead of it, 0 to 1. */
     float[] pushed = new float[0];
     float[] arch = new float[0];
+    /** Per player, flakes thrown at their screen in the last tick: their own powerslide, a ram. */
+    final int[] atScreen = new int[2];
     /** The snow in the car's open back, 0 to 1; -1 for a car with none. */
     float[] trunk = new float[0];
     private float[] trunkX = new float[0];
@@ -193,7 +195,7 @@ final class Snow {
     private int clears;
     private int seenBlasts;
 
-    final Particles puffs = new Particles(800);
+    final Particles puffs = new Particles(1400);
     /** The bed itself: the cars' shapes pressed into it, its drifts, the snow about the wheels, what blows over it. */
     final SnowBed bed = new SnowBed(this);
     private float windX;
@@ -452,6 +454,7 @@ final class Snow {
         }
         tick = r.tick;
         depth = deep;
+        java.util.Arrays.fill(atScreen, 0);
         blasts();
         for (int c = 0; c < cars; c++) {
             car(r, c);
@@ -507,9 +510,25 @@ final class Snow {
             float slip = Math.abs(r.slipSide[at]);
             if (slip >= DRIFT_FROM && speed > 4F) {
                 sliding += slip;
-                if (dice.next() < 0.5F) {
-                    puff(x, y, z, r.vx[c] * 0.4F + dice.between(-2F, 2F), -dice.between(2F, 5F),
-                            r.vz[c] * 0.4F + dice.between(-2F, 2F), 8F, 22F);
+                // a powerslide shoots the snow out from under the wheel, the harder and faster the more
+                // (the owner, 2026-12-01: "many more snow particles shooting from under the wheels with speed")
+                float slide = Math.min(1F, (slip - DRIFT_FROM) / 14F);
+                float fast = 0.6F + 0.4F * Math.min(1F, speed / 40F);
+                float ox = x - r.x[c];
+                float oz = z - r.z[c];
+                float o = (float) Math.sqrt(ox * ox + oz * oz) + 1F;
+                for (int k = 0; k < 1 + (int) (4F * slide); k++) {
+                    float out = dice.between(2F, 5F + 8F * slide) * fast;
+                    puff(x, y, z, r.vx[c] * 0.5F + ox / o * out + dice.between(-2F, 2F),
+                            -dice.between(3F, 6F + 6F * slide) * fast,
+                            r.vz[c] * 0.5F + oz / o * out + dice.between(-2F, 2F), 8F + 4F * slide, 24F + 20F * slide);
+                }
+                if (slide > 0.4F && dice.next() < 0.3F * slide) {
+                    Weather.lump(x, y - 4F, z, r.vx[c] * 0.6F + ox / o * 6F * fast, -dice.between(4F, 9F),
+                            r.vz[c] * 0.6F + oz / o * 6F * fast, dice.between(5F, 9F));
+                }
+                if (c < atScreen.length && slide > 0.5F && dice.next() < 0.25F * slide) {
+                    atScreen[c]++;
                 }
             }
         }
@@ -735,6 +754,24 @@ final class Snow {
             }
             shaken(r, r.ramCar[k]);
             shaken(r, r.ramOther[k]);
+            // and a burst out of the gap between them, thrown hard
+            int wa = r.ramCar[k] * RaceView.WHEELS + r.ramWheel[k];
+            int wb = r.ramOther[k] * RaceView.WHEELS + r.ramOtherWheel[k];
+            float hard = Math.min(1F, Math.abs(r.ramPush[k]) / 12F);
+            float x = (r.wheelX[wa] + r.wheelX[wb]) / 2F;
+            float y = Math.max(r.wheelY[wa], r.wheelY[wb]);
+            float z = (r.wheelZ[wa] + r.wheelZ[wb]) / 2F;
+            float vx = (r.vx[r.ramCar[k]] + r.vx[r.ramOther[k]]) * 0.25F;
+            float vz = (r.vz[r.ramCar[k]] + r.vz[r.ramOther[k]]) * 0.25F;
+            for (int n = 0; n < 3 + (int) (6F * hard); n++) {
+                puff(x, y, z, vx + dice.between(-8F, 8F) * (0.5F + hard), -dice.between(3F, 8F + 6F * hard),
+                        vz + dice.between(-8F, 8F) * (0.5F + hard), 10F, 30F + 20F * hard);
+            }
+            for (int c : new int[] {r.ramCar[k], r.ramOther[k]}) {
+                if (c >= 0 && c < atScreen.length) {
+                    atScreen[c] += 1 + (int) (2F * hard);
+                }
+            }
         }
     }
 

@@ -969,7 +969,12 @@ public final class WeatherCheck {
                 airThrown + " drops, " + airMist + " puffs from the same slide off the ground");
     }
 
-    /** Puddles lie along the track, a wheel through one splashes, and a crater fills with a small one. */
+    /**
+     * No puddles (the owner, 2026-12-01: "NO puddles, remove them"): after
+     * twelve seconds of rain over a track and an explosion's crater nothing
+     * of the weather lies below the ground; and two cars ramming throw a
+     * burst of water and some of it onto the rammed player's screen.
+     */
     private void puddles() {
         start(Weather.RAIN);
         // a track of eight points on the flat ground, 3000 apart
@@ -982,60 +987,41 @@ public final class WeatherCheck {
             v.pointZ[p] = (p < 4 ? p : 7 - p) * 3000F;
         }
         weather.raceStarted(v);
-        int laid = weather.wet.puddles;
-        frame(3000F, -2500F, 4500F, 0F, 60F);
-        int seen = weather.wet.drawnPuddles;
-        // drive through the first puddle
-        v.x[0] = weather.wet.puddleX[0];
-        v.z[0] = weather.wet.puddleZ[0] - 200F;
-        int before = weather.lens[0].count;
-        int splashes = 0;
-        for (int t = 0; t < 12; t++) {
-            drive(30F, 0F, true);
-            for (int w = 0; w < RaceView.WHEELS; w++) {
-                v.wheelX[w] = v.x[0]; // all four along the middle, through the puddle
-            }
-            splashes += weather.wet.splashed;
-        }
-        int onScreen = weather.lens[0].count - before;
-        check(F, "puddles lie along the track and splash under a wheel",
-                laid >= 12 && seen == laid && splashes >= 2 && onScreen >= 2,
-                laid + " puddles along 8 track points, " + seen + " drawn from above; " + splashes
-                        + " wheels splashed driving through one, " + onScreen + " more drops on the screen");
-        // an explosion's crater, and one that left none
         Weather.raceStarts();
         Weather.blast(500F, 250F, 500F, 1F, true, v.tick);
-        Weather.blast(900F, 250F, 500F, 1F, false, v.tick);
-        ticks(2);
-        frame(500F, -400F, 0F, 0F, 50F);
-        int fresh = weather.wet.drawnCraters;
-        ticks(Wet.CRATER_FILLS);
+        ticks(19 * 12);
         canvas.keeping = true;
         frame(500F, -400F, 0F, 0F, 50F);
+        frame(3000F, -2500F, 4500F, 0F, 60F);
         canvas.keeping = false;
-        int filled = weather.wet.drawnCraters;
-        float deepest = -Float.MAX_VALUE;
-        float widest = 0F;
+        int water = 0;
         for (float[] c : canvas.kept) {
-            if (c.length != 30) {
-                continue;
-            }
             for (int i = 0; i + 2 < c.length; i += 3) {
-                float dx = c[i] - 500F;
-                float dz = c[i + 2] - 500F;
-                if (dx * dx + dz * dz < 150F * 150F && c[i + 1] > 250.5F) {
-                    deepest = Math.max(deepest, c[i + 1]);
-                    widest = Math.max(widest, (float) Math.sqrt(dx * dx + dz * dz));
+                if (c[i + 1] > 250.5F) {
+                    water++;
+                    break;
                 }
             }
         }
         Weather.raceStarts();
-        check(F, "a small puddle fills the crater an explosion left",
-                fresh == 0 && filled == 1 && deepest > 250.5F && deepest < 250F + Explosions.DEPTH
-                        && widest < Explosions.MOUTH,
-                fresh + " right after the blast, " + filled + " after " + Wet.CRATER_FILLS / 19 + " s of rain: water "
-                        + n(deepest - 250F) + " below the ground in a bowl " + n(Explosions.DEPTH) + " deep, "
-                        + n(widest) + " from its middle (the bowl's mouth " + n(Explosions.MOUTH) + ")");
+        // a ram: car 0's corner 0 pushes car 1's corner 3
+        start(Weather.RAIN);
+        drive(20F, 0F, true);
+        int before = weather.lens[0].count;
+        v.rams = 1;
+        v.ramCar[0] = 1;
+        v.ramWheel[0] = 0;
+        v.ramOther[0] = 0;
+        v.ramOtherWheel[0] = 3;
+        v.ramPush[0] = 10F;
+        weather.wet.tick(v, weather.lens, 1);
+        int burst = weather.wet.rammed;
+        int onScreen = weather.lens[0].count - before;
+        v.rams = 0;
+        check(F, "no puddles; a ram throws water, some of it onto the screen", water == 0 && burst == 1
+                && onScreen >= 1, water + " polygons of the weather below the ground after 12 s of rain and a"
+                        + " crater; a ram threw " + burst + " burst of water, " + onScreen + " drops on the rammed"
+                        + " player's screen");
     }
 
     /** A dry spot shows where each car stood when the race started in rain or snow, for a while after it drove off. */
