@@ -20,7 +20,7 @@ After a lot of braking, the brake discs SHALL turn red: dull red after long hard
 - **THEN** its front discs glow red, more than the rear ones, and fade over a few seconds once the braking stops
 
 ### Requirement: No disc heat in the air or from the handbrake alone
-The brakes SHALL NOT get red hot in mid-air, and SHALL NOT heat from the handbrake key pressed alone. (Owner, 2026-11-27: "Brakes get redhot even midair. This shouldnt happen. It shouldnt happen only on handbrake keypress, but it should happen when we are actively drifting.") The heat from drifting asked for then was replaced by the owner on 2026-12-01: see "Brakes glow only from braking".
+The brakes SHALL NOT get red hot in mid-air, and SHALL NOT heat from the handbrake key pressed alone while the car stands still. (Owner, 2026-11-27: "Brakes get redhot even midair. This shouldnt happen. It shouldnt happen only on handbrake keypress, but it should happen when we are actively drifting.") The heat from drifting asked for then was replaced by the owner on 2026-12-01: the discs glow "ONLY when brakes or handbrakes are used", the handbrake used on the road included; see "Brakes glow only from braking".
 
 #### Scenario: Check: in the air and on the handbrake
 - **WHEN** a car holds the brake or the handbrake through a long jump, and when it holds the handbrake standing still
@@ -192,15 +192,11 @@ If the suspension of a car with low HP is damaged, turning the car SHALL be able
 - **THEN** a faint metallic squeak is heard as it turns, and none from a car whose suspension is whole
 
 ### Requirement: Exhaust pipes are hidden where the car hides them, and look like pipes
-The rear exhaust pipes SHALL NOT be visible from the sides and the front, where the car's geometry does not allow them to be seen. The game's graphics rendering has its quirks, but this SHALL stay rugged. The exhausts SHALL be enhanced so they do not look like blocks. (Owner, 2026-11-27.)
+The rear exhaust pipes SHALL NOT be visible from the sides and the front, where the car's geometry does not allow them to be seen. The game's graphics rendering has its quirks, but this SHALL stay rugged. The exhausts SHALL be enhanced so they do not look like blocks. (Owner, 2026-11-27.) The owner removed the fitted pipes on 2026-12-01 (see "Every car has wipers; no fitted exhaust pipes"), so none is drawn from any side.
 
 #### Scenario: Check: round the car
-- **WHEN** a car with fitted pipes at its tail is looked at from the front, from each side and from behind
-- **THEN** the pipes show from behind only, and no part of a pipe is drawn over the body that stands in front of it
-
-#### Scenario: Check: the shape of a pipe
-- **WHEN** a fitted pipe is looked at from close by
-- **THEN** it is a round tube with an open end, not a block
+- **WHEN** a car is looked at from the front, from each side and from behind, in a race and in the car select
+- **THEN** no fitted pipe is drawn from any side, while the exhaust's smoke and flames still come from where its pipes end
 
 ### Requirement: Damage never warps a wheel out of the car
 The damage model SHALL NOT warp wheels outside the car's bounding box. (Owner, 2026-11-27: "Playtesting in split screen found that the damage model sometimes warps wheels far outside the cars bounding box, looks quite broken. This needs to be fixed.")

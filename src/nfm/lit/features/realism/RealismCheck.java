@@ -1388,7 +1388,7 @@ public final class RealismCheck {
             int mouths = canvas.drawn(Fitted.MOUTH);
             frame(0F, GROUND - 60F, carZ + 300F);
             int blades = canvas.drawn(Wipers.RGB);
-            ok &= placed && mouths == (Fitted.DRAWN ? want[k] : 0) && blades == 4 && f.wipers.has;
+            ok &= placed && mouths == 0 && blades == 4 && f.wipers.has;
             said.append(lines[k].split(" ")[0]).append(' ').append(f.pipes).append(placed ? "" : " (misplaced)")
                     .append('/').append(mouths).append('/').append(blades).append(", ");
         }
@@ -1413,8 +1413,8 @@ public final class RealismCheck {
         CarParts bareParts = new CarParts();
         bareParts.build(open, CarSheet.DEFAULT, DROP);
         bare.build(open, bareParts);
-        ok &= (Fitted.DRAWN ? shopMouths == shop.shown().fitted.pipes && shopMouths > 0 : shopMouths == 0)
-                && shopBlades == 4 && most <= 8;
+        // no fitted pipe is drawn, in a race or the car select (the owner, 2026-12-01), though each is placed
+        ok &= shopMouths == 0 && shop.shown().fitted.pipes > 0 && shopBlades == 4 && most <= 8;
         // the game's own cars, each model as the game's files have it
         List<String> noWipers = new ArrayList<>();
         List<String> noPipe = new ArrayList<>();
