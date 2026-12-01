@@ -155,6 +155,11 @@ public final class Particles {
         return i >= 0 && i < capacity && alive[i] && !streak[i] && lift[i] >= 0F;
     }
 
+    /** True if particle {@code i} is alive and held as thick as it started for most of its life ({@link #hold}). */
+    public boolean isHeld(int i) {
+        return i >= 0 && i < capacity && alive[i] && holds[i];
+    }
+
     /**
      * A new particle at {@code (px, py, pz)} moving {@code (dx, dy, dz)} a
      * tick, living {@code ticks} ticks, growing from {@code from} to

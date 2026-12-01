@@ -46,6 +46,7 @@ public final class PowerupsCheck {
         everyKind();
         explosion();
         smoke();
+        wall();
         rewind();
     }
 
@@ -707,6 +708,71 @@ public final class PowerupsCheck {
                         + " (the ground 250); a car through it carried it " + n(car[1] - late[1])
                         + " along and spread it from " + n(late[2]) + " to " + n(car[2])
                         + " across; a second blast 300 beside it moved it " + n(calm[0] - blown[0]) + " away");
+    }
+
+    /**
+     * A dynamite stick on the ground: its crater's scorch reaches about 400
+     * units out (four times the old area), and its cloud stands like a wall,
+     * about 800 across, for most of twenty seconds, then thins away (the
+     * owner, 2026-12-01: "much stronger and wider, physically present like
+     * smoke in CS:GO").
+     */
+    private static void wall() {
+        RaceView v = new RaceView();
+        v.fit(1);
+        v.cars = 1;
+        v.humans = 1;
+        v.seed = 15L;
+        v.radius[0] = 120;
+        v.x[0] = 50000F;
+        v.y[0] = 220F;
+        Explosions e = new Explosions("check");
+        e.start(v);
+        e.explode(v, 0F, 250F, 0F, 250F, true, 1F, Explosions.BLAST, false);
+        float reach = e.craterReach(0);
+        int[] held = new int[3];
+        float widest = 0F;
+        int[] at = {95, 285, 400}; // five seconds, fifteen (three quarters of twenty), twenty-one
+        int tick = 0;
+        for (int k = 0; k < at.length; k++) {
+            for (; tick < at[k]; tick++) {
+                e.tick(v);
+            }
+            float[] p = new float[3];
+            float[] mid = cloudHeld(e);
+            for (int i = 0; i < e.particles.capacity(); i++) {
+                if (!e.particles.isHeld(i) || !e.particles.position(i, p)) {
+                    continue;
+                }
+                held[k]++;
+                if (k == 0) {
+                    widest = Math.max(widest, (float) Math.hypot(p[0] - mid[0], p[2] - mid[1]));
+                }
+            }
+        }
+        float across = 2F * widest;
+        boolean ok = e.craters() == 1 && reach >= 340F && reach <= 460F && across >= 700F && across <= 1000F
+                && held[0] >= 40 && held[1] >= held[0] * 9 / 10 && held[2] == 0;
+        check(F, "a dynamite stick leaves a crater scorched 400 out and a cloud about 800 across for most of twenty seconds",
+                ok, "scorch " + n(reach) + " out; the cloud " + n(across) + " across after 5 s, " + held[0]
+                        + " puffs held then, " + held[1] + " after 15 s, " + held[2] + " after 21 s");
+    }
+
+    /** The middle of the cloud's held puffs, x and z. */
+    private static float[] cloudHeld(Explosions e) {
+        float[] p = new float[3];
+        float sx = 0F;
+        float sz = 0F;
+        int count = 0;
+        for (int i = 0; i < e.particles.capacity(); i++) {
+            if (e.particles.isHeld(i) && e.particles.position(i, p)) {
+                sx += p[0];
+                sz += p[2];
+                count++;
+            }
+        }
+        count = Math.max(1, count);
+        return new float[] {sx / count, sz / count};
     }
 
     /** A cloud's puffs: their mean x and z, their mean distance from x = 0 across, and the lowest one's height. */

@@ -311,8 +311,9 @@ strikes every three seconds ahead of the player's car and stands for two.
 
 "Snow is a bed over the whole map" (Owner, 2026-11-27): the snow lies as
 a bed everywhere, on the roads too (up to 92% of the road's colour is
-snow), and the cars shape it. The bed is `SnowBed.deep`: 2 units deep when
-a race starts and 6 (10 cm, at 60 units a metre) after four minutes ("Snow
+snow), and the cars shape it. The bed is `SnowBed.deep`: 3.2 units deep when
+a race starts (the snow already lies at 30% of its depth, 2 units and 30% of
+the 4 more) and 6 (10 cm, at 60 units a metre) after four minutes ("Snow
 lies about ten centimetres deep at most", Owner, 2026-12-01). Nothing of it is part of the race: grip and the cars' way are as in
 the dry.
 

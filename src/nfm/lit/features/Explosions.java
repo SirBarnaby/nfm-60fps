@@ -166,6 +166,11 @@ public final class Explosions {
         return craters;
     }
 
+    /** How far crater {@code i}'s scorch reaches from its middle, units (a crater left so far, the oldest 0). */
+    public float craterReach(int i) {
+        return SCORCH * craterSize[i];
+    }
+
     /** The explosions of this race that had a sound of their own. */
     public int heard;
 
