@@ -799,6 +799,26 @@ public class GameSparker extends Panel implements Runnable {
         savecookie("unlocked", "" + ui.unlocked);
     }
 
+    /** Escape was pressed on a screen it goes back from; the game thread does it on its next tick. */
+    private volatile boolean backWanted;
+
+    /**
+     * True if Escape goes back a screen where the game is now: the classic menus, where it used to be Enter
+     * and so went on instead ("Esc key: should go BACK, not forwards", owner, 2026-12-01). In a race it still
+     * pauses, and the settings, split screen's screens and the custom game take it as Back themselves.
+     */
+    private boolean escapeGoesBack() {
+        GameUi menus = ui;
+        if (menus == null) {
+            return false;
+        }
+        return switch (menus.fase) {
+            case MAINMENU, CARSELECT, INSTRUCTIONS, CREDITS, PAUSEMENU -> true;
+            case STAGESELECT -> !SplitRace.on;
+            default -> false;
+        };
+    }
+
     private void press(int id, int legacy, int player, int action, boolean alt, long age) {
         if (legacy >= 0 && SettingsScreen.typeKey(legacy)) {
             return; // a size being typed on the settings screen takes every key
@@ -817,6 +837,8 @@ public class GameSparker extends Panel implements Runnable {
             boolean fullscreenKey = legacy == GameInput.F11 || legacy == 10 && alt;
             if (fullscreenKey) {
                 RunApp.toggleFullscreen();
+            } else if (legacy == 27 && escapeGoesBack()) {
+                backWanted = true; // the game thread goes back a screen (GameUi.escapeBack)
             } else if (legacy == 10 || legacy == 27) {
                 live[player].enter = true;
                 pausedBy = player;
@@ -7684,19 +7706,21 @@ public class GameSparker extends Panel implements Runnable {
                     releaseRaceInput();
                 }
 
-            if (gameUi.fase == Phase.LOADING) {
-                if (mouses == 1)
-                    frames = 800;
-                if (frames < 800) {
-                    gameUi.clicknow();
-                    frames++;
-                } else {
-                    frames = 0;
-                    gameUi.fase = Phase.AWAITLOADDISMISSAL;
-                    gameUi.sm.play("powerup");
-                    mouses = 0;
-                    lostfcs = false;
+            if (backWanted) {
+                backWanted = false;
+                if (gameUi.escapeBack(u[0])) {
+                    frames = 0; // a screen with a lead-in starts it again
                 }
+            }
+            if (gameUi.fase == Phase.LOADING) {
+                // loaded: straight on, with no "Click here to Start" to click past (an applet's way to take
+                // the keyboard; the window has it already). It waited unseen behind the card's first frame:
+                // "requires some clicks, and then it works" (owner, 2026-12-01).
+                frames = 0;
+                gameUi.fase = Phase.AWAITLOADDISMISSAL;
+                gameUi.sm.play("powerup");
+                mouses = 0;
+                lostfcs = false;
             }
             if (gameUi.fase == Phase.AWAITLOADDISMISSAL)
                 if (frames < 100 && splashScreenState) {

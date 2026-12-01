@@ -269,23 +269,30 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
 
     private int main_menu_button_height = 22;
     /**
-     * The main menu's items, in order: the first three are in its picture, the rest are lettered under it.
-     * Custom Game is shown only with its switch on in the extras; without it the menu is the classic one.
+     * The main menu's items, in order: the first two are in its picture, the rest are lettered under it, and
+     * Credits, the picture's third row, is drawn in its place next to last ("'Credits' should be the almost last
+     * item in the menu, not in the middle", owner, 2026-12-01). Custom Game is shown only with its switch on in
+     * the extras; without it the menu is the classic one.
      */
     static final int MENU_PLAY = 0;
     static final int MENU_INSTRUCTIONS = 1;
-    static final int MENU_CREDITS = 2;
-    static final int MENU_CUSTOM = 3;
-    static final int MENU_SPLIT = 4;
-    static final int MENU_SETTINGS = 5;
+    static final int MENU_CUSTOM = 2;
+    static final int MENU_SPLIT = 3;
+    static final int MENU_SETTINGS = 4;
+    static final int MENU_CREDITS = 5;
     static final int MENU_EXIT = 6;
     private static final int MENU_ITEMS = 7;
     /** Each item's box: how wide, and where it is at the top (see fitScreen), 31 pixels apart give or take. */
-    private static final int[] MENU_WIDTH = {110, 196, 85, 150, 140, 100, 110};
+    private static final int[] MENU_WIDTH = {110, 196, 150, 140, 100, 85, 110};
     private static final int[] MENU_TOP = {246, 275, 306, 337, 368, 399, 430};
     /** The colour each item's box flickers to while chosen. */
-    private static final Color[] MENU_FLICKER = {new Color(200, 255, 0), new Color(200, 128, 0), new Color(200, 0, 0),
-        new Color(255, 200, 0), new Color(0, 160, 220), new Color(200, 0, 128), new Color(128, 0, 200)};
+    private static final Color[] MENU_FLICKER = {new Color(200, 255, 0), new Color(200, 128, 0),
+        new Color(255, 200, 0), new Color(0, 160, 220), new Color(200, 0, 128), new Color(200, 0, 0),
+        new Color(128, 0, 200)};
+    /* the rows of the menu's picture (options.gif): Play Game and Game Instructions, then Credits */
+    private static final int OPTI_TOP_ROWS = 45;
+    private static final int OPTI_CREDITS_FROM = 58;
+    private static final int OPTI_CREDITS_TO = 75;
     private final int[] menuY = new int[MENU_ITEMS]; // see placeMenu
     /** Where the menu's brown backdrop is opened up for the items under its picture, and by how much (its rows stay whole). */
     private static final int OPBACK_GAP_AT = 90;
@@ -934,7 +941,9 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         }
         if (screen.frame(rd, control)) {
             fase = screen.backTo;
-            opselect = screen.backTo == Phase.PAUSEMENU ? PAUSE_SETTINGS : MENU_SPLIT; // as the classic game: Split Screen
+            // back on the item it came from (split screen's car select leads back to Split Screen)
+            opselect = screen.backTo == Phase.PAUSEMENU ? PAUSE_SETTINGS
+                    : screen.backTo == Phase.SPLITCARSELECT ? MENU_SPLIT : MENU_SETTINGS;
         }
     }
 
@@ -4441,7 +4450,9 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         rd.setFont(new Font("SansSerif", 1, 11));
         FontHandler.fMetrics = rd.getFontMetrics();
         drawcs(333, "Loading game, please wait.", 0, 0, 0, 3);
-        shload += ((dnload + 10F) - shload) / 100F;
+        // the bar follows what has loaded (it eased a hundredth of the way a frame, so it stood near a third
+        // when the game was ready: "it loads smoothly up to 30%, then stops", owner, 2026-12-01)
+        shload += (dnload - shload) / 4F;
         if (shload > kbload) {
             shload = kbload;
         }
@@ -4778,7 +4789,13 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
             }
             rd.drawRoundRect(x, menuY[item], MENU_WIDTH[item], main_menu_button_height, 7, 20);
         }
-        rd.drawImage(opti, Utility.centeredImageX(opti), 250 + main_menu_height_origin, null);
+        int optiX = Utility.centeredImageX(opti);
+        int optiW = opti.getWidth(null);
+        int optiY = 250 + main_menu_height_origin;
+        rd.drawImage(opti, optiX, optiY, optiX + optiW, optiY + OPTI_TOP_ROWS, 0, 0, optiW, OPTI_TOP_ROWS, null);
+        int creditsY = menuY[MENU_CREDITS] + 4 - (60 - OPTI_CREDITS_FROM);
+        rd.drawImage(opti, optiX, creditsY, optiX + optiW, creditsY + OPTI_CREDITS_TO - OPTI_CREDITS_FROM, 0,
+                OPTI_CREDITS_FROM, optiW, OPTI_CREDITS_TO, null);
         if (unlockAllShown > 0) {
             unlockAllShown--;
             boolean bright = unlockAllShown / 6 % 2 == 0;
@@ -5270,20 +5287,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         System.gc();
     }
 
-    public void clicknow() {
-        rd.setColor(new Color(198, 214, 255));
-        rd.fillRoundRect(GameFacts.screenWidth / 2 - 150, 315, 300, 80, 30, 70);
-        rd.setColor(new Color(128, 167, 255));
-        rd.drawRoundRect(GameFacts.screenWidth / 2 - 150, 315, 300, 80, 30, 70);
-        if (aflk) {
-            drawcs(355, "Click here to Start", 0, 0, 0, 3);
-            aflk = false;
-        } else {
-            drawcs(355, "Click here to Start", 0, 67, 200, 3);
-            aflk = true;
-        }
-    }
-
     private Image loadimage(byte data[], MediaTracker tracker, Toolkit toolkit) {
         Image image = toolkit.createImage(data);
         tracker.addImage(image, 0);
@@ -5428,6 +5431,57 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
             intertrack = null;
         }
         loadIntertrack(track);
+    }
+
+    /**
+     * Escape on a classic screen goes back one (see GameSparker.escapeGoesBack): the car select to the main
+     * menu, an instructions page to the one before it and the first out to where they were opened from, the
+     * credits to the main menu, the stage select to the car select, the pause menu back to the race; on the
+     * main menu it picks Exit Game. True if the screen gone to has a lead-in the game loop counts again.
+     */
+    boolean escapeBack(Control control) {
+        boolean leadIn = false;
+        switch (fase) {
+            case CARSELECT -> {
+                stopIntertrack();
+                Medium.crs = false;
+                opselect = MENU_PLAY;
+                fase = Phase.MAINMENU;
+            }
+            case STAGESELECT -> {
+                if (!SplitRace.on) {
+                    stopIntertrack();
+                    Medium.trk = false;
+                    Medium.focus_point = 500;
+                    fase = Phase.CARSELECTTRIGGER;
+                    leadIn = true;
+                }
+            }
+            case INSTRUCTIONS -> {
+                if (flipo >= 3 && flipo <= 15) {
+                    control.left = true; // the page before
+                } else {
+                    flipo = 0;
+                    fase = oldfase == Phase.PAUSEMENU ? Phase.PAUSEMENU : Phase.MAINMENU;
+                }
+            }
+            case CREDITS -> {
+                flipo = 0;
+                app.setCursor(new Cursor(0));
+                fase = Phase.MAINMENU;
+            }
+            case PAUSEMENU -> {
+                opselect = 0; // Continue Game
+                control.enter = true;
+                return false;
+            }
+            case MAINMENU -> opselect = MENU_EXIT;
+            default -> {
+            }
+        }
+        control.enter = false;
+        control.handb = false;
+        return leadIn;
     }
 
     /** The menus' music stops: split screen is back at the main menu, which has none. */
