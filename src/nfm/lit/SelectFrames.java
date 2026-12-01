@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
 
 /**
  * The car select at the display's rate (the owner, 2026-12-01: "the car
@@ -20,6 +21,12 @@ import java.awt.image.BufferedImage;
  * the tick that has gone, in the middle of the picture only, where the car
  * stands. Only while the car select stands still: not while a car slides in
  * or out, nor while the screen is coming in (the tick's picture then).
+ * <p>
+ * The middle drawn again is only the box round the car as the tick drew it
+ * (the pixels the car changed), grown by what five degrees of turning can
+ * add, so a frame between ticks copies and blends a few hundred thousand
+ * pixels rather than the whole picture's middle (46.7 frames a second on
+ * the owner's PC at 1920x1080 when the whole middle was drawn again).
  */
 final class SelectFrames {
 
@@ -39,6 +46,10 @@ final class SelectFrames {
     private static int car;
     private static int xz;
     private static int wzy;
+    /** Where the frames between ticks draw: round the car, in the picture's own pixels. */
+    private static final Rectangle region = new Rectangle();
+    /** True if anything drawn over the car lies in {@link #region}. */
+    private static boolean overInRegion;
 
     private SelectFrames() {
     }
@@ -97,6 +108,7 @@ final class SelectFrames {
         }
         capturing = false;
         captured = true;
+        carBox();
         overGraphics.setComposite(AlphaComposite.Clear);
         overGraphics.fillRect(0, 0, over.getWidth(), over.getHeight());
         overGraphics.setComposite(AlphaComposite.SrcOver);
@@ -127,7 +139,82 @@ final class SelectFrames {
         } finally {
             target.setTransform(scale);
         }
+        overInRegion = anyCover(over, region);
         valid = steady;
+    }
+
+    /** The middle of the picture, where the car stands. */
+    private static Rectangle middle() {
+        int w = picture.getWidth();
+        int h = picture.getHeight();
+        return new Rectangle(w / 8, h / 6, w * 3 / 4, h * 3 / 4);
+    }
+
+    /**
+     * {@link #region}: the box of the middle's pixels the car (and its
+     * shadow) changed in this tick's picture, grown by what turning it on
+     * through the tick can add; the whole middle when the pictures cannot be
+     * compared pixel by pixel.
+     */
+    private static void carBox() {
+        Rectangle mid = middle();
+        region.setBounds(mid);
+        int[] now = pixels(picture);
+        int[] was = pixels(under);
+        if (now == null || was == null) {
+            return;
+        }
+        int w = picture.getWidth();
+        int left = Integer.MAX_VALUE;
+        int right = -1;
+        int top = Integer.MAX_VALUE;
+        int bottom = -1;
+        for (int y = mid.y; y < mid.y + mid.height; y++) {
+            int row = y * w;
+            for (int x = mid.x; x < mid.x + mid.width; x++) {
+                if (((now[row + x] ^ was[row + x]) & 0xFFFFFF) != 0) {
+                    left = Math.min(left, x);
+                    right = Math.max(right, x);
+                    top = Math.min(top, y);
+                    bottom = y;
+                }
+            }
+        }
+        if (right < 0) {
+            return; // nothing drawn: keep the whole middle
+        }
+        int grow = 8 + (int) (0.15F * Math.max(right - left, bottom - top));
+        region.setBounds(left - grow, top - grow, right - left + 1 + 2 * grow, bottom - top + 1 + 2 * grow);
+        Rectangle.intersect(region, mid, region);
+    }
+
+    /** An image's pixels, packed one int each with no offset, or null. */
+    private static int[] pixels(BufferedImage image) {
+        int type = image.getType();
+        if ((type != BufferedImage.TYPE_INT_RGB && type != BufferedImage.TYPE_INT_ARGB)
+                || !(image.getRaster().getDataBuffer() instanceof DataBufferInt buffer) || buffer.getOffset() != 0
+                || image.getRaster().getSampleModelTranslateX() != 0) {
+            return null;
+        }
+        return buffer.getData();
+    }
+
+    /** True if any pixel of {@code layer} in {@code box} is not clear (or it cannot tell). */
+    private static boolean anyCover(BufferedImage layer, Rectangle box) {
+        int[] p = pixels(layer);
+        if (p == null) {
+            return true;
+        }
+        int w = layer.getWidth();
+        for (int y = box.y; y < box.y + box.height; y++) {
+            int row = y * w;
+            for (int x = box.x; x < box.x + box.width; x++) {
+                if ((p[row + x] >>> 24) != 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** True if a frame between two ticks can be drawn now. */
@@ -150,9 +237,6 @@ final class SelectFrames {
         if (!valid || model == null) {
             return;
         }
-        int w = picture.getWidth();
-        int h = picture.getHeight();
-        Rectangle middle = new Rectangle(w / 8, h / 6, w * 3 / 4, h * 3 / 4);
         java.awt.Shape clip = target.getClip();
         AffineTransform scale = target.getTransform();
         AffineTransform none = new AffineTransform();
@@ -161,14 +245,16 @@ final class SelectFrames {
         try {
             // the layers are the picture's own pixels; the car is drawn in the menus' picture as always
             target.setTransform(none);
-            target.setClip(middle);
+            target.setClip(region);
             target.drawImage(under, 0, 0, null);
             target.setTransform(scale);
             model.xz = xz + Math.round(TURN * share);
             model.wzy = wzy + Math.round(WHEELS * share);
             GameUi.drawSelectCar(target, model, car);
-            target.setTransform(none);
-            target.drawImage(over, 0, 0, null);
+            if (overInRegion) {
+                target.setTransform(none);
+                target.drawImage(over, 0, 0, null);
+            }
         } finally {
             model.xz = keptXz;
             model.wzy = keptWzy;
