@@ -7451,7 +7451,7 @@ public class GameSparker extends Panel implements Runnable {
                         u[p].left = false;
                         u[p].right = false;
                     }
-                    if (races > 1 && step < 30 && held >= 1500L) {
+                    if (races > 1 && step != 30 && held >= 1500L) { // the first race's pause and replay left step at 43
                         SettingsScreen.noteEscape(); // goes to Main Menu, which Enter takes
                         step = 30;
                     } else if (held >= 2500L && now - lastPress > 3000L) {
