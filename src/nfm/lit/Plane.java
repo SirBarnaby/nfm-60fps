@@ -892,15 +892,20 @@ public class Plane {
 
         int top = 0;
         int bottom = 1;
+        /*
+         * The pair of corners lying most upright on screen, the first such pair in order. A pair measures
+         * the same both ways round and is met first with the lower corner first, so each pair is looked at
+         * once (it was looked at both ways round, with the same outcome).
+         */
         for (int corner = 0; corner < n; corner++) {
-            for (int other = 0; other < n; other++) {
-                if (corner != other && Math.abs(flatX[corner] - flatX[other]) - Math.abs(flatY[corner] - flatY[other]) < best) {
+            for (int other = corner + 1; other < n; other++) {
+                int upright = Math.abs(flatX[corner] - flatX[other]) - Math.abs(flatY[corner] - flatY[other]);
+                if (upright < best) {
                     bottom = corner;
                     top = other;
-                    best = Math.abs(flatX[corner] - flatX[other]) - Math.abs(flatY[corner] - flatY[other]);
+                    best = upright;
                 }
             }
-
         }
 
         if (flatY[top] < flatY[bottom]) {
