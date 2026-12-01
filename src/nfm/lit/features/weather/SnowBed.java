@@ -125,6 +125,8 @@ final class SnowBed {
     private int[] hullN = new int[0];
     private int[] lastAir = new int[0];
     private int[] stood = new int[0];
+    /** True until the car has first driven off: its stand on the grid leaves no shape (the grid has its dry spots). */
+    private boolean[] onGrid = new boolean[0];
     private float[] stoodX = new float[0];
     private float[] stoodY = new float[0];
     private float[] stoodZ = new float[0];
@@ -200,6 +202,7 @@ final class SnowBed {
             hullN = new int[cars];
             lastAir = new int[cars];
             stood = new int[cars];
+            onGrid = new boolean[cars];
             stoodX = new float[cars];
             stoodY = new float[cars];
             stoodZ = new float[cars];
@@ -228,6 +231,7 @@ final class SnowBed {
             outline(c, s);
             lastAir[c] = 0;
             stood[c] = 0;
+            onGrid[c] = true;
             lyingDone[c] = false;
             wastedDone[c] = r.wasted[c];
             plough[c] = 0F;
@@ -383,10 +387,11 @@ final class SnowBed {
                 stoodYaw[c] = r.xz[c];
             }
         } else if (speed > 3F) {
-            if (stood[c] >= STOOD) {
+            if (stood[c] >= STOOD && !onGrid[c]) {
                 upright(c, stoodX[c], stoodY[c], stoodZ[c], stoodYaw[c], Math.min(deep, 3F + stood[c] / 40F));
             }
             stood[c] = 0;
+            onGrid[c] = false;
         }
         if (r.grounded[c] && speed > 3F) {
             through(r, c, dice);

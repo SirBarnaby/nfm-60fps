@@ -9,7 +9,7 @@ import nfm.lit.features.RaceView;
  * the start"): where each car stood when a race started in rain the ground
  * is a little brighter, the ground's own colour as it is in the dry, a soft
  * patch a little bigger than the car (the owner, 2026-12-01: "a slightly
- * brighter patch under each car"); in snow the bare ground shows darker.
+ * brighter patch under each car"); in snow the bare ground shows through.
  * Once the car has driven off, the rain wets the spot (it is gone in twelve
  * seconds) or the snow covers it (in forty).
  */
@@ -21,8 +21,6 @@ final class DrySpots {
     /** A race that the weather joins later than this many ticks in has no spots: the grid is long wet. */
     static final int AT_THE_START = 19 * 2;
     private static final int CORNERS = 8;
-    /** What is laid thinly over the ground of a snowy spot: the bare ground, dark. */
-    private static final int BARE = 0x4c5056;
     /** How much brighter a dry spot is than the wet ground round it: a share of the way to white. */
     private static final float BRIGHTER = 0.16F;
     /** The soft rim round a spot: this much bigger, at this share of the spot's cover. */
@@ -136,10 +134,10 @@ final class DrySpots {
             if (shows <= 0.02F) {
                 continue;
             }
-            // the ground's own colour, a little brighter where it stayed dry; under snow the bare ground, darker
-            int ground = snow ? BARE : brighter(rgb[c]);
+            // the ground's own colour: a little brighter than the wet round it, or bare under the snow
+            int ground = snow ? rgb[c] : brighter(rgb[c]);
             canvas.color(canvas.fog(ground, x[c], y[c], z[c]));
-            float cover = (snow ? 0.5F : 0.55F) * shows;
+            float cover = (snow ? 0.6F : 0.55F) * shows;
             // a soft rim first, then the spot over it, so the edge fades into the wet road
             canvas.dither(cover * RIM_COVER);
             outline(c, RIM, 0.08F);
