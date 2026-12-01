@@ -19,8 +19,9 @@ package nfm.lit;
  * car, so being behind adds no input lag. The delay goes back to nothing
  * by the time the player can drive, and in the race it is nothing, so a
  * race's frames are placed exactly as before. It grows and shrinks a
- * little at a time (the race shown runs a fifth slower or faster while it
- * does), never with a jump. Presenter thread only; the race never sees it.
+ * little at a time (the race shown runs at half speed while it grows and a
+ * quarter faster while it shrinks), never with a jump. Presenter thread
+ * only; the race never sees it.
  */
 final class PlayOut {
 
