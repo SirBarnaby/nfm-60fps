@@ -1439,8 +1439,7 @@ public final class RealismCheck {
                 noPipe.add(car);
             }
         }
-        // the open-wheeler has no windscreen to carry wipers; every other car has them
-        ok &= read == CARS.length && noWipers.equals(List.of("formula7")) && noPipe.isEmpty();
+        ok &= read == CARS.length && noWipers.isEmpty() && noPipe.isEmpty();
         check(F, "every car has wipers and an exhaust pipe", ok, "of the game's " + read + " car models "
                 + (read - noWipers.size()) + " have wipers" + (noWipers.isEmpty() ? "" : " (none: " + noWipers
                 + ", which has no windscreen to carry them)") + " and " + (read - noPipe.size()) + " an exhaust pipe ("
