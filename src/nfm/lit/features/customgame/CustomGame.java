@@ -61,6 +61,8 @@ public final class CustomGame {
     private static int fieldRivals = CLASSIC_RIVALS;
     private static int fieldLineup = LINEUP_DEFAULT;
     private static final int[] fieldPicks = new int[GameFacts.numberOfCars];
+    /** The staggered start's ticks between groups the race is played with: today's, or a recorded race's own. */
+    private static int fieldLaunchGap = StaggeredStart.LAUNCH_GAP_TICKS;
 
     /* which choices were changed since they were last saved: only those are saved, so a choice given for one run is not */
     private static volatile boolean rivalsChanged;
@@ -143,7 +145,13 @@ public final class CustomGame {
         fieldRivals = rivals;
         fieldLineup = lineup;
         System.arraycopy(picks, 0, fieldPicks, 0, picks.length);
+        fieldLaunchGap = StaggeredStart.LAUNCH_GAP_TICKS;
         return fieldCars();
+    }
+
+    /** The race ticks between two groups' starts in the race being set up (see {@link #fixField}, {@link #replay}). */
+    public static int fieldLaunchGap() {
+        return fieldLaunchGap;
     }
 
     /** The computer cars of the race being set up (see {@link #fixField}). */
@@ -350,10 +358,11 @@ public final class CustomGame {
     /**
      * The choices this race is played with, fixed with its field (see
      * {@link #fixField}), as a recorded race keeps them
-     * ({@code rivals;lineup;picks}), or empty if it is not a custom game's.
+     * ({@code rivals;lineup;picks;launch gap}), or empty if it is not a
+     * custom game's.
      */
     public static String recorded() {
-        return on ? fieldRivals + ";" + fieldLineup + ";" + countsText(fieldPicks) : "";
+        return on ? fieldRivals + ";" + fieldLineup + ";" + countsText(fieldPicks) + ";" + fieldLaunchGap : "";
     }
 
     /**
@@ -366,6 +375,8 @@ public final class CustomGame {
             String[] parts = recorded.split(";");
             set(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), parts[2]);
             fixField();
+            // a race recorded before the gap was kept started its groups a second apart
+            fieldLaunchGap = parts.length > 3 ? Integer.parseInt(parts[3]) : StaggeredStart.FIRST_LAUNCH_GAP_TICKS;
         }
     }
 

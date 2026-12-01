@@ -139,9 +139,11 @@ public final class CustomGameCheck {
         private int lastTick = -1;
         private int playerMoved = -1;
         private String problem;
+        private final int gap;
 
-        public Launches(int cars, int groups) {
+        public Launches(int cars, int groups, int gap) {
             this.cars = cars;
+            this.gap = gap;
             this.released = new int[cars];
             this.groupMoved = new int[groups];
             this.own = new boolean[cars];
@@ -176,7 +178,7 @@ public final class CustomGameCheck {
             lastTick = tick;
             for (int car = 0; car < cars; car++) {
                 int group = StaggeredStart.launchGroup(car, cars);
-                int start = StaggeredStart.launchTick(group);
+                int start = StaggeredStart.launchTick(group, gap);
                 if (problem == null && tick < start && own[car]) {
                     problem = who(car, group) + " drove tick " + tick + " with controls of its own, before its group's"
                             + " start at tick " + start;
@@ -231,7 +233,7 @@ public final class CustomGameCheck {
             if (firstTick != 0) {
                 return firstTick < 0 ? "the watch saw no tick of the race" : "the watch began at tick " + firstTick;
             }
-            int last = StaggeredStart.launchTick(groupMoved.length - 1);
+            int last = StaggeredStart.launchTick(groupMoved.length - 1, gap);
             if (lastTick < last) {
                 return "the watch ended at tick " + lastTick + ", before the last group's start at tick " + last;
             }

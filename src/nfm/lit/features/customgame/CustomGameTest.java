@@ -137,7 +137,7 @@ public final class CustomGameTest {
                             + Arrays.toString(sc) + ", player starts " + (grid == null ? "last" : "NOT last"));
                     failed = failed != null ? failed : field != null ? field : grid;
                     if (world.staggered()) {
-                        launches = new CustomGameCheck.Launches(cars, world.startGroups);
+                        launches = new CustomGameCheck.Launches(cars, world.startGroups, world.launchGap);
                         host.watch(launches);
                     }
                     inGameMillis = 0L;

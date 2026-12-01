@@ -39,11 +39,19 @@ public final class World {
      */
     public int ticksSinceGo;
 
+    /**
+     * Race ticks from one group's start to the next in a staggered start, set
+     * with {@link #startGroups}: the custom game's gap, or the one a
+     * recorded race was played with.
+     */
+    public int launchGap;
+
     /** Starts the race stream for a new race, before the stage draws from it. */
     public void seed(long seed) {
         random.reseed(seed);
         startGroups = 0;
         ticksSinceGo = 0;
+        launchGap = 0;
     }
 
     /** True if this race has a staggered start. */

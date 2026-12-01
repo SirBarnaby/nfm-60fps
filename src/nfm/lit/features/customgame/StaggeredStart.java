@@ -27,6 +27,8 @@ public final class StaggeredStart {
      * allows (2026-11-23), after "staggered launches need a bigger pause" (2026-12-01; it was one second).
      */
     public static final int LAUNCH_GAP_TICKS = 38;
+    /** The gap races recorded before 2026-12-01 were played with, which they keep when replayed: a second. */
+    public static final int FIRST_LAUNCH_GAP_TICKS = 19;
     /** The most race ticks the owner allows between two groups' starts: 2 seconds. */
     public static final int MOST_TICKS_APART = 38;
 
@@ -106,19 +108,19 @@ public final class StaggeredStart {
         return car == 0 ? groups(cars) - 1 : (rivals - car) / GROUP;
     }
 
-    /** The tick after Go! a group starts on: a second after the group before it. */
-    public static int launchTick(int group) {
-        return group * LAUNCH_GAP_TICKS;
+    /** The tick after Go! a group starts on, {@code gap} ticks ({@link World#launchGap}) after the group before it. */
+    public static int launchTick(int group, int gap) {
+        return group * gap;
     }
 
     /** True if car {@code car} still waits for its group's start on tick {@code tick} after "Go!". */
-    static boolean held(int car, int cars, int tick) {
-        return tick < launchTick(launchGroup(car, cars));
+    static boolean held(World world, int car, int cars, int tick) {
+        return tick < launchTick(launchGroup(car, cars), world.launchGap);
     }
 
     /** True if the player still waits on the grid of {@code world}'s staggered start. */
     public static boolean playerWaiting(World world, int cars) {
-        return world.staggered() && held(0, cars, world.ticksSinceGo);
+        return world.staggered() && held(world, 0, cars, world.ticksSinceGo);
     }
 
     /**
@@ -131,7 +133,7 @@ public final class StaggeredStart {
             return;
         }
         for (int car = 0; car < cars; car++) {
-            if (held(car, cars, world.ticksSinceGo)) {
+            if (held(world, car, cars, world.ticksSinceGo)) {
                 Control c = drivers[car];
                 c.up = false;
                 c.down = false;
@@ -154,7 +156,7 @@ public final class StaggeredStart {
      * group starts, and it sets off on its group's start, as the player does.
      */
     public static boolean drivesNext(World world, int car, int cars) {
-        return !world.staggered() || !held(car, cars, world.ticksSinceGo + 1);
+        return !world.staggered() || !held(world, car, cars, world.ticksSinceGo + 1);
     }
 
     /** After the cars drive: the staggered start's clock goes on. */
@@ -201,18 +203,19 @@ public final class StaggeredStart {
         int groups = world.startGroups;
         if (starcnt != 0) {
             if (starcnt <= 35) {
-                out.caption = "Staggered start: " + groups + " groups, two seconds apart. You go last.";
+                out.caption = "Staggered start: " + groups + " groups, " + (world.launchGap > SECOND_TICKS ? "two seconds" : "a second")
+                        + " apart. You go last.";
             }
             return;
         }
         int second = SECOND_TICKS;
         int tick = world.ticksSinceGo - 1; // the tick just run: 0 the first after Go!, -1 on Go!'s own frame
-        int whole = launchTick(launchGroup(0, cars)); // the player's wait, ticks from Go!
+        int whole = launchTick(launchGroup(0, cars), world.launchGap); // the player's wait, ticks from Go!
         int wait = whole - tick;
         // the seconds left, 0 for Go!; never more than the whole wait, which Go!'s own frame would round up past
         int number = wait <= 0 ? 0 : Math.min((wait + second - 1) / second, (whole + second - 1) / second);
         if (number > 3) {
-            int gone = Math.min(groups, tick / LAUNCH_GAP_TICKS + 1);
+            int gone = Math.min(groups, tick / world.launchGap + 1);
             out.caption = "Group " + gone + " of " + groups + " is off. You go in " + number;
             return;
         }

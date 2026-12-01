@@ -2225,6 +2225,7 @@ public class GameSparker extends Panel implements Runnable {
         // split screen: the players side by side on the second row, a computer car on the first
         boolean split = SplitRace.on;
         world.startGroups = StaggeredStart.groupsFor(GameFacts.numberOfPlayers);
+        world.launchGap = world.startGroups > 0 ? CustomGame.fieldLaunchGap() : 0;
         racer = 0;
         do {
             int slot = split && racer < 3 ? (racer + 1) % 3 : racer;
