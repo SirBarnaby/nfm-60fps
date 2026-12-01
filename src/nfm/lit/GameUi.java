@@ -5435,7 +5435,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
 
     /**
      * Escape on a classic screen goes back one (see GameSparker.escapeGoesBack): the car select to the main
-     * menu, an instructions page to the one before it and the first out to where they were opened from, the
+     * menu (a custom race's to the custom game's page), an instructions page to the one before it and the first out to where they were opened from, the
      * credits to the main menu, the stage select to the car select, the pause menu back to the race; on the
      * main menu it picks Exit Game. True if the screen gone to has a lead-in the game loop counts again.
      */
@@ -5445,8 +5445,12 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
             case CARSELECT -> {
                 stopIntertrack();
                 Medium.crs = false;
-                opselect = MENU_PLAY;
-                fase = Phase.MAINMENU;
+                if (CustomGame.on) {
+                    openCustomGame(); // a custom race's car select: back to the custom game's page
+                } else {
+                    opselect = MENU_PLAY;
+                    fase = Phase.MAINMENU;
+                }
             }
             case STAGESELECT -> {
                 if (!SplitRace.on) {
