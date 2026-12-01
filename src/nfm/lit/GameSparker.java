@@ -1057,51 +1057,94 @@ public class GameSparker extends Panel implements Runnable {
             lostfcs = false;
     }
 
+    /*
+     * Saved settings and progress wait here, newest value per name, and go into data/cookies.radq together on a
+     * thread of their own a moment after the last change (and when the game exits). Each save used to rewrite
+     * the whole archive on the game thread, once per setting: "changes in ui (changing amount of custom racers,
+     * changing settings etc), makes the game freeze for a sec" (owner, 2026-12-01).
+     */
+    private static final java.util.Map<String, String> pendingCookies = new java.util.LinkedHashMap<>();
+    private static final Object cookieFileLock = new Object();
+    /** How long after the last change the waiting values are written. */
+    private static final long COOKIE_WRITE_DELAY_MILLIS = 600L;
+    private static final java.util.concurrent.ScheduledExecutorService cookieWriter =
+            java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "nfm-save-settings");
+                t.setDaemon(true);
+                return t;
+            });
+    private static java.util.concurrent.ScheduledFuture<?> cookieWrite;
+
+    static {
+        Runtime.getRuntime().addShutdownHook(new Thread(GameSparker::writeCookies, "nfm-save-settings-on-exit"));
+    }
+
     private void savecookie(String filename, String num) {
         if (HIDDEN_RUN || session != null && session.keepsCookies()) {
             return; // test runs, recording and verifying must not touch the player's settings or progress
         }
-        try {
-            /**
-             * since I want full control over the filenames, we'll create a normal file in
-             * the temporary file directory
-             */
-            try {
-                File cookieTempLocation = new File(cookieDirTemp);
+        synchronized (pendingCookies) {
+            pendingCookies.put(filename, num);
+            if (cookieWrite != null) {
+                cookieWrite.cancel(false);
+            }
+            cookieWrite = cookieWriter.schedule(GameSparker::writeCookies, COOKIE_WRITE_DELAY_MILLIS,
+                    java.util.concurrent.TimeUnit.MILLISECONDS);
+        }
+    }
 
+    /** The value waiting to be written for a cookie whose name contains {@code name} (as readcookie matches), or null. */
+    private static String pendingCookie(String name) {
+        synchronized (pendingCookies) {
+            String found = null;
+            for (java.util.Map.Entry<String, String> e : pendingCookies.entrySet()) {
+                if ((e.getKey() + ".dat").contains(name)) {
+                    found = e.getValue();
+                }
+            }
+            return found;
+        }
+    }
+
+    /** Writes every waiting value into the archive at once. */
+    private static void writeCookies() {
+        synchronized (cookieFileLock) {
+            java.util.Map<String, String> batch;
+            synchronized (pendingCookies) {
+                if (pendingCookies.isEmpty()) {
+                    return;
+                }
+                batch = new java.util.LinkedHashMap<>(pendingCookies);
+            }
+            File cookieTempLocation = new File(cookieDirTemp);
+            try {
                 if (!cookieTempLocation.exists()) {
                     cookieTempLocation.mkdirs();
                 }
-
-                File[] cookieFile = {
-                        new File(cookieDirTemp + filename + ".dat")
-                };
-
-                if (!cookieFile[0].exists()) {
-                    cookieFile[0].createNewFile();
+                File[] files = new File[batch.size()];
+                int n = 0;
+                for (java.util.Map.Entry<String, String> e : batch.entrySet()) {
+                    files[n] = new File(cookieDirTemp + e.getKey() + ".dat");
+                    java.nio.file.Files.writeString(files[n].toPath(), e.getValue() + '\n');
+                    n++;
                 }
-                FileWriter fw = new FileWriter(cookieFile[0].getPath());
-                BufferedWriter bw = new BufferedWriter(fw);
-                bw.write(num + '\n');
-                bw.close();
-
                 File cookieZip = new File(cookieDirZip);
                 if (!cookieZip.exists()) {
                     cookieZip.createNewFile();
                 }
-
-                addFile(cookieZip, cookieFile, "");
-
-                cookieFile[0].delete();
+                addFile(cookieZip, files, "");
+                for (File f : files) {
+                    f.delete();
+                }
                 cookieTempLocation.delete();
-
-                HLogger.info("Successfully saved game (" + filename + ")");
-            } catch (SecurityException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
+                synchronized (pendingCookies) {
+                    // a value changed again meanwhile stays to be written by the next round
+                    batch.forEach((name, value) -> pendingCookies.remove(name, value));
+                }
+                HLogger.info("Successfully saved game (" + String.join(", ", batch.keySet()) + ")");
+            } catch (IOException | SecurityException e) {
+                HLogger.error("Saving the game failed: " + e);
             }
-        } catch (IOException e) {
-            e.printStackTrace();
         }
     }
 
@@ -1126,6 +1169,14 @@ public class GameSparker extends Panel implements Runnable {
     private static int readcookie(String name) {
         if (pinned()) {
             return -1;
+        }
+        String waiting = pendingCookie(name);
+        if (waiting != null) {
+            try {
+                return Integer.parseInt(waiting.trim());
+            } catch (NumberFormatException nfe) {
+                return -1;
+            }
         }
         try {
             ZipFile zipFile = new ZipFile(cookieDirZip);
@@ -1161,6 +1212,10 @@ public class GameSparker extends Panel implements Runnable {
     private static String readcookieText(String name) {
         if (pinned()) {
             return null;
+        }
+        String waiting = pendingCookie(name);
+        if (waiting != null) {
+            return waiting.trim().isEmpty() ? null : waiting.trim();
         }
         try (ZipFile zipFile = new ZipFile(cookieDirZip)) {
             String found = null;
@@ -8779,7 +8834,7 @@ public class GameSparker extends Panel implements Runnable {
         return offImage;
     }
 
-    private void addFile(File source, File[] files, String path) {
+    private static void addFile(File source, File[] files, String path) {
         try {
             File tmpZip = File.createTempFile(source.getName(), null);
             tmpZip.delete();
@@ -8815,7 +8870,7 @@ public class GameSparker extends Panel implements Runnable {
         }
     }
 
-    private boolean zipEntryMatch(String zeName, File[] files, String path) {
+    private static boolean zipEntryMatch(String zeName, File[] files, String path) {
         for (File file : files) {
             if ((path + file.getName()).equals(zeName)) {
                 return true;
