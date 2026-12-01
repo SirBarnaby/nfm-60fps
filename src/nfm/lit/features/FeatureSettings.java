@@ -188,7 +188,7 @@ public final class FeatureSettings {
                 "xtraphysx", Kind.LOOK, 0, "Off", "On"),
         new Switch("customgame", "Custom game",
                 "Adds Custom Game to the main menu: up to 32 computer cars, whose cars they drive (Default, Novice,"
-                        + " Pro, or picked one by one), and above 9 a start in groups of six, a second apart, with you"
+                        + " Pro, or picked one by one), and above 9 a start in groups of six, two seconds apart, with you"
                         + " last. Not in split screen." + RACE_1_0,
                 "xtracustom", Kind.RACE, 0, "Off", "On"),
     };

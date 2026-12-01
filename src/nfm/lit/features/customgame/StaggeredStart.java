@@ -22,8 +22,11 @@ public final class StaggeredStart {
     public static final int STAGGER_ABOVE = 9;
     /** The computer cars in a group that starts at once. */
     public static final int GROUP = 6;
-    /** Race ticks from one group's start to the next: 19 ticks of 53 ms, a second (at most 2 s apart). */
-    public static final int LAUNCH_GAP_TICKS = 19;
+    /**
+     * Race ticks from one group's start to the next: 38 ticks of 53 ms, two seconds, the most the owner
+     * allows (2026-11-23), after "staggered launches need a bigger pause" (2026-12-01; it was one second).
+     */
+    public static final int LAUNCH_GAP_TICKS = 38;
     /** The most race ticks the owner allows between two groups' starts: 2 seconds. */
     public static final int MOST_TICKS_APART = 38;
 
@@ -165,6 +168,8 @@ public final class StaggeredStart {
 
     /** Where the staggered start's captions go: under the countdown's portrait, which is 160 high. */
     public static final int CAPTION_Y = 180;
+    /** A second of race ticks, for the countdown to the player's start. */
+    private static final int SECOND_TICKS = 19;
     /** How long the player's own Go! stays up: about half a second. */
     private static final int GO_TICKS = 10;
 
@@ -196,25 +201,25 @@ public final class StaggeredStart {
         int groups = world.startGroups;
         if (starcnt != 0) {
             if (starcnt <= 35) {
-                out.caption = "Staggered start: " + groups + " groups, a second apart. You go last.";
+                out.caption = "Staggered start: " + groups + " groups, two seconds apart. You go last.";
             }
             return;
         }
-        int gap = LAUNCH_GAP_TICKS;
+        int second = SECOND_TICKS;
         int tick = world.ticksSinceGo - 1; // the tick just run: 0 the first after Go!, -1 on Go!'s own frame
-        int launch = launchGroup(0, cars); // the player's wait in seconds, counted from Go!
-        int wait = launchTick(launch) - tick;
+        int whole = launchTick(launchGroup(0, cars)); // the player's wait, ticks from Go!
+        int wait = whole - tick;
         // the seconds left, 0 for Go!; never more than the whole wait, which Go!'s own frame would round up past
-        int number = wait <= 0 ? 0 : Math.min((wait + gap - 1) / gap, launch);
+        int number = wait <= 0 ? 0 : Math.min((wait + second - 1) / second, (whole + second - 1) / second);
         if (number > 3) {
-            int gone = Math.min(groups, tick / gap + 1);
+            int gone = Math.min(groups, tick / LAUNCH_GAP_TICKS + 1);
             out.caption = "Group " + gone + " of " + groups + " is off. You go in " + number;
             return;
         }
         if (wait < -GO_TICKS) {
             return;
         }
-        if (wait == number * gap) {
+        if (wait == number * second) {
             out.voice = switch (number) {
                 case 3 -> "three";
                 case 2 -> "two";
@@ -223,6 +228,6 @@ public final class StaggeredStart {
             };
         }
         out.number = number;
-        out.talking = number == 0 ? 2 : wait > number * gap - 5 ? 1 : 0; // the portrait speaks each number
+        out.talking = number == 0 ? 2 : wait > number * second - 5 ? 1 : 0; // the portrait speaks each number
     }
 }
