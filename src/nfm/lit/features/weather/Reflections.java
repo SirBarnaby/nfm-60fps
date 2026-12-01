@@ -163,8 +163,9 @@ final class Reflections {
         boolean glows = tail && braking[c];
         canvas.color(canvas.fog(tail ? TAIL : HEAD, x[c], yy, z[c]));
         canvas.glow(glows ? 0.45F : tail ? 0.12F : 0.2F);
-        canvas.dither((glows ? 0.42F : tail ? 0.26F : 0.22F) * fade);
+        float cover = (glows ? 0.42F : tail ? 0.26F : 0.22F) * fade;
         glowed |= glows;
+        float mid = length * 0.45F;
         for (int side = -1; side <= 1; side += 2) {
             float lx = side * halfWide[c] * 0.66F;
             float wx = lx * headZ[c] + lz * headX[c];
@@ -172,13 +173,23 @@ final class Reflections {
             float along = wx * ex + wz * ez;
             float across = wx * ax + wz * az;
             float wide = halfWide[c] * 0.2F;
-            corner(0, c, ex, ez, ax, az, along - 6F, across - wide, yy);
-            corner(1, c, ex, ez, ax, az, along - 6F, across + wide, yy);
-            corner(2, c, ex, ez, ax, az, along + length, across + wide * 0.4F, yy);
-            corner(3, c, ex, ez, ax, az, along + length, across - wide * 0.4F, yy);
-            canvas.moving(cx, cy, cz, vx[c], 0F, vz[c], 4);
+            // brightest by the light, then thinner and fainter towards the eye, so the glint fades out
+            canvas.dither(cover);
+            streak(canvas, c, ex, ez, ax, az, along - 6F, along + mid, across, wide, wide * 0.7F, yy);
+            canvas.dither(cover * 0.45F);
+            streak(canvas, c, ex, ez, ax, az, along + mid, along + length, across, wide * 0.7F, wide * 0.3F, yy);
             drawnLights++;
         }
+    }
+
+    /** One stretch of a light's glint, from {@code near} to {@code far} along the line to the eye, narrowing. */
+    private void streak(Canvas canvas, int c, float ex, float ez, float ax, float az, float near, float far, float across,
+            float nearWide, float farWide, float yy) {
+        corner(0, c, ex, ez, ax, az, near, across - nearWide, yy);
+        corner(1, c, ex, ez, ax, az, near, across + nearWide, yy);
+        corner(2, c, ex, ez, ax, az, far, across + farWide, yy);
+        corner(3, c, ex, ez, ax, az, far, across - farWide, yy);
+        canvas.moving(cx, cy, cz, vx[c], 0F, vz[c], 4);
     }
 
     private void corner(int k, int c, float ex, float ez, float ax, float az, float along, float across, float yy) {

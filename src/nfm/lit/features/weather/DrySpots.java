@@ -6,10 +6,12 @@ import nfm.lit.features.RaceView;
 
 /**
  * The dry spots on the starting grid (weather, "Dry spots under the cars at
- * the start"): where each car stood when a race started in rain or snow the
- * ground is as it is in the dry, the car's own shape. Once the car has
- * driven off, the rain wets the spot (it is gone in twelve seconds) or the
- * snow covers it (in forty).
+ * the start"): where each car stood when a race started in rain the ground
+ * is a little brighter, the ground's own colour as it is in the dry, a soft
+ * patch a little bigger than the car (the owner, 2026-12-01: "a slightly
+ * brighter patch under each car"); in snow the bare ground shows darker.
+ * Once the car has driven off, the rain wets the spot (it is gone in twelve
+ * seconds) or the snow covers it (in forty).
  */
 final class DrySpots {
 
@@ -19,9 +21,13 @@ final class DrySpots {
     /** A race that the weather joins later than this many ticks in has no spots: the grid is long wet. */
     static final int AT_THE_START = 19 * 2;
     private static final int CORNERS = 8;
-    /** What is laid thinly over the ground of a spot: pale for dry tarmac in the wet, dark for bare ground in the snow. */
-    private static final int DRY = 0xe6e0d2;
+    /** What is laid thinly over the ground of a snowy spot: the bare ground, dark. */
     private static final int BARE = 0x4c5056;
+    /** How much brighter a dry spot is than the wet ground round it: a share of the way to white. */
+    private static final float BRIGHTER = 0.16F;
+    /** The soft rim round a spot: this much bigger, at this share of the spot's cover. */
+    private static final float RIM = 1.3F;
+    private static final float RIM_COVER = 0.45F;
 
     private int cars;
     private float[] x = new float[0];
@@ -130,29 +136,51 @@ final class DrySpots {
             if (shows <= 0.02F) {
                 continue;
             }
-            // laid over the ground as it is drawn: dry tarmac is paler than wet; under snow the bare ground is darker
-            canvas.color(canvas.fog(snow ? BARE : DRY, x[c], y[c], z[c]));
-            canvas.dither((snow ? 0.5F : 0.3F) * shows);
-            float w = halfWide[c];
-            float l = halfLong[c];
-            float cut = Math.min(w, l) * 0.35F;
-            corner(c, 0, -w + cut, -l);
-            corner(c, 1, w - cut, -l);
-            corner(c, 2, w, -l + cut);
-            corner(c, 3, w, l - cut);
-            corner(c, 4, w - cut, l);
-            corner(c, 5, -w + cut, l);
-            corner(c, 6, -w, l - cut);
-            corner(c, 7, -w, -l + cut);
+            // the ground's own colour, a little brighter where it stayed dry; under snow the bare ground, darker
+            int ground = snow ? BARE : brighter(rgb[c]);
+            canvas.color(canvas.fog(ground, x[c], y[c], z[c]));
+            float cover = (snow ? 0.5F : 0.55F) * shows;
+            // a soft rim first, then the spot over it, so the edge fades into the wet road
+            canvas.dither(cover * RIM_COVER);
+            outline(c, RIM, 0.08F);
+            canvas.world(cx, cy, cz, CORNERS);
+            canvas.dither(cover);
+            outline(c, 1F, 0F);
             canvas.world(cx, cy, cz, CORNERS);
             drawn++;
         }
     }
 
+    /** Spot {@code c}'s eight corners, {@code grow} times its size, {@code lift} lower than the spot itself. */
+    private void outline(int c, float grow, float lift) {
+        float w = halfWide[c] * grow;
+        float l = halfLong[c] * grow;
+        float cut = Math.min(w, l) * 0.35F;
+        corner(c, 0, -w + cut, -l, lift);
+        corner(c, 1, w - cut, -l, lift);
+        corner(c, 2, w, -l + cut, lift);
+        corner(c, 3, w, l - cut, lift);
+        corner(c, 4, w - cut, l, lift);
+        corner(c, 5, -w + cut, l, lift);
+        corner(c, 6, -w, l - cut, lift);
+        corner(c, 7, -w, -l + cut, lift);
+    }
+
+    /** {@code rgb} {@link #BRIGHTER} of the way to white. */
+    static int brighter(int rgb) {
+        int r = rgb >> 16 & 0xff;
+        int g = rgb >> 8 & 0xff;
+        int b = rgb & 0xff;
+        r += Math.round((255 - r) * BRIGHTER);
+        g += Math.round((255 - g) * BRIGHTER);
+        b += Math.round((255 - b) * BRIGHTER);
+        return r << 16 | g << 8 | b;
+    }
+
     /** Corner {@code k} of spot {@code c}: {@code across} and {@code along} the car as it stood. */
-    private void corner(int c, int k, float across, float along) {
+    private void corner(int c, int k, float across, float along, float lift) {
         cx[k] = x[c] + across * cos[c] - along * sin[c];
-        cy[k] = y[c] - 0.3F;
+        cy[k] = y[c] - 0.3F + lift;
         cz[k] = z[c] + across * sin[c] + along * cos[c];
     }
 }
