@@ -1167,7 +1167,9 @@ public class GameSparker extends Panel implements Runnable {
                     // the next save writes it again
                 }
                 synchronized (pendingCookies) {
-                    if (cookieWrite == null || cookieWrite.isDone()) {
+                    // unless a newer save is already waiting (this one, running, is due: no delay left)
+                    if (cookieWrite == null
+                            || cookieWrite.getDelay(java.util.concurrent.TimeUnit.MILLISECONDS) <= 0L) {
                         try {
                             cookieWrite = cookieWriter.schedule(GameSparker::writeCookies, COOKIE_RETRY_MILLIS,
                                     java.util.concurrent.TimeUnit.MILLISECONDS);
