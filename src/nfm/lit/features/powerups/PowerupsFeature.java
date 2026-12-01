@@ -132,6 +132,17 @@ public final class PowerupsFeature implements Feature {
     }
 
     /**
+     * For the hidden key script only ({@code -Dnfm.autotest.keys}, letter
+     * G): car {@code car} holds nitrous now, as if it had driven through a
+     * box. Never called in a player's game.
+     */
+    public void giveNitrousForTest(int car) {
+        if (car >= 0 && car < race.held.length) {
+            race.held[car] = PowerupRace.NITROUS;
+        }
+    }
+
+    /**
      * The nitrous burning in car {@code car}, for the flames (Damage and
      * heat's too) and the sound: 0 none, 1 one, 2 two at once. 0 without
      * powerups.

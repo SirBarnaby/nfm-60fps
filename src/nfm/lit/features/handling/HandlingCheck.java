@@ -95,16 +95,19 @@ public final class HandlingCheck {
 
     /**
      * The drift assist only adds to the driver's countersteer: a car sliding
-     * 75 degrees off its nose is left as it points with no steering and
-     * with steering deeper into the turn, and turned more than the steering
-     * alone when the driver steers toward where the car goes.
+     * 75 degrees off its nose is left as it points with no steering, turned
+     * more than the steering alone when the driver steers toward where the
+     * car goes, and steered deeper into the turn it turns no further: that
+     * tick's steering is taken back, so a car that cannot follow its
+     * steering (on nitrous) runs wide instead of spinning round (the owner,
+     * 2026-12-01).
      */
     private static void drift() {
         int alone = slideTurn(0);
         int deeper = slideTurn(-5);
         int counter = slideTurn(5);
-        check(F, "the drift assist adds to a countersteer and never turns the nose by itself or against the steering",
-                alone == 0 && deeper == 0 && counter >= 3 && counter <= (int) HandlingRace.MAX_TURN,
+        check(F, "the drift assist adds to a countersteer and never turns the nose by itself; steered deeper it turns no further",
+                alone == 0 && deeper == 5 && counter >= 3 && counter <= (int) HandlingRace.MAX_TURN,
                 "sliding 75 degrees: no steering " + alone + ", steering deeper " + deeper + ", countersteering 5 "
                         + counter + " degrees more in a tick");
     }
@@ -148,7 +151,7 @@ public final class HandlingCheck {
         int deeper = slideTurn(-5, true);
         int counter = slideTurn(5, true);
         check(F, "a car facing the other way from its heading after a stunt is assisted the same",
-                alone == 0 && deeper == 0 && counter >= 3 && counter <= (int) HandlingRace.MAX_TURN,
+                alone == 0 && deeper == 5 && counter >= 3 && counter <= (int) HandlingRace.MAX_TURN,
                 "sliding 75 degrees off its nose: no steering " + alone + ", steering deeper " + deeper
                         + ", countersteering 5 " + counter + " degrees more in a tick");
     }

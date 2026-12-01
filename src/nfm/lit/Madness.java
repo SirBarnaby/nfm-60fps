@@ -799,6 +799,7 @@ class Madness {
                         boost = (float) (boost * 0.76000000000000001D);
                     else if (checkpoints.stage != 6)
                         boost = (float) (boost * 0.90000000000000002D);
+                float backBoost = boost; // the nitrous pushes forwards only (the owner, 2026-12-01: it made cars reverse)
                 boost += FeatureBridge.raceBoost(im); // a race extra's (the powerups' nitrous): 0 without one
                 if (control.down)
                     if (speed > 0.0F) {
@@ -807,13 +808,13 @@ class Madness {
                         int gear = 0;
                         int shift = 0;
                         do
-                            if (speed <= -(stat.swits[shift] / 2 + boost * (stat.swits[shift]) / 196F))
+                            if (speed <= -(stat.swits[shift] / 2 + backBoost * (stat.swits[shift]) / 196F))
                                 gear++;
                         while (++shift < 2);
                         if (gear != 2)
-                            speed -= stat.acelf[gear] / 2.0F + boost * (stat.acelf[gear]) / 196F;
+                            speed -= stat.acelf[gear] / 2.0F + backBoost * (stat.acelf[gear]) / 196F;
                         else
-                            speed = -(stat.swits[1] / 2 + boost * (stat.swits[1]) / 196F);
+                            speed = -(stat.swits[1] / 2 + backBoost * (stat.swits[1]) / 196F);
                     }
                 if (control.up)
                     if (speed < 0.0F) {
@@ -1047,7 +1048,7 @@ class Madness {
             grip = FeatureBridge.raceGrip(im, grip); // a race extra's (nitrous burning is slippery): untouched without one
             // the Suspension handling extra's springs and tyres move the wheels (120 times a second): -1 without it
             float tyreGrip = FeatureBridge.tyres(this, car, targetX, targetY, targetZ, grip, txz,
-                    capsized || dest || checkpoints.haltall);
+                    capsized || dest || checkpoints.haltall, control.handb);
             boolean tyres = tyreGrip >= 0.0F;
             if (tyres)
                 grip = tyreGrip; // the grip shown: the dust and skids below follow the tyres' slide

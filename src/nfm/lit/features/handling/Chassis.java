@@ -37,4 +37,6 @@ public final class Chassis {
     public int roll;
     /** Capsized, wasted or halted: the game only slows it, nothing turns it. */
     public boolean stopped;
+    /** The handbrake is held: the tail is let go, so the nose may swing past where the car goes. */
+    public boolean handbrake;
 }

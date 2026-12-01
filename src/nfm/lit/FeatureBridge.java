@@ -290,7 +290,7 @@ final class FeatureBridge {
      * grip runs then, and nothing here has been touched.
      */
     static float tyres(Madness m, ContO car, int targetX, int targetY, int targetZ, float grip, int lastHeading,
-            boolean stopped) {
+            boolean stopped, boolean handbrake) {
         if (!HandlingFeature.FEATURE.plays()) {
             return -1F;
         }
@@ -313,6 +313,7 @@ final class FeatureBridge {
         c.pitch = m.pzy;
         c.roll = m.pxy;
         c.stopped = stopped;
+        c.handbrake = handbrake;
         float shown = HandlingFeature.FEATURE.tyres(m.im, c);
         if (shown < 0F) {
             return shown;

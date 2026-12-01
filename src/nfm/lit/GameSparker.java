@@ -6796,7 +6796,8 @@ public class GameSparker extends Panel implements Runnable {
     /**
      * {@code -Dnfm.autotest.keys=<tick>:<keys>,...}: a test run's player
      * holds these keys from each tick after the race's start on (U the throttle, D the brake, L
-     * and R, H the handbrake; none lets go), for example
+     * and R, H the handbrake, N the use-powerup key, G gives the car nitrous to
+     * use (with Powerups on); none lets go), for example
      * {@code 0:U,80:UL,100:U,130:UR}. The keys are pressed as a recording's
      * or the autopilot's are. {@code -Dnfm.autotest.telemetry=<file>}, with
      * it or with the autopilot, writes every race tick's car 0 there: its
@@ -6805,8 +6806,9 @@ public class GameSparker extends Panel implements Runnable {
      */
     private static final String TEST_KEYS = System.getProperty("nfm.autotest.keys");
     private static final String TEST_TELEMETRY = System.getProperty("nfm.autotest.telemetry");
-    private static final int[] SCRIPT_KEY = {1004, 1005, 1006, 1007, 32};
-    private static final String SCRIPT_LETTER = "UDLRH";
+    private static final int[] SCRIPT_KEY = {1004, 1005, 1006, 1007, 32, 99, 0};
+    /** Up, down, left, right, handbrake, N the use-powerup key, G: given nitrous (no key: see keyScript). */
+    private static final String SCRIPT_LETTER = "UDLRHNG";
     private int[] scriptTick;
     private int[] scriptHeld;
     private int scriptNow;
@@ -6849,7 +6851,11 @@ public class GameSparker extends Panel implements Runnable {
         }
         for (int key = 0; key < SCRIPT_KEY.length; key++) {
             int bit = 1 << key;
-            if ((held & bit) != 0 && (scriptNow & bit) == 0) {
+            if (SCRIPT_KEY[key] == 0) {
+                if ((held & bit) != 0 && (scriptNow & bit) == 0) {
+                    nfm.lit.features.powerups.PowerupsFeature.FEATURE.giveNitrousForTest(0);
+                }
+            } else if ((held & bit) != 0 && (scriptNow & bit) == 0) {
                 pressKey(SCRIPT_KEY[key], false, 0L);
             } else if ((held & bit) == 0 && (scriptNow & bit) != 0) {
                 releaseKey(SCRIPT_KEY[key], 0L);
@@ -6875,6 +6881,7 @@ public class GameSparker extends Panel implements Runnable {
             int held = (c.up ? 1 : 0) | (c.down ? 2 : 0) | (c.left ? 4 : 0) | (c.right ? 8 : 0) | (c.handb ? 16 : 0);
             float vx = (m.scx[0] + m.scx[1] + m.scx[2] + m.scx[3]) / 4F;
             float vz = (m.scz[0] + m.scz[1] + m.scz[2] + m.scz[3]) / 4F;
+            held |= c.power ? 32 : 0;
             telemetry.println(telemetryTick++ + " " + held + " " + car.x + " " + car.y + " " + car.z + " " + car.xz + " "
                     + m.speed + " " + vx + " " + vz + " " + m.mxz + " " + m.skid + " " + (m.mtouch ? 1 : 0) + " "
                     + (m.capsized ? 1 : 0) + " " + car.wxz + " " + (m.wtouch ? 1 : 0) + " " + m.cn + " "

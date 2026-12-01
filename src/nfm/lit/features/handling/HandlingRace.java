@@ -75,6 +75,8 @@ final class HandlingRace {
     /** Steering into a slide turns the car this much more. */
     static final float COUNTER = 0.25F;
     static final float MAX_TURN = 12F;
+    /** Steered without the handbrake, the nose turns no further than this many degrees past where the car goes. */
+    static final float NOSE_LIMIT = 50F;
     /** Below this speed (forwards) nothing turns the car but the game. */
     static final float MIN_SPEED = 20F;
     /** Below this speed, units a tick, a car is not sliding. */
@@ -217,6 +219,7 @@ final class HandlingRace {
         if (!ch.stopped && ch.speed > MIN_SPEED) {
             turn = steer * BALANCE * (frontGrip - rearGrip) + assist(ch, steer);
             turn = clamp(turn, -MAX_TURN, MAX_TURN);
+            turn = understeer(ch, steer, turn);
         }
         turnLeft[c] += turn;
         int whole = (int) turnLeft[c];
@@ -384,6 +387,41 @@ final class HandlingRace {
             turn += Math.signum(slide) * (size - DRIFT_ANGLE) * DRIFT_PULL;
         }
         return turn;
+    }
+
+    /**
+     * Steering deeper than the tyres can follow (on nitrous, on ice): the
+     * nose turns no further than {@link #NOSE_LIMIT} past where the car
+     * goes, so the car runs wide instead of spinning round onto its back
+     * (the owner, 2026-12-01: on nitrous the camera turned round and the car
+     * tried to reverse). Only this tick's steering is taken back, and never
+     * with the handbrake held, which lets the tail go on purpose. Degrees
+     * for this tick, from the {@code turn} worked out so far.
+     */
+    private static float understeer(Chassis ch, int steer, float turn) {
+        if (ch.handbrake || steer == 0 || ch.targetX == 0 && ch.targetZ == 0) {
+            return turn;
+        }
+        float mx = 0F;
+        float mz = 0F;
+        for (int w = 0; w < WHEELS; w++) {
+            mx += ch.vx[w];
+            mz += ch.vz[w];
+        }
+        mx /= WHEELS;
+        mz /= WHEELS;
+        if (mx * mx + mz * mz < MIN_SLIDE_SPEED * MIN_SLIDE_SPEED) {
+            return turn;
+        }
+        float going = (float) StrictMath.toDegrees(StrictMath.atan2(-mx, mz));
+        // the nose as the assist reads it: where the game drives the car (see assist)
+        float nose = (float) StrictMath.toDegrees(StrictMath.atan2(-ch.targetX, ch.targetZ));
+        float past = wrap(nose + turn - going);
+        float size = Math.abs(past);
+        if (size <= NOSE_LIMIT || size >= 120F || steer * past <= 0F) {
+            return turn; // within the tyres' reach, already round, or the steering turns it back
+        }
+        return turn - Math.signum(past) * Math.min(size - NOSE_LIMIT, Math.abs(steer) + Math.max(0F, turn * Math.signum(past)));
     }
 
     /** A spring's natural speed, radians a second: 1.4 to 1.85 Hz for the game's bounces. */
