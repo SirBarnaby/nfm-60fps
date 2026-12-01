@@ -6811,9 +6811,9 @@ public class GameSparker extends Panel implements Runnable {
      */
     private static final String TEST_KEYS = System.getProperty("nfm.autotest.keys");
     private static final String TEST_TELEMETRY = System.getProperty("nfm.autotest.telemetry");
-    private static final int[] SCRIPT_KEY = {1004, 1005, 1006, 1007, 32, 99, 0};
-    /** Up, down, left, right, handbrake, N the use-powerup key, G: given nitrous (no key: see keyScript). */
-    private static final String SCRIPT_LETTER = "UDLRHNG";
+    private static final int[] SCRIPT_KEY = {1004, 1005, 1006, 1007, 32, 99, 0, -1};
+    /** Up, down, left, right, handbrake, N the use-powerup key, G: given nitrous, X: given dynamite (no key: see keyScript). */
+    private static final String SCRIPT_LETTER = "UDLRHNGX";
     private int[] scriptTick;
     private int[] scriptHeld;
     private int scriptNow;
@@ -6856,9 +6856,13 @@ public class GameSparker extends Panel implements Runnable {
         }
         for (int key = 0; key < SCRIPT_KEY.length; key++) {
             int bit = 1 << key;
-            if (SCRIPT_KEY[key] == 0) {
+            if (SCRIPT_KEY[key] <= 0) {
                 if ((held & bit) != 0 && (scriptNow & bit) == 0) {
-                    nfm.lit.features.powerups.PowerupsFeature.FEATURE.giveNitrousForTest(0);
+                    if (SCRIPT_KEY[key] == 0) {
+                        nfm.lit.features.powerups.PowerupsFeature.FEATURE.giveNitrousForTest(0);
+                    } else {
+                        nfm.lit.features.powerups.PowerupsFeature.FEATURE.giveDynamiteForTest(0);
+                    }
                 }
             } else if ((held & bit) != 0 && (scriptNow & bit) == 0) {
                 pressKey(SCRIPT_KEY[key], false, 0L);

@@ -58,6 +58,8 @@ public final class Particles {
     private final boolean[] stays;
     /** The rain leaves it alone (it is the rain's own: spray). */
     private final boolean[] isWater;
+    /** A lasting cloud: grows quickly, then holds its size and density until near its end ({@link #hold}). */
+    private final boolean[] holds;
     private int next;
     private int count;
 
@@ -96,6 +98,7 @@ public final class Particles {
         floor = new float[capacity];
         stays = new boolean[capacity];
         isWater = new boolean[capacity];
+        holds = new boolean[capacity];
     }
 
     /** Forgets every particle. */
@@ -191,6 +194,7 @@ public final class Particles {
         floor[i] = GROUND;
         stays[i] = false;
         isWater[i] = false;
+        holds[i] = false;
         return i;
     }
 
@@ -206,6 +210,32 @@ public final class Particles {
         if (i >= 0 && i < capacity) {
             isWater[i] = true;
         }
+    }
+
+    /**
+     * Particle {@code i} is part of a lasting cloud (an explosion's smoke):
+     * it swells to its full size in the first {@link #HOLD_GROWS} of its
+     * life, stays as thick as it started until {@link #HOLD_THINS}, and only
+     * then thins away, so the cloud stands like a wall rather than fading
+     * from the moment it is made.
+     */
+    public void hold(int i) {
+        if (i >= 0 && i < capacity) {
+            holds[i] = true;
+        }
+    }
+
+    /** Of a held particle's life: the share it swells in, and where it starts to thin. */
+    static final float HOLD_GROWS = 0.1F;
+    static final float HOLD_THINS = 0.8F;
+
+    /** How much of its full size a particle has at {@code t} of its life (0 to 1). */
+    private float grown(int i, float t) {
+        if (!holds[i]) {
+            return t;
+        }
+        float g = 1F - Math.min(1F, t / HOLD_GROWS);
+        return 1F - g * g;
     }
 
     /** Adds {@code (dx, dy, dz)} to particle {@code i}'s move a tick: a car driving through smoke shoves it. */
@@ -290,20 +320,25 @@ public final class Particles {
             return;
         }
         float t = age[i] / life[i];
-        float fade = t < 0.1F ? t / 0.1F : 1F - (t - 0.1F) / 0.9F;
+        float fade;
+        if (holds[i]) {
+            fade = t < 0.03F ? t / 0.03F : t < HOLD_THINS ? 1F : 1F - (t - HOLD_THINS) / (1F - HOLD_THINS);
+        } else {
+            fade = t < 0.1F ? t / 0.1F : 1F - (t - 0.1F) / 0.9F;
+        }
         float coverage = cover[i] * Math.max(0F, fade);
         if (coverage <= 0.02F) {
             return;
         }
         canvas.color(canvas.fog(rgb[i], x[i], y[i], z[i]));
         canvas.dither(coverage);
-        float s = size0[i] + (size1[i] - size0[i]) * t;
+        float s = size0[i] + (size1[i] - size0[i]) * grown(i, t);
         if (streak[i]) {
             canvas.glow(1F);
             streak(i, s);
             canvas.moving(cx, cy, cz, vx[i], vy[i], vz[i], 4);
         } else {
-            float next = size0[i] + (size1[i] - size0[i]) * Math.min(1F, (age[i] + 1F) / life[i]);
+            float next = size0[i] + (size1[i] - size0[i]) * grown(i, Math.min(1F, (age[i] + 1F) / life[i]));
             int n = lift[i] < 0F ? CLOD : PUFF;
             facing(i, s, next, n);
             canvas.moving(cx, cy, cz, mx, my, mz, n);

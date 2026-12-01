@@ -13,7 +13,8 @@ import nfm.lit.features.sounds.Recordings;
  * puffs, clods of earth and sparks, a crater left in the road, the bang,
  * the game's white flash and the controller's rumble, and the smoke.
  * <p>
- * The smoke is dynamic: a column that rises from the blast and a low ring
+ * The smoke is dynamic: a thick, wide cloud that stands on the ground for
+ * most of twenty seconds, a column that rises from the blast and a low ring
  * that rolls out along the ground. From then on it lives with what is
  * around it: it drifts with the race's wind ({@link Wind}), stays on top of
  * the ground it was made over, is shoved aside and dragged along by every
@@ -36,7 +37,7 @@ public final class Explosions {
     /** Where the particles' draw items start, after the craters'. */
     public static final int PARTICLES_AT = 100;
     /** Draw items one of these needs. */
-    public static final int ITEMS = PARTICLES_AT + 640;
+    public static final int ITEMS = PARTICLES_AT + 1200;
 
     /** The fireball's colours, from its white-hot middle out. */
     private static final int[] FIRE = {0xFFE48A, 0xFFB43C, 0xFF7A1E, 0xE8501A};
@@ -47,20 +48,35 @@ public final class Explosions {
     /** It blows the smoke already there outwards within this far, this fast at its middle. */
     private static final float WAVE_REACH = 900F;
     private static final float WAVE_PUSH = 14F;
-    /** A car shoves smoke within this much more than its radius aside, and drags it along within twice that. */
-    private static final float CAR_REACH = 80F;
-    private static final float CAR_ASIDE = 3F;
-    private static final float CAR_ALONG = 0.05F;
-    private static final float WAKE_ALONG = 0.015F;
+    /**
+     * A car shoves smoke within this much more than its radius aside, and drags it along within twice that:
+     * hard enough that a car through the cloud leaves a tunnel behind it, and the cloud swirls in its wake.
+     */
+    private static final float CAR_REACH = 140F;
+    private static final float CAR_ASIDE = 7F;
+    private static final float CAR_ALONG = 0.12F;
+    private static final float WAKE_ALONG = 0.03F;
+    /** The lasting cloud of a size 1 explosion: its puffs, how far out it reaches, how long they hang, their drag. */
+    private static final float CLOUD_PUFFS = 64F;
+    private static final float CLOUD_REACH = 420F;
+    private static final float CLOUD_TICKS = 19F * 20F;
+    private static final float CLOUD_DRAG = 0.12F;
     private static final float CAR_UP = 200F;
 
     /* the craters: a scorched patch, a bowl this deep and a raised lip, in rings of this many sides */
-    private static final int SIDES = 12;
-    /** A crater of size 1: how deep its bowl is, and how wide its floor and its mouth are (radii). Rain fills it. */
-    public static final float DEPTH = 18F;
-    public static final float FLOOR = 34F;
-    public static final float MOUTH = 92F;
-    private static final float LIP = 7F;
+    private static final int SIDES = 16;
+    /**
+     * A crater of size 1: how deep its bowl is, how wide its floor and its mouth are, and where its lip
+     * crests and ends and how far its scorch reaches (radii). Four times the ground a crater used to cover
+     * (the owner, 2026-12-01: "craters about 4x larger"), twice as wide, a little deeper.
+     */
+    public static final float DEPTH = 28F;
+    public static final float FLOOR = 70F;
+    public static final float MOUTH = 184F;
+    private static final float CREST = 236F;
+    private static final float LIP_END = 300F;
+    private static final float SCORCH = 400F;
+    private static final float LIP = 11F;
     private static final int SOOT = 0x2A241E;
     private static final float[] RING_COS = new float[SIDES + 1];
     private static final float[] RING_SIN = new float[SIDES + 1];
@@ -249,34 +265,62 @@ public final class Explosions {
     }
 
     /**
-     * The smoke: a column that rises and spreads and stays about eight
-     * seconds, and a low ring of smoke and dust rolling out along the
-     * ground. None of it sinks below the ground it was made over.
+     * The smoke: a thick, wide cloud that stands on the ground like a wall
+     * for most of twenty seconds (the owner, 2026-12-01: "much stronger and
+     * wider, physically present like CS:GO smoke, and moved by driving
+     * through it"), a darker column that rises out of it, and a low ring of
+     * smoke and dust rolling out along the ground. The cloud's puffs burst
+     * out to their places in about a second and then hang there, as thick
+     * as they started, until they thin away in the last few seconds; a car
+     * through it shoves a tunnel ({@link #tick}). None of it sinks below
+     * the ground it was made over.
      */
     private void smoke(float x, float y, float z, float ground, float size) {
-        int column = Math.max(8, (int) (28F * size));
+        int cloud = Math.max(14, (int) (CLOUD_PUFFS * size));
+        float reach = CLOUD_REACH * size;
+        for (int k = 0; k < cloud; k++) {
+            // a place in a low dome: spread evenly round, more of them out towards the edge
+            float a = dice.between(0F, 6.2832F);
+            float out = reach * (float) Math.sqrt(dice.between(0.02F, 1F));
+            float up = (reach * 0.55F) * (1F - out / reach * 0.6F) * dice.between(0.15F, 1F);
+            // it bursts out there: with this drag a puff goes its first move over the drag before it stops
+            float dx = (float) Math.cos(a) * out * CLOUD_DRAG;
+            float dz = (float) Math.sin(a) * out * CLOUD_DRAG;
+            float dy = -up * CLOUD_DRAG;
+            // lit from above: the top of the cloud pale, its foot darker and dustier
+            float lit = up / (reach * 0.55F);
+            int grey = (int) (104F + 72F * lit + dice.between(-12F, 12F));
+            int rgb = mix(grey << 16 | (grey - 2) << 8 | (grey - 5), groundColor, 0.26F - 0.14F * lit);
+            int puff = particles.add(x + dice.between(-20F, 20F) * size, ground - 30F * size,
+                    z + dice.between(-20F, 20F) * size, dx, dy, dz, dice.between(CLOUD_TICKS * 0.85F, CLOUD_TICKS),
+                    dice.between(90F, 130F) * size, dice.between(300F, 400F) * size, rgb, 0.93F, CLOUD_DRAG, 0.002F,
+                    false);
+            particles.hold(puff);
+            particles.floor(puff, ground - 40F * size);
+        }
+        int column = Math.max(6, (int) (16F * size));
         for (int k = 0; k < column; k++) {
             float a = dice.between(0F, 6.2832F);
-            float out = dice.between(1.5F, 9F) * size;
-            int grey = (int) dice.between(52F, 96F);
+            float out = dice.between(1.5F, 6F) * size;
+            int grey = (int) dice.between(52F, 90F);
             int rgb = grey << 16 | (grey - 3) << 8 | (grey - 6);
             int puff = particles.add(x + dice.between(-60F, 60F) * size, y + dice.between(-40F, 30F) * size,
                     z + dice.between(-60F, 60F) * size, (float) Math.cos(a) * out, dice.between(-4F, -0.5F),
-                    (float) Math.sin(a) * out, dice.between(120F, 170F), dice.between(50F, 90F) * size,
-                    dice.between(220F, 330F) * size, rgb, 0.8F, 0.07F, 0.025F, false);
+                    (float) Math.sin(a) * out, dice.between(150F, 210F), dice.between(60F, 100F) * size,
+                    dice.between(280F, 400F) * size, rgb, 0.85F, 0.07F, 0.025F, false);
             particles.floor(puff, ground - 20F);
         }
         int ring = Math.max(6, (int) (14F * size));
         float first = dice.between(0F, 6.2832F);
         for (int k = 0; k < ring; k++) {
             float a = first + k * 6.2832F / ring + dice.between(-0.2F, 0.2F);
-            float out = dice.between(7F, 15F) * size;
+            float out = dice.between(10F, 20F) * size;
             int grey = (int) dice.between(70F, 110F);
             int rgb = mix(grey << 16 | grey << 8 | grey, groundColor, 0.35F);
-            int puff = particles.add(x + (float) Math.cos(a) * 40F * size, ground - 25F,
-                    z + (float) Math.sin(a) * 40F * size, (float) Math.cos(a) * out, dice.between(-0.6F, 0F),
-                    (float) Math.sin(a) * out, dice.between(110F, 170F), dice.between(40F, 60F) * size,
-                    dice.between(170F, 240F) * size, rgb, 0.6F, 0.09F, 0F, false);
+            int puff = particles.add(x + (float) Math.cos(a) * 60F * size, ground - 25F,
+                    z + (float) Math.sin(a) * 60F * size, (float) Math.cos(a) * out, dice.between(-0.6F, 0F),
+                    (float) Math.sin(a) * out, dice.between(140F, 200F), dice.between(60F, 90F) * size,
+                    dice.between(240F, 340F) * size, rgb, 0.7F, 0.09F, 0F, false);
             particles.floor(puff, ground - 15F);
         }
     }
@@ -373,9 +417,9 @@ public final class Explosions {
         canvas.dither(0.55F);
         canvas.color(canvas.fog(mix(ground, 0x141210, 0.8F), x, y, z));
         for (int k = 0; k < SIDES; k++) {
-            px[k] = x + RING_COS[k] * 200F * s;
+            px[k] = x + RING_COS[k] * SCORCH * s;
             py[k] = y - 0.5F;
-            pz[k] = z + RING_SIN[k] * 200F * s;
+            pz[k] = z + RING_SIN[k] * SCORCH * s;
         }
         canvas.world(px, py, pz, SIDES);
         canvas.dither(1F);
@@ -393,8 +437,8 @@ public final class Explosions {
         for (int n = 0; n < SIDES; n++) {
             int k = Math.floorMod(start + (n % 2 == 0 ? n / 2 : -(n + 1) / 2), SIDES);
             ring(canvas, x, y, z, k, FLOOR * s, DEPTH * s, MOUTH * s, 0F, burnt);
-            ring(canvas, x, y, z, k, MOUTH * s, 0F, 118F * s, -LIP * s, earth);
-            ring(canvas, x, y, z, k, 118F * s, -LIP * s, 150F * s, 0F, earth);
+            ring(canvas, x, y, z, k, MOUTH * s, 0F, CREST * s, -LIP * s, earth);
+            ring(canvas, x, y, z, k, CREST * s, -LIP * s, LIP_END * s, 0F, earth);
         }
     }
 

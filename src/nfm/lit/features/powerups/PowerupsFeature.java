@@ -142,6 +142,14 @@ public final class PowerupsFeature implements Feature {
         }
     }
 
+    /** Gives car {@code car} a stick of dynamite, as a box would (the hidden test's key script only). */
+    public void giveDynamiteForTest(int car) {
+        if (car >= 0 && car < race.held.length) {
+            race.held[car] = PowerupRace.DYNAMITE;
+            race.heldTicks[car] = 0;
+        }
+    }
+
     /**
      * The nitrous burning in car {@code car}, for the flames (Damage and
      * heat's too) and the sound: 0 none, 1 one, 2 two at once. 0 without
@@ -284,7 +292,8 @@ public final class PowerupsFeature implements Feature {
             case PowerupRace.BLAST -> explosions.explode(r, x, y, z, ground, what == 1, 1F, Explosions.BLAST,
                     FeatureSettings.on(FLASH));
             case PowerupRace.BANG -> {
-                explosions.explode(r, x, y - 20F, z, ground, false, BANG_SIZE, Explosions.BANG,
+                // it digs its own, smaller crater (the owner, 2026-12-01: "explosions should deform the ground")
+                explosions.explode(r, x, y - 20F, z, ground, true, BANG_SIZE, Explosions.BANG,
                         FeatureSettings.on(FLASH));
                 if (person) {
                     hooks.rumble(car, 220F);

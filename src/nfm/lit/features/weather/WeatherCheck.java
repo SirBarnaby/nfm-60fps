@@ -889,14 +889,17 @@ public final class WeatherCheck {
 
     /** The same explosion in the dry and in the rain: its smoke is gone sooner and hangs lower in the rain. */
     private void smokeInRain() {
-        float[] dryAt = smokeAfter(Weather.DRY, 100);
-        float[] rainAt = smokeAfter(Weather.RAIN, 100);
+        // late in the life of the explosion's lasting cloud, which stands about twenty seconds in the dry
+        float[] dryAt = smokeAfter(Weather.DRY, SMOKE_LATE);
+        float[] rainAt = smokeAfter(Weather.RAIN, SMOKE_LATE);
         start(Weather.DRY);
         check(F, "smoke is gone sooner and hangs lower in the rain",
                 dryAt[0] >= 10F && rainAt[0] < dryAt[0] * 0.8F && rainAt[1] < dryAt[1] * 0.7F,
-                n(rainAt[0]) + " puffs left 100 ticks after an explosion in the rain, " + n(rainAt[1])
+                n(rainAt[0]) + " puffs left " + SMOKE_LATE + " ticks after an explosion in the rain, " + n(rainAt[1])
                         + " above the ground on average; in the dry " + n(dryAt[0]) + ", " + n(dryAt[1]) + " above");
     }
+
+    private static final int SMOKE_LATE = 250;
 
     /** The smoke of a dynamite stick's explosion {@code ticks} later in weather {@code kind}: puffs left, and their mean height over the ground. */
     private float[] smokeAfter(int kind, int ticks) {

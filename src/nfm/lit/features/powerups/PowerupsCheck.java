@@ -521,7 +521,7 @@ public final class PowerupsCheck {
         boolean ok = dropped && behind == -lying && bombY == 250F && held > 0 && lies > 0 && bangAt >= 0
                 && r.eventCar[bangAt] == 1 && gone && Math.abs(t.damaged[1] - PowerupRace.BANG_DAMAGE) < 0.001F
                 && t.pushed[1] > 0F && t.damaged[2] > 0F && t.damaged[2] < t.damaged[1] && t.damaged[3] == 0F
-                && t.damaged[0] == 0F && f.explosions.particles.count() > 0 && f.explosions.craters() == 0;
+                && t.damaged[0] == 0F && f.explosions.particles.count() > 0 && f.explosions.craters() == 1;
         check(F, "the bomb is dropped behind the car and bangs under the next car onto it", ok,
                 "dropped " + dropped + " " + n(behind) + " behind at height " + n(bombY) + " (the road 250); drawn held "
                         + held + ", lying " + lies + "; car 1 onto it at 200 a tick: bang " + (bangAt >= 0)
