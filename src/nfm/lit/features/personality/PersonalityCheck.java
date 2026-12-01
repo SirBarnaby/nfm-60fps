@@ -606,7 +606,7 @@ public final class PersonalityCheck {
                 + f.slides + " slides in all)");
     }
 
-    /** EL KING: a hard stop rocks the cab forward, and letting the brake go lets the air out once. */
+    /** EL KING: a hard stop rocks the cab forward (bending off the chassis, which keeps still), and letting the brake go lets the air out once. */
     private void king() {
         CarShape s = car(TRUCK, new float[0][], false);
         start("king", s);

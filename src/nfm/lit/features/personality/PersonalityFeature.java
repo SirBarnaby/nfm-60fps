@@ -732,22 +732,52 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
             }
             default -> {
                 float rock = k.rockWas + (k.rock - k.rockWas) * share;
-                if (rock == 0F || !k.part[plane]) {
+                if (rock == 0F || k.shape.wheel[plane] >= 0) {
                     return false;
                 }
-                // about the cab's foot at the nose: its back lifts, its top goes forward
-                float sin = (float) Math.sin(rock * DEG);
-                float cos = (float) Math.cos(rock * DEG);
+                // about the cab's foot at the nose: its back lifts, its top goes forward. Each corner turns by
+                // how far up the cab it is, so a corner the cab shares with the chassis stays where it is and the
+                // cab bends off the chassis in one piece (the owner, 2026-12-01: the back of the cockpit came
+                // away from the truck under braking when the cab's polygons alone were turned)
+                boolean moved = false;
                 for (int v = 0; v < n; v++) {
+                    float turn = rock * kingWeight(k, y[v], z[v]);
+                    if (turn == 0F) {
+                        outX[v] = x[v];
+                        outY[v] = y[v];
+                        outZ[v] = z[v];
+                        continue;
+                    }
+                    float sin = (float) Math.sin(turn * DEG);
+                    float cos = (float) Math.cos(turn * DEG);
                     float dy = y[v] - k.pivotY;
                     float dz = z[v] - k.pivotZ;
                     outX[v] = x[v];
                     outY[v] = Math.round(k.pivotY + dy * cos + dz * sin);
                     outZ[v] = Math.round(k.pivotZ + dz * cos - dy * sin);
+                    moved = true;
                 }
-                return true;
+                return moved;
             }
         }
+    }
+
+    /**
+     * The share of EL KING's rock a corner of its body takes, 0 to 1: none
+     * at or below the cab's foot (the chassis), all of it at the cab's top,
+     * smoothly between; and from the cab's back wall rearwards it fades out
+     * over a fifth of the cab's length, so the bed behind keeps still.
+     */
+    static float kingWeight(Quirk k, float y, float z) {
+        float high = k.pivotY - k.partTop;
+        if (high <= 0F || y >= k.pivotY) {
+            return 0F;
+        }
+        float up = Math.min(1F, (k.pivotY - y) / high);
+        float fade = 0.2F * Math.max(1F, k.partFront - k.partBack);
+        float along = z >= k.partBack ? 1F : Math.max(0F, 1F - (k.partBack - z) / fade);
+        float w = up * along;
+        return w * w * (3F - 2F * w); // eased, so the seam bends rather than kinks
     }
 
     /* ------------------------------------------------------------ drawing */
