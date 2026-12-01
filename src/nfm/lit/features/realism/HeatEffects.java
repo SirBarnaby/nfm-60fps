@@ -10,12 +10,13 @@ import nfm.lit.features.RaceView;
  * <p>
  * A disc takes heat in proportion to the car's speed while it brakes with
  * its wheel on the road (the work it does; none in the air), the fronts 1.3
- * times the share and the rears 0.7, as cars brake mostly on the front. A
- * drift heats the rears: while a rear tyre slides sideways over the road,
- * not for the handbrake key alone. A disc loses a part of its heat every tick, more
- * at speed. One hard stop from top speed leaves the fronts a dull red;
- * stops close together take them to orange; the glow is gone in about 3 s
- * at speed and 6 s standing. The brakes in the car's sheet change both
+ * times the share and the rears 0.7, as cars brake mostly on the front; the
+ * handbrake heats the rears it holds. Nothing else does: "Brakes should glow
+ * ONLY when brakes or handbrakes are used, and not in midair" (owner,
+ * 2026-12-01), so a drift without either leaves them dark. A disc loses a
+ * part of its heat every tick, more at speed, three times as much once the
+ * brake is let go and six times in the air, so the glow answers the pedal:
+ * gone about a second after it. The brakes in the car's sheet change both
  * rates (drums keep heat, carbon sheds it).
  */
 final class HeatEffects {
@@ -28,9 +29,10 @@ final class HeatEffects {
     /** The fronts' and rears' share of the braking. */
     static final float FRONT_SHARE = 1.3F;
     static final float REAR_SHARE = 0.7F;
-    /** A rear tyre sliding sideways this fast, units a tick, is a drift that heats its disc; from this fast as much as braking does. */
-    static final float DRIFT_FROM = 6F;
-    static final float DRIFT_FULL = 18F;
+    /** The handbrake's heat in a rear disc against the foot brake's share there. */
+    static final float HANDBRAKE_SHARE = 1.1F;
+    /** How much faster a disc cools with its wheel in the air (no road to work against, more air past it). */
+    static final float COOL_AIR = 2F;
     /** A disc shows from this heat. */
     static final float VISIBLE = 0.45F;
     /** The exhaust and the engine: heat taken flat out at top speed, and lost, per tick. */
@@ -67,7 +69,8 @@ final class HeatEffects {
         boolean alive = !race.wasted[c];
         boolean footBrake = alive && race.down[c] && race.speed[c] > 2F;
         // (the brake lamps follow the keys, as before)
-        s.braking = footBrake || alive && race.handbrake[c] && ground > 2F;
+        boolean handbrake = alive && race.handbrake[c] && ground > 2F;
+        s.braking = footBrake || handbrake;
         for (int w = 0; w < RaceView.WHEELS; w++) {
             // a disc only works against the road: in the air a brake stops the wheel and takes no heat
             boolean onRoad = race.contact[c * RaceView.WHEELS + w];
@@ -75,13 +78,13 @@ final class HeatEffects {
             if (footBrake && onRoad) {
                 input = BRAKE_HEAT * (p.frontWheel[w] ? FRONT_SHARE : REAR_SHARE) * share;
             }
-            // a drift heats the rears: not the handbrake key by itself, the tyre sliding sideways over the road
-            float slide = Math.abs(race.slipSide[c * RaceView.WHEELS + w]);
-            if (alive && onRoad && !p.frontWheel[w] && ground > 2F && slide >= DRIFT_FROM) {
-                input = Math.max(input, BRAKE_HEAT * share * Math.min(1F, slide / DRIFT_FULL));
+            if (handbrake && onRoad && !p.frontWheel[w]) {
+                input = Math.max(input, BRAKE_HEAT * REAR_SHARE * HANDBRAKE_SHARE * share);
             }
+            float cool = (BRAKE_COOL + BRAKE_COOL_SPEED * share) * sheet.brakeCooling()
+                    * (onRoad ? 1F : COOL_AIR);
             float t = s.brake[w] + input * sheet.brakeHeating();
-            t -= t * (BRAKE_COOL + BRAKE_COOL_SPEED * share) * sheet.brakeCooling();
+            t -= t * Math.min(0.5F, cool);
             s.brake[w] = Math.min(1.2F, Math.max(0F, t));
         }
         boolean throttle = alive && race.up[c];

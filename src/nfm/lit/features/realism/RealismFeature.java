@@ -452,7 +452,7 @@ public final class RealismFeature implements Feature, CarLook {
         }
         int base = CAR + c * PER_CAR;
         localEye(s);
-        if (!helmet) {
+        if (!helmet && Fitted.DRAWN) {
             // parts of the car: drawn among its own polygons, never before the one they come out of
             for (int pipe = 0; pipe < fitted.pipes; pipe++) {
                 fitted.middle(pipe, p);
@@ -506,7 +506,7 @@ public final class RealismFeature implements Feature, CarLook {
         shownEyeX = ex;
         shownEyeY = ey;
         shownEyeZ = ez;
-        return s.fitted.pipes;
+        return Fitted.DRAWN ? s.fitted.pipes : 0;
     }
 
     private float shownEyeX;

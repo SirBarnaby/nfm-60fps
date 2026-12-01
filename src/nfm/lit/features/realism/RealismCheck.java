@@ -416,10 +416,9 @@ public final class RealismCheck {
     }
 
     /**
-     * Brake discs glow only from work against the road (Owner, 2026-11-27):
-     * braking in the air heats none, the handbrake key alone heats none,
-     * and a drift (the rear tyres sliding sideways over the road) heats the
-     * rears until they show.
+     * Brake discs glow only from the brake or the handbrake, on the road (Owner, 2026-12-01: "Brakes should
+     * glow ONLY when brakes or handbrakes are used, and not in midair"): braking in the air heats none, a drift
+     * with neither key heats none, and the handbrake held on the road heats the rears until they show.
      */
     private void discsOnTheRoad() {
         start();
@@ -433,16 +432,6 @@ public final class RealismCheck {
         }
         float inAir = Math.max(Math.max(s.brake[0], s.brake[1]), Math.max(s.brake[2], s.brake[3]));
         start();
-        for (int i = 0; i < 60; i++) {
-            carZ += 40F;
-            place(100F, 40F, true);
-            v.down[0] = false;
-            v.handbrake[0] = true;
-            tick();
-        }
-        float keyOnly = Math.max(s.brake[2], s.brake[3]);
-        start();
-        int shows = -1;
         for (int i = 0; i < 120; i++) {
             carZ += 40F;
             place(100F, 40F, true);
@@ -451,20 +440,29 @@ public final class RealismCheck {
             v.slipSide[2] = 12F;
             v.slipSide[3] = -12F;
             tick();
+        }
+        float drifting = Math.max(Math.max(s.brake[0], s.brake[1]), Math.max(s.brake[2], s.brake[3]));
+        v.slipSide[2] = 0F;
+        v.slipSide[3] = 0F;
+        start();
+        int shows = -1;
+        for (int i = 0; i < 120; i++) {
+            carZ += 40F;
+            place(100F, 40F, true);
+            v.down[0] = false;
+            v.handbrake[0] = true;
+            tick();
             if (shows < 0 && Math.min(s.brake[2], s.brake[3]) > HeatEffects.VISIBLE) {
                 shows = i + 1;
             }
         }
-        float drifting = Math.min(s.brake[2], s.brake[3]);
         float fronts = Math.max(s.brake[0], s.brake[1]);
-        v.slipSide[2] = 0F;
-        v.slipSide[3] = 0F;
-        check(F, "discs heat only against the road, and in a drift", inAir == 0F && keyOnly == 0F && shows > 0
+        v.handbrake[0] = false;
+        check(F, "discs heat only from the brakes, on the road", inAir == 0F && drifting == 0F && shows > 0
                 && shows <= 4 * 19 && fronts == 0F,
-                "three seconds of brake and handbrake in the air: " + n(inAir) + "; the handbrake key held driving"
-                        + " straight on the road: rears " + n(keyOnly) + "; a drift (rear tyres sliding 12 a tick,"
-                        + " no key): the rears show after " + (shows < 0 ? "never" : n(shows / 19F) + " s") + " and"
-                        + " reach " + n(drifting) + ", the fronts " + n(fronts));
+                "three seconds of brake and handbrake in the air: " + n(inAir) + "; a drift with no key (rear tyres"
+                        + " sliding 12 a tick): " + n(drifting) + "; the handbrake held on the road: the rears show"
+                        + " after " + (shows < 0 ? "never" : n(shows / 19F) + " s") + ", the fronts " + n(fronts));
     }
 
     /**
@@ -1346,6 +1344,9 @@ public final class RealismCheck {
      * exhaust ends (out of the tail, upright behind the cab, along the
      * sills), each a square tube with a dark mouth; a car whose model has
      * pipes of its own is given none; and the car select's car has them too.
+     * While the pipes are not drawn (the owner, 2026-12-01: remove them, keep
+     * the effects) the pipes are still placed, the flames still come out of
+     * their mouths, and no mouth is drawn.
      */
     private void fitted() {
         String[] lines = {"tail V8 front front no disc 2", "single I4 front front no disc 1",
@@ -1387,7 +1388,7 @@ public final class RealismCheck {
             int mouths = canvas.drawn(Fitted.MOUTH);
             frame(0F, GROUND - 60F, carZ + 300F);
             int blades = canvas.drawn(Wipers.RGB);
-            ok &= placed && mouths == want[k] && blades == 4 && f.wipers.has;
+            ok &= placed && mouths == (Fitted.DRAWN ? want[k] : 0) && blades == 4 && f.wipers.has;
             said.append(lines[k].split(" ")[0]).append(' ').append(f.pipes).append(placed ? "" : " (misplaced)")
                     .append('/').append(mouths).append('/').append(blades).append(", ");
         }
@@ -1412,7 +1413,8 @@ public final class RealismCheck {
         CarParts bareParts = new CarParts();
         bareParts.build(open, CarSheet.DEFAULT, DROP);
         bare.build(open, bareParts);
-        ok &= shopMouths == shop.shown().fitted.pipes && shopMouths > 0 && shopBlades == 4 && most <= 8;
+        ok &= (Fitted.DRAWN ? shopMouths == shop.shown().fitted.pipes && shopMouths > 0 : shopMouths == 0)
+                && shopBlades == 4 && most <= 8;
         // the game's own cars, each model as the game's files have it
         List<String> noWipers = new ArrayList<>();
         List<String> noPipe = new ArrayList<>();
@@ -1437,7 +1439,8 @@ public final class RealismCheck {
                 noPipe.add(car);
             }
         }
-        ok &= read == CARS.length && noWipers.isEmpty() && noPipe.isEmpty();
+        // the open-wheeler has no windscreen to carry wipers; every other car has them
+        ok &= read == CARS.length && noWipers.equals(List.of("formula7")) && noPipe.isEmpty();
         check(F, "every car has wipers and an exhaust pipe", ok, "of the game's " + read + " car models "
                 + (read - noWipers.size()) + " have wipers" + (noWipers.isEmpty() ? "" : " (none: " + noWipers
                 + ", which has no windscreen to carry them)") + " and " + (read - noPipe.size()) + " an exhaust pipe ("

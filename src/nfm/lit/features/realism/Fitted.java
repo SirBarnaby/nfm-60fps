@@ -22,6 +22,13 @@ import nfm.lit.features.Wipers;
  */
 final class Fitted {
 
+    /**
+     * Whether the fitted pipes are drawn. They are not: "Exhaust still looks a bit weird. Perhaps remove them?
+     * But keep effects." (owner, 2026-12-01). Where each pipe would end is still worked out, so the smoke,
+     * flames, pops and heat come from there as before.
+     */
+    static final boolean DRAWN = false;
+
     static final int BACK = 0;
     static final int UP = 1;
     static final int SIDE = 2;
