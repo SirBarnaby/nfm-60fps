@@ -289,11 +289,13 @@ public final class Explosions {
             float dy = -up * CLOUD_DRAG;
             // lit from above: the top of the cloud pale, its foot darker and dustier
             float lit = up / (reach * 0.55F);
-            int grey = (int) (104F + 72F * lit + dice.between(-12F, 12F));
-            int rgb = mix(grey << 16 | (grey - 2) << 8 | (grey - 5), groundColor, 0.26F - 0.14F * lit);
+            int grey = (int) (100F + 80F * lit + dice.between(-12F, 12F));
+            int rgb = mix(grey << 16 | grey << 8 | (grey + 4), groundColor, 0.12F - 0.08F * lit);
+            // thick at its heart, see-through towards its edge, so it reads as smoke and not as a rock
+            float cover = 0.95F - 0.4F * (out / reach);
             int puff = particles.add(x + dice.between(-20F, 20F) * size, ground - 30F * size,
                     z + dice.between(-20F, 20F) * size, dx, dy, dz, dice.between(CLOUD_TICKS * 0.85F, CLOUD_TICKS),
-                    dice.between(90F, 130F) * size, dice.between(300F, 400F) * size, rgb, 0.93F, CLOUD_DRAG, 0.002F,
+                    dice.between(90F, 130F) * size, dice.between(300F, 400F) * size, rgb, cover, CLOUD_DRAG, 0.002F,
                     false);
             particles.hold(puff);
             particles.floor(puff, ground - 40F * size);

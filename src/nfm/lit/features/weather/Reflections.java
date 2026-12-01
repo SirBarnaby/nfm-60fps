@@ -159,11 +159,11 @@ final class Reflections {
         drawnCars++;
         boolean tail = facing < 0F;
         float lz = tail ? back[c] : front[c];
-        float length = tail ? braking[c] ? 230F : 150F : 190F;
+        float length = tail ? braking[c] ? 160F : 105F : 150F; // a glint, not a trail (a review found 150 read as brake trails)
         boolean glows = tail && braking[c];
         canvas.color(canvas.fog(tail ? TAIL : HEAD, x[c], yy, z[c]));
         canvas.glow(glows ? 0.45F : tail ? 0.12F : 0.2F);
-        float cover = (glows ? 0.42F : tail ? 0.26F : 0.22F) * fade;
+        float cover = (glows ? 0.28F : 0.15F) * fade;
         glowed |= glows;
         float mid = length * 0.45F;
         for (int side = -1; side <= 1; side += 2) {
