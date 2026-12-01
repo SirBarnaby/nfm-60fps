@@ -111,6 +111,7 @@ public final class WeatherCheck {
             c.snowCleared();
             c.gusts();
             c.snowAtSpeed();
+            c.rainAtSpeed();
             c.storm();
             c.wetRoad();
             c.bedAnywhere();
@@ -1419,7 +1420,8 @@ public final class WeatherCheck {
     /**
      * Driving does not turn the snowfall into streaks ("Snow stays light
      * while driving"): a flake is as short from a car at 110 a tick as from
-     * one standing, and fewer are shown.
+     * one standing; nearly as many are shown, so the snowfall does not
+     * disappear while driving (the owner, 2026-12-01).
      */
     private void snowAtSpeed() {
         start(Weather.SNOW);
@@ -1434,11 +1436,34 @@ public final class WeatherCheck {
         frame(v.x[0], 100F, v.z[0] - 400F, 0F, 0F);
         float fastLong = weather.fall.longest;
         int fastFalling = weather.fall.fallingNow;
-        check(F, "snow stays light while driving", stillShown > 50 && fastLong <= stillLong * 1.1F + 0.5F
-                && fastFalling <= stillFalling * 0.6F,
+        check(F, "snow stays light while driving and does not disappear", stillShown > 50 && fastLong <= stillLong * 1.1F + 0.5F
+                && fastFalling <= stillFalling && fastFalling >= stillFalling * 0.85F,
                 "the longest flake (a far one, as wide as it is long) from a standing car " + n(stillLong)
                         + " units, from one at 110 a tick " + n(fastLong) + "; of the pattern " + stillFalling
                         + " flakes fall around a standing car, " + fastFalling + " around the fast one");
+    }
+
+    /**
+     * Rain's streaks stay short at speed (the owner, 2026-12-01: "the
+     * streaks extend a lot when driving"): from a car at 110 a tick the
+     * longest drop is at most three times what it is from a standing one.
+     */
+    private void rainAtSpeed() {
+        start(Weather.RAIN);
+        ticks(3);
+        frame(0F, 100F, -400F, 0F, 0F);
+        float stillLong = weather.fall.longest;
+        int stillShown = weather.fall.shown;
+        for (int t = 0; t < 10; t++) {
+            drive(110F, 0F, true);
+        }
+        frame(v.x[0], 100F, v.z[0] - 400F, 0F, 0F);
+        float fastLong = weather.fall.longest;
+        int fastShown = weather.fall.shown;
+        check(F, "rain's streaks stay short while driving", stillShown > 50 && fastShown > 50
+                && fastLong <= stillLong * 3F, "the longest drop (a far one) from a standing car " + n(stillLong)
+                        + " units, from one at 110 a tick " + n(fastLong) + "; " + stillShown + " and " + fastShown
+                        + " drops shown");
     }
 
     /** The cars stand in the bed: snow about each wheel on the ground, a wave at the nose of one that ploughs, powder behind a fast one, spindrift over it all. */

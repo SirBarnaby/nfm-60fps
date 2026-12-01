@@ -61,7 +61,9 @@ final class Fall {
     static final float FLAKE_LONG = 3.2F;
     /** Driving thins the snowfall out: at this camera speed and above only {@link #SNOW_AT_SPEED} of the flakes are shown. */
     static final float THIN_FULL = 70F;
-    static final float SNOW_AT_SPEED = 0.45F;
+    static final float SNOW_AT_SPEED = 0.9F;
+    /** The longest a raindrop's streak gets at any speed, units, in the nearest layer. */
+    static final float RAIN_LONG = 40F;
 
     /** Splash sites in the pattern, how wide it is, and how many ticks a splash lasts. */
     private static final int SITES = 600;
@@ -299,7 +301,9 @@ final class Fall {
             length = Math.max(2F * half[i], Math.min(FLAKE_LONG, speed * 0.45F) * (1F + d / 1400F));
         } else {
             half[i] = Math.max(0.22F, d * 0.0014F) * (1F + 0.5F * gust);
-            length = Math.max(16F, Math.min(130F, speed * 0.8F)) * (1F + d / 1100F);
+            // what a drop moves in a short exposure: at speed only a little longer than standing (the owner,
+            // 2026-12-01: "the streaks extend a lot when driving")
+            length = Math.max(14F, Math.min(RAIN_LONG, speed * 0.24F)) * (1F + d / 1100F);
         }
         longest = Math.max(longest, length);
         tx[i] = -rx / speed * length;
