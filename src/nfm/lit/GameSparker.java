@@ -104,7 +104,6 @@ public class GameSparker extends Panel implements Runnable {
      * Set directory for temporary creation of cookies (directory is deleted after
      * writing is complete)
      */
-    private static final String cookieDirTemp = "data/cookies/";
     /**
      * Set location for the cookie.radq
      */
@@ -1066,7 +1065,14 @@ public class GameSparker extends Panel implements Runnable {
      * changing settings etc), makes the game freeze for a sec" (owner, 2026-12-01).
      */
     private static final java.util.Map<String, String> pendingCookies = new java.util.LinkedHashMap<>();
-    private static final Object cookieFileLock = new Object();
+    /** Held while the archive is written or read, so a read never sees a save half done. */
+    private static final java.util.concurrent.locks.ReentrantLock cookieFileLock = new java.util.concurrent.locks.ReentrantLock();
+
+    /** The archive held for a read, until closed. */
+    private interface CookieFileHeld extends AutoCloseable {
+        @Override
+        void close();
+    }
     /** How long after the last change the waiting values are written. */
     private static final long COOKIE_WRITE_DELAY_MILLIS = 600L;
     private static final java.util.concurrent.ScheduledExecutorService cookieWriter =
@@ -1108,9 +1114,25 @@ public class GameSparker extends Panel implements Runnable {
         }
     }
 
-    /** Writes every waiting value into the archive at once. */
+    /** Holds the archive for a read until closed, waiting for a save under way. */
+    private static CookieFileHeld cookieFileLocked() {
+        cookieFileLock.lock();
+        return cookieFileLock::unlock;
+    }
+
+    /** How long after a failed save it is tried again. */
+    private static final long COOKIE_RETRY_MILLIS = 3000L;
+
+    /**
+     * Writes every waiting value into the archive at once. The new archive is
+     * written beside the old one and then put in its place, so a save that
+     * fails half way (a full disk, the file held by another program) leaves
+     * the old archive whole, and the values stay waiting to be tried again.
+     * Reads wait for a save under way ({@link #cookieFileLock}), so none sees
+     * a half-written archive.
+     */
     private static void writeCookies() {
-        synchronized (cookieFileLock) {
+        try (var _ = cookieFileLocked()) {
             java.util.Map<String, String> batch;
             synchronized (pendingCookies) {
                 if (pendingCookies.isEmpty()) {
@@ -1118,34 +1140,66 @@ public class GameSparker extends Panel implements Runnable {
                 }
                 batch = new java.util.LinkedHashMap<>(pendingCookies);
             }
-            File cookieTempLocation = new File(cookieDirTemp);
+            java.nio.file.Path archive = java.nio.file.Path.of(cookieDirZip);
+            java.nio.file.Path fresh = archive.resolveSibling(archive.getFileName() + ".new");
             try {
-                if (!cookieTempLocation.exists()) {
-                    cookieTempLocation.mkdirs();
+                if (archive.getParent() != null) {
+                    java.nio.file.Files.createDirectories(archive.getParent());
                 }
-                File[] files = new File[batch.size()];
-                int n = 0;
-                for (java.util.Map.Entry<String, String> e : batch.entrySet()) {
-                    files[n] = new File(cookieDirTemp + e.getKey() + ".dat");
-                    java.nio.file.Files.writeString(files[n].toPath(), e.getValue() + '\n');
-                    n++;
+                writeArchive(archive, fresh, batch);
+                try {
+                    java.nio.file.Files.move(fresh, archive, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                            java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                    java.nio.file.Files.move(fresh, archive, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 }
-                File cookieZip = new File(cookieDirZip);
-                if (!cookieZip.exists()) {
-                    cookieZip.createNewFile();
-                }
-                addFile(cookieZip, files, "");
-                for (File f : files) {
-                    f.delete();
-                }
-                cookieTempLocation.delete();
                 synchronized (pendingCookies) {
                     // a value changed again meanwhile stays to be written by the next round
                     batch.forEach((name, value) -> pendingCookies.remove(name, value));
                 }
                 HLogger.info("Successfully saved game (" + String.join(", ", batch.keySet()) + ")");
-            } catch (IOException | SecurityException e) {
-                HLogger.error("Saving the game failed: " + e);
+            } catch (IOException | RuntimeException e) {
+                HLogger.error("Saving the game failed, trying again shortly: " + e);
+                try {
+                    java.nio.file.Files.deleteIfExists(fresh);
+                } catch (IOException ignored) {
+                    // the next save writes it again
+                }
+                synchronized (pendingCookies) {
+                    if (cookieWrite == null || cookieWrite.isDone()) {
+                        try {
+                            cookieWrite = cookieWriter.schedule(GameSparker::writeCookies, COOKIE_RETRY_MILLIS,
+                                    java.util.concurrent.TimeUnit.MILLISECONDS);
+                        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+                            // the game is closing
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** {@code archive}'s entries with {@code batch}'s values put in, written to {@code fresh}. */
+    private static void writeArchive(java.nio.file.Path archive, java.nio.file.Path fresh,
+            java.util.Map<String, String> batch) throws IOException {
+        java.util.Set<String> names = new java.util.HashSet<>();
+        batch.keySet().forEach(name -> names.add(name + ".dat"));
+        try (ZipOutputStream out = new ZipOutputStream(java.nio.file.Files.newOutputStream(fresh))) {
+            for (java.util.Map.Entry<String, String> e : batch.entrySet()) {
+                out.putNextEntry(new ZipEntry(e.getKey() + ".dat"));
+                out.write((e.getValue() + '\n').getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                out.closeEntry();
+            }
+            if (java.nio.file.Files.exists(archive) && java.nio.file.Files.size(archive) > 0) {
+                try (ZipInputStream in = new ZipInputStream(java.nio.file.Files.newInputStream(archive))) {
+                    for (ZipEntry ze = in.getNextEntry(); ze != null; ze = in.getNextEntry()) {
+                        if (!names.contains(ze.getName())) {
+                            out.putNextEntry(new ZipEntry(ze.getName()));
+                            in.transferTo(out);
+                            out.closeEntry();
+                        }
+                    }
+                }
             }
         }
     }
@@ -1180,7 +1234,7 @@ public class GameSparker extends Panel implements Runnable {
                 return -1;
             }
         }
-        try {
+        try (var _ = cookieFileLocked()) {
             ZipFile zipFile = new ZipFile(cookieDirZip);
             Enumeration<? extends ZipEntry> entries = zipFile.entries();
 
@@ -1219,7 +1273,7 @@ public class GameSparker extends Panel implements Runnable {
         if (waiting != null) {
             return waiting.trim().isEmpty() ? null : waiting.trim();
         }
-        try (ZipFile zipFile = new ZipFile(cookieDirZip)) {
+        try (var _ = cookieFileLocked(); ZipFile zipFile = new ZipFile(cookieDirZip)) {
             String found = null;
             Enumeration<? extends ZipEntry> entries = zipFile.entries();
             while (entries.hasMoreElements()) {
@@ -8874,51 +8928,6 @@ public class GameSparker extends Panel implements Runnable {
      */
     private Image pictureAtGameSize() {
         return offImage;
-    }
-
-    private static void addFile(File source, File[] files, String path) {
-        try {
-            File tmpZip = File.createTempFile(source.getName(), null);
-            tmpZip.delete();
-            if (!source.renameTo(tmpZip)) {
-                throw new RuntimeException("Could not make temp file (" + source.getName() + ")");
-            }
-            byte[] buffer = new byte[4096];
-            ZipInputStream zin = new ZipInputStream(new FileInputStream(tmpZip));
-            ZipOutputStream out = new ZipOutputStream(new FileOutputStream(source));
-            for (File file : files) {
-                InputStream in = new FileInputStream(file);
-                out.putNextEntry(new ZipEntry(path + file.getName()));
-                for (int read = in.read(buffer); read > -1; read = in.read(buffer)) {
-                    out.write(buffer, 0, read);
-                }
-                out.closeEntry();
-                in.close();
-            }
-            for (ZipEntry ze = zin.getNextEntry(); ze != null; ze = zin.getNextEntry()) {
-                if (!zipEntryMatch(ze.getName(), files, path)) {
-                    out.putNextEntry(ze);
-                    for (int read = zin.read(buffer); read > -1; read = zin.read(buffer)) {
-                        out.write(buffer, 0, read);
-                    }
-                    out.closeEntry();
-                }
-            }
-            out.close();
-            tmpZip.delete();
-            zin.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    private static boolean zipEntryMatch(String zeName, File[] files, String path) {
-        for (File file : files) {
-            if ((path + file.getName()).equals(zeName)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private void openurl(final String url) {
