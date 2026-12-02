@@ -5,8 +5,9 @@ import static nfm.lit.features.ExtrasCheck.check;
 /**
  * The checks of the conveniences around the extras and the races (the
  * owner's picks of 2 December 2026): the extras' presets, the results'
- * breakdown ({@link nfm.lit.ResultsCheck}) and the pads' stick steering and
- * button names ({@link nfm.lit.PadCheck}).
+ * breakdown ({@link nfm.lit.ResultsCheck}), the pads' stick steering and
+ * button names ({@link nfm.lit.PadCheck}) and the chase camera's settings
+ * ({@link nfm.lit.CameraCheck}).
  * {@code java -cp madness.jar nfm.lit.features.ExtrasCheck qol}.
  */
 final class QolCheck {
@@ -26,6 +27,7 @@ final class QolCheck {
             presets();
             nfm.lit.ResultsCheck.run(F);
             nfm.lit.PadCheck.run(F);
+            nfm.lit.CameraCheck.run(F);
         } finally {
             for (int i = 0; i < all.length; i++) {
                 FeatureSettings.set(all[i].id, saved[i]);

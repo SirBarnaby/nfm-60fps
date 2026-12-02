@@ -380,6 +380,29 @@ final class SettingsScreen {
                 "Dust and flying debris move every frame. Off: once a game tick, as the original drew them.",
                 null, new int[] {0, 1}, SettingsScreen::onOff, () -> GameSparker.isSmoothEffects() ? 1 : 0,
                 v -> GameSparker.setSmoothEffects(v == 1)));
+        group("Chase camera");
+        add(new Slider("Field of view", "How wide the chase view sees. 100% is the game's own.",
+                ChaseCamera.FOV_MIN, ChaseCamera.FOV_MAX, 5, v -> v + "%", ChaseCamera::fov,
+                GameSparker::setCameraFov));
+        add(new Slider("Chase distance", "How far behind the car the chase view follows. 100% is the game's own.",
+                ChaseCamera.SCALE_MIN, ChaseCamera.SCALE_MAX, 10, v -> v + "%", ChaseCamera::distance,
+                GameSparker::setCameraDistance));
+        add(new Slider("Chase height", "How high above the car the chase view follows; it looks down so the car"
+                + " stays where it was. 100% is the game's own.",
+                ChaseCamera.SCALE_MIN, ChaseCamera.SCALE_MAX, 10, v -> v + "%", ChaseCamera::height,
+                GameSparker::setCameraHeight));
+        add(new Choice("Chase smoothing",
+                "How gently the chase view swings round behind the car and follows it over bumps and jumps."
+                        + " Off is the game's own. Look back with the Look back keys.",
+                null, new int[] {0, 1, 2, 3}, ChaseCamera::smoothingName, ChaseCamera::smoothing,
+                GameSparker::setCameraSmoothing));
+        add(new Button("The game's own chase camera", "Restore",
+                "Puts the field of view, distance, height and smoothing back as the game had them.", () -> {
+                    GameSparker.setCameraFov(100);
+                    GameSparker.setCameraDistance(100);
+                    GameSparker.setCameraHeight(100);
+                    GameSparker.setCameraSmoothing(ChaseCamera.SMOOTHING_OFF);
+                }).when(() -> !ChaseCamera.classic(), "The chase camera is the game's own."));
         group("HDR");
         add(new Choice("HDR", "Brighter highlights on an HDR monitor, when Windows has HDR on.",
                 () -> "Now: " + GameSparker.describeHdr() + ".",

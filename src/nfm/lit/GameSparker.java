@@ -2837,6 +2837,30 @@ public class GameSparker extends Panel implements Runnable {
                     helmetTo);
             placeExactly(cameraTo, helmetTo);
         }
+        // the chase view as the player set it: the race's camera moved, for drawing (ChaseCamera)
+        boolean chase = !helmet && chaseShown(player);
+        int chased = chase ? chasedCar(player) : 0;
+        float[] chaseFrom = null;
+        float[] chaseTo = null;
+        if (chase) {
+            ChaseCamera.Track t = ChaseCamera.track(player);
+            currentCamera(cameraTo);
+            if (FeatureBridge.ahead) { // between this tick and the one played ahead: eased a tick on from now
+                chaseFrom = new float[] {t.heading, t.y};
+                chaseTo = ChaseCamera.step(t.valid, t.heading, t.y,
+                        ChaseCamera.heading(cameraTo, savedCarX[chased], savedCarZ[chased]), savedCarY[chased]);
+            } else {
+                chaseFrom = t.beforeValid ? new float[] {t.beforeHeading, t.beforeY} : new float[] {t.heading, t.y};
+                chaseTo = new float[] {t.heading, t.y};
+            }
+            ChaseCamera.place(cameraTo, savedCarX[chased], savedCarY[chased], savedCarZ[chased], chaseTo[0],
+                    chaseTo[1]);
+            Medium.x = cameraTo[0];
+            Medium.y = cameraTo[1];
+            Medium.z = cameraTo[2];
+            Medium.xz = cameraTo[3];
+            Medium.zy = cameraTo[4];
+        }
         int toX = Medium.x;
         int toY = Medium.y;
         int toZ = Medium.z;
@@ -2872,6 +2896,14 @@ public class GameSparker extends Panel implements Runnable {
                 }
             }
             lastCamera(player, cameraFrom); // Player 2's camera came from its own last tick
+            if (chase) {
+                boolean moved = sceneObjects[chased] == prevCarRef[chased] && !teleported(
+                        savedCarX[chased] - prevCarX[chased], savedCarY[chased] - prevCarY[chased],
+                        savedCarZ[chased] - prevCarZ[chased]);
+                ChaseCamera.place(cameraFrom, moved ? prevCarX[chased] : savedCarX[chased],
+                        moved ? prevCarY[chased] : savedCarY[chased], moved ? prevCarZ[chased] : savedCarZ[chased],
+                        chaseFrom[0], chaseFrom[1]);
+            }
             if (helmet) {
                 // from the car where it is drawn from: its pose a tick ago, or now if it was replaced or jumped
                 boolean moves = sceneObjects[player] == prevCarRef[player] && !teleported(
@@ -2929,7 +2961,11 @@ public class GameSparker extends Panel implements Runnable {
         if (toCanvas != null) {
             rd.transform(toCanvas);
         }
-        // drawn the picture's (or the pane's) shape, from the same place
+        // drawn the picture's (or the pane's) shape, from the same place; the chase view as wide as set
+        int gameFocus = Medium.focus_point;
+        if (chase) {
+            Medium.focus_point = ChaseCamera.focus(gameFocus);
+        }
         try (var _ = pane == null ? Medium.shownView() : Medium.paneView(pane.width, pane.height)) {
             Graphics2D target;
             if (retainedRecording) {
@@ -2956,6 +2992,7 @@ public class GameSparker extends Panel implements Runnable {
             }
             restoreSceneDrawState();
             Precise.end();
+            Medium.focus_point = gameFocus;
         }
 
         for (int i = 0; i < np; i++) {
@@ -3546,6 +3583,7 @@ public class GameSparker extends Panel implements Runnable {
             currentCamera(out.cameraEnd);
         }
         helmetSpan(0, out);
+        chaseSpan(0, ahead, out);
         // placed as frames are drawn: in the picture as it is shown (see Medium.showView)
         placeCamera(out, -GameFacts.sceneMarginX(), -GameFacts.sceneMarginY());
         out.heldNanos = playerHeldNanos();
@@ -3617,6 +3655,7 @@ public class GameSparker extends Panel implements Runnable {
         lastCamera(player, out.cameraStart);
         currentCamera(out.cameraEnd);
         helmetSpan(player, out);
+        chaseSpan(player, false, out);
         // placed as the pane is drawn (see Medium.paneView)
         placeCamera(out, GameFacts.GAME_WIDTH / 2 - pane.width / 2, GameFacts.GAME_HEIGHT / 2 - pane.height / 2);
     }
@@ -3642,6 +3681,71 @@ public class GameSparker extends Panel implements Runnable {
         FeatureBridge.helmetCamera(player, false, b[0][player], b[1][player], b[2][player], b[3][player],
                 b[4][player], b[5][player], lookback, out.cameraEnd, out.cameraEndFraction);
         out.cameraFractions = true;
+    }
+
+    /**
+     * With player {@code player}'s frames drawn from the chase view as the
+     * player set it, its camera for the span {@code out} (whose cars are
+     * posed), at the start and at the end, as {@link #renderScene} moves it.
+     */
+    private void chaseSpan(int player, boolean ahead, PoseSpan out) {
+        if (!chaseShown(player) || helmetShown(player)) {
+            return;
+        }
+        int car = chasedCar(player);
+        if (car >= out.slots) {
+            return;
+        }
+        ChaseCamera.Track t = ChaseCamera.track(player);
+        int mode = out.mode[car];
+        int[][] a = mode == PoseSpan.AT_END ? out.end : out.start;
+        int[][] b = mode == PoseSpan.AT_START ? out.start : out.end;
+        float[] from;
+        float[] to;
+        if (ahead) {
+            from = new float[] {t.heading, t.y};
+            to = ChaseCamera.step(t.valid, t.heading, t.y, ChaseCamera.heading(out.cameraEnd, b[0][car], b[2][car]),
+                    b[1][car]);
+        } else {
+            from = t.beforeValid ? new float[] {t.beforeHeading, t.beforeY} : new float[] {t.heading, t.y};
+            to = new float[] {t.heading, t.y};
+        }
+        ChaseCamera.place(out.cameraStart, a[0][car], a[1][car], a[2][car], from[0], from[1]);
+        ChaseCamera.place(out.cameraEnd, b[0][car], b[1][car], b[2][car], to[0], to[1]);
+    }
+
+    /**
+     * True if player {@code player}'s frames are drawn from the chase view
+     * moved as the player set it (ChaseCamera): set other than the game's
+     * own, the race under way (not the fly-by) and the chase view chosen.
+     */
+    private boolean chaseShown(int player) {
+        return !ChaseCamera.classic() && ui.fase == Phase.INGAME && ui.starcnt < 38
+                && (player == 0 ? view : view2) == 0 && (player == 0 || SplitRace.active != null);
+    }
+
+    /** The car player {@code player}'s chase view follows: their own, or the one watched after the end. */
+    private int chasedCar(int player) {
+        return SplitRace.active != null ? player : ui.spectate;
+    }
+
+    /** A real race tick begins and ends: the chase views' easing steps (ChaseCamera). */
+    private void chaseTickEnded() {
+        int[] cam = new int[5];
+        currentCamera(cam);
+        int car = chasedCar(0);
+        ChaseCamera.tickEnded(0, chaseShown(0) && !helmetShown(0), cam, sceneObjects[car].x, sceneObjects[car].y,
+                sceneObjects[car].z);
+        SplitRace split = SplitRace.active;
+        if (split != null) {
+            cam[0] = split.cam2.x();
+            cam[1] = split.cam2.y();
+            cam[2] = split.cam2.z();
+            cam[3] = split.cam2.xz();
+            cam[4] = split.cam2.zy();
+            ChaseCamera.tickEnded(1, chaseShown(1) && !helmetShown(1), cam, sceneObjects[1].x, sceneObjects[1].y,
+                    sceneObjects[1].z);
+        }
     }
 
     /**
@@ -6979,6 +7083,67 @@ public class GameSparker extends Panel implements Runnable {
         smoothEffectsChanged = false;
     }
 
+    private static final String CAMERA_FOV_COOKIE = "camfov";
+    private static final String CAMERA_DISTANCE_COOKIE = "camdist";
+    private static final String CAMERA_HEIGHT_COOKIE = "camheight";
+    private static final String CAMERA_SMOOTHING_COOKIE = "camsmooth";
+    private static volatile boolean chaseCameraChanged;
+
+    /**
+     * The chase camera (ChaseCamera): -Dnfm.camera.fov, .distance, .height (%)
+     * and .smoothing (off, light, medium, heavy) for one run, else the game's
+     * own in hidden test runs (their frames are compared pixel for pixel),
+     * else as saved.
+     */
+    private void loadChaseCamera() {
+        boolean saved = !pinned();
+        int fov = saved ? readcookie(CAMERA_FOV_COOKIE) : -1;
+        int distance = saved ? readcookie(CAMERA_DISTANCE_COOKIE) : -1;
+        int height = saved ? readcookie(CAMERA_HEIGHT_COOKIE) : -1;
+        int smooth = saved ? readcookie(CAMERA_SMOOTHING_COOKIE) : -1;
+        ChaseCamera.setFov(Integer.getInteger("nfm.camera.fov", fov > 0 ? fov : 100));
+        ChaseCamera.setDistance(Integer.getInteger("nfm.camera.distance", distance > 0 ? distance : 100));
+        ChaseCamera.setHeight(Integer.getInteger("nfm.camera.height", height > 0 ? height : 100));
+        String smoothing = System.getProperty("nfm.camera.smoothing");
+        ChaseCamera.setSmoothing(smoothing != null ? Math.max(0, ChaseCamera.smoothingNamed(smoothing))
+                : Math.max(0, smooth));
+        chaseCameraChanged = false;
+    }
+
+    private void saveChaseCameraIfChanged() {
+        if (chaseCameraChanged) {
+            chaseCameraChanged = false;
+            savecookie(CAMERA_FOV_COOKIE, String.valueOf(ChaseCamera.fov()));
+            savecookie(CAMERA_DISTANCE_COOKIE, String.valueOf(ChaseCamera.distance()));
+            savecookie(CAMERA_HEIGHT_COOKIE, String.valueOf(ChaseCamera.height()));
+            savecookie(CAMERA_SMOOTHING_COOKIE, String.valueOf(ChaseCamera.smoothing()));
+        }
+    }
+
+    /** The chase view's field of view, % of the game's own; saved. */
+    public static void setCameraFov(int percent) {
+        ChaseCamera.setFov(percent);
+        chaseCameraChanged = true;
+    }
+
+    /** How far behind the car the chase view follows, % of the game's own; saved. */
+    public static void setCameraDistance(int percent) {
+        ChaseCamera.setDistance(percent);
+        chaseCameraChanged = true;
+    }
+
+    /** How high above the car the chase view follows, % of the game's own; saved. */
+    public static void setCameraHeight(int percent) {
+        ChaseCamera.setHeight(percent);
+        chaseCameraChanged = true;
+    }
+
+    /** How smoothly the chase view follows: ChaseCamera.SMOOTHING_OFF to SMOOTHING_HEAVY; saved. */
+    public static void setCameraSmoothing(int value) {
+        ChaseCamera.setSmoothing(value);
+        chaseCameraChanged = true;
+    }
+
     private void saveSmoothEffectsIfChanged() {
         if (smoothEffectsChanged) {
             smoothEffectsChanged = false;
@@ -8060,6 +8225,7 @@ public class GameSparker extends Panel implements Runnable {
         loadVolumes();
         loadSpeakers();
         loadSmoothEffects();
+        loadChaseCamera();
         nfm.lit.features.FeatureSettings.load(GameSparker::readcookie);
         loadPerfOverlay();
         // every session sums up how its frames went in the log; test runs keep every part for their report
@@ -8159,6 +8325,7 @@ public class GameSparker extends Panel implements Runnable {
                 saveSpeakersIfChanged();
                 saveGamepadIfChanged();
                 saveSmoothEffectsIfChanged();
+                saveChaseCameraIfChanged();
                 nfm.lit.features.FeatureSettings.saveIfChanged(this::savecookie);
                 if (PerfOverlay.takeChanged()) {
                     savecookie(PERF_OVERLAY_COOKIE, String.valueOf(PerfOverlay.saved()));
@@ -8584,8 +8751,10 @@ public class GameSparker extends Panel implements Runnable {
 
                 boolean aheadComparable = aheadValid && aheadTick == raceTicks && aheadKeys == latchedKeys;
                 boolean drives = gameUi.starcnt == 0; // the countdown is over: the cars drive this tick
+                ChaseCamera.tickStarts();
                 long raceStart = System.nanoTime();
                 advanceRace();
+                chaseTickEnded(); // the chase view's easing, from the camera the tick placed
                 raceNanos = System.nanoTime() - raceStart;
                 if (aheadComparable) {
                     // same state, same keys: the race must land where the run-ahead tick did

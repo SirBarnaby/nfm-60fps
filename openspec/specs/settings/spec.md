@@ -60,3 +60,10 @@ The Extras settings SHALL offer presets that set every extra at once: Classic (n
 #### Scenario: Check: choosing a preset
 - **WHEN** LIT, then Everything, then one extra, then Classic is chosen
 - **THEN** LIT has the look and sound extras on and the race ones off, Everything has all on, the one change shows Custom, Classic has none on, and the weather and the skidmarks' detail are as they were
+
+### Requirement: The chase camera is the player's to set
+The settings SHALL let the player set the chase view: its field of view, how far behind and how high above the car it follows, and how smoothly it follows (off, the game's own, to heavy); looking back stays on its keys. It is drawing only: the race keeps the game's own camera, so at the game's own settings nothing is drawn differently, and races and replays play as before in every setting. (Owner, 2026-12-02, picked "Camera settings: FOV, chase distance and height, smoothing, a look-back key".)
+
+#### Scenario: Check: setting the chase camera
+- **WHEN** the chase camera is set farther, higher, wider and smoother, and back to the game's own
+- **THEN** each frame is drawn from as far behind and as high as set with the car where the game shows it, as wide as set, the heading and height eased by the smoothing; at the game's own settings the camera is not moved

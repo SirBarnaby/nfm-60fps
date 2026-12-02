@@ -668,6 +668,33 @@ public class DevTool {
                 }
                 break;
             }
+            case "camera":
+                if (args.length == 1 && args[0].equalsIgnoreCase("classic")) {
+                    GameSparker.setCameraFov(100);
+                    GameSparker.setCameraDistance(100);
+                    GameSparker.setCameraHeight(100);
+                    GameSparker.setCameraSmoothing(ChaseCamera.SMOOTHING_OFF);
+                    print(ChaseCamera.describe() + " (saved)");
+                } else if (args.length == 2 && args[1].matches("\\d{1,3}")
+                        && args[0].toLowerCase(java.util.Locale.ROOT).matches("fov|distance|height")) {
+                    int v = Integer.parseInt(args[1]);
+                    switch (args[0].toLowerCase(java.util.Locale.ROOT)) {
+                        case "fov" -> GameSparker.setCameraFov(v);
+                        case "distance" -> GameSparker.setCameraDistance(v);
+                        default -> GameSparker.setCameraHeight(v);
+                    }
+                    print(ChaseCamera.describe() + " (saved)");
+                } else if (args.length == 2 && args[0].equalsIgnoreCase("smoothing")
+                        && ChaseCamera.smoothingNamed(args[1]) >= 0) {
+                    GameSparker.setCameraSmoothing(ChaseCamera.smoothingNamed(args[1]));
+                    print(ChaseCamera.describe() + " (saved)");
+                } else {
+                    print(ChaseCamera.describe() + "\nUsage: camera fov <" + ChaseCamera.FOV_MIN + "-"
+                            + ChaseCamera.FOV_MAX + ">, camera distance <" + ChaseCamera.SCALE_MIN + "-"
+                            + ChaseCamera.SCALE_MAX + ">, camera height <" + ChaseCamera.SCALE_MIN + "-"
+                            + ChaseCamera.SCALE_MAX + ">, camera smoothing <off|light|medium|heavy>, camera classic");
+                }
+                break;
             case "gamepad":
                 if (args.length == 1 && (args[0].equalsIgnoreCase("on") || args[0].equalsIgnoreCase("off"))) {
                     GameSparker.setGamepad(args[0].equalsIgnoreCase("on"));
@@ -851,6 +878,7 @@ public class DevTool {
                 + " the computer cars, where the players are heard, each player's controller and keys. Usage: split,"
                 + " split view <auto|side|stacked>, split cars <0-5>, split sound <one|events|each>,"
                 + " split pad <1|2> <auto|none|1-4>, split keys <1|2> <action> <key> [second key], split keys reset");
+        commandDescriptions.put("camera", "The chase view as you like it, drawing only (the race keeps the game's own camera): camera fov <75-130> (% of the game's own), camera distance <50-200>, camera height <50-200>, camera smoothing <off|light|medium|heavy>, camera classic. Saved.");
         commandDescriptions.put("gamepad", "Game controllers (Xbox, PlayStation, Switch and others): RT or A accelerates, LT or X brakes, the left stick or d-pad steers, B is the handbrake, LB/RB look back, Y changes the view, Start pauses; in menus the stick moves and A selects. Hard hits shake the pad; while a pad was used last the screens name its buttons. The stick steers Classic (the whole lock past the dead zone), Linear or Progressive (by how far it is pushed). Usage: gamepad <on|off>, gamepad rumble <on|off>, gamepad steering <classic|linear|progressive>, gamepad deadzone <5-60>, gamepad sensitivity <50-200>");
         commandDescriptions.put("msaa", "Smooths the edges of the polygons in races drawn on the graphics card by taking 2, 4, 8 or 16 samples per pixel (multisampling, MSAA); off keeps the game's own hard edges. A card that cannot do as many does the most it can. Usage: msaa <off|2|4|8|16>");
         commandDescriptions.put("volume", "The 3D sound's volumes, in percent: master, engines, effects (crashes, skids, the wreck, the repair, the wind), music and interface (countdown, checkpoints, menus). Classic plays at its own levels. Usage: volume <bus> <0-100>");
