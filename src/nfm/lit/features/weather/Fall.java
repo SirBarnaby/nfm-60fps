@@ -1,6 +1,7 @@
 package nfm.lit.features.weather;
 
 import nfm.lit.features.Canvas;
+import nfm.lit.features.Craters;
 import nfm.lit.features.Dice;
 import nfm.lit.features.DrawQueue;
 
@@ -509,7 +510,7 @@ final class Fall {
         float scale = size * (1F + d / 500F);
         float grows = 2.2F * scale;
         float r = 1.2F * scale + grows * age;
-        float y = GROUND - 0.5F;
+        float y = Craters.SEEN.ground(x, z) - 0.5F; // the flat ground, or a crater's bowl or lip
         float fade = 1F - age / (float) SPLASH_TICKS;
         canvas.color(Air.mix(rgb, fogRgb, 0.5F * Math.min(1F, d / SITE_FAR)));
         canvas.dither(0.5F * fade);

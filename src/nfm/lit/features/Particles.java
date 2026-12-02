@@ -286,17 +286,18 @@ public final class Particles {
             vx[i] = vx[i] * keep + (streak[i] ? 0F : windX * drag[i]);
             vz[i] = vz[i] * keep + (streak[i] ? 0F : windZ * drag[i]);
             vy[i] = beaten ? vy[i] * keep - lift[i] * RAIN_LIFT + RAIN_SINKS : vy[i] * keep - lift[i];
-            if (y[i] > floor[i] && vy[i] > 0F) {
+            float under = floor[i] == GROUND ? Craters.SEEN.ground(x[i], z[i]) : floor[i]; // in a crater, its bowl or lip
+            if (y[i] > under && vy[i] > 0F) {
                 Debris debris = stays[i] ? CarLooks.debris() : null;
                 if (debris != null) {
                     // it stays where it fell
-                    debris.drop(x[i], floor[i], z[i], size0[i] * 2F, rgb[i], lift[i] < 0F ? CLOD : 3, spin[i]);
+                    debris.drop(x[i], under, z[i], size0[i] * 2F, rgb[i], lift[i] < 0F ? CLOD : 3, spin[i]);
                     alive[i] = false;
                     count--;
                     continue;
                 }
                 // on the ground: a falling clod or spark bounces a little and skids
-                y[i] = floor[i];
+                y[i] = under;
                 vy[i] = -vy[i] * 0.3F;
                 vx[i] *= 0.6F;
                 vz[i] *= 0.6F;

@@ -2,6 +2,7 @@ package nfm.lit.features.powerups;
 
 import java.util.Arrays;
 import nfm.lit.features.BlastPush;
+import nfm.lit.features.Craters;
 import nfm.lit.features.RaceInts;
 import nfm.lit.features.RaceTick;
 
@@ -590,6 +591,7 @@ final class PowerupRace {
         bombOwner[b] = -1;
         BlastPush.throwCars(race, bombX[b], bombY[b], bombZ[b], BANG_RADIUS, BANG_PUSH, BANG_LIFT, BANG_TIP,
                 BANG_DAMAGE, c, -1);
+        Craters.RACE.dig(race, bombX[b], bombZ[b], ground, Craters.BOMB);
         event(BANG, c, BOMB, bombX[b], bombY[b], bombZ[b], ground);
     }
 
@@ -669,6 +671,17 @@ final class PowerupRace {
         return oldest;
     }
 
+    /** A test run's: a stick blows up on the ground {@code ahead} in front of car {@code c} (see PowerupsFeature.blastAheadForTest). */
+    void blastAheadForTest(RaceTick race, int c, float ahead) {
+        double a = StrictMath.toRadians(race.yaw(c));
+        float x = race.x(c) - (float) StrictMath.sin(a) * ahead;
+        float z = race.z(c) + (float) StrictMath.cos(a) * ahead;
+        float ground = race.ground(x, 0F, z);
+        BlastPush.stick(race, x, ground, z);
+        Craters.RACE.dig(race, x, z, ground, Craters.STICK);
+        event(BLAST, -1, 1, x, ground, z, ground);
+    }
+
     /** A stick flies a tick: it falls, and blows up on the ground, on a car or when its time is up. */
     private void fly(RaceTick race, int s) {
         stickAge[s]++;
@@ -708,6 +721,9 @@ final class PowerupRace {
         stickOwner[s] = -1;
         BlastPush.stick(race, x, y, z);
         boolean dents = ground - y < BlastPush.CRATER_HEIGHT;
+        if (dents) {
+            Craters.RACE.dig(race, x, z, ground, Craters.STICK);
+        }
         event(BLAST, owner, dents ? 1 : 0, x, dents ? ground : y, z, ground);
     }
 

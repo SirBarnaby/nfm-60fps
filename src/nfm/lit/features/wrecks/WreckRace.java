@@ -2,6 +2,7 @@ package nfm.lit.features.wrecks;
 
 import java.util.Arrays;
 import nfm.lit.features.BlastPush;
+import nfm.lit.features.Craters;
 import nfm.lit.features.RaceInts;
 import nfm.lit.features.RaceTick;
 
@@ -89,6 +90,9 @@ final class WreckRace {
         blastGround[c] = ground;
         dented[c] = ground - y < BlastPush.CRATER_HEIGHT;
         BlastPush.wreck(race, x, y, z); // the wreck itself is wasted, so the blast passes it by
+        if (dented[c]) {
+            Craters.RACE.dig(race, x, z, ground, Craters.WRECK);
+        }
         for (int w = 0; w < 4; w++) {
             race.push(c, w, 0F, -(HOP + (w == 0 || w == 3 ? HOP_TIP : 0F)), 0F);
         }

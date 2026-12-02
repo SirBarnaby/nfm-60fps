@@ -100,8 +100,18 @@ public interface RaceTick {
     /** 0 or below for a point of the path, 1 for a checkpoint gate across x, 2 for one across z. */
     int pointKind(int point);
 
-    /** The top of the ground under point {@code (x, y, z)}: the nearest flat surface at or below it (250 without one). */
+    /** The top of the ground under point {@code (x, y, z)}: the nearest flat surface at or below it (250 without one, lower in a crater's bowl and higher on its lip). */
     float ground(float x, float y, float z);
+
+    /**
+     * How far {@code (x, z)} is from the nearest of the stage's pieces that
+     * is not a road on the flat ground (a wall, a ramp, a raised road),
+     * looked for within {@code within}: {@code within} if none is that near.
+     * Where a crater has room to be dug ({@link Craters#dig}).
+     */
+    default float clearOfPieces(float x, float z, float within) {
+        return within;
+    }
 
     /** Adds {@code (vx, vy, vz)} to wheel {@code wheel}'s velocity, as a crash does. */
     void push(int car, int wheel, float vx, float vy, float vz);

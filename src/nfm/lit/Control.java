@@ -1525,20 +1525,25 @@ public class Control {
                 }
                 for (; pan > 180; pan -= 360) {
                 }
+                int aimed = FeatureBridge.raceAim(madness.im, car.x, car.z, pan); // round a race extra's crater in the way: pan without one
+                for (; aimed < 0; aimed += 360) {
+                }
+                for (; aimed > 180; aimed -= 360) {
+                }
                 if (wall != -1 && hold == 0) {
                     clrnce = 0;
                 }
                 if (hold == 0) {
-                    if (Math.abs(heading - pan) < 180) {
-                        if (Math.abs(heading - pan) > clrnce) {
-                            if (heading < pan) {
+                    if (Math.abs(heading - aimed) < 180) {
+                        if (Math.abs(heading - aimed) > clrnce) {
+                            if (heading < aimed) {
                                 left = true;
                                 lastl = true;
                             } else {
                                 right = true;
                                 lastl = false;
                             }
-                            if (Math.abs(heading - pan) > 50 && madness.speed > StatList.swits[madness.cn][0]
+                            if (Math.abs(heading - aimed) > 50 && madness.speed > StatList.swits[madness.cn][0]
                                     && turntyp != 0) {
                                 if (turntyp == 1) {
                                     down = true;
@@ -1551,15 +1556,15 @@ public class Control {
                                 }
                             }
                         }
-                    } else if (Math.abs(heading - pan) < 360 - clrnce) {
-                        if (heading < pan) {
+                    } else if (Math.abs(heading - aimed) < 360 - clrnce) {
+                        if (heading < aimed) {
                             right = true;
                             lastl = false;
                         } else {
                             left = true;
                             lastl = true;
                         }
-                        if (Math.abs(heading - pan) < 310 && madness.speed > StatList.swits[madness.cn][0]
+                        if (Math.abs(heading - aimed) < 310 && madness.speed > StatList.swits[madness.cn][0]
                                 && turntyp != 0) {
                             if (turntyp == 1) {
                                 down = true;

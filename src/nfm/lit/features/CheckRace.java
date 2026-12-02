@@ -4,7 +4,8 @@ package nfm.lit.features;
  * A made-up race for the race extras' checks, as plain arrays a check sets:
  * a straight along z with a checkpoint every 1500 units, the cars beside
  * it on flat ground at 250, pointing along z. It counts the pushes and the
- * damage the extras give each car.
+ * damage the extras give each car. Its ground is the race's craters'
+ * ({@link Craters#RACE}), none when it is made.
  */
 public final class CheckRace implements RaceTick {
     public final int cars;
@@ -23,8 +24,18 @@ public final class CheckRace implements RaceTick {
     /** The way each car points, degrees, and how far the extras have turned it. */
     public final int[] yaw;
     public final int[] turned;
+    /** How far the nearest piece that is not a road on the flat ground is from anywhere (a wall beside the blast). */
+    public float pieceClear = Float.MAX_VALUE;
 
+    /** A new made-up race: no craters dug yet. */
     public CheckRace(int cars, int gates) {
+        this(cars, gates, true);
+    }
+
+    private CheckRace(int cars, int gates, boolean fresh) {
+        if (fresh) {
+            Craters.RACE.clear();
+        }
         this.cars = cars;
         this.gates = gates;
         x = new float[cars];
@@ -48,7 +59,8 @@ public final class CheckRace implements RaceTick {
 
     /** The same race again, its cars where they are now (the pushes and damage not copied). */
     public CheckRace copy() {
-        CheckRace t = new CheckRace(cars, gates);
+        CheckRace t = new CheckRace(cars, gates, false);
+        t.pieceClear = pieceClear;
         System.arraycopy(x, 0, t.x, 0, cars);
         System.arraycopy(y, 0, t.y, 0, cars);
         System.arraycopy(z, 0, t.z, 0, cars);
@@ -195,7 +207,12 @@ public final class CheckRace implements RaceTick {
 
     @Override
     public float ground(float px, float py, float pz) {
-        return 250F;
+        return Craters.RACE.ground(px, pz);
+    }
+
+    @Override
+    public float clearOfPieces(float px, float pz, float within) {
+        return Math.min(within, pieceClear);
     }
 
     @Override

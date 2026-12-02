@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import nfm.lit.features.Canvas;
+import nfm.lit.features.Craters;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.Dice;
 import nfm.lit.features.DrawQueue;
@@ -666,8 +667,8 @@ final class SnowBed {
                     continue;
                 }
                 long key = key(ix, iz);
-                if (blocked.contains(key)) {
-                    continue;
+                if (blocked.contains(key) || Craters.SEEN.near(d[0], d[1], d[2])) {
+                    continue; // a stage's piece in the way, or a crater blown where it lay
                 }
                 float high = driftHigh(d[4], deep) * grown(key);
                 if (high < 2.5F) {

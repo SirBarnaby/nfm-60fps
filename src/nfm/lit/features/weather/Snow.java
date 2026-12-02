@@ -3,6 +3,7 @@ package nfm.lit.features.weather;
 import nfm.lit.audio.Sound3D;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.CarShape;
+import nfm.lit.features.Craters;
 import nfm.lit.features.Dice;
 import nfm.lit.features.DrawQueue;
 import nfm.lit.features.Features;
@@ -900,12 +901,18 @@ final class Snow {
             float y = Weather.blastGround(slot);
             float z = Weather.blastZ(slot);
             float reach = BLAST_THROWS * Math.max(0.5F, Weather.blastSize(slot));
-            sweep(x, z, reach * 0.8F);
+            int dug = Craters.SEEN.at(x, z, 1F);
+            // a crater dug in the race: its bowl and lip are bare of what lay there, the heaps thrown onto its crest
+            float from = dug >= 0 ? Craters.CREST * Craters.SEEN.size(dug) : reach * 0.85F;
+            float to = dug >= 0 ? Craters.LIP_END * Craters.SEEN.size(dug) : reach * 1.1F;
+            sweep(x, z, dug >= 0 ? to : reach * 0.8F);
             float turn = dice.between(0F, 6.2831855F);
             for (int k = 0; k < BLAST_HEAPS; k++) {
                 double a = turn + 2D * Math.PI * k / BLAST_HEAPS;
-                float out = reach * dice.between(0.85F, 1.1F);
-                heap(x + (float) Math.cos(a) * out, y, z + (float) Math.sin(a) * out, dice.between(40F, 70F),
+                float out = dice.between(from, to);
+                float hx = x + (float) Math.cos(a) * out;
+                float hz = z + (float) Math.sin(a) * out;
+                heap(hx, dug >= 0 ? Craters.SEEN.ground(hx, hz) : y, hz, dice.between(40F, 70F),
                         dice.between(12F, 22F));
             }
             for (int k = 0; k < 14; k++) {

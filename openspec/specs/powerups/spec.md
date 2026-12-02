@@ -125,6 +125,29 @@ Explosions SHALL deform the ground, leaving craters about four times larger than
 - **WHEN** a dynamite stick explodes on the ground, and a bomb bangs under a car
 - **THEN** each leaves a crater, the stick's scorch reaching 400 units out (it was 200)
 
+### Requirement: Craters are real bowls the cars drive in
+A crater SHALL be a real bowl in the ground that the cars drive in, not a picture on the road: a dynamite stick on the flat ground digs one about 100 units deep and 600 across inside a raised lip about 25 high (a bomb's half that, a wreck's three quarters). A slow car dips into it and climbs out; a fast one is thrown up by its far wall and lip, like a ramp. It is drawn as a faceted bowl exactly where the wheels find it, part of the race (saved, restored and replayed with it), and the computer drivers steer round one in their way. None is dug on a raised road, a ramp or a roof, a smaller one beside a wall. Races recorded before (format 9 or older) play back without them. (Owner, 2026-12-02, picked "A: a real bowl the car drops into".)
+
+#### Scenario: Check: the bowl and the wheels
+- **WHEN** a dynamite stick blows up on the flat ground
+- **THEN** the ground the wheels find is 100 lower at the crater's middle, level at its mouth 280 out, 25 higher on its crest 350 out and level again past 440, and every corner drawn of the bowl and the lip lies on that ground
+
+#### Scenario: Check: where a crater is dug
+- **WHEN** an explosion goes off on a raised road, in a race recorded before 2026-12-02, 200 from a wall and 100 from one
+- **THEN** no crater on the raised road or in the old race, a smaller one 200 from the wall and none 100 from it
+
+#### Scenario: Check: part of the race
+- **WHEN** the race is saved, a crater dug and the race restored
+- **THEN** the crater is gone again, and the recorded races without powerups play exactly as before
+
+#### Scenario: Check: the computer drivers
+- **WHEN** a crater lies in a computer driver's way, beside it or behind it
+- **THEN** it steers to pass wide of the crater's lip ahead, and holds its way for one beside or behind it
+
+#### Scenario: Check: driving in (hidden runs, `cloud/crater-drive.sh`)
+- **WHEN** a car coasts slowly into a crater, and another drives into one flat out
+- **THEN** the slow car sinks at least 60 into the bowl and climbs out, and the fast one is thrown at least 60 up off the far wall
+
 ### Requirement: Explosion smoke stands like a wall
 Explosion smoke SHALL be much stronger and wider, physically present like smoke in CS:GO, and moved by driving through it. (Owner, 2026-12-01.)
 

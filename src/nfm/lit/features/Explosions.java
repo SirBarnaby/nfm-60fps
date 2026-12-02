@@ -107,10 +107,13 @@ public final class Explosions {
     private final float[] craterY = new float[CRATERS];
     private final float[] craterZ = new float[CRATERS];
     private final float[] craterSize = new float[CRATERS];
+    /** The crater was dug in the race ({@link Craters}): drawn as the bowl the wheels drive in. */
+    private final boolean[] craterDug = new boolean[CRATERS];
     private int craters;
 
     private int groundColor = SOOT;
     private float eyeX;
+    private float eyeY;
     private float eyeZ;
 
     private final float[] px = new float[Canvas.MAX_CORNERS];
@@ -226,7 +229,10 @@ public final class Explosions {
             craterX[i] = x;
             craterY[i] = ground;
             craterZ[i] = z;
-            craterSize[i] = size * dice.between(0.85F, 1.15F);
+            int dug = Craters.SEEN.at(x, z, 1F);
+            craterDug[i] = dug >= 0;
+            // a crater dug in the race is drawn exactly as the wheels find it; any other a little bigger or smaller
+            craterSize[i] = dug >= 0 ? Craters.SEEN.size(dug) : size * dice.between(0.85F, 1.15F);
             cratered = craterSize[i];
             craters++;
         }
@@ -395,6 +401,7 @@ public final class Explosions {
     /** Queues the craters and the particles: items {@code base + 0..}{@link #ITEMS}. */
     public void queue(DrawQueue queue, int base) {
         eyeX = queue.eyeX();
+        eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
         for (int i = 0; i < Math.min(craters, CRATERS); i++) {
             queue.ground(base + i);
@@ -413,6 +420,10 @@ public final class Explosions {
 
     /** Crater {@code i}: a scorched patch, then a bowl inside a raised lip, its faces shaded by their slope. */
     private void crater(Canvas canvas, int i) {
+        if (craterDug[i]) {
+            bowl(canvas, i);
+            return;
+        }
         float x = craterX[i];
         float y = craterY[i];
         float z = craterZ[i];
@@ -447,6 +458,154 @@ public final class Explosions {
             ring(canvas, x, y, z, k, MOUTH * s, 0F, CREST * s, -LIP * s, earth);
             ring(canvas, x, y, z, k, CREST * s, -LIP * s, LIP_END * s, 0F, earth);
         }
+    }
+
+    /*
+     * A dug crater's bowl: rings at these shares of its mouth, then of the
+     * lip, out to where the lip ends, 24 sides round; their heights are
+     * Craters.dip's, so the facets are where the wheels go.
+     */
+    private static final float[] BOWL_RINGS = {0F, 0.22F, 0.42F, 0.6F, 0.75F, 0.88F, 1F};
+    private static final float[] LIP_RINGS = {0.5F, 1F, 1.5F, 2F};
+    private static final int BOWL_SIDES = 24;
+    private static final float[] BOWL_COS = new float[BOWL_SIDES + 1];
+    private static final float[] BOWL_SIN = new float[BOWL_SIDES + 1];
+
+    static {
+        for (int k = 0; k <= BOWL_SIDES; k++) {
+            double a = k * 2D * Math.PI / BOWL_SIDES;
+            BOWL_COS[k] = (float) Math.cos(a);
+            BOWL_SIN[k] = (float) Math.sin(a);
+        }
+    }
+
+    private final float[] bowlR = new float[BOWL_RINGS.length + LIP_RINGS.length];
+    private final float[] bowlD = new float[BOWL_RINGS.length + LIP_RINGS.length];
+    private final float[] faceFar = new float[(BOWL_RINGS.length + LIP_RINGS.length) * BOWL_SIDES];
+    private final int[] faceOrder = new int[(BOWL_RINGS.length + LIP_RINGS.length) * BOWL_SIDES];
+
+    /**
+     * Dug crater {@code i}: the scorched patch, then the bowl's and the
+     * lip's facets, the farthest first, each lit by its slope, the bowl
+     * burnt and the lip thrown-up earth, each facet a shade apart.
+     */
+    private void bowl(Canvas canvas, int i) {
+        float x = craterX[i];
+        float y = craterY[i];
+        float z = craterZ[i];
+        float s = craterSize[i];
+        int ground = groundColor;
+        int burnt = mix(ground, SOOT, 0.7F);
+        int earth = mix(ground, 0x5A4A38, 0.6F);
+        canvas.dither(0.55F);
+        canvas.color(canvas.fog(mix(ground, 0x141210, 0.8F), x, y, z));
+        for (int k = 0; k < SIDES; k++) {
+            px[k] = x + RING_COS[k] * SCORCH * s;
+            py[k] = y - 0.5F;
+            pz[k] = z + RING_SIN[k] * SCORCH * s;
+        }
+        canvas.world(px, py, pz, SIDES);
+        canvas.dither(1F);
+        int rings = 0;
+        for (float share : BOWL_RINGS) {
+            bowlR[rings++] = share * Craters.MOUTH * s;
+        }
+        for (float share : LIP_RINGS) {
+            bowlR[rings++] = (Craters.MOUTH + share * 0.5F * (Craters.LIP_END - Craters.MOUTH)) * s;
+        }
+        for (int n = 0; n < rings; n++) {
+            bowlD[n] = Craters.dip(bowlR[n], s);
+        }
+        int faces = 0;
+        for (int n = 0; n + 1 < rings; n++) {
+            float rm = (bowlR[n] + bowlR[n + 1]) * 0.5F;
+            float dm = (bowlD[n] + bowlD[n + 1]) * 0.5F;
+            for (int k = 0; k < BOWL_SIDES; k++) {
+                float cm = (BOWL_COS[k] + BOWL_COS[k + 1]) * 0.5F;
+                float sm = (BOWL_SIN[k] + BOWL_SIN[k + 1]) * 0.5F;
+                float dx = x + cm * rm - eyeX;
+                float dy = y + dm - eyeY;
+                float dz = z + sm * rm - eyeZ;
+                faceFar[faces] = dx * dx + dy * dy + dz * dz;
+                faceOrder[faces++] = n * BOWL_SIDES + k;
+            }
+        }
+        sortFarFirst(faces);
+        for (int f = 0; f < faces; f++) {
+            int n = faceOrder[f] / BOWL_SIDES;
+            int k = faceOrder[f] % BOWL_SIDES;
+            int rgb = bowlR[n] < Craters.MOUTH * s - 1F ? burnt : earth;
+            float shade = 0.94F + 0.12F * facetHash(n, k, i);
+            facet(canvas, x, y, z, k, bowlR[n], bowlD[n], bowlR[n + 1], bowlD[n + 1], shaded(rgb, shade));
+        }
+    }
+
+    /** Sorts the first {@code n} faces by {@link #faceFar}, the farthest first (an insertion sort: a few hundred, nearly in order frame to frame). */
+    private void sortFarFirst(int n) {
+        for (int a = 1; a < n; a++) {
+            float far = faceFar[a];
+            int face = faceOrder[a];
+            int b = a - 1;
+            while (b >= 0 && faceFar[b] < far) {
+                faceFar[b + 1] = faceFar[b];
+                faceOrder[b + 1] = faceOrder[b];
+                b--;
+            }
+            faceFar[b + 1] = far;
+            faceOrder[b + 1] = face;
+        }
+    }
+
+    /** Side {@code k} of a dug crater's ring from radius {@code r0} at depth {@code d0} out to {@code r1} at {@code d1}. */
+    private void facet(Canvas canvas, float x, float y, float z, int k, float r0, float d0, float r1, float d1,
+            int rgb) {
+        float c0 = BOWL_COS[k];
+        float s0 = BOWL_SIN[k];
+        float c1 = BOWL_COS[k + 1];
+        float s1 = BOWL_SIN[k + 1];
+        int n = 0;
+        px[n] = x + c0 * r0;
+        py[n] = y + d0;
+        pz[n++] = z + s0 * r0;
+        if (r0 > 0F) {
+            px[n] = x + c1 * r0;
+            py[n] = y + d0;
+            pz[n++] = z + s1 * r0;
+        }
+        px[n] = x + c1 * r1;
+        py[n] = y + d1;
+        pz[n++] = z + s1 * r1;
+        px[n] = x + c0 * r1;
+        py[n] = y + d1;
+        pz[n++] = z + s0 * r1;
+        float cm = (c0 + c1) / 2F;
+        float sm = (s0 + s1) / 2F;
+        float run = r1 - r0;
+        float rise = d1 - d0;
+        float len = (float) Math.sqrt(run * run + rise * rise);
+        float nx = cm * rise / len;
+        float nz = sm * rise / len;
+        float ny = -run / len;
+        float rm = (r0 + r1) * 0.5F;
+        canvas.color(canvas.fog(lit(rgb, nx, ny, nz), x + cm * rm, y + (d0 + d1) * 0.5F, z + sm * rm));
+        canvas.world(px, py, pz, n);
+    }
+
+    /** A number from 0 to 1 that is always the same for {@code (n, k, i)}. */
+    private static float facetHash(int n, int k, int i) {
+        int h = n * 73856093 ^ k * 19349663 ^ i * 83492791;
+        h ^= h >>> 13;
+        h *= 0x5bd1e995;
+        h ^= h >>> 15;
+        return (h & 0xffff) / 65535F;
+    }
+
+    /** {@code rgb} a shade lighter or darker. */
+    private static int shaded(int rgb, float k) {
+        int r = Math.min(255, (int) (((rgb >> 16) & 0xFF) * k));
+        int g = Math.min(255, (int) (((rgb >> 8) & 0xFF) * k));
+        int b = Math.min(255, (int) ((rgb & 0xFF) * k));
+        return r << 16 | g << 8 | b;
     }
 
     /** Side {@code k} of a ring from radius {@code r0} at depth {@code d0} out to {@code r1} at {@code d1}. */

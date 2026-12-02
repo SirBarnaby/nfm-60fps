@@ -1034,6 +1034,8 @@ class Madness {
             wheelX[surface] += (scx[0] + scx[1] + scx[2] + scx[3]) / 4F;
             wheelZ[surface] += (scz[0] + scz[1] + scz[2] + scz[3]) / 4F;
         } while (++surface < 4);
+        float movedX = (scx[0] + scx[1] + scx[2] + scx[3]) / 4F; // how far the wheels went this tick (a crater's slope under them)
+        float movedZ = (scz[0] + scz[1] + scz[2] + scz[3]) / 4F;
         surface = 1;
         TrackGrid grid = TrackGrid.of(trackers);
         /*
@@ -1201,7 +1203,8 @@ class Madness {
         boolean settled[] = new boolean[4];
         int onRoad = 0;
         do {
-            if (wheelY[onRoad] > 245F) {
+            float floor = FeatureBridge.raceFloor(wheelX[onRoad], wheelZ[onRoad]); // 250, the flat ground, but in a race extra's crater
+            if (wheelY[onRoad] > floor - 5F) {
                 onGround++;
                 wtouch = true;
                 gtouch = true;
@@ -1215,11 +1218,11 @@ class Madness {
                         dustSize = (float) (dustSize + 1.2D);
                     car.dust(onRoad, wheelX[onRoad], wheelY[onRoad], wheelZ[onRoad], scx[onRoad], scz[onRoad], dustSize * stat.simag, true, 0);
                 }
-                wheelY[onRoad] = 250F;
+                wheelY[onRoad] = floor;
                 float bounce = 0.0F;
                 do
-                    if (onRoad != bounce && wheelY[(int) bounce] <= 245F)
-                        wheelY[(int) bounce] -= wheelY[onRoad] - 250F;
+                    if (onRoad != bounce && wheelY[(int) bounce] <= floor - 5F)
+                        wheelY[(int) bounce] -= wheelY[onRoad] - floor;
                 while (++bounce < 4F);
                 bounce = Math.abs(RadicalMath.sin(pxy)) + Math.abs(RadicalMath.sin(pzy));
                 bounce /= 3F;
@@ -1231,6 +1234,11 @@ class Madness {
                 regy(onRoad, Math.abs(scy[onRoad] * bounce), car);
                 if (scy[onRoad] > 0.0F)
                     scy[onRoad] -= Math.abs(scy[onRoad] * bounce);
+                if (floor != 250F) { // a crater's wall or lip coming up under the wheel lifts it as a ramp does
+                    float rise = FeatureBridge.raceFloor(wheelX[onRoad] - movedX, wheelZ[onRoad] - movedZ) - floor;
+                    if (rise > 0.0F && scy[onRoad] > -rise)
+                        scy[onRoad] = -rise;
+                }
             }
             settled[onRoad] = false;
         } while (++onRoad < 4);

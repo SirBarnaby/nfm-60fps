@@ -263,6 +263,16 @@ final class FeatureBridge {
     }
 
     /** How far car {@code car} turns this tick: the game's own {@code turn} (steering, or in the air its carried-over spin), or a race extra's say. */
+    /** The flat ground's height under a wheel at {@code (x, z)}: 250, lower in a race extra's crater and higher on its lip. */
+    static float raceFloor(float x, float z) {
+        return nfm.lit.features.Craters.RACE.ground(x, z);
+    }
+
+    /** The heading a computer driver at {@code (x, z)} takes for {@code aim}: round a crater in its way, else {@code aim}. */
+    static int raceAim(int car, float x, float z, int aim) {
+        return Features.raceAim(car, x, z, aim);
+    }
+
     static int raceHeldTurn(int car, int turn, int nose, int path, float speed, boolean air) {
         return Features.raceHeldTurn(car, turn, nose, path, speed, air);
     }
@@ -454,6 +464,7 @@ final class FeatureBridge {
     private static void fill(Madness[] racers, Control[] controls, ContO[] scene, Trackers trackers, int ticks) {
         int n = Math.min(GameFacts.numberOfPlayers, racers.length);
         cars = n;
+        nfm.lit.features.Craters.SEEN.copy(nfm.lit.features.Craters.RACE);
         view.fit(n);
         view.cars = n;
         view.humans = GameFacts.humans;
@@ -549,7 +560,7 @@ final class FeatureBridge {
             view.wheelX[at] = wx;
             view.wheelY[at] = wy;
             view.wheelZ[at] = wz;
-            float ground = 250F;
+            float ground = nfm.lit.features.Craters.SEEN.ground(wx, wz); // the flat ground, or a crater's
             boolean sloped = false;
             int surface = 1; // off every piece: the stage's own ground, as the game has it
             int rgb = view.groundColor;
@@ -1162,7 +1173,24 @@ final class FeatureBridge {
                 }
                 ground = Math.min(ground, t.y[p]);
             }
-            return ground;
+            return ground == 250F ? nfm.lit.features.Craters.RACE.ground(x, z) : ground;
+        }
+
+        @Override
+        public float clearOfPieces(float x, float z, float within) {
+            Trackers t = trackers;
+            float least = within;
+            for (int p = 0; t != null && p < t.nt; p++) {
+                if (t.xy[p] == 0 && t.zy[p] == 0 && t.y[p] == 250) {
+                    continue; // a road on the flat ground: a crater is dug into it
+                }
+                float dx = Math.max(0F, Math.abs(x - t.x[p]) - t.radx[p]);
+                float dz = Math.max(0F, Math.abs(z - t.z[p]) - t.radz[p]);
+                if (dx < least && dz < least) {
+                    least = Math.min(least, (float) StrictMath.sqrt(dx * dx + dz * dz));
+                }
+            }
+            return least;
         }
 
         @Override

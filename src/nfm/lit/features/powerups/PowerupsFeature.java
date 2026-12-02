@@ -106,6 +106,7 @@ public final class PowerupsFeature implements Feature {
 
     @Override
     public void raceSetUp(RaceTick r, long seed) {
+        tickedBy = r;
         race.setUp(r, seed);
         PowerupSounds.make(); // made while the stage loads, not in the first frame of the race
         Explosions.sounds();
@@ -151,6 +152,19 @@ public final class PowerupsFeature implements Feature {
     }
 
     /** Gives car {@code car} a stick of dynamite, as a box would (the hidden test's key script only). */
+    /** The race this plays in (a test run digs a crater through it). */
+    private RaceTick tickedBy;
+
+    /**
+     * A test run's: a dynamite stick blows up on the ground {@code ahead}
+     * units in front of car {@code car}, its crater and all.
+     */
+    public void blastAheadForTest(int car, float ahead) {
+        if (Features.racePlays(this) && tickedBy != null && car >= 0 && car < race.cars) {
+            race.blastAheadForTest(tickedBy, car, ahead);
+        }
+    }
+
     public void giveDynamiteForTest(int car) {
         if (car >= 0 && car < race.held.length) {
             race.held[car] = PowerupRace.DYNAMITE;

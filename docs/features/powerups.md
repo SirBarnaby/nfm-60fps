@@ -58,7 +58,8 @@ and `features\Wind` (the race's wind); the framework's race-extra hooks in
   ticks. Every car within 520 units is hit by `s = 1 - d/520`: each wheel
   pushed away by 55·s and up by 30·s to 45·s (the nearer wheels more, so the
   car tips), damaged by a quarter of its maximum times s, its driver's
-  screen shaken. A blast within 150 units of the ground leaves a crater.
+  screen shaken. A blast within 150 units of the ground digs a crater
+  (below).
 - **Bomb**: picked up like nitrous. A press of the key puts it on the road
   the car is on, its radius and 60 units behind the car's middle (dropped in
   the air it falls to the flat ground under it). It lies there until a car
@@ -68,7 +69,7 @@ and `features\Wind` (the race's wind); the framework's race-extra hooks in
   sets it off only after a second. The bang: that car takes 30% of its
   maximum damage and is thrown slightly (each wheel 20 away and 22 to 34
   up); cars within 300 units get their share by how near they are. It
-  leaves no crater. Twelve can lie at once; a thirteenth takes the place of
+  digs a crater half a stick's. Twelve can lie at once; a thirteenth takes the place of
   the one out the longest.
 - **Computer cars**: nitrous on the ground with the throttle held, going
   straight above 60% of top speed, 12% a tick. A bomb with a car 150 to 1400
@@ -146,8 +147,34 @@ bomb dropped, bang).
   in the car's wake out to twice that), and a later explosion blows the
   smoke still within 900 units outwards. It is a look only: the race does
   not feel the smoke or the wind.
-- Craters: a scorched patch, then a bowl 18 deep inside a raised lip, each
-  face shaded by its slope, drawn on the road for the rest of the race (16).
+- Craters (`Craters`, shared with the exploding wrecks; the owner,
+  2026-12-02: "a real bowl the car drops into"): race state, dug by the
+  stick, the bomb's bang and a wreck where they go off on the flat ground
+  or in a crater (none on a raised road, a ramp or a roof), sizes 1, 0.5
+  and 0.75. The shape is one formula, `Craters.dip`: a bowl 100 deep at
+  its middle, `100·(1 - (r/280)²)`, its wall running on into a lip that
+  rises 25 by 350 out and falls back to the flat ground by 440. Beside a
+  stage's piece (a wall, a ramp, a raised road) a crater is as big as
+  fits 30 units clear of it, none under 35% of its size. Overlapping, the
+  deepest bowl wins, then the highest lip. 16 lie at once; the oldest is
+  filled in. The wheels: `Madness` meets the flat ground at
+  `FeatureBridge.raceFloor` (250 with no crater, so a race without one
+  is exactly as before), and where the ground came up under a wheel
+  since the last tick (its slope times how far it went) the wheel gets at
+  least that much upward speed, as a ramp gives it: a slow car rolls down
+  and out, a fast one is thrown off the far wall and the lip. The sticks
+  and bombs land on it too (`RaceTick.ground`). The computer drivers
+  (`Control`, through `raceAim`) look 1500 ahead and aim past the nearest
+  crater in their way, 110 wide of its crest. Saved and restored with the
+  race extras (`Features.syncRace`); a race recorded before format 10
+  digs none (`Features.cratersDug`). Drawn (`Explosions.bowl`) as the
+  scorched patch, then 10 rings of 24 facets at the formula's heights,
+  the farthest first, the bowl burnt and the lip earth, each lit by its
+  slope and a shade apart; a crater not dug (in the air near a road) is
+  drawn as before, a scorched shallow dent. Clods and sparks land on it,
+  the rain splashes in it, snow drifts are not drawn over it and a
+  blast's snow is thrown onto its crest (`Craters.SEEN`, the race's
+  craters after the last real tick).
 - Sounds: every one is a recording (`sounds\README.md`, credits in
   `sounds\CREDITS.md`): the pickup a service bell, the nitrous held a gas
   bottle's thin hiss, the dynamite held a fuse burning, the bomb held a

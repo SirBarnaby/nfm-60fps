@@ -101,6 +101,19 @@ public final class Features {
      */
     public static boolean nitrousAirFixed = true;
 
+    /**
+     * The craters of 2026-12-02 (the owner picked "a real bowl the car drops
+     * into"): dynamite, the bomb and an exploding wreck dig a crater the
+     * cars drive in ({@link Craters}). True for every race played now; false
+     * while a race recorded before them (format 9 or older) is played back,
+     * whose explosions dig none. Set with {@link #nitrousFixed}.
+     */
+    public static boolean cratersDug = true;
+
+    /** A computer driver looks this far ahead for a crater in its way, and passes this far wide of its lip. */
+    private static final float CRATER_LOOK = 1500F;
+    private static final float CRATER_WIDE = 110F;
+
     private Features() {
     }
 
@@ -263,6 +276,8 @@ public final class Features {
      */
     public static void raceStarting(RaceTick race, long seed) {
         raceAny = false;
+        Craters.RACE.clear();
+        Craters.SEEN.clear();
         for (int f = 0; f < ALL.length; f++) {
             Feature feature = ALL[f];
             raceFailed[f] = false;
@@ -338,6 +353,19 @@ public final class Features {
                 ALL[f].sync(state);
             }
         }
+        Craters.RACE.sync(state); // dug by the extras' explosions
+    }
+
+    /**
+     * The heading a computer driver of car {@code car} at {@code (x, z)}
+     * takes when it wants {@code aim}: round the nearest crater in its way
+     * ({@link Craters#around}); {@code aim} itself without one.
+     */
+    public static int raceAim(int car, float x, float z, int aim) {
+        if (!raceAny || Craters.RACE.count() == 0) {
+            return aim;
+        }
+        return Craters.RACE.around(x, z, aim, CRATER_LOOK, CRATER_WIDE);
     }
 
     /** What the race extras add to car {@code car}'s boost: 0 without one. */

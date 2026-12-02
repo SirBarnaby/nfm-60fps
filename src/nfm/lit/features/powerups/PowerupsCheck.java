@@ -5,6 +5,8 @@ import static nfm.lit.features.ExtrasCheck.n;
 
 import nfm.lit.features.CheckCanvas;
 import nfm.lit.features.CheckRace;
+import nfm.lit.features.Craters;
+import nfm.lit.features.DrawQueue;
 import nfm.lit.features.Explosions;
 import nfm.lit.features.Features;
 import nfm.lit.features.GameHooks;
@@ -48,6 +50,7 @@ public final class PowerupsCheck {
         explosion();
         smoke();
         wall();
+        craters();
         rewind();
     }
 
@@ -805,6 +808,109 @@ public final class PowerupsCheck {
                         + " puffs held then, " + held[1] + " after 15 s, " + held[2] + " after 21 s");
     }
 
+    /**
+     * Explosions dig real craters (the owner, 2026-12-02, picked "a real bowl
+     * the car drops into"): a dynamite stick on the flat ground leaves a
+     * bowl about 100 deep and 560 across inside a lip 25 high, which the
+     * wheels find (the race's ground) and which is drawn where they find it;
+     * none on a raised road or in a race recorded before, a smaller one
+     * beside a wall; the craters are part of the race's saved state, and a
+     * computer driver steers round one in its way.
+     */
+    private static void craters() {
+        CheckRace t = new CheckRace(2, 4);
+        PowerupRace r = new PowerupRace();
+        r.setUp(t, 4L);
+        r.held[0] = PowerupRace.DYNAMITE;
+        r.heldTicks[0] = 0;
+        int blastAt = blastAfter(r, t, 140);
+        boolean dug = blastAt >= 0 && Craters.RACE.count() == 1 && Craters.RACE.size(0) == Craters.STICK;
+        float cx = Craters.RACE.x(0);
+        float cz = Craters.RACE.z(0);
+        float middle = t.ground(cx, 0F, cz);
+        float mouth = t.ground(cx + Craters.MOUTH, 0F, cz);
+        float crest = t.ground(cx, 0F, cz - Craters.CREST);
+        float past = t.ground(cx + Craters.LIP_END + 1F, 0F, cz);
+        boolean bowl = dug && middle == 350F && Math.abs(mouth - 250F) < 0.01F && Math.abs(crest - 225F) < 0.01F
+                && past == 250F && blastAt >= 0 && r.eventX[blastAt] == cx && r.eventZ[blastAt] == cz;
+        check(F, "a dynamite stick digs a bowl 100 deep and 560 across in a lip 25 high, the ground the wheels find",
+                bowl, "dug " + Craters.RACE.count() + ", the ground at its middle " + n(middle) + ", at its mouth "
+                        + n(mouth) + ", on its crest " + n(crest) + ", past its lip " + n(past));
+
+        // drawn where the wheels go: every corner of the bowl and the lip lies on the race's ground
+        Craters.SEEN.copy(Craters.RACE);
+        RaceView v = view(t);
+        Explosions e = new Explosions("check");
+        e.start(v);
+        e.explode(v, cx, 250F, cz, 250F, true, 1F, Explosions.BLAST, false);
+        DrawQueue queue = new DrawQueue();
+        queue.begin(cx, 0F, cz - 1500F, 0);
+        e.queue(queue, 0);
+        CheckCanvas canvas = new CheckCanvas();
+        canvas.keeping = true;
+        e.draw(canvas, 0);
+        float deepest = 0F;
+        float highest = 1000F;
+        float off = 0F;
+        int facets = 0;
+        for (float[] c : canvas.kept) {
+            boolean scorch = c.length / 3 > 4;
+            facets += scorch ? 0 : 1;
+            for (int k = 0; k < c.length / 3 && !scorch; k++) {
+                deepest = Math.max(deepest, c[k * 3 + 1]);
+                highest = Math.min(highest, c[k * 3 + 1]);
+                off = Math.max(off, Math.abs(c[k * 3 + 1] - Craters.RACE.ground(c[k * 3], c[k * 3 + 2])));
+            }
+        }
+        Craters.SEEN.clear();
+        check(F, "the crater is drawn as faceted bowl and lip where the wheels go", facets >= 200 && deepest == 350F
+                && Math.abs(highest - 225F) < 1F && off < 0.01F, facets + " facets from " + n(highest) + " to "
+                        + n(deepest) + ", " + n(off) + " at most off the race's ground");
+
+        // none on a raised road or in a race recorded before; a smaller one beside a wall, none hard against it
+        float raised = Craters.RACE.dig(t, 9000F, 0F, 180F, 1F);
+        Features.cratersDug = false;
+        float before = Craters.RACE.dig(t, 9000F, 0F, 250F, 1F);
+        Features.cratersDug = true;
+        t.pieceClear = 200F;
+        float walled = Craters.RACE.dig(t, 12000F, 0F, 250F, 1F);
+        t.pieceClear = 100F;
+        float against = Craters.RACE.dig(t, 15000F, 0F, 250F, 1F);
+        t.pieceClear = Float.MAX_VALUE;
+        check(F, "no crater on a raised road or in a race recorded before, a smaller one beside a wall",
+                raised == 0F && before == 0F && walled > 0F && walled < 0.5F && against == 0F
+                        && Craters.RACE.count() == 2,
+                "raised road " + n(raised) + ", recorded before " + n(before) + ", 200 from a wall " + n(walled)
+                        + ", 100 from one " + n(against));
+
+        // the craters are part of the race: restored, the ground is as it was
+        RaceInts saved = new RaceInts();
+        saved.startSaving();
+        Craters.RACE.sync(saved);
+        saved.endSaving();
+        Craters.RACE.dig(t, 0F, 9000F, 250F, 1F);
+        float later = Craters.RACE.ground(0F, 9000F);
+        saved.startRestoring();
+        Craters.RACE.sync(saved);
+        saved.endRestoring();
+        float restored = Craters.RACE.ground(0F, 9000F);
+        check(F, "the craters are saved and restored with the race", later == 350F && restored == 250F
+                && Craters.RACE.count() == 2, "a crater dug after the save " + n(later) + ", restored " + n(restored));
+
+        // a computer driver steers round a crater ahead, wide of its lip, and not round one beside or behind it
+        Craters.RACE.clear();
+        Craters.RACE.dig(t, 0F, 800F, 250F, 1F);
+        int round = Craters.RACE.around(0F, 0F, 0, 1500F, 110F);
+        double a = Math.toRadians(round);
+        float wide = (float) Math.abs(800F * -Math.sin(a)); // how far the new way passes the crater's middle
+        int beside = Craters.RACE.around(700F, 0F, 0, 1500F, 110F);
+        int behind = Craters.RACE.around(0F, 1600F, 0, 1500F, 110F);
+        Craters.RACE.clear();
+        check(F, "a computer driver steers round a crater in its way, and only then", round != 0
+                && wide >= Craters.CREST && beside == 0 && behind == 0, "ahead: turns to " + round
+                        + " degrees, passing its middle " + n(wide) + " off; beside " + beside + ", behind " + behind);
+    }
+
     /** The middle of the cloud's held puffs, x and z. */
     private static float[] cloudHeld(Explosions e) {
         float[] p = new float[3];
@@ -867,7 +973,7 @@ public final class PowerupsCheck {
         t.x[2] = -600F;
         RaceInts saved = new RaceInts();
         saved.startSaving();
-        r.sync(saved);
+        syncWithCraters(r, saved);
         saved.endSaving();
         CheckRace copy = t.copy();
         for (int k = 0; k < 70; k++) {
@@ -876,20 +982,26 @@ public final class PowerupsCheck {
         boolean played = r.events > 2;
         RaceInts first = new RaceInts();
         first.startSaving();
-        r.sync(first);
+        syncWithCraters(r, first);
         first.endSaving();
         saved.startRestoring();
-        r.sync(saved);
+        syncWithCraters(r, saved);
         saved.endRestoring();
         for (int k = 0; k < 70; k++) {
             r.tick(copy);
         }
         RaceInts again = new RaceInts();
         again.startSaving();
-        r.sync(again);
+        syncWithCraters(r, again);
         again.endSaving();
         check(F, "restored, the race extras play on the same", first.sameAs(again) && first.size() > 0 && played,
                 first.size() + " values, " + r.events + " events played twice");
+    }
+
+    /** The powerups' state and the craters', as the game saves and restores the race extras ({@link Features#syncRace}). */
+    private static void syncWithCraters(PowerupRace r, RaceInts state) {
+        r.sync(state);
+        Craters.RACE.sync(state);
     }
 
     /* ------------------------------------------------------------ helpers */
