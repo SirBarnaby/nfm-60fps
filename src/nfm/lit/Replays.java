@@ -17,14 +17,20 @@ import java.util.regex.Pattern;
  * stage and, when the player finished it, in how many ticks:
  * {@code race-20261116-221500-123-stage08-t01234.nfmr}. The name alone says
  * which to keep, so tidying never opens a file: the
- * {@link #KEEP_LATEST} newest, and on each stage the fastest finish.
+ * {@link #KEEP_LATEST} newest, on each stage the fastest finish, and every
+ * race the player chose to keep from the results ({@link #keep}), whose
+ * name ends {@code -kept}.
  */
 final class Replays {
 
     /** How many of the newest races are kept, whatever they were. */
     static final int KEEP_LATEST = 50;
 
-    private static final Pattern NAME = Pattern.compile("race-(\\d{8}-\\d{6}-\\d{3})-stage(\\d+)(?:-t(\\d+))?\\.nfmr");
+    private static final Pattern NAME = Pattern.compile("race-(\\d{8}-\\d{6}-\\d{3})-stage(\\d+)(?:-t(\\d+))?(-kept)?\\.nfmr");
+    private static final String KEPT = "-kept";
+
+    /** The replay the last race was saved as, or null (none yet, or not kept as a replay). */
+    static volatile File lastSaved;
 
     private Replays() {
     }
@@ -41,7 +47,7 @@ final class Replays {
     }
 
     /** A kept race, as its name describes it. */
-    record Entry(File file, String time, int stage, int finishTick) {
+    record Entry(File file, String time, int stage, int finishTick, boolean kept) {
         boolean finished() {
             return finishTick >= 0;
         }
@@ -58,7 +64,7 @@ final class Replays {
             Matcher m = NAME.matcher(f.getName());
             if (f.isFile() && m.matches()) {
                 out.add(new Entry(f, m.group(1), Integer.parseInt(m.group(2)),
-                        m.group(3) != null ? Integer.parseInt(m.group(3)) : -1));
+                        m.group(3) != null ? Integer.parseInt(m.group(3)) : -1, m.group(4) != null));
             }
         }
         out.sort((a, b) -> b.time().compareTo(a.time()));
@@ -84,13 +90,39 @@ final class Replays {
         return bestPerStage(list(folder())).get(stage);
     }
 
-    /** Deletes the replays that are neither among the newest nor a stage's fastest finish. */
+    /** The fastest finish kept for {@code stage} other than {@code not} (the race just run), or null. */
+    static Entry bestOther(int stage, File not) {
+        List<Entry> entries = list(folder());
+        entries.removeIf(e -> e.file().equals(not));
+        return bestPerStage(entries).get(stage);
+    }
+
+    /**
+     * Keeps {@code file}, a race just saved, for good: renamed to end
+     * {@code -kept}, which tidying never deletes. The new file, or null if it
+     * could not be renamed.
+     */
+    static File keep(File file) {
+        String name = file.getName();
+        if (name.endsWith(KEPT + ".nfmr")) {
+            return file;
+        }
+        File kept = new File(file.getParentFile(), name.substring(0, name.length() - ".nfmr".length()) + KEPT + ".nfmr");
+        if (!file.renameTo(kept)) {
+            HLogger.warn("Could not keep the replay " + file);
+            return null;
+        }
+        HLogger.info("Kept the replay " + kept.getName() + " for good");
+        return kept;
+    }
+
+    /** Deletes the replays that are neither among the newest, a stage's fastest finish nor kept for good. */
     static void tidy(File folder) {
         List<Entry> entries = list(folder);
         Map<Integer, Entry> best = bestPerStage(entries);
         for (int i = KEEP_LATEST; i < entries.size(); i++) {
             Entry e = entries.get(i);
-            if (best.get(e.stage()) != e && !e.file().delete()) {
+            if (best.get(e.stage()) != e && !e.kept() && !e.file().delete()) {
                 HLogger.warn("Could not delete the old replay " + e.file());
             }
         }
@@ -98,6 +130,15 @@ final class Replays {
 
     static String describe(Entry e) {
         return e.file().getName() + (e.finished() ? " (finished in " + seconds(e.finishTick()) + ")" : "");
+    }
+
+    /**
+     * The race's time in ticks for a replay finished in tick {@code finishTick}:
+     * a replay counts from the countdown, the race from the first tick the
+     * cars drive ({@link RaceStats#GO}), to the tick the player finished in.
+     */
+    static int raceTicks(int finishTick) {
+        return finishTick - RaceStats.GO + 1;
     }
 
     /** A race time of {@code ticks} race ticks as m:ss.cc; a tick is 53 ms, as in the original. */

@@ -816,6 +816,9 @@ public class GameSparker extends Panel implements Runnable {
     /** A key typed: on the main menu its letter may finish the cheat code. Under inputLock. */
     private void noteTyped(int legacy) {
         GameUi menu = ui;
+        if (menu != null && menu.fase == Phase.POSTGAME && Character.toLowerCase(legacy) == 'k') {
+            menu.keepRaceAsked = true; // the results: keep this race's replay for good
+        }
         if (menu == null || menu.fase != Phase.MAINMENU || !Character.isLetter(legacy)) {
             typedLetters.setLength(0);
             return;
@@ -3105,6 +3108,7 @@ public class GameSparker extends Panel implements Runnable {
                 if (session != null) {
                     session.countdownStarting();
                 }
+                ui.raceStats.start(); // the results' numbers count from here, as the replay does
                 Medium.startCountdown();
                 mouses = 0;
                 Medium.vert = false;
@@ -8515,6 +8519,7 @@ public class GameSparker extends Panel implements Runnable {
                 }
 
                 boolean aheadComparable = aheadValid && aheadTick == raceTicks && aheadKeys == latchedKeys;
+                boolean drives = gameUi.starcnt == 0; // the countdown is over: the cars drive this tick
                 long raceStart = System.nanoTime();
                 advanceRace();
                 raceNanos = System.nanoTime() - raceStart;
@@ -8527,6 +8532,7 @@ public class GameSparker extends Panel implements Runnable {
                 }
                 raceTicks++;
                 FeatureBridge.afterTick(racers, u, sceneObjects, raceTrackers, raceTicks); // real ticks only
+                gameUi.raceStats.afterTick(racers[0], raceCheckpoints, drives); // the results' numbers, read only
                 if (FeatureBridge.takeFlash()) {
                     pendingWhiteFlash = true; // an extra's flash (a dynamite blast near a player)
                 }

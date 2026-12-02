@@ -3761,6 +3761,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                     : "Failed to Complete Stage " + checkpoints.stage + "!", 170, 170, 170, 3);
             drawcs(184, "" + checkpoints.name + "", 128, 128, 128, 3);
         }
+        breakdown(checkpoints, control);
         rd.drawImage(contin[pcontin], Utility.centeredImageX(contin[pcontin]), post_game_continue_button_y, null);
         if (control.enter || control.handb) {
             if (loadedt) {
@@ -5902,6 +5903,9 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 control.enter = true;
                 pcontin = 0;
             }
+            if (mouseState == 1 && keepWidth > 0 && overon(keepX, keepY, keepWidth, 16, mouseX, mouseY)) {
+                keepRaceAsked = true;
+            }
         }
         if (fase == Phase.PAUSEMENU) {
             int over = -1;
@@ -6265,6 +6269,116 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         return TIPS[unhinted % TIPS.length];
     }
 
+    /** The player's race, summed up on the results screen. */
+    public final RaceStats raceStats = new RaceStats();
+    /** K was pressed, or the line clicked, on the results screen: keep this race's replay for good. */
+    public volatile boolean keepRaceAsked;
+    /* the "keep this race" line's place on the results screen, for the mouse; its width 0 while not shown */
+    private int keepX;
+    private int keepY;
+    private int keepWidth;
+    /* the stage's best finish, other than this race's, read once when the results come up */
+    private int resultsFor = -1;
+    private Replays.Entry bestBefore;
+    private File keptAs;
+    private boolean upLetGo;
+
+    /**
+     * The results' breakdown of the player's race (race screens, "The results
+     * show how the race went"), in a panel left of the game's own results:
+     * the time against the best on the stage, each lap's, the top speed, the
+     * airtime, the stunts and the damage, and a line to keep the race's
+     * replay for good.
+     */
+    private void breakdown(CheckPoints checkpoints, Control control) {
+        RaceStats r = raceStats;
+        keepWidth = 0;
+        if (!r.shown()) {
+            return;
+        }
+        File saved = Replays.lastSaved;
+        if (resultsFor != r.race()) {
+            resultsFor = r.race();
+            bestBefore = CheckPoints.customTrack ? null : Replays.bestOther(checkpoints.stage, saved);
+            keptAs = null;
+            bestStage = -1; // the loading screen reads the best again: this race may be it
+            upLetGo = false;
+        }
+        java.util.List<String[]> rows = new java.util.ArrayList<>();
+        if (r.finished()) {
+            rows.add(new String[] {"Time", Replays.seconds(r.raceTicks())});
+            if (bestBefore == null) {
+                if (!CheckPoints.customTrack) {
+                    rows.add(new String[] {"", "Your first finish here"});
+                }
+            } else {
+                int best = Replays.raceTicks(bestBefore.finishTick());
+                rows.add(r.raceTicks() < best ? new String[] {"", "New best!  Was " + Replays.seconds(best)}
+                        : new String[] {"Best here", Replays.seconds(best)});
+            }
+        } else {
+            rows.add(new String[] {"Time", r.wasted() ? "Wasted" : "Did not finish"});
+        }
+        if (r.laps() > 1) {
+            int shown = Math.min(r.lapsDone(), RaceStats.MOST_LAPS);
+            for (int i = 0; i < shown; i++) {
+                boolean rest = i == RaceStats.MOST_LAPS - 1 && r.lapsDone() > RaceStats.MOST_LAPS;
+                rows.add(new String[] {rest ? "Laps " + (i + 1) + "-" + r.lapsDone() : "Lap " + (i + 1),
+                    Replays.seconds(r.lapTicks(i))});
+            }
+        }
+        rows.add(new String[] {"Top speed", r.topKmh() + " km/h"});
+        rows.add(new String[] {"Airtime", RaceStats.seconds(r.airTicks())
+                + (r.longestJump() > 0 ? ",  longest " + RaceStats.seconds(r.longestJump()) : "")});
+        rows.add(new String[] {"Stunts", r.stunts() == 0 ? "None"
+                : r.stunts() + ",  best Power Up " + r.bestStuntPercent() + "%"});
+        int repairs = r.repairs();
+        rows.add(new String[] {"Damage", Math.round(100F * r.damage()) + "%"
+                + (repairs == 0 ? "" : ",  " + repairs + (repairs == 1 ? " repair" : " repairs"))});
+        int x = Utility.centeredWidthX(0) - 590;
+        int rowGap = 17;
+        int top = 300;
+        int width = 270;
+        int height = 34 + rows.size() * rowGap + (saved != null ? 26 : 0);
+        rd.setColor(new Color(0, 0, 0, 120));
+        rd.fillRect(x, top, width, height);
+        rd.setColor(new Color(90, 90, 90));
+        rd.drawRect(x, top, width, height);
+        rd.setFont(new Font("SansSerif", 1, 13));
+        rd.setColor(new Color(170, 170, 170));
+        rd.drawString("Your Race", x + 12, top + 20);
+        rd.setFont(new Font("SansSerif", 1, 11));
+        int y = top + 20 + rowGap + 2;
+        for (String[] row : rows) {
+            rd.setColor(new Color(128, 128, 128));
+            rd.drawString(row[0], x + 12, y);
+            rd.setColor(row[1].startsWith("New best") ? new Color(176, 196, 0) : new Color(200, 200, 200));
+            rd.drawString(row[1], x + 92, y);
+            y += rowGap;
+        }
+        FontHandler.fMetrics = rd.getFontMetrics();
+        if (saved != null) {
+            // K, a click, or Up pressed anew (a pad's): Up still held from the race does not count
+            boolean upPressed = upLetGo && control.up;
+            upLetGo |= !control.up;
+            if (keptAs == null && (keepRaceAsked || upPressed)) {
+                keptAs = Replays.keep(saved);
+                Replays.lastSaved = keptAs;
+            }
+            keepRaceAsked = false;
+            String line = keptAs != null ? "Kept for good in the replays folder"
+                    : "Press  [ K ]  to keep this race for good";
+            rd.setColor(keptAs != null ? new Color(176, 196, 0) : new Color(170, 170, 170));
+            y += 8;
+            rd.drawString(line, x + 12, y);
+            if (keptAs == null) {
+                keepX = x + 12;
+                keepY = y - 12;
+                keepWidth = rd.getFontMetrics().stringWidth(line);
+            }
+        }
+    }
+
     /** Set by the game each frame on the screen before a race: how much of the warm-up is played, 0 to 1. */
     public float readyShare;
     /* the player's best finish on the stage last asked for, read once a stage */
@@ -6280,7 +6394,8 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         if (stage != bestStage) {
             bestStage = stage;
             Replays.Entry best = CheckPoints.customTrack ? null : Replays.best(stage);
-            bestText = best == null ? null : "Your best finish here:  " + Replays.seconds(best.finishTick());
+            bestText = best == null ? null
+                    : "Your best finish here:  " + Replays.seconds(Replays.raceTicks(best.finishTick()));
         }
         return bestText;
     }

@@ -466,6 +466,7 @@ final class RaceSession {
         try {
             done.write(file);
             if (replays) {
+                Replays.lastSaved = file;
                 Replays.tidy(recordFolder);
             } else {
                 System.out.println(TAG_RECORD + file.getName() + ": stage " + done.stage + ", " + done.players

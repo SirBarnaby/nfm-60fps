@@ -30,7 +30,7 @@
 - **Game controllers.** Xbox, PlayStation, Switch Pro and most other pads, through SDL 3.
 - **3D sound.** Every engine heard from where it is, muffled behind hills and walls by Steam Audio.
 - **Settings screen.** Picture, sound and controls in the game's own menu style, on the main menu and the pause menu.
-- **Replays.** Every race is kept, and the fastest run on each stage is never thrown away.
+- **Replays.** Every race is kept, and the fastest run on each stage is never thrown away; the results sum up how the race went and keep one for good with a key.
 - **Mods.** Drop replacement models, stages, sounds and music into the `mods` folder.
 - **Extras, all optional.** Skidmarks, helmet cam, rain, fog and snow, damage and heat, exploding wrecks, powerups, the tailwhip, suspension handling, PhysX debris and a rebuilt engine sound. Each has its own switch in **Settings → Extras**.
 - **The original game, untouched.** Handling, AI and every quirk play exactly as in NFM2. Twenty recorded races are replayed tick for tick after every change to prove it.
@@ -269,7 +269,9 @@ The new sound has a volume for each part of the mix: `volume <master|engines|eff
 
 ## Replays
 
-Every race you play is kept in the `replays` folder next to the game, as the same kind of recording the determinism check uses (see below): the set-up, your input on every tick and where your car was after it. Each file is named for when the race was played, its stage and, if you finished it, in how many ticks (`race-20261116-221500-123-stage08-t01234.nfmr`, 1234 ticks of 53 ms). The 50 newest races are kept, and on every stage the fastest finish however old, so a best run is never lost. A race is about 200 KB. The screen before a race shows your best finish on the stage from them ("Your best finish here"), with a bar for how far the loading is and, on a stage without a hint of its own, a tip from the coach. Hidden test runs and the smoke test keep nothing, unless `-Dnfm.replays=<folder>` names a folder to keep them in (which also moves a normal game's replays).
+Every race you play is kept in the `replays` folder next to the game, as the same kind of recording the determinism check uses (see below): the set-up, your input on every tick and where your car was after it. Each file is named for when the race was played, its stage and, if you finished it, in how many ticks (`race-20261116-221500-123-stage08-t01234.nfmr`, 1234 ticks of 53 ms). The 50 newest races are kept, and on every stage the fastest finish however old, so a best run is never lost. A race is about 200 KB. The screen before a race shows your best finish on the stage from them ("Your best finish here", timed from the start of the race, not the countdown), with a bar for how far the loading is and, on a stage without a hint of its own, a tip from the coach.
+
+The results after a race sum it up in a panel beside the game's own: your time against your best on the stage (or "New best!"), each lap's time on a stage of more than one lap, the top speed (in km/h, at 60 units a metre and 53 ms a tick), the time in the air and the longest jump, how many stunts earned power and the best of them as the HUD gave it, and the damage taken as a share of what the car can take, with the repairs between. Press K there, click the line, or press Up on a pad to keep the race for good: its replay is renamed to end `-kept` and tidying never deletes it. It reads the race and never changes it (`src\nfm\lit\RaceStats.java`); split-screen races, which are not kept, are not summed up. Hidden test runs and the smoke test keep nothing, unless `-Dnfm.replays=<folder>` names a folder to keep them in (which also moves a normal game's replays).
 
 ## Mods
 
