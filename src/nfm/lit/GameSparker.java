@@ -4533,6 +4533,9 @@ public class GameSparker extends Panel implements Runnable {
 
     /** Whether the warm-up can play now: on the screen before a race, never in its countdown or in split screen. */
     private boolean warmingUp() {
+        if (SplitRace.on) {
+            ui.readyShare = 1F; // nothing is played ahead: the loading screen's bar is full
+        }
         // split screen's ticks are never played ahead (its own camera and HUD are not put back)
         return !SplitRace.on && ui.fase == Phase.PREGAME;
     }
@@ -4554,6 +4557,7 @@ public class GameSparker extends Panel implements Runnable {
         warmUpLastNanos = System.nanoTime() - start;
         warmUpNanos += warmUpLastNanos;
         warmUpTicksPlayed++;
+        ui.readyShare = warmUpTicksPlayed / (float) WARM_UP_TICKS; // the loading screen's bar
         if (before != null) {
             session.warmUpLeftovers(before.differences());
         }

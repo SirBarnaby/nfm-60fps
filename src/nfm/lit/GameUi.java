@@ -6100,8 +6100,10 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
 
         /* this is such a stupid way to accommodate for the stages with hints... */
         byte textDrop = -90;
-        if (stage == 1 || stage == 2 || stage == 3 || stage == 4 || stage == 7 || stage == 8 || stage == 9 || stage == 10 || stage == 12
-                || stage == 13 || stage == 16) {
+        boolean hinted = stage == 1 || stage == 2 || stage == 3 || stage == 4 || stage == 7 || stage == 8 || stage == 9
+                || stage == 10 || stage == 12 || stage == 13 || stage == 16;
+        // a stage without a hint of its own has a tip from the coach instead (the owner's loading card)
+        if (stage > 0) {
             textDrop = 0;
         }
         if (textDrop == 0) {
@@ -6200,6 +6202,12 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 rd.drawString("Anyone for a game of Digger?!", text_x, 67);
                 rd.drawString("You can have fun using MASHEEN here!", text_x, 87);
             }
+            if (!hinted) {
+                String[] tip = tipFor(stage);
+                for (int line = 0; line < tip.length; line++) {
+                    rd.drawString(tip[line], text_x, 67 + 20 * line);
+                }
+            }
             if (stage == 16) {
                 rd.drawString("This is it!  This is the toughest stage in the game!", text_x, 67);
                 rd.drawString("This track is actually a 4D object projected onto the 3D world.", text_x, 107);
@@ -6208,8 +6216,14 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
             }
         }
         rd.drawImage(loadingmusic, Utility.centeredImageX(loadingmusic), 180 + textDrop, null);
+        // how far the loading is: the stage is in, then its music, then the race played ahead to warm the game up
+        loadingBar(loaded ? 0.5F + 0.5F * Math.max(0F, Math.min(1F, readyShare)) : 0.3F, 318 + textDrop);
         rd.setFont(new Font("SansSerif", 1, 11));
         FontHandler.fMetrics = rd.getFontMetrics();
+        String best = bestHere(stage);
+        if (best != null) {
+            drawcs(405 + textDrop, best, 0, 0, 0, 3);
+        }
         if (!loaded) {
             // drawcs(315 + textDrop, "" + sndsize[stage - 1] + " KB", 0, 0, 0, 3);
             drawcs(350 + textDrop, " Please Wait...", 0, 0, 0, 3);
@@ -6224,6 +6238,61 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 }
             }
         }
+    }
+
+    /*
+     * The coach's tips for the stages without a hint of their own (the
+     * owner's pick of a loading card with a tip, 2 December 2026): what the
+     * game's own instructions teach, in the coach's voice, by stage.
+     */
+    private static final String[][] TIPS = {
+        {"To power up your car (and keep it powered up) you will need to", "perform stunts!",
+            "The better the stunt the more power you get!"},
+        {"Damaged?  You fix your car (and reset its 'Damage') by jumping", "through the electrified hoop."},
+        {"In some stages it's easier to waste the other cars, and in others", "it's easier to race and finish first.",
+            "It is up to you to decide when to waste and when to race!"},
+        {"Hold the look back key to see who is right behind you!"},
+    };
+
+    /** The tip for {@code stage}, one stage without a hint after another taking the next. */
+    private static String[] tipFor(int stage) {
+        int unhinted = 0;
+        for (int s = 1; s < stage; s++) {
+            boolean hinted = s == 1 || s == 2 || s == 3 || s == 4 || s == 7 || s == 8 || s == 9 || s == 10 || s == 12
+                    || s == 13 || s == 16;
+            unhinted += hinted ? 0 : 1;
+        }
+        return TIPS[unhinted % TIPS.length];
+    }
+
+    /** Set by the game each frame on the screen before a race: how much of the warm-up is played, 0 to 1. */
+    public float readyShare;
+    /* the player's best finish on the stage last asked for, read once a stage */
+    private int bestStage = -1;
+    private String bestText;
+
+    /**
+     * The player's fastest finish on {@code stage}, from the replays kept of
+     * it ({@link Replays#best}), as a line for the loading screen; null for
+     * none, and for a custom stage, whose number is not its own.
+     */
+    private String bestHere(int stage) {
+        if (stage != bestStage) {
+            bestStage = stage;
+            Replays.Entry best = CheckPoints.customTrack ? null : Replays.best(stage);
+            bestText = best == null ? null : "Your best finish here:  " + Replays.seconds(best.finishTick());
+        }
+        return bestText;
+    }
+
+    /** A bar {@code share} full (0 to 1) across the middle of the loading screen at {@code y}, in its own greys. */
+    private void loadingBar(float share, int y) {
+        int width = 220;
+        int x = Utility.centeredWidthX(width);
+        rd.setColor(new Color(150, 150, 150));
+        rd.drawRect(x, y, width, 6);
+        rd.setColor(new Color(90, 90, 90));
+        rd.fillRect(x + 2, y + 2, Math.round((width - 3) * share), 3);
     }
 
     private Image loadopsnap(Image image, int stage, int keyPixel) {
