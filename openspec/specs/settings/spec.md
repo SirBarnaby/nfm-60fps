@@ -53,3 +53,10 @@ The extras and custom mods SHALL keep working when a setting is changed. (Owner,
 #### Scenario: Check: settings from the pause menu
 - **WHEN** the settings are opened from a paused race and closed again
 - **THEN** every extra that was on is still running
+
+### Requirement: Extras presets
+The Extras settings SHALL offer presets that set every extra at once: Classic (no extra on), LIT (every extra that changes the look or the sound, the races as they always were) and Everything (every extra). Changing any extra afterwards shows Custom. The weather and an extra's details keep their own choice. (Owner, 2026-12-02, picked "Extras presets (Classic / LIT / Everything)".)
+
+#### Scenario: Check: choosing a preset
+- **WHEN** LIT, then Everything, then one extra, then Classic is chosen
+- **THEN** LIT has the look and sound extras on and the race ones off, Everything has all on, the one change shows Custom, Classic has none on, and the weather and the skidmarks' detail are as they were

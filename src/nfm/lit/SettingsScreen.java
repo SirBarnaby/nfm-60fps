@@ -594,6 +594,14 @@ final class SettingsScreen {
         // an extra is chosen before a race, never during one (settings, "Gameplay switches cannot be changed
         // during a race"); only a detail of the look, such as the explosions' flash, can still be turned
         BooleanSupplier outOfRace = () -> backTo != Phase.PAUSEMENU;
+        group("Preset");
+        add(new Choice("Preset",
+                "Classic: the original game, no extra on. LIT: every extra that changes the look or the sound, the"
+                        + " races as they always were. Everything: every extra, the races' too. The weather keeps"
+                        + " its own choice. Change any extra below and the preset shows Custom.",
+                null, new int[] {FeatureSettings.CLASSIC, FeatureSettings.LIT, FeatureSettings.EVERYTHING},
+                FeatureSettings::presetName, FeatureSettings::preset, v -> FeatureSettings.preset(v, true))
+                .when(outOfRace, "Chosen from the main menu, not during a race."));
         FeatureSettings.Kind heading = null;
         for (FeatureSettings.Switch s : switches) {
             if (!Features.registered(s.owner)) {

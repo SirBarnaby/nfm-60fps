@@ -277,6 +277,13 @@ public final class FeatureSettings {
     private static int fromGroups(Switch s, String groups) {
         int on = s.names.length - 1;
         for (String part : groups.toLowerCase(Locale.ROOT).split("[,;| ]+")) {
+            int preset = presetNamed(part);
+            if (preset >= 0) {
+                if (inPresets(s)) {
+                    return presetHas(preset, s) ? on : 0;
+                }
+                continue; // a preset leaves the rest (the weather, details) as they are
+            }
             boolean named = switch (part) {
                 case "all" -> true;
                 case "looks" -> s.kind != Kind.RACE;
@@ -293,6 +300,78 @@ public final class FeatureSettings {
         return -1;
     }
 
+    /* ------------------------------------------------------------ presets */
+
+    /** The extras' presets: none of them, the look and the sound ones, or every one; Custom is any other mix. */
+    public static final int CLASSIC = 0;
+    public static final int LIT = 1;
+    public static final int EVERYTHING = 2;
+    public static final int CUSTOM = 3;
+    private static final String[] PRESETS = {"Classic", "LIT", "Everything", "Custom"};
+
+    /** Preset {@code p}'s name. */
+    public static String presetName(int p) {
+        return p >= 0 && p < PRESETS.length ? PRESETS[p] : PRESETS[CUSTOM];
+    }
+
+    /** The preset {@code text} names (any case), or -1. Custom is no preset to choose. */
+    public static int presetNamed(String text) {
+        for (int p = CLASSIC; p <= EVERYTHING; p++) {
+            if (PRESETS[p].equalsIgnoreCase(text.trim())) {
+                return p;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * A switch the presets set: each extra's own switch, but not the
+     * weather, which is a choice of the races' sky rather than more or less
+     * of the game, and not a detail of an extra (the skidmarks' detail, the
+     * explosions' flash), which keeps its own choice.
+     */
+    private static boolean inPresets(Switch s) {
+        return s.owner.equals(s.id) && !"weather".equals(s.id);
+    }
+
+    /** True if preset {@code p} turns {@code s} on. */
+    private static boolean presetHas(int p, Switch s) {
+        return p == EVERYTHING || p == LIT && s.kind != Kind.RACE;
+    }
+
+    /** The preset the switches are at now, or {@link #CUSTOM}. */
+    public static int preset() {
+        for (int p = CLASSIC; p <= EVERYTHING; p++) {
+            boolean all = true;
+            for (Switch s : SWITCHES) {
+                if (inPresets(s) && s.on() != presetHas(p, s)) {
+                    all = false;
+                    break;
+                }
+            }
+            if (all) {
+                return p;
+            }
+        }
+        return CUSTOM;
+    }
+
+    /**
+     * Sets the switches to preset {@code p}; with {@code races} false the
+     * extras that change races are left as they are (during a race). Saved
+     * with the next settings save, as each switch is.
+     */
+    public static void preset(int p, boolean races) {
+        if (p < CLASSIC || p > EVERYTHING) {
+            return;
+        }
+        for (Switch s : SWITCHES) {
+            if (inPresets(s) && (races || s.kind != Kind.RACE)) {
+                set(s.id, presetHas(p, s) ? s.names.length - 1 : 0);
+            }
+        }
+    }
+
     /** Saves each switch changed since the last save, with {@code save} (cookie name, value). */
     public static void saveIfChanged(BiConsumer<String, String> save) {
         for (Switch s : SWITCHES) {
@@ -305,7 +384,7 @@ public final class FeatureSettings {
 
     /** A line per switch for the developer console. */
     public static String describe() {
-        StringBuilder out = new StringBuilder();
+        StringBuilder out = new StringBuilder("preset = ").append(presetName(preset())).append('\n');
         for (Switch s : SWITCHES) {
             out.append(s.id).append(" = ").append(s.name(s.value)).append(" (").append(s.label).append(")\n");
         }
