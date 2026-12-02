@@ -33,6 +33,13 @@ In rain, particles like fire and smoke SHALL change: smoke fades a bit quicker a
 - **WHEN** the same explosion happens in dry weather and in rain
 - **THEN** its smoke is gone sooner and hangs lower in the rain
 
+### Requirement: Rain shows where light catches it
+Rain SHALL be almost invisible against the bright sky and show against the ground and darker things; it SHALL glitter where a car's headlights and tail lights catch it, and tiny splash crowns SHALL bounce off the cars' roofs and bonnets as well as the road. (Owner, 2026-12-02: picked "Lit rain and splashes" from three pictures.)
+
+#### Scenario: Check: lights and sky in the rain
+- **WHEN** a car stands in the rain, seen from ahead and from behind, and the camera looks up at the sky and down at the ground
+- **THEN** the drops in its headlight beams and by its tail lights are bright in their colour, the drops against the sky are fainter than against the ground, crowns bounce off its roof, and a wrecked car's dead lamps light nothing
+
 ### Requirement: Wet roads spray
 In rain, drifting SHALL throw up water particles as well. The rear tyres SHALL NOT throw water while the car is airborne. (Owner, 2026-11-26.)
 

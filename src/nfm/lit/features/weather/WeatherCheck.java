@@ -116,6 +116,7 @@ public final class WeatherCheck {
             c.rainAtSpeed();
             c.storm();
             c.wetRoad();
+            c.litRain();
             c.bedAnywhere();
             c.carShapes();
             c.bedDeepens();
@@ -1198,6 +1199,54 @@ public final class WeatherCheck {
         check(F, "thunder follows the lightning", thunderWith == 0 && rolled > strikeAt + 5 && thundered >= struck - 1,
                 "none with the bolt, the first " + (rolled - strikeAt) + " ticks after it (a tick for every "
                         + n(Storm.THUNDER_PACE) + " units); " + thundered + " for " + struck + " bolts");
+    }
+
+    /**
+     * Rain shows where light catches it (the owner's pick of 2026-12-02):
+     * drops in a car's headlight beam glitter, those against the sky are
+     * almost hidden, and crowns bounce off the cars' roofs; none of it in
+     * snow or from a wrecked car's dead lamps.
+     */
+    private void litRain() {
+        start(Weather.RAIN);
+        for (int t = 0; t < 5; t++) {
+            drive(8F, 0F, true);
+        }
+        // from ahead of the car, looking back along its beams; and from behind it
+        int ahead = 0;
+        int behind = 0;
+        int crowns = 0;
+        for (int f = 0; f < 6; f++) {
+            drive(8F, 0F, true);
+            frame(v.x[0], 140F, v.z[0] + 700F, 180F, 6F);
+            ahead += weather.fall.glittering;
+            crowns += weather.rainLight.crowns;
+            frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+            behind += weather.fall.glittering;
+        }
+        // looking up, with the sky behind the rain, and down at the ground
+        frame(v.x[0] + 3000F, 100F, v.z[0], 90F, -25F);
+        int sky = weather.fall.skyBacked;
+        int up = weather.fall.shown;
+        frame(v.x[0] + 3000F, -300F, v.z[0], 90F, 30F);
+        int groundSky = weather.fall.skyBacked;
+        int down = weather.fall.shown;
+        // a wrecked car's lamps are dead
+        java.util.Arrays.fill(v.wasted, true);
+        drive(8F, 0F, true);
+        frame(v.x[0], 140F, v.z[0] + 700F, 180F, 6F);
+        int dead = weather.fall.glittering;
+        java.util.Arrays.fill(v.wasted, false);
+        start(Weather.SNOW);
+        drive(8F, 0F, true);
+        frame(v.x[0], 140F, v.z[0] + 700F, 180F, 6F);
+        int snowLit = weather.fall.glittering;
+        check(F, "rain glitters in the car lights, hides against the sky, and bounces off the cars", ahead >= 6
+                && behind >= 6 && crowns >= 3 && sky > up / 2 && groundSky < down / 2 && dead == 0 && snowLit == 0,
+                ahead + " drops lit in the beams in 6 frames from ahead, " + behind + " from behind, " + crowns
+                        + " crowns on the cars; looking up " + sky + " of " + up + " drops against the sky, looking"
+                        + " down " + groundSky + " of " + down + "; " + dead + " lit by wrecked cars, " + snowLit
+                        + " flakes lit in snow");
     }
 
     /** The wet tarmac shows the cars' lights (not on dirt); fast cars throw rooster tails and bow spray. */

@@ -50,6 +50,8 @@ public final class WeatherFeature implements Feature {
     static final int SPRAY_ITEMS = 200;
     static final int WIPER_ITEMS = 1200;
     static final int HELMET_WIPER_ITEM = 1300;
+    /** The rain's crowns on each car, drawn over it. */
+    static final int RAIN_CAR_ITEMS = 1310;
     static final int SNOW_CAR_ITEMS = 1400;
     static final int SNOW_HEAP_ITEMS = 1600;
     static final int SNOW_DRIFT_ITEMS = 1800;
@@ -96,6 +98,7 @@ public final class WeatherFeature implements Feature {
     final Gusts gusts = new Gusts();
     final Storm storm = new Storm();
     final Reflections reflections = new Reflections();
+    final RainLight rainLight = new RainLight();
 
     /** The weather in the race being played. */
     int kind;
@@ -151,6 +154,7 @@ public final class WeatherFeature implements Feature {
         boolean snow = kind == Weather.SNOW;
         gusts.start(race.seed);
         fall.start(race.seed, snow, wind[0], wind[1], race.skyColor, race.fogColor, gusts);
+        fall.lights = snow ? null : rainLight;
         storm.start(race.seed, !snow, tick);
         for (int p = 0; p < PLAYERS; p++) {
             lens[p].reset(race.seed, p, snow);
@@ -165,6 +169,7 @@ public final class WeatherFeature implements Feature {
         } else {
             wet.start(race, wind[0], wind[1]);
             reflections.start(race);
+            rainLight.start(race);
             wiping.start(race);
             this.snow.stop();
         }
@@ -237,6 +242,7 @@ public final class WeatherFeature implements Feature {
             wet.tick(race, lens, players);
             wiping.tick(race, lens, players, inside, aspect);
             reflections.tick(race);
+            rainLight.tick(race);
             storm.tick(race);
         }
         // the hiss of the player's tyres on the wet road, or their crunch over the snow, while they touch it
@@ -297,6 +303,9 @@ public final class WeatherFeature implements Feature {
         share = queue.share();
         boolean helmet = HelmetCam.FEATURE.framing() == p;
         inside[p] = helmet && HelmetCam.FEATURE.closed(p);
+        if (kind != Weather.SNOW) {
+            rainLight.queue(queue, RAIN_CAR_ITEMS); // first: the fall asks it which drops the lights catch
+        }
         fall.queue(queue, tick, camVX[p], camVY[p], camVZ[p], FALL_ITEMS);
         // on the ground, in this order: the dry spots, the rain's splashes over them
         if (dry.any()) {
@@ -355,6 +364,8 @@ public final class WeatherFeature implements Feature {
             snow.drawHeap(canvas, item - SNOW_HEAP_ITEMS);
         } else if (item >= SNOW_CAR_ITEMS) {
             snow.drawCar(canvas, item - SNOW_CAR_ITEMS);
+        } else if (item >= RAIN_CAR_ITEMS && item < SNOW_CAR_ITEMS) {
+            rainLight.drawCar(canvas, item - RAIN_CAR_ITEMS, skyRgb);
         } else if (item >= HELMET_WIPER_ITEM && item < HELMET_WIPER_ITEM + PLAYERS) {
             wiping.drawHelmet(canvas, item - HELMET_WIPER_ITEM, share);
         } else if (item >= WIPER_ITEMS && item < HELMET_WIPER_ITEM) {

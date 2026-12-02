@@ -18,6 +18,11 @@ import nfm.lit.features.DrawQueue;
  * the game's back-to-front order by distance, and drawn as thin streaks
  * along the way they move past the camera (so they slant back at speed), or
  * as small flakes. The rain also makes splashes on the flat ground.
+ * <p>
+ * Rain shows where light catches it (the owner's pick of 2026-12-02, "Lit
+ * rain and splashes"): against the bright sky a drop is almost invisible,
+ * against the ground and darker things it shows, and in a car's headlight
+ * beam or by its tail lights it glitters in their colour ({@link RainLight}).
  */
 final class Fall {
 
@@ -62,6 +67,10 @@ final class Fall {
     /** Driving thins the snowfall out: at this camera speed and above only {@link #SNOW_AT_SPEED} of the flakes are shown. */
     static final float THIN_FULL = 70F;
     static final float SNOW_AT_SPEED = 0.9F;
+    /** How much of a raindrop seen against the sky is hidden: against the bright sky rain is almost invisible. */
+    static final float SKY_HIDES = 0.8F;
+    /** A drop catching a light at least this much is drawn lit. */
+    static final float GLITTERS = 0.04F;
     /** The longest a raindrop's streak gets at any speed, units, in the nearest layer. */
     static final float RAIN_LONG = 40F;
 
@@ -103,6 +112,15 @@ final class Fall {
     private final float[] ty = new float[SHOWN];
     private final float[] tz = new float[SHOWN];
     private final float[] half = new float[SHOWN];
+    /* each raindrop's backdrop (1: the sky behind it), and how much light it catches and whose */
+    private final float[] backing = new float[SHOWN];
+    private final float[] shine = new float[SHOWN];
+    private final int[] shineRgb = new int[SHOWN];
+    /** The cars' lights the rain catches; null in snow. */
+    RainLight lights;
+    /** For the checks, in the last frame drawn: raindrops lit by a car's light, and those against the sky. */
+    int glittering;
+    int skyBacked;
     private final int[] next = new int[SHOWN];
     private final int[] first = new int[SHELLS];
     int shown;
@@ -170,6 +188,8 @@ final class Fall {
         queue.look(look);
         frameTick = tick;
         shown = 0;
+        glittering = 0;
+        skyBacked = 0;
         longest = 0F;
         nearest = Float.MAX_VALUE;
         java.util.Arrays.fill(first, -1);
@@ -301,6 +321,15 @@ final class Fall {
             length = Math.max(2F * half[i], Math.min(FLAKE_LONG, speed * 0.45F) * (1F + d / 1400F));
         } else {
             half[i] = Math.max(0.22F, d * 0.0014F) * (1F + 0.5F * gust);
+            // what is behind it: the sky if the line from the eye through it goes on up, else the ground
+            float ex = x - eyeX;
+            float ey = y - eyeY;
+            float ez = z - eyeZ;
+            float up = -ey / Math.max(1F, (float) Math.sqrt(ex * ex + ey * ey + ez * ez));
+            backing[i] = Math.max(0F, Math.min(1F, (up + 0.015F) / 0.06F));
+            shine[i] = lights == null ? 0F : lights.glitter(x, y, z);
+            shineRgb[i] = lights == null ? rgb : lights.glitterRgb;
+            half[i] *= 1F + 0.6F * shine[i];
             // what a drop moves in a short exposure: at speed only a little longer than standing (the owner,
             // 2026-12-01: "the streaks extend a lot when driving")
             length = Math.max(14F, Math.min(RAIN_LONG, speed * 0.24F)) * (1F + d / 1100F);
@@ -336,11 +365,43 @@ final class Fall {
         }
         // farther off they sink into the fog and thin out
         float far = Math.min(1F, shell * shell / FAR[LAYERS - 1]);
-        canvas.color(Air.mix(rgb, fogRgb, 0.75F * far));
-        canvas.dither(snow ? 0.95F - 0.4F * far : 0.55F + 0.15F * gust - 0.3F * far);
+        int colour = Air.mix(rgb, fogRgb, 0.75F * far);
+        float cover = snow ? 0.95F - 0.4F * far : 0.55F + 0.15F * gust - 0.3F * far;
+        canvas.color(colour);
+        canvas.dither(cover);
+        if (snow) {
+            for (int i = first[shell]; i >= 0; i = next[i]) {
+                streak(i);
+                canvas.moving(cx, cy, cz, svx[i], svy[i], svz[i], 4);
+            }
+            return;
+        }
+        boolean litLast = false;
         for (int i = first[shell]; i >= 0; i = next[i]) {
             streak(i);
+            float s = shine[i];
+            if (s > GLITTERS) {
+                // it glitters in the light it falls through
+                canvas.color(Air.mix(colour, shineRgb[i], Math.min(1F, 0.55F + 0.45F * s)));
+                canvas.glow(0.6F * s);
+                canvas.dither(Math.min(0.95F, cover + 0.6F * s));
+                litLast = true;
+                glittering++;
+            } else {
+                if (litLast) {
+                    canvas.color(colour);
+                    canvas.glow(0F);
+                    litLast = false;
+                }
+                canvas.dither(cover * (1F - SKY_HIDES * backing[i]));
+                if (backing[i] > 0.5F) {
+                    skyBacked++;
+                }
+            }
             canvas.moving(cx, cy, cz, svx[i], svy[i], svz[i], 4);
+        }
+        if (litLast) {
+            canvas.glow(0F);
         }
     }
 

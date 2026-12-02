@@ -80,6 +80,29 @@ from the tick alone, so a race replayed rains the same.
   with a little crown standing in the first. They are a ground item:
   everything that stands on the ground covers them.
 
+## Rain in the light (`RainLight`, `Fall`)
+
+The owner's pick of 2026-12-02, "Lit rain and splashes": rain shows where
+light catches it.
+
+- **The sky behind**: a raindrop whose line from the eye goes on upwards
+  has the sky behind it and is drawn at a fifth of its cover (`Fall.SKY_HIDES`
+  0.8 hidden), fading in over about three degrees round the horizon; against
+  the ground it is drawn as before.
+- **Lamps**: each car's four lamps are the middles of its model's left and
+  right front-light and rear-light polygons (`CarShape.light`), or where
+  they would be on a model without them. A drop in a headlight's beam (a
+  cone 900 units long opening 0.38 of its length to each side) or within
+  140 units of a tail light (230 while the car brakes) glitters: drawn in
+  the light's colour, thicker, with more cover and a glow, by how near the
+  beam's line and the lamp it is. Wrecked cars' lamps are dead. Only cars
+  within 3,100 units of the eye are looked at.
+- **Crowns on the cars**: twenty points on each car's upward faces (its
+  roof, bonnet and boot, chosen by area, the same every race) take turns
+  every two to five ticks to throw a crown, a spike of water that stands up
+  and falls back, with a fleck to each side, drawn over the car. Cars
+  farther than 2,200 units or behind the eye are left out.
+
 ## Gusts and squalls (`Gusts`)
 
 "Rain and snow have more oomph" (Owner, 2026-11-27). The wind rises and
