@@ -75,6 +75,19 @@ public interface Feature {
         return 0;
     }
 
+    /**
+     * A race extra: how far car {@code car} turns this tick, from
+     * {@code turn}, the game's own: its steering on the ground, or in the
+     * air ({@code air}) the spin it carries over from the steering at
+     * take-off. {@code nose} is where the car points before the turn and
+     * {@code path} where it goes (where it went when it left the ground),
+     * in degrees; {@code speed} is the game's. {@code turn} for none (the
+     * powerups' nitrous holds the nose).
+     */
+    default int heldTurn(int car, int turn, int nose, int path, float speed, boolean air) {
+        return turn;
+    }
+
     /** A race extra: corner {@code wheel} of car {@code car} and corner {@code otherWheel} of car {@code other} touch this tick. */
     default void touch(int car, int wheel, int other, int otherWheel) {
     }

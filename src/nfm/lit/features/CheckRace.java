@@ -16,6 +16,8 @@ public final class CheckRace implements RaceTick {
     public final boolean[] key;
     /** Wasted cars: out of the race, as the game leaves them burning. */
     public final boolean[] wasted;
+    /** Cars in the air (off the ground). */
+    public final boolean[] air;
     public final float[] pushed;
     public final float[] damaged;
     /** The way each car points, degrees, and how far the extras have turned it. */
@@ -31,6 +33,7 @@ public final class CheckRace implements RaceTick {
         place = new int[cars];
         key = new boolean[cars];
         wasted = new boolean[cars];
+        air = new boolean[cars];
         pushed = new float[cars];
         damaged = new float[cars];
         yaw = new int[cars];
@@ -132,7 +135,7 @@ public final class CheckRace implements RaceTick {
 
     @Override
     public boolean grounded(int car) {
-        return true;
+        return !air[car];
     }
 
     @Override

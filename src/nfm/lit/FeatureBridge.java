@@ -262,6 +262,11 @@ final class FeatureBridge {
         return Features.raceGrip(car, grip);
     }
 
+    /** How far car {@code car} turns this tick: the game's own {@code turn} (steering, or in the air its carried-over spin), or a race extra's say. */
+    static int raceHeldTurn(int car, int turn, int nose, int path, float speed, boolean air) {
+        return Features.raceHeldTurn(car, turn, nose, path, speed, air);
+    }
+
     /**
      * The degrees more the race extras turn car {@code m} this tick, asked
      * as it steers on the ground and has turned {@code steered} degrees by

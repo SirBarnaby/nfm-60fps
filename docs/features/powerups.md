@@ -93,6 +93,16 @@ Powerups change races, so everything `PowerupRace` changes is race state:
   `custom` field (a custom game's choices, format 6), and the input byte's
   bit 64 is the key (masked out of the canonical state). The verifier plays a
   recording with the extras it names, whatever the switches.
+- `RaceLog` format 9 (2026-12-02) marks the nitrous rule of that day
+  (`Features.nitrousAirFixed`): while nitrous burns, and in the air for the
+  rest of a flight it burned in, a turn that would take the nose more than
+  50 degrees past the car's path is taken back (`PowerupRace.heldTurn`,
+  through `FeatureBridge.raceHeldTurn` at the game's two turns in
+  `Madness.drive`: the steering on the ground, the carried-over spin in the
+  air). On the ground the suspension handling holds the nose itself, so the
+  powerups do it there only with the game's own handling. The owner,
+  2026-12-02: on nitrous the camera still started to turn round as if the car
+  reversed; a long nitrous jump spun the car round so it landed backwards.
 - `RaceLog` format 8 (2026-12-01) marks the nitrous rules of that day:
   nitrous no longer adds to reversing (`backBoost` in `Madness.drive`), and
   the suspension handling keeps the nose within 50 degrees of the car's path

@@ -131,6 +131,14 @@ public final class PowerupsFeature implements Feature {
         return race.grip(car);
     }
 
+    @Override
+    public int heldTurn(int car, int turn, int nose, int path, float speed, boolean air) {
+        if (!Features.nitrousAirFixed || !air && Features.racePlays(nfm.lit.features.handling.HandlingFeature.FEATURE)) {
+            return turn; // the suspension handling holds the nose on the ground itself
+        }
+        return race.heldTurn(car, turn, nose, path, speed, air);
+    }
+
     /**
      * For the hidden key script only ({@code -Dnfm.autotest.keys}, letter
      * G): car {@code car} holds nitrous now, as if it had driven through a

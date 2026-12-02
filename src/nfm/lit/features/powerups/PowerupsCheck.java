@@ -34,6 +34,7 @@ public final class PowerupsCheck {
         rare();
         pickup();
         nitrous();
+        noseHeld();
         twoNitrous();
         fourSounds();
         recorded();
@@ -141,6 +142,52 @@ public final class PowerupsCheck {
         check(F, "nitrous gives a burst of speed for about three seconds", start == PowerupRace.NITROUS_BOOST
                 && ticks == PowerupRace.NITROUS_FULL + PowerupRace.NITROUS_FADE,
                 "boost " + n(start) + ", for " + ticks + " more ticks");
+    }
+
+    /**
+     * On nitrous the nose is held within 50 degrees of the car's path (the
+     * owner, 2026-12-02: the camera turned round as if the car reversed):
+     * a flight that started on nitrous no longer spins the car round, even
+     * after the nitrous is gone, and a car steering on it on the ground
+     * turns no further; without nitrous, turning back toward the path and
+     * going backwards are as before.
+     */
+    private static void noseHeld() {
+        CheckRace t = new CheckRace(2, 4);
+        PowerupRace r = new PowerupRace();
+        r.setUp(t, 3L);
+        r.held[0] = PowerupRace.NITROUS;
+        t.key[0] = true;
+        r.tick(t);
+        t.key[0] = false;
+        t.air[0] = true;
+        int nose = 10;
+        for (int k = 0; k < 120; k++) { // two seconds on nitrous, then four more in the air without it
+            nose += r.heldTurn(0, 2, nose, 0, 220F, true);
+            r.tick(t);
+        }
+        int flown = nose;
+        boolean burnt = r.nitrous[0] == 0;
+        int back = r.heldTurn(0, -2, nose, 0, 220F, true);
+        t.air[0] = false;
+        r.tick(t); // landed: the flight is over
+        int landed = r.heldTurn(0, 2, nose, 0, 220F, true);
+        int free = 10;
+        for (int k = 0; k < 120; k++) {
+            free += r.heldTurn(1, 2, free, 0, 220F, true);
+        }
+        r.held[0] = PowerupRace.NITROUS;
+        t.key[0] = true;
+        r.tick(t);
+        int ground = r.heldTurn(0, 7, 48, 0, 220F, false);
+        int reversing = r.heldTurn(0, 7, 170, 0, -120F, false);
+        int slow = r.heldTurn(0, 7, 120, 0, 20F, false);
+        check(F, "on nitrous the nose stays within 50 degrees of the car's path, in a flight and on the ground",
+                flown == PowerupRace.NOSE_LIMIT && burnt && back == -2 && landed == 2 && free == 250 && ground == 0
+                        && reversing == 7 && slow == 7,
+                "flight ends " + flown + " degrees off (nitrous gone: " + burnt + "), turning back " + back
+                        + ", after landing " + landed + ", without nitrous " + free + "; on the ground " + ground
+                        + ", reversing " + reversing + ", at walking pace " + slow);
     }
 
     /**

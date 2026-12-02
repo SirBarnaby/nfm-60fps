@@ -493,9 +493,10 @@ final class RaceSession {
 
     /** Sets up a race from the main menu without going through the menus' screens. */
     static void setUpRace(Host host, int stage, int nfmmode, int players, int unlocked, int[] cars, String custom,
-            boolean nitrousFixed) {
+            boolean nitrousFixed, boolean nitrousAirFixed) {
         CustomGame.replay(custom);
         nfm.lit.features.Features.nitrousFixed = nitrousFixed;
+        nfm.lit.features.Features.nitrousAirFixed = nitrousAirFixed;
         GameUi ui = host.ui();
         ui.unlocked = unlocked;
         ui.nfmmode = nfmmode;
@@ -603,7 +604,7 @@ final class RaceSession {
             started++;
             int[] cars = Arrays.copyOf(host.ui().sc, host.ui().sc.length);
             cars[0] = car;
-            setUpRace(host, stage, host.ui().nfmmode, 7, GameFacts.numberOfStages, cars, "", true);
+            setUpRace(host, stage, host.ui().nfmmode, 7, GameFacts.numberOfStages, cars, "", true, true);
         }
 
         private void drive(int raceTick) {
@@ -814,7 +815,7 @@ final class RaceSession {
             System.out.println(TAG_VERIFY + file.getName() + ": stage " + log.stage + ", " + log.players + " cars, "
                     + log.ticks() + " ticks, " + log.end.name().toLowerCase(Locale.ROOT) + " (" + log.note + ")");
             nfm.lit.features.Features.playRecorded(log.extras); // the race extras it was recorded with, whatever the switches
-            setUpRace(host, log.stage, log.nfmmode, log.players, log.unlocked, log.carsBefore, log.custom, log.nitrousFixed);
+            setUpRace(host, log.stage, log.nfmmode, log.players, log.unlocked, log.carsBefore, log.custom, log.nitrousFixed, log.nitrousAirFixed);
         }
 
         void stageLoaded(int[] cars) {

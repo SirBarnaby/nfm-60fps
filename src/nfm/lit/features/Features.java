@@ -88,6 +88,19 @@ public final class Features {
      */
     public static boolean nitrousFixed = true;
 
+    /**
+     * The nitrous rules of 2026-12-02 (the owner: on nitrous the camera still
+     * started to turn round as if the car reversed): a car that burns
+     * nitrous in the air, or took off while it burned, stops spinning round
+     * there once its nose is 50 degrees past its path, so it no longer lands
+     * backwards; and with the game's own handling, steering on nitrous turns
+     * the nose no more than 50 degrees past the path on the ground either
+     * (the suspension handling has held it so since 2026-12-01). True for
+     * every race played now; false while a race recorded before them
+     * (format 8 or older) is played back. Set with {@link #nitrousFixed}.
+     */
+    public static boolean nitrousAirFixed = true;
+
     private Features() {
     }
 
@@ -352,6 +365,19 @@ public final class Features {
             }
         }
         return grip;
+    }
+
+    /** How far car {@code car} turns this tick ({@link Feature#heldTurn}): {@code turn} without a race extra. */
+    public static int raceHeldTurn(int car, int turn, int nose, int path, float speed, boolean air) {
+        if (!raceAny) {
+            return turn;
+        }
+        for (int f = 0; f < ALL.length; f++) {
+            if (racePlays[f]) {
+                turn = ALL[f].heldTurn(car, turn, nose, path, speed, air);
+            }
+        }
+        return turn;
     }
 
     /** The degrees more the race extras turn car {@code car} this tick ({@link Feature#turn}): 0 without one. */

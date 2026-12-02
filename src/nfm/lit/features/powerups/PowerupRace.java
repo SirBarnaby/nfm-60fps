@@ -61,6 +61,10 @@ final class PowerupRace {
     static final int NITROUS_FADE = SECOND;
     /** The grip left while it burns (the tyres let go sooner), coming back as it fades. */
     static final float NITROUS_GRIP = 0.55F;
+    /** How far past its path the nose of a car on nitrous may spin in the air, degrees (the suspension handling holds it as far on the ground). */
+    static final int NOSE_LIMIT = 50;
+    /** Below this speed the camera does not follow the car's path (Madness), and nothing is held. */
+    static final float HOLD_SPEED = 30F;
 
     /* dynamite */
     /** The stick leaves the car this long after the pickup. */
@@ -135,6 +139,8 @@ final class PowerupRace {
     int[] nitrous = new int[0];
     /** Ticks the nitrous before the last still burns under it: while above 0 the two overlap (a double). */
     int[] doubled = new int[0];
+    /** The car has been in the air since its nitrous last burned: its nose is held there ({@link #airTurn}). */
+    private boolean[] nitrousFlight = new boolean[0];
     /** Where each car was after the last tick, so a bomb between two ticks is not driven over unseen. */
     private float[] lastX = new float[0];
     private float[] lastZ = new float[0];
@@ -180,6 +186,7 @@ final class PowerupRace {
         keyBefore = new boolean[cars];
         nitrous = new int[cars];
         doubled = new int[cars];
+        nitrousFlight = new boolean[cars];
         lastX = new float[cars];
         lastZ = new float[cars];
         for (int c = 0; c < cars; c++) {
@@ -290,6 +297,7 @@ final class PowerupRace {
         s.contents(eventZ);
         s.contents(eventGround);
         events = s.value(events);
+        s.contents(nitrousFlight);
     }
 
     /** What the powerups add to car {@code car}'s boost: nitrous burning (two at once no more than one). */
@@ -303,6 +311,45 @@ final class PowerupRace {
             add += n > NITROUS_FADE ? NITROUS_BOOST : NITROUS_BOOST * n / NITROUS_FADE;
         }
         return add;
+    }
+
+    /**
+     * How far car {@code car} turns this tick, from the game's own
+     * {@code turn}. On nitrous the tyres cannot follow the steering, and in
+     * the air the game carries the steering at take-off on as a spin all
+     * through a flight, which nitrous makes long: the nose swung round past
+     * where the car went, it landed or slid backwards and drove off in
+     * reverse, the camera turning with it (the owner, 2026-12-01 and
+     * 2026-12-02). While nitrous burns, and in the air for the rest of a
+     * flight it burned in, a turn that would take the nose more than
+     * {@link #NOSE_LIMIT} degrees past the car's path is taken back;
+     * turning back toward the path goes on, and so does everything at
+     * walking pace, where the camera does not follow the path.
+     */
+    int heldTurn(int car, int turn, int nose, int path, float speed, boolean air) {
+        if (turn == 0 || car < 0 || car >= cars || Math.abs(speed) <= HOLD_SPEED) {
+            return turn;
+        }
+        if (nitrous[car] <= 0 && !(air && nitrousFlight[car])) {
+            return turn;
+        }
+        int way = speed < 0F ? path + 180 : path; // a car going backwards has its tail on its path
+        int after = wrap(nose + turn - way);
+        if (Math.abs(after) > NOSE_LIMIT && Math.abs(after) > Math.abs(wrap(nose - way))) {
+            return 0;
+        }
+        return turn;
+    }
+
+    /** {@code degrees} brought within -180 to 180. */
+    private static int wrap(int degrees) {
+        int d = degrees % 360;
+        if (d > 180) {
+            d -= 360;
+        } else if (d < -180) {
+            d += 360;
+        }
+        return d;
     }
 
     /** What is left of car {@code car}'s grip, 0 to 1: less while its nitrous burns, back to all of it as that fades. */
@@ -332,6 +379,7 @@ final class PowerupRace {
             if (race.wasted(c)) {
                 nitrous[c] = 0;
                 doubled[c] = 0;
+                nitrousFlight[c] = false;
                 continue;
             }
             if (nitrous[c] > 0) {
@@ -340,6 +388,7 @@ final class PowerupRace {
             if (doubled[c] > 0) {
                 doubled[c]--;
             }
+            nitrousFlight[c] = nitrous[c] > 0 || nitrousFlight[c] && !race.grounded(c);
             if (held[c] == NONE) {
                 pickUp(race, c);
                 continue;

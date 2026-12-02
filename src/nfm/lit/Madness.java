@@ -975,13 +975,13 @@ class Madness {
                     fxz = car.wxz / (steerDivisor * 3);
                 else
                     fxz = car.wxz / steerDivisor;
-                car.xz += car.wxz / steerDivisor;
+                car.xz += FeatureBridge.raceHeldTurn(im, car.wxz / steerDivisor, car.xz, mxz, speed, false); // the steering's turn without a race extra (nitrous holds the nose)
                 car.xz += FeatureBridge.raceTurn(this, car, control, car.wxz / steerDivisor); // a race extra's (the tailwhip): 0 without one
             }
             wtouch = false;
             gtouch = false;
         } else {
-            car.xz += fxz;
+            car.xz += FeatureBridge.raceHeldTurn(im, fxz, car.xz, mxz, speed, true); // fxz without a race extra (nitrous holds the nose)
         }
         if (speed > 30F || speed < -100F) {
             do {
