@@ -59,7 +59,13 @@ import java.util.zip.GZIPOutputStream;
  * only the first time. The bake waits until no race is on screen (the
  * results, the menus) and stops if one comes back before it is done, to
  * start again at the next menu: baking beside a race on a laptop took the
- * processor from its frames (owner's PC, 2026-12-01). Then every tenth of a second the
+ * processor from its frames (owner's PC, 2026-12-01). The bake runs in a
+ * process of its own ({@link SoundPathBake}), at below-normal priority, and
+ * is stopped by ending that process: Steam Audio's own way of stopping a
+ * bake (iplPathBakerCancelBake) leaves its worker threads running over a
+ * job list that is already gone, which crashed the game twice as a race
+ * started (owner's PC, 2026-12-02: phonon.dll access violations in the path
+ * baker's workers). Then every tenth of a second the
  * shortest path from each car to the listener gives how much of the car gets
  * round (by frequency) and the direction it arrives from.
  * <p>
@@ -264,7 +270,6 @@ final class SteamAcoustics {
     private final MethodHandle serializedSize;
     private final MethodHandle serializedData;
     private final MethodHandle pathBake;
-    private final MethodHandle pathBakeCancel;
     /* the path baker calls its progress callback without checking it is there */
     private final MemorySegment bakeProgress;
     private final MethodHandle simulatorAddProbes;
@@ -289,10 +294,15 @@ final class SteamAcoustics {
     private volatile String pathsDescribed = "";
     /* the stage whose paths are not baked yet, waiting for no race on screen; the acoustics thread's */
     private Stage bakeWanted;
-    /* the bake was stopped because a race came on screen: what it made is thrown away */
-    private volatile boolean bakeStopped;
-    /* the instance baking now, for the progress callback (one bake at a time: Steam Audio's baker is one) */
-    private static volatile SteamAcoustics baking;
+    /* the process baking bakeWanted's paths (SoundPathBake), its stage's file, the file it makes, since when */
+    private volatile Process baker;
+    private Path bakerStage;
+    private Path bakerOut;
+    private long bakerStarted;
+    /* bakes of this stage that ended without paths: after two the stage is raced with cars only muffled */
+    private int bakeFailures;
+    /* set in a bake process (SoundPathBake): no acoustics thread, the bake is all it does */
+    static volatile boolean bakeProcess;
     /* a race (or a replay) is on screen, and since when none is (System.nanoTime); from the game thread */
     private static volatile boolean raceShown = true;
     private static volatile long quietSince;
@@ -390,7 +400,6 @@ final class SteamAcoustics {
         serializedSize = handle(linker, lib, "iplSerializedObjectGetSize", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
         serializedData = handle(linker, lib, "iplSerializedObjectGetData", FunctionDescriptor.of(ADDRESS, ADDRESS));
         pathBake = handle(linker, lib, "iplPathBakerBake", FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS, ADDRESS));
-        pathBakeCancel = handle(linker, lib, "iplPathBakerCancelBake", oneHandle);
         bakeProgress = linker.upcallStub(MethodHandles.lookup().findStatic(SteamAcoustics.class, "bakeProgress",
                 MethodType.methodType(void.class, float.class, MemorySegment.class)),
                 FunctionDescriptor.ofVoid(JAVA_FLOAT, ADDRESS), arena);
@@ -486,7 +495,7 @@ final class SteamAcoustics {
         thread = new Thread(this::work, "nfm-acoustics");
         thread.setDaemon(true);
         thread.setPriority(Thread.MIN_PRIORITY + 1);
-        if (!inStep) {
+        if (!inStep && !bakeProcess) {
             thread.start();
         }
     }
@@ -567,7 +576,7 @@ final class SteamAcoustics {
             return;
         }
         pendingStage = stage;
-        stopBake(); // the last stage's bake is no use now
+        stopBake("a new stage was loaded"); // the last stage's bake is no use now
         LockSupport.unpark(thread);
     }
 
@@ -792,15 +801,18 @@ final class SteamAcoustics {
             Stage stage = pendingStage;
             if (stage != null) {
                 pendingStage = null;
+                stopBake("a new stage was loaded");
                 bakeWanted = null;
+                bakeFailures = 0;
                 build(stage);
                 if (ready && pendingStage == null) {
                     preparePaths(stage);
                 }
                 nextRoom = 0L;
             }
-            if (bakeWanted != null && ready && pendingStage == null && quiet()) {
-                bakePaths(bakeWanted);
+            watchBake();
+            if (bakeWanted != null && baker == null && ready && pendingStage == null && quiet()) {
+                startBake(bakeWanted);
             }
             long now = System.nanoTime();
             if (ready && listenerKnown && now >= nextRoom) {
@@ -955,7 +967,7 @@ final class SteamAcoustics {
     /**
      * Gives the simulator the stage's probes, with the paths between them,
      * from the cache when this stage was baked before; else the stage waits
-     * for {@link #bakePaths}, and until then cars are only muffled. On the
+     * for {@link #startBake}, and until then cars are only muffled. On the
      * acoustics thread, after {@link #build}.
      */
     private void preparePaths(Stage stage) {
@@ -978,39 +990,123 @@ final class SteamAcoustics {
     }
 
     /**
-     * Bakes the paths of the stage waiting for them ({@link #bakeWanted}),
-     * keeps them and gives them to the simulator; when a race comes on
-     * screen before it is done, the bake stops and what it made is thrown
-     * away, to start again when none is. On the acoustics thread.
+     * Starts baking the paths of the stage waiting for them
+     * ({@link #bakeWanted}) in a process of its own ({@link SoundPathBake}),
+     * which keeps them in the cache; {@link #watchBake} loads them when it
+     * is done and stops it when a race comes on screen. On the acoustics
+     * thread.
      */
-    private void bakePaths(Stage stage) {
-        long started = System.nanoTime();
-        Path file = PATH_CACHE.resolve(cacheKey(stage) + ".probes.gz");
-        try (Arena a = Arena.ofConfined()) {
-            bakeStopped = false;
-            baking = this;
-            MemorySegment batch;
-            try {
-                batch = bakeProbes(a, stage);
-            } finally {
-                baking = null;
-            }
-            if (bakeStopped || pendingStage != null) { // a race came on screen, or another stage is wanted
-                release(probeBatchRelease, batch);
-                if (bakeStopped) {
-                    HLogger.info(String.format("3D sound: the sound paths' bake stopped after %.1f s as a race came on"
-                            + " screen; it starts again when none is", (System.nanoTime() - started) / 1e9));
-                }
-                return;
-            }
-            bakeWanted = null;
-            saveProbes(a, batch, file);
-            use(batch, "baked and kept in " + file, started);
+    private void startBake(Stage stage) {
+        try {
+            Files.createDirectories(PATH_CACHE);
+            String key = cacheKey(stage);
+            Path stageFile = PATH_CACHE.resolve(key + ".stage").toAbsolutePath();
+            SoundPathBake.writeStage(stage, stageFile);
+            Path out = PATH_CACHE.resolve(key + ".probes.gz").toAbsolutePath();
+            bakerStage = stageFile;
+            bakerOut = out;
+            bakerStarted = System.nanoTime();
+            baker = SoundPathBake.start(stageFile, out);
         } catch (Throwable ex) {
+            baker = null;
             bakeWanted = null;
-            HLogger.warn("3D sound: no sound paths for this stage, cars behind hills are only muffled: " + ex);
+            HLogger.warn("3D sound: the sound paths' bake could not start, cars behind hills are only muffled: " + ex);
             pathsDescribed = ", no paths";
         }
+    }
+
+    /**
+     * Looks after a bake under way: stops it when a race is on screen (it
+     * starts again when none is), and when it is done gives the simulator
+     * the paths it kept. On the acoustics thread, every turn.
+     */
+    private void watchBake() {
+        Process p = baker;
+        if (p == null) {
+            return;
+        }
+        if (raceShown || pendingStage != null || !running) {
+            stopBake("a race came on screen");
+            return;
+        }
+        if (p.isAlive()) {
+            return;
+        }
+        baker = null;
+        int code = p.exitValue();
+        deleteQuietly(bakerStage);
+        long started = bakerStarted;
+        if (code == 0 && Files.isRegularFile(bakerOut)) {
+            try (Arena a = Arena.ofConfined()) {
+                MemorySegment batch = loadProbes(a, readKept(bakerOut));
+                if (!batch.equals(MemorySegment.NULL)) {
+                    bakeWanted = null;
+                    use(batch, "baked and kept in " + PATH_CACHE.resolve(bakerOut.getFileName()), started);
+                    return;
+                }
+            } catch (Throwable ex) {
+                HLogger.warn("3D sound: the baked sound paths could not be read: " + ex);
+            }
+        }
+        bakeFailures++;
+        HLogger.warn("3D sound: the sound paths' bake ended without paths (exit " + code + ")"
+                + (bakeFailures < 2 ? "; it is tried once more" : "; cars behind hills are only muffled on this stage"));
+        if (bakeFailures >= 2) {
+            bakeWanted = null;
+            pathsDescribed = ", no paths";
+        }
+    }
+
+    /** Ends a bake under way, if there is one, throwing away what it made; from any thread. */
+    private void stopBake(String why) {
+        Process p = baker;
+        if (p == null) {
+            return;
+        }
+        baker = null;
+        p.destroyForcibly();
+        try {
+            p.waitFor(2, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        }
+        deleteQuietly(bakerStage);
+        HLogger.info(String.format("3D sound: the sound paths' bake stopped after %.1f s as %s; it starts again when"
+                + " no race is on screen", (System.nanoTime() - bakerStarted) / 1e9, why));
+    }
+
+    private static void deleteQuietly(Path file) {
+        if (file == null) {
+            return;
+        }
+        try {
+            Files.deleteIfExists(file);
+        } catch (IOException ex) {
+            // a stage file left over is overwritten by the next bake of that stage
+        }
+    }
+
+    /**
+     * Bakes {@code stage}'s paths here and keeps them in {@code file}; what
+     * a bake process does ({@link SoundPathBake}), with no acoustics thread.
+     * True when the file was written.
+     */
+    boolean bakeHere(Stage stage, Path file) {
+        build(stage);
+        if (!ready) {
+            return false;
+        }
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment batch = bakeProbes(a, stage);
+            saveProbes(a, batch, file);
+            release(probeBatchRelease, batch);
+        } catch (Throwable ex) {
+            HLogger.warn("3D sound: the sound paths could not be baked: " + ex);
+            return false;
+        } finally {
+            releaseAll();
+        }
+        return Files.isRegularFile(file);
     }
 
     /** Puts the stage's probes into the simulator, unless another stage is wanted by now. */
@@ -1080,27 +1176,9 @@ final class SteamAcoustics {
         }
     }
 
-    /*
-     * Called by the baker on the thread that bakes, often (after each probe's job): nothing to show, but
-     * when a race has come on screen the bake is told to stop, which it does after the job under way.
-     */
+    /* Called by the baker on the thread that bakes, often (after each probe's job): nothing to do. */
     private static void bakeProgress(float progress, MemorySegment userData) {
-        SteamAcoustics a = baking;
-        if (a != null && raceShown) {
-            a.stopBake();
-        }
-    }
-
-    /** Tells a bake of this instance's under way to stop; from any thread (the baker's stop is a flag it reads). */
-    private void stopBake() {
-        if (baking == this && !bakeStopped) {
-            bakeStopped = true;
-            try {
-                pathBakeCancel.invokeExact(context);
-            } catch (Throwable ex) {
-                HLogger.warn("3D sound: the sound paths' bake could not be stopped: " + ex);
-            }
-        }
+        // a bake is stopped by ending its process (SoundPathBake), never through Steam Audio
     }
 
     /** The stage's box in Steam Audio's world: lowest x, y, z, then highest, a little above its top. */
@@ -1328,7 +1406,7 @@ final class SteamAcoustics {
             releaseAll();
             return;
         }
-        stopBake(); // the bake starts again the next time the stage is raced
+        stopBake("the sound closed"); // the bake starts again the next time the stage is raced
         LockSupport.unpark(thread);
         try {
             thread.join(2_000L);
