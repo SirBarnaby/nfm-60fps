@@ -39,6 +39,15 @@ import static org.lwjgl.sdl.SDLJoystick.SDL_SetJoystickVirtualAxis;
  * <p>
  * In split screen each pad belongs to a player (see {@link Keys#playerOf}):
  * its keys drive that player's car, and only that player's hits shake it.
+ * <p>
+ * The left stick steers in one of three ways ({@link #steering}): Classic,
+ * as the d-pad, the whole lock once it is past the dead zone; Linear and
+ * Progressive by how far it is pushed. The game's steering keys are on or
+ * off, so a stick pushed part way holds the key for that share of the race
+ * ticks, spread evenly ({@link Pulse}): the car turns in more gently, as
+ * with a key tapped, and the race still sees only keys, recorded and
+ * replayed as before. The dead zone and the sensitivity are settings too.
+ * While a pad was used last, the screens name its buttons ({@link #prompt}).
  */
 final class Gamepads {
 
@@ -64,6 +73,16 @@ final class Gamepads {
         /** True while a race is being driven (not its menus or replays). */
         boolean racing();
 
+        /** True while a race's cars are driven (the race itself, not split screen's car select). */
+        default boolean driving() {
+            return racing();
+        }
+
+        /** A count of the race ticks whose keys were read: a new one means the next tick's keys are wanted. */
+        default int tick() {
+            return 0;
+        }
+
         /** True while the game's window has the focus. */
         boolean focused();
     }
@@ -81,10 +100,23 @@ final class Gamepads {
     /** Use powerup ({@link KeyBindings#USE_POWERUP}), on the right stick's button. */
     private static final int POWER = 99;
     /** Every key a pad can press, one bit each in {@link #held}. */
-    private static final int[] KEYS = {UP, DOWN, LEFT, RIGHT, ENTER, ESCAPE, SPACE, LOOK_Z, LOOK_X, VIEW, POWER};
+    /** K: out of a race the pad's top face button (Y on an Xbox pad), which keeps a race from the results. */
+    private static final int KEEP = 107;
+    private static final int[] KEYS = {UP, DOWN, LEFT, RIGHT, ENTER, ESCAPE, SPACE, LOOK_Z, LOOK_X, VIEW, POWER, KEEP};
+
+    /** How the stick steers: the whole lock past the dead zone (as the game always had it), or by how far. */
+    static final int CLASSIC = 0;
+    static final int LINEAR = 1;
+    static final int PROGRESSIVE = 2;
+    /** The dead zone's default, % of the stick's travel: 12000 of 32767, as the game always had it. */
+    static final int DEAD_ZONE_DEFAULT = 37;
+    static final int DEAD_ZONE_MIN = 5;
+    static final int DEAD_ZONE_MAX = 60;
+    static final int SENSITIVITY_MIN = 50;
+    static final int SENSITIVITY_MAX = 200;
 
     private static final int POLL_MILLIS = 4;
-    /** How far a stick goes before it counts, of 32767: a worn stick rests well inside this. */
+    /** How far a stick goes before it counts in the menus, of 32767: a worn stick rests well inside this. */
     private static final int STICK_DEAD_ZONE = 12000;
     /** How far a trigger goes before it counts, of 32767. */
     private static final int TRIGGER_DEAD_ZONE = 6000;
@@ -94,11 +126,25 @@ final class Gamepads {
 
     private static volatile boolean on = true;
     private static volatile boolean rumbleOn = true;
+    private static volatile int steering = CLASSIC;
+    private static volatile int deadZone = DEAD_ZONE_DEFAULT;
+    private static volatile int sensitivity = 100;
+    /** When a pad last pressed a key, System.nanoTime; 0 for never. */
+    private static volatile long pressedNanos;
+    /** The names of the bottom and top face buttons of the pad used last: A and Y, Cross and Triangle, B and X. */
+    private static volatile String southName = "A";
+    private static volatile String northName = "Y";
     private static volatile Gamepads running;
 
     private final Keys keys;
     private final List<Long> pads = new ArrayList<>();
     private final List<String> names = new ArrayList<>();
+    /* each pad's bottom and top face buttons' names, read when it was opened */
+    private final List<String> souths = new ArrayList<>();
+    private final List<String> norths = new ArrayList<>();
+    /* the stick's steering for all pads and each split-screen player, -1 (left) to 1, spread over the ticks */
+    private final Pulse[] pulses = {new Pulse(), new Pulse(), new Pulse()};
+    private int pulseTick = Integer.MIN_VALUE;
     /** The keys held, the arrow repeating and when it repeats next: for all pads, then for each split-screen player. */
     private final int[] held = new int[3];
     private final int[] repeatKey = new int[3];
@@ -142,6 +188,131 @@ final class Gamepads {
 
     static boolean isRumble() {
         return rumbleOn;
+    }
+
+    /** CLASSIC, LINEAR or PROGRESSIVE: how the left stick steers in a race. */
+    static void setSteering(int value) {
+        steering = Math.max(CLASSIC, Math.min(PROGRESSIVE, value));
+    }
+
+    static int steering() {
+        return steering;
+    }
+
+    /** The stick's dead zone in a race, % of its travel. */
+    static void setDeadZone(int percent) {
+        deadZone = Math.max(DEAD_ZONE_MIN, Math.min(DEAD_ZONE_MAX, percent));
+    }
+
+    static int deadZone() {
+        return deadZone;
+    }
+
+    /** How much steering a push gives, %: at 200 half the travel past the dead zone is the whole lock. */
+    static void setSensitivity(int percent) {
+        sensitivity = Math.max(SENSITIVITY_MIN, Math.min(SENSITIVITY_MAX, percent));
+    }
+
+    static int sensitivity() {
+        return sensitivity;
+    }
+
+    /** "Classic", "Linear" or "Progressive". */
+    static String steeringName(int value) {
+        return switch (value) {
+            case LINEAR -> "Linear";
+            case PROGRESSIVE -> "Progressive";
+            default -> "Classic";
+        };
+    }
+
+    /** CLASSIC, LINEAR or PROGRESSIVE for its name, or -1. */
+    static int steeringNamed(String name) {
+        for (int v = CLASSIC; v <= PROGRESSIVE; v++) {
+            if (steeringName(v).equalsIgnoreCase(name.trim())) {
+                return v;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * How much a stick at {@code axis} (of 32767) steers, -1 (full left) to
+     * 1: nothing inside the dead zone ({@code deadZonePercent} of its travel);
+     * past it, the whole lock with Classic, else the share of the rest of the
+     * travel (squared for Progressive, which is finer near the middle) times
+     * the sensitivity.
+     */
+    static float stickSteer(int axis, int mode, int deadZonePercent, int sensitivityPercent) {
+        float at = Math.min(1F, Math.abs(axis) / 32767F);
+        float dead = deadZonePercent / 100F;
+        if (at <= dead) {
+            return 0F;
+        }
+        float steer = 1F;
+        if (mode != CLASSIC) {
+            float past = (at - dead) / (1F - dead);
+            steer = Math.min(1F, (mode == PROGRESSIVE ? past * past : past) * sensitivityPercent / 100F);
+        }
+        return axis < 0 ? -steer : steer;
+    }
+
+    /**
+     * A steering key held for a share of the race ticks, spread evenly: at
+     * 0.5 every other tick, at 0.25 one tick in four, at 1 every tick. It
+     * starts half way, so the first tick of a push past the middle turns at
+     * once; a new side starts again.
+     */
+    static final class Pulse {
+        private float carry;
+        private int side;
+        private boolean held;
+
+        /** The next tick's key for steering {@code steer} (-1 to 1): -1 left, 1 right, 0 neither. */
+        int next(float steer) {
+            int now = steer < 0F ? -1 : steer > 0F ? 1 : 0;
+            if (now != side) {
+                side = now;
+                carry = 0.5F;
+            }
+            float share = Math.abs(steer);
+            if (share >= 0.999F) {
+                held = true;
+            } else {
+                carry += share;
+                held = carry >= 1F;
+                if (held) {
+                    carry -= 1F;
+                }
+            }
+            return held ? side : 0;
+        }
+
+        /** The key it holds now: -1 left, 1 right, 0 neither. */
+        int holds() {
+            return held ? side : 0;
+        }
+    }
+
+    /**
+     * {@code text} as the screens show it: while a pad was used last (more
+     * recently than the keyboard, {@code keyboardNanos}), the keys it names
+     * become the pad's buttons, in round brackets: "[ Enter ]" is "( A )"
+     * (or Cross, or B on a Nintendo pad), "[ K ]" its top face button.
+     */
+    static String prompt(String text, long keyboardNanos) {
+        return on ? prompt(text, keyboardNanos, pressedNanos, southName, northName) : text;
+    }
+
+    /** {@link #prompt(String, long)} for a pad last pressed at {@code padNanos} (0 never) with these face buttons. */
+    static String prompt(String text, long keyboardNanos, long padNanos, String south, String north) {
+        if (padNanos == 0L || padNanos - keyboardNanos < 0 || text.indexOf('[') < 0 && !text.contains("Enter")
+                && !text.contains("Keyboard")) {
+            return text;
+        }
+        return text.replace("[ Enter ]", "( " + south + " )").replace("[ K ]", "( " + north + " )")
+                .replace("Press Enter", "Press " + south)
+                .replace("use Keyboard Arrows and Enter", "use the d-pad and " + south);
     }
 
     /** The pads connected now, by name; empty if none or they are not being read. */
@@ -266,6 +437,8 @@ final class Gamepads {
         String name = SDL_GetGamepadName(pad);
         name = name != null ? name : "Game controller";
         pads.add(pad);
+        souths.add(label(SDL_GetGamepadButtonLabel(pad, SDL_GAMEPAD_BUTTON_SOUTH), "A"));
+        norths.add(label(SDL_GetGamepadButtonLabel(pad, SDL_GAMEPAD_BUTTON_NORTH), "Y"));
         synchronized (names) {
             names.add(name);
         }
@@ -281,6 +454,8 @@ final class Gamepads {
                     name = names.remove(i);
                 }
                 pads.remove(i);
+                souths.remove(i);
+                norths.remove(i);
                 SDL_CloseGamepad(pad);
                 HLogger.info("Game controller disconnected: " + name);
                 return;
@@ -294,8 +469,10 @@ final class Gamepads {
      */
     private void readPads(boolean focused) {
         int[] want = new int[3];
+        float[] steer = new float[3];
         int[] players = new int[pads.size()];
         boolean racing = keys.racing();
+        boolean byStick = racing && steering != CLASSIC && keys.driving();
         List<String> connected;
         synchronized (names) {
             connected = List.copyOf(names);
@@ -304,22 +481,54 @@ final class Gamepads {
             int player = i < connected.size() ? keys.playerOf(i, connected) : -1;
             players[i] = player;
             if (focused && player >= -1 && player <= 1) {
-                want[player + 1] |= wanted(pads.get(i), racing);
+                long pad = pads.get(i);
+                int keysNow = wanted(pad, racing, byStick);
+                want[player + 1] |= keysNow;
+                if (byStick) {
+                    float s = stickSteer(SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX), steering, deadZone,
+                            sensitivity);
+                    if (Math.abs(s) > Math.abs(steer[player + 1])) {
+                        steer[player + 1] = s;
+                    }
+                }
+                if (keysNow != 0 && i < souths.size()) {
+                    southName = souths.get(i);
+                    northName = norths.get(i);
+                }
             }
         }
         padPlayers = players;
+        if (byStick) {
+            // the stick's steering, decided once a race tick: what the game reads at its next tick
+            int tick = keys.tick();
+            boolean newTick = tick != pulseTick;
+            pulseTick = tick;
+            for (int slot = 0; slot < want.length; slot++) {
+                Pulse p = pulses[slot];
+                int side = newTick || (steer[slot] < 0F ? -1 : steer[slot] > 0F ? 1 : 0) != p.side
+                        ? p.next(steer[slot]) : p.holds();
+                if (side != 0 && (want[slot] & (bit(LEFT, true) | bit(RIGHT, true))) == 0) {
+                    want[slot] |= bit(side < 0 ? LEFT : RIGHT, true);
+                }
+            }
+        }
         for (int slot = 0; slot < want.length; slot++) {
             press(slot, want[slot]);
         }
     }
 
-    /** The keys a pad holds down now, one bit per entry of {@link #KEYS}. */
-    private int wanted(long pad, boolean racing) {
+    /**
+     * The keys a pad holds down now, one bit per entry of {@link #KEYS}; the
+     * stick's steering left out if {@code byStick} (it is spread over the
+     * ticks instead, see {@link Pulse}).
+     */
+    private int wanted(long pad, boolean racing, boolean byStick) {
         int want = 0;
         int x = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX);
         int y = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY);
-        boolean left = x < -STICK_DEAD_ZONE || button(pad, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
-        boolean right = x > STICK_DEAD_ZONE || button(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
+        int zone = racing ? Math.round(deadZone * 32767F / 100F) : STICK_DEAD_ZONE;
+        boolean left = !byStick && x < -zone || button(pad, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
+        boolean right = !byStick && x > zone || button(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
         boolean dpadUp = button(pad, SDL_GAMEPAD_BUTTON_DPAD_UP);
         boolean dpadDown = button(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN);
         boolean a = button(pad, SDL_GAMEPAD_BUTTON_SOUTH);
@@ -340,13 +549,36 @@ final class Gamepads {
         } else {
             want |= bit(UP, y < -STICK_DEAD_ZONE || dpadUp)
                     | bit(DOWN, y > STICK_DEAD_ZONE || dpadDown)
-                    | bit(ENTER, a || start);
+                    | bit(ENTER, a || start)
+                    | bit(KEEP, button(pad, SDL_GAMEPAD_BUTTON_NORTH));
         }
         return want;
     }
 
     private static boolean button(long pad, int button) {
         return SDL_GetGamepadButton(pad, button);
+    }
+
+    /** A face button's name, as printed on the pad. */
+    private static String label(int label, String otherwise) {
+        if (label == SDL_GAMEPAD_BUTTON_LABEL_A) {
+            return "A";
+        } else if (label == SDL_GAMEPAD_BUTTON_LABEL_B) {
+            return "B";
+        } else if (label == SDL_GAMEPAD_BUTTON_LABEL_X) {
+            return "X";
+        } else if (label == SDL_GAMEPAD_BUTTON_LABEL_Y) {
+            return "Y";
+        } else if (label == SDL_GAMEPAD_BUTTON_LABEL_CROSS) {
+            return "Cross";
+        } else if (label == SDL_GAMEPAD_BUTTON_LABEL_CIRCLE) {
+            return "Circle";
+        } else if (label == SDL_GAMEPAD_BUTTON_LABEL_SQUARE) {
+            return "Square";
+        } else if (label == SDL_GAMEPAD_BUTTON_LABEL_TRIANGLE) {
+            return "Triangle";
+        }
+        return otherwise;
     }
 
     private static int bit(int key, boolean down) {
@@ -384,6 +616,7 @@ final class Gamepads {
             int b = 1 << i;
             if ((changed & b) != 0 && (want & b) != 0) {
                 key(slot, KEYS[i], true);
+                pressedNanos = now;
                 if (KEYS[i] >= UP && KEYS[i] <= RIGHT) {
                     repeatKey[slot] = KEYS[i];
                     repeatAtNanos[slot] = now + REPEAT_DELAY_MILLIS * 1_000_000L;

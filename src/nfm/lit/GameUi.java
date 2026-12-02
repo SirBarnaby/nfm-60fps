@@ -3902,6 +3902,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
      * Draws a centered string.
      */
     public void drawcs(int yPos, String text, int red, int green, int blue, int style) {
+        text = GameSparker.prompt(text); // a game controller's buttons while one was used last
         if (style != 3 && style != 4) {
             red = (int) (red + red * (Medium.snap[0] / 100F));
             if (red > 255) {
@@ -6281,7 +6282,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
     private int resultsFor = -1;
     private Replays.Entry bestBefore;
     private File keptAs;
-    private boolean upLetGo;
 
     /**
      * The results' breakdown of the player's race (race screens, "The results
@@ -6302,7 +6302,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
             bestBefore = CheckPoints.customTrack ? null : Replays.bestOther(checkpoints.stage, saved);
             keptAs = null;
             bestStage = -1; // the loading screen reads the best again: this race may be it
-            upLetGo = false;
         }
         java.util.List<String[]> rows = new java.util.ArrayList<>();
         if (r.finished()) {
@@ -6358,16 +6357,13 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         }
         FontHandler.fMetrics = rd.getFontMetrics();
         if (saved != null) {
-            // K, a click, or Up pressed anew (a pad's): Up still held from the race does not count
-            boolean upPressed = upLetGo && control.up;
-            upLetGo |= !control.up;
-            if (keptAs == null && (keepRaceAsked || upPressed)) {
+            if (keptAs == null && keepRaceAsked) { // K (a pad's top face button), or a click
                 keptAs = Replays.keep(saved);
                 Replays.lastSaved = keptAs;
             }
             keepRaceAsked = false;
             String line = keptAs != null ? "Kept for good in the replays folder"
-                    : "Press  [ K ]  to keep this race for good";
+                    : GameSparker.prompt("Press  [ K ]  to keep this race for good");
             rd.setColor(keptAs != null ? new Color(176, 196, 0) : new Color(170, 170, 170));
             y += 8;
             rd.drawString(line, x + 12, y);

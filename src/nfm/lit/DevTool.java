@@ -676,8 +676,22 @@ public class DevTool {
                         && (args[1].equalsIgnoreCase("on") || args[1].equalsIgnoreCase("off"))) {
                     GameSparker.setRumble(args[1].equalsIgnoreCase("on"));
                     print(GameSparker.describeGamepads() + " (saved)");
+                } else if (args.length == 2 && args[0].equalsIgnoreCase("steering")
+                        && Gamepads.steeringNamed(args[1]) >= 0) {
+                    GameSparker.setStickSteering(Gamepads.steeringNamed(args[1]));
+                    print(GameSparker.describeStick() + " (saved)");
+                } else if (args.length == 2 && args[0].equalsIgnoreCase("deadzone") && args[1].matches("\\d{1,3}")) {
+                    GameSparker.setStickDeadZone(Integer.parseInt(args[1]));
+                    print(GameSparker.describeStick() + " (saved)");
+                } else if (args.length == 2 && args[0].equalsIgnoreCase("sensitivity")
+                        && args[1].matches("\\d{1,3}")) {
+                    GameSparker.setStickSensitivity(Integer.parseInt(args[1]));
+                    print(GameSparker.describeStick() + " (saved)");
                 } else {
-                    print(GameSparker.describeGamepads() + "\nUsage: gamepad <on|off>, gamepad rumble <on|off>");
+                    print(GameSparker.describeGamepads() + "\nUsage: gamepad <on|off>, gamepad rumble <on|off>,"
+                            + " gamepad steering <classic|linear|progressive>, gamepad deadzone <"
+                            + Gamepads.DEAD_ZONE_MIN + "-" + Gamepads.DEAD_ZONE_MAX + ">, gamepad sensitivity <"
+                            + Gamepads.SENSITIVITY_MIN + "-" + Gamepads.SENSITIVITY_MAX + ">");
                 }
                 break;
             case "split":
@@ -837,7 +851,7 @@ public class DevTool {
                 + " the computer cars, where the players are heard, each player's controller and keys. Usage: split,"
                 + " split view <auto|side|stacked>, split cars <0-5>, split sound <one|events|each>,"
                 + " split pad <1|2> <auto|none|1-4>, split keys <1|2> <action> <key> [second key], split keys reset");
-        commandDescriptions.put("gamepad", "Game controllers (Xbox, PlayStation, Switch and others): RT or A accelerates, LT or X brakes, the left stick or d-pad steers, B is the handbrake, LB/RB look back, Y changes the view, Start pauses; in menus the stick moves and A selects. Hard hits shake the pad. Usage: gamepad <on|off>, gamepad rumble <on|off>");
+        commandDescriptions.put("gamepad", "Game controllers (Xbox, PlayStation, Switch and others): RT or A accelerates, LT or X brakes, the left stick or d-pad steers, B is the handbrake, LB/RB look back, Y changes the view, Start pauses; in menus the stick moves and A selects. Hard hits shake the pad; while a pad was used last the screens name its buttons. The stick steers Classic (the whole lock past the dead zone), Linear or Progressive (by how far it is pushed). Usage: gamepad <on|off>, gamepad rumble <on|off>, gamepad steering <classic|linear|progressive>, gamepad deadzone <5-60>, gamepad sensitivity <50-200>");
         commandDescriptions.put("msaa", "Smooths the edges of the polygons in races drawn on the graphics card by taking 2, 4, 8 or 16 samples per pixel (multisampling, MSAA); off keeps the game's own hard edges. A card that cannot do as many does the most it can. Usage: msaa <off|2|4|8|16>");
         commandDescriptions.put("volume", "The 3D sound's volumes, in percent: master, engines, effects (crashes, skids, the wreck, the repair, the wind), music and interface (countdown, checkpoints, menus). Classic plays at its own levels. Usage: volume <bus> <0-100>");
         commandDescriptions.put("music", "In 3d sound the stage and menu music plays through libopenmpt; separation sets how far apart its left and right are, 0 (mono) to 200, 100 being an Amiga's hard left and right (default 70). Usage: music separation <0-200>");

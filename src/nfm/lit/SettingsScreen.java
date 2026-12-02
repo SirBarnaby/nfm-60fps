@@ -474,6 +474,23 @@ final class SettingsScreen {
         add(new Choice("Shaking on hits", "The controller shakes when the car hits hard.", null,
                 new int[] {0, 1}, SettingsScreen::onOff, () -> Gamepads.isRumble() ? 1 : 0,
                 v -> GameSparker.setRumble(v == 1)).when(Gamepads::isOn, "Only with game controllers on."));
+        add(new Choice("Stick steering",
+                "Classic: the stick turns the whole lock once past the dead zone, as the d-pad. Linear and"
+                        + " Progressive turn by how far it is pushed (Progressive finer near the middle).",
+                null, new int[] {Gamepads.CLASSIC, Gamepads.LINEAR, Gamepads.PROGRESSIVE}, Gamepads::steeringName,
+                Gamepads::steering, GameSparker::setStickSteering)
+                .when(Gamepads::isOn, "Only with game controllers on."));
+        add(new Slider("Stick dead zone",
+                "How far the stick goes in a race before it steers: more for a worn stick that drifts. "
+                        + Gamepads.DEAD_ZONE_DEFAULT + "% is the game's own.",
+                Gamepads.DEAD_ZONE_MIN, Gamepads.DEAD_ZONE_MAX, 1, v -> v + "%", Gamepads::deadZone,
+                GameSparker::setStickDeadZone).when(Gamepads::isOn, "Only with game controllers on."));
+        add(new Slider("Stick sensitivity",
+                "How much a push steers: at 200% half way past the dead zone is the whole lock.",
+                Gamepads.SENSITIVITY_MIN, Gamepads.SENSITIVITY_MAX, 10, v -> v + "%", Gamepads::sensitivity,
+                GameSparker::setStickSensitivity)
+                .when(() -> Gamepads.isOn() && Gamepads.steering() != Gamepads.CLASSIC,
+                        "Only with Linear or Progressive stick steering."));
         group("Response");
         add(new Choice("Run-ahead",
                 "Shows the race a tick ahead with the keys held now: 53 ms less lag between key and screen.",

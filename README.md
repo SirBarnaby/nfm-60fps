@@ -213,9 +213,11 @@ Any game controller Windows knows (Xbox, PlayStation, Switch Pro and most others
 | Right stick (press) | Use powerup (Ctrl), with Powerups on |
 | Start, Back | Pause (Enter, Esc) |
 
-In the menus the left stick and d-pad are the arrow keys, repeating while held as keys do, and A or Start is Enter. Hard hits shake the pad, harder for harder hits. Pads can be plugged in and out at any time; several work at once, and the keyboard keeps working beside them. The pads only count while the game's window has the focus.
+In the menus the left stick and d-pad are the arrow keys, repeating while held as keys do, A or Start is Enter, and Y keeps a race from the results (K). While a pad was used last, the screens name its buttons where they name keys, as that pad prints them: "Press ( A ) to continue", or Cross on a PlayStation pad and B on a Nintendo one; touch the keyboard and they name the keys again.
 
-`gamepad` in the developer console says which pads are connected; `gamepad off` / `gamepad on` and `gamepad rumble off` / `gamepad rumble on` are saved. Hidden test runs never read pads, so a pad on the desk cannot drive them.
+The stick steers in a race the way the Controls settings say. **Stick steering** Classic (the default, as the game always had it) turns the whole lock once the stick is past the dead zone, as the d-pad does. Linear and Progressive turn by how far it is pushed: the game's steering keys are on or off, so a stick pushed part way holds the key for that share of the race ticks, spread evenly (at 40%, two ticks in five), and the car turns in as gently as with a key tapped by a steady hand; Progressive squares the push, finer near the middle. **Stick sensitivity** (50 to 200%) scales the push, so at 200% half way is the whole lock; **Stick dead zone** (5 to 60%, the game's own 37%) is how far the stick goes before it steers, more for a worn stick that drifts. The race still sees only keys, so a race driven this way is recorded and replays as before. Measured in a hidden run with a made-up pad holding the stick at 61%: Classic held the key 200 ticks of 200, Linear 76 (38%), Progressive 29 (15%). Hard hits shake the pad, harder for harder hits. Pads can be plugged in and out at any time; several work at once, and the keyboard keeps working beside them. The pads only count while the game's window has the focus.
+
+`gamepad` in the developer console says which pads are connected and how the stick steers; `gamepad off` / `gamepad on`, `gamepad rumble off` / `gamepad rumble on`, `gamepad steering <classic|linear|progressive>`, `gamepad deadzone <5-60>` and `gamepad sensitivity <50-200>` are saved. Hidden test runs never read pads, so a pad on the desk cannot drive them.
 
 ## Split screen
 
@@ -332,6 +334,7 @@ The extras' sounds are real recordings, not synthesized: each was found under a 
 | `-Dnfm.openmpt=<folder>` | Load libopenmpt and its helpers from this folder instead of `lib\dlls\win64`; a folder without them leaves the music to BASS. |
 | `-Dnfm.steamaudio=<phonon.dll>` | Load Steam Audio from this file instead of `lib\dlls\win64\phonon.dll`; a name that is not there turns the muffling, paths and reverb off. |
 | `-Dnfm.gamepad=<on or off>` | Read game controllers for this run, see above; `on` also in hidden test runs. |
+| `-Dnfm.gamepad.steering=<classic, linear or progressive>`, `-Dnfm.gamepad.deadzone=<5-60>`, `-Dnfm.gamepad.sensitivity=<50-200>` | How the stick steers in a race for this run (see Game controllers), instead of the saved choice. |
 | `-Dnfm.gamepad.test=true` | With `-Dnfm.gamepad=on`: a made-up pad, which SDL presents as any other, holds the right trigger and the stick to the right in races, so the smoke test shows a car driven by a pad. |
 | `-Dnfm.presenter=false` | With the GPU renderer, draws and shows race frames on the game thread, between ticks, instead of on a drawing thread of their own. |
 | `-Dnfm.projection=off` | With the GPU renderer, places the kept scene's corners on the processor for every frame instead of on the graphics card. |

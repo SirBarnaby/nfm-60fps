@@ -773,6 +773,7 @@ public class GameSparker extends Panel implements Runnable {
      * through the menus, whatever they do in one.
      */
     void pressKeyboard(int keyCode, int id, int legacy, boolean alt, long age) {
+        keyboardNanos = System.nanoTime(); // the screens name the keyboard's keys again
         int action;
         int player = 0;
         synchronized (inputLock) {
@@ -1017,6 +1018,7 @@ public class GameSparker extends Panel implements Runnable {
     private void latchRaceInput() {
         synchronized (inputLock) {
             latching = true;
+            latchedTicks++; // the pads' stick steering decides the next tick's key from here
             latchedKeys = heldKeys();
             tickKeysNanos = keysChangedNanos;
             applyLiveKeys();
@@ -5610,7 +5612,44 @@ public class GameSparker extends Panel implements Runnable {
 
     private static final String GAMEPAD_COOKIE = "gamepad";
     private static final String RUMBLE_COOKIE = "rumble";
+    private static final String STICK_STEERING_COOKIE = "stickcurve";
+    private static final String STICK_DEAD_ZONE_COOKIE = "stickzone";
+    private static final String STICK_SENSITIVITY_COOKIE = "sticksens";
     private static volatile boolean gamepadChanged;
+    /** When the keyboard last pressed a key, System.nanoTime: the screens name the keys of what was used last. */
+    private static volatile long keyboardNanos = 1L;
+    /** Counts the race ticks whose keys were read, for the pads' stick steering (Gamepads.Pulse). */
+    private static volatile int latchedTicks;
+
+    /** {@code text} naming the keys or, while a game controller was used last, its buttons (Gamepads.prompt). */
+    public static String prompt(String text) {
+        return Gamepads.prompt(text, keyboardNanos);
+    }
+
+    /** How the stick steers: Gamepads.CLASSIC, LINEAR or PROGRESSIVE; saved. */
+    public static void setStickSteering(int mode) {
+        Gamepads.setSteering(mode);
+        gamepadChanged = true;
+    }
+
+    /** The stick's dead zone in a race, % of its travel; saved. */
+    public static void setStickDeadZone(int percent) {
+        Gamepads.setDeadZone(percent);
+        gamepadChanged = true;
+    }
+
+    /** How much steering a push of the stick gives, %; saved. */
+    public static void setStickSensitivity(int percent) {
+        Gamepads.setSensitivity(percent);
+        gamepadChanged = true;
+    }
+
+    /** One line on how the stick steers. */
+    public static String describeStick() {
+        return "The stick steers " + Gamepads.steeringName(Gamepads.steering()) + ", dead zone " + Gamepads.deadZone()
+                + "%" + (Gamepads.steering() == Gamepads.CLASSIC ? "" : ", sensitivity " + Gamepads.sensitivity() + "%")
+                + ".";
+    }
 
     /** Turns the game controllers on or off, and saves the choice. */
     public static void setGamepad(boolean on) {
@@ -5631,7 +5670,7 @@ public class GameSparker extends Panel implements Runnable {
         }
         List<String> pads = Gamepads.connected();
         return (pads.isEmpty() ? "No game controller connected." : "Connected: " + String.join(", ", pads) + ".")
-                + " Shaking on hits is " + (Gamepads.isRumble() ? "on" : "off") + ".";
+                + " Shaking on hits is " + (Gamepads.isRumble() ? "on" : "off") + ". " + describeStick();
     }
 
     /**
@@ -5651,6 +5690,17 @@ public class GameSparker extends Panel implements Runnable {
             Gamepads.setOn(readcookie(GAMEPAD_COOKIE) != 0);
             Gamepads.setRumble(!LIVE && readcookie(RUMBLE_COOKIE) != 0);
         }
+        // the stick: -Dnfm.gamepad.steering=<classic|linear|progressive>, .deadzone=<%>, .sensitivity=<%> for one
+        // run, else as saved, else as the game always had it
+        String steer = System.getProperty("nfm.gamepad.steering");
+        int steerSaved = readcookie(STICK_STEERING_COOKIE);
+        Gamepads.setSteering(steer != null ? Math.max(0, Gamepads.steeringNamed(steer))
+                : steerSaved >= 0 ? steerSaved : Gamepads.CLASSIC);
+        int zoneSaved = readcookie(STICK_DEAD_ZONE_COOKIE);
+        Gamepads.setDeadZone(Integer.getInteger("nfm.gamepad.deadzone",
+                zoneSaved > 0 ? zoneSaved : Gamepads.DEAD_ZONE_DEFAULT));
+        int sensSaved = readcookie(STICK_SENSITIVITY_COOKIE);
+        Gamepads.setSensitivity(Integer.getInteger("nfm.gamepad.sensitivity", sensSaved > 0 ? sensSaved : 100));
         gamepadChanged = false;
         Gamepads.start(new Gamepads.Keys() {
             @Override
@@ -5680,6 +5730,17 @@ public class GameSparker extends Panel implements Runnable {
             public boolean racing() {
                 GameUi x = ui;
                 return x != null && (x.fase == Phase.INGAME || x.fase == Phase.SPLITCARSELECT);
+            }
+
+            @Override
+            public boolean driving() {
+                GameUi x = ui;
+                return x != null && x.fase == Phase.INGAME;
+            }
+
+            @Override
+            public int tick() {
+                return latchedTicks;
             }
 
             @Override
@@ -6519,6 +6580,9 @@ public class GameSparker extends Panel implements Runnable {
             gamepadChanged = false;
             savecookie(GAMEPAD_COOKIE, Gamepads.isOn() ? "1" : "0");
             savecookie(RUMBLE_COOKIE, Gamepads.isRumble() ? "1" : "0");
+            savecookie(STICK_STEERING_COOKIE, String.valueOf(Gamepads.steering()));
+            savecookie(STICK_DEAD_ZONE_COOKIE, String.valueOf(Gamepads.deadZone()));
+            savecookie(STICK_SENSITIVITY_COOKIE, String.valueOf(Gamepads.sensitivity()));
         }
     }
 
