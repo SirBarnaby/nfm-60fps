@@ -62,7 +62,7 @@ If rain happens during a race, it SHALL wash the car's dirt off. Sliding in wet 
 - **THEN** the dry dirt washes off, and the wet dirt leaves a different, wet stain
 
 ### Requirement: Snow is 3D and collects
-Snow SHALL be actually 3D. It can collect on the sides of the track, for example where cars drift. A car that is rammed onto its side or roof drags some snow with it, leaving a visible snow puddle on the track. (Owner, 2026-11-26.)
+Snow SHALL be actually 3D. It can collect on the sides of the track, for example where cars drift. A car that is rammed onto its side or roof drags some snow with it, leaving a heap of it on the track. (Owner, 2026-11-26; on 2026-12-02 the owner had the dark patches removed, so what it leaves is a heap, not a patch.)
 
 #### Scenario: Check: a drift in the snow
 - **WHEN** cars drift through a snowy corner
@@ -91,11 +91,15 @@ Snow SHALL collect slightly in the cars' wheel arches, and in some cases on the 
 - **THEN** the snow is knocked out or flies off
 
 ### Requirement: Dry spots under the cars at the start
-If a race starts in rain or snow, the ground under each car on the starting grid SHALL be dry. (Owner, 2026-11-26.) In rain the dry spot SHALL be a slightly brighter patch under each car. (Owner, 2026-12-01.)
+If a race starts in rain, the ground under each car on the starting grid SHALL be dry. (Owner, 2026-11-26.) The dry spot SHALL be a slightly brighter patch under each car. (Owner, 2026-12-01.) In snow the grid SHALL have no spots: it is as white as the rest. (Owner, 2026-12-02: picked "Remove them", "the start grid has no spots".)
 
 #### Scenario: Check: the grid in the rain
-- **WHEN** a race starts in rain or snow and the cars drive off
+- **WHEN** a race starts in rain and the cars drive off
 - **THEN** a dry spot shows where each car stood
+
+#### Scenario: Check: the grid in the snow
+- **WHEN** a race starts in snow and the cars drive off
+- **THEN** no spot shows where they stood
 
 ### Requirement: Snow trails
 The trails cars leave in the snow SHALL be visible. (Owner, 2026-11-26.)
@@ -104,12 +108,16 @@ The trails cars leave in the snow SHALL be visible. (Owner, 2026-11-26.)
 - **WHEN** a car drives through snow
 - **THEN** its wheels leave tracks that stay behind it
 
-### Requirement: Explosions and fire clear snow
-An explosion SHALL clear the snow around it. Burning cars are warm, so the snow SHALL melt around them. (Owner, 2026-11-26.)
+### Requirement: Blasts throw the snow about, and nothing bares the ground
+An explosion SHALL throw the snow around it into heaps, and the ground SHALL stay white: no dark patch after a blast, round a burning wreck or on the grid. Heaps and drifts SHALL make a soft thump only when they are hit hard. (Owner, 2026-12-02: picked "Remove them", with the note "A: remove the slumps."; this replaces "Explosions and fire clear snow" of 2026-11-26.)
 
 #### Scenario: Check: a blast and a wreck in the snow
 - **WHEN** a dynamite stick blows up on snow, and a car burns on snow
-- **THEN** the ground is bare around the blast, and the snow melts back around the burning car
+- **THEN** the snow round the blast lies in heaps at its edge with white ground under it, and no dark patch shows at the blast or round the burning car
+
+#### Scenario: Check: a slow car through a drift
+- **WHEN** a car drives slowly through a drift, and another hits one fast
+- **THEN** only the fast one is heard
 
 ### Requirement: Rain and snow have more oomph
 Rain and snow SHALL be enhanced beyond the first version: the weather effects need more "oomph". (Owner, 2026-11-27.)

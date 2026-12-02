@@ -9,15 +9,15 @@ import nfm.lit.features.RaceView;
  * the start"): where each car stood when a race started in rain the ground
  * is a little brighter, the ground's own colour as it is in the dry, a soft
  * patch a little bigger than the car (the owner, 2026-12-01: "a slightly
- * brighter patch under each car"); in snow the bare ground shows through.
+ * brighter patch under each car"). In snow there are none: the grid is
+ * as white as the rest (the owner, 2026-12-02, picked "Remove them").
  * Once the car has driven off, the rain wets the spot (it is gone in twelve
- * seconds) or the snow covers it (in forty).
+ * seconds).
  */
 final class DrySpots {
 
-    /** Ticks after its car has left that a spot is gone, in rain and in snow. */
+    /** Ticks after its car has left that a spot is gone. */
     static final int WET_IN = 19 * 12;
-    static final int SNOWED_IN = 19 * 40;
     /** A race that the weather joins later than this many ticks in has no spots: the grid is long wet. */
     static final int AT_THE_START = 19 * 2;
     private static final int CORNERS = 8;
@@ -38,7 +38,6 @@ final class DrySpots {
     private int[] rgb = new int[0];
     /** The tick the car left its spot, or -1 while it stands on it. */
     int[] left = new int[0];
-    private boolean snow;
     private int tick;
 
     private final float[] cx = new float[CORNERS];
@@ -46,9 +45,8 @@ final class DrySpots {
     private final float[] cz = new float[CORNERS];
 
     void start(RaceView r, boolean snowing) {
-        snow = snowing;
         tick = r.tick;
-        cars = r.tick <= AT_THE_START ? r.cars : 0;
+        cars = r.tick <= AT_THE_START && !snowing ? r.cars : 0;
         if (x.length < cars) {
             x = new float[cars];
             y = new float[cars];
@@ -111,7 +109,7 @@ final class DrySpots {
         if (c < 0 || c >= cars || rgb[c] < 0) {
             return 0F;
         }
-        return left[c] < 0 ? 1F : Math.max(0F, 1F - (tick - left[c]) / (float) (snow ? SNOWED_IN : WET_IN));
+        return left[c] < 0 ? 1F : Math.max(0F, 1F - (tick - left[c]) / (float) WET_IN);
     }
 
     /** True while some spot shows. */
@@ -134,10 +132,10 @@ final class DrySpots {
             if (shows <= 0.02F) {
                 continue;
             }
-            // the ground's own colour: a little brighter than the wet round it, or bare under the snow
-            int ground = snow ? rgb[c] : brighter(rgb[c]);
+            // the ground's own colour: a little brighter than the wet round it
+            int ground = brighter(rgb[c]);
             canvas.color(canvas.fog(ground, x[c], y[c], z[c]));
-            float cover = (snow ? 0.6F : 0.55F) * shows;
+            float cover = 0.55F * shows;
             // a soft rim first, then the spot over it, so the edge fades into the wet road
             canvas.dither(cover * RIM_COVER);
             outline(c, RIM, 0.08F);

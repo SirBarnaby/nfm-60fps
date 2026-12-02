@@ -125,7 +125,7 @@ final class SnowBed {
     private int[] hullN = new int[0];
     private int[] lastAir = new int[0];
     private int[] stood = new int[0];
-    /** True until the car has first driven off: its stand on the grid leaves no shape (the grid has its dry spots). */
+    /** True until the car has first driven off: its stand on the grid leaves no shape (the grid stays as white as the rest). */
     private boolean[] onGrid = new boolean[0];
     private float[] stoodX = new float[0];
     private float[] stoodY = new float[0];
@@ -378,7 +378,7 @@ final class SnowBed {
             stamp(r, c, deep, down);
         }
         wastedDone[c] = r.wasted[c];
-        // it stood while the snow fell around it: its shape stays when it drives off (the grid has its dry spots)
+        // it stood while the snow fell around it: its shape stays when it drives off (not on the grid, which stays white)
         if (speed < 0.5F && r.grounded[c] && !down && r.tick > 19 * 8) {
             if (stood[c]++ == 0) {
                 stoodX[c] = r.x[c];
@@ -471,7 +471,7 @@ final class SnowBed {
     }
 
     private void print(float[] xs, float[] zs, int n, float y, float cut) {
-        if (n < 3 || cut < 1F || snow.cleared(xs[0], zs[0])) {
+        if (n < 3 || cut < 1F) {
             return;
         }
         int i = printNext;
@@ -488,8 +488,8 @@ final class SnowBed {
         System.arraycopy(zs, 0, printZ, i * CORNERS, n);
     }
 
-    /** The imprints within {@code r} of {@code (x, z)} are gone (a blast, a fire). */
-    void melt(float x, float z, float r) {
+    /** The imprints within {@code r} of {@code (x, z)} are gone: a blast threw that snow out. */
+    void sweep(float x, float z, float r) {
         for (int i = 0; i < IMPRINTS; i++) {
             float dx = printX[i * CORNERS] - x;
             float dz = printZ[i * CORNERS] - z;
@@ -615,7 +615,11 @@ final class SnowBed {
                         r.vz[c] * 0.6F + dice.between(-6F, 6F), dice.between(8F, 15F));
             }
         }
-        snow.sound(r.x[c], r.y[c], r.z[c], 0.2F + 0.012F * high);
+        // a soft thump only when it is hit hard (the owner, 2026-12-02): a fast car through a full drift
+        float speed = (float) Math.sqrt(r.vx[c] * r.vx[c] + r.vz[c] * r.vz[c]);
+        if (speed > Snow.THUMP_SPEED && high > 5F) {
+            snow.sound(r.x[c], r.y[c], r.z[c], 0.2F + 0.012F * high);
+        }
     }
 
     /* ------------------------------------------------------------ drawing */
@@ -662,7 +666,7 @@ final class SnowBed {
                     continue;
                 }
                 long key = key(ix, iz);
-                if (blocked.contains(key) || snow.cleared(d[0], d[1])) {
+                if (blocked.contains(key)) {
                     continue;
                 }
                 float high = driftHigh(d[4], deep) * grown(key);

@@ -204,14 +204,14 @@ all of them in the dry) and hangs lower over the ground.
 
 ## The grid's dry spots (`DrySpots`)
 
-A race that starts in rain or snow leaves a spot where each car stood, a
-little bigger than the car with a soft rim: in rain the ground's own colour
-16% brighter than the wet road round it ("a slightly brighter patch under
-each car", Owner, 2026-12-01), in snow the road's own colour showing through
-(a thin layer over the ground as drawn, so it suits any road). A car's
-stand on the grid presses no shape into the snow: the spot shows it. Once
-its car has driven off a spot fades: wet in twelve seconds, snowed over in
-forty. Weather switched on more than two seconds into a race lays none.
+A race that starts in rain leaves a spot where each car stood, a little
+bigger than the car with a soft rim: the ground's own colour 16% brighter
+than the wet road round it ("a slightly brighter patch under each car",
+Owner, 2026-12-01). Once its car has driven off a spot is wet again in
+twelve seconds. Weather switched on more than two seconds into a race lays
+none. In snow there are no spots and a car's stand on the grid presses no
+shape into the bed: the grid is as white as the rest (Owner, 2026-12-02,
+picked "Remove them").
 
 ## Sound (`WeatherSounds`)
 
@@ -293,12 +293,16 @@ Looks and sound only, from the race's copy; in snow, not in rain.
   more shakes snow off both cars, in puffs: three fifths of what is in
   the arches, two fifths of what is in an open back.
 - **Landing**: any car landing after a jump throws up puffs of snow.
-- **Bare ground**: an explosion (`Weather.blast`) clears the snow 300 units
-  around it at once: trails and heaps there are gone, snow is thrown
-  outwards, and no snow heaps on it; the snowfall covers it again in forty
-  seconds. Around a wasted (burning) car the snow melts back to 190 units
-  in twelve seconds and stays melted. Bare ground is a round dark patch
-  over the ground as drawn.
+- **Blasts**: an explosion (`Weather.blast`) throws the snow round it
+  outwards: trails, heaps and car shapes within 240 units are gone, nine
+  heaps ring it about 300 units out, and puffs fly. The ground under it
+  stays white, and nothing melts the snow, not even a burning car: the dark
+  patches of bare ground these used to leave are gone (Owner, 2026-12-02,
+  picked "Remove them": "remove the slumps").
+- **Thumps**: a drift is heard bursting only when a car goes through it at
+  more than 45 units a tick, and a heap a car pushes on its roof only once
+  it is more than half grown; a hard landing that empties an open back is
+  always heard.
 - **Sound**: the player's tyres crunch on the snow, louder with speed,
   while the car touches the ground (a recording, a bed of the 3D sound).
 
@@ -385,8 +389,9 @@ and filled in after a minute, none from a car in the air or in rain; the
 heaps of a slide, to the outside of its path and drawn as shapes; a car
 sliding on its roof pushing a heap and leaving it, heard; the arches after
 35 seconds; DR Monstaa's back filling, a ram and a hard landing emptying
-it, and no such back on another model; a blast on a trail baring the
-ground and the snow covering it again, a burning car melting it.
+it, and no such back on another model; a blast on a trail throwing
+the snow into a ring of heaps with white ground under it, and a burning
+car melting nothing.
 Of the round of 2026-11-27: the gusts (calm most of the time, a squall
 now and then, more falling and farther aslant in one, the same in a race
 replayed); a strike (the bolt's pieces ahead of the eye, the picture's wash

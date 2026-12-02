@@ -12,8 +12,9 @@ import nfm.lit.features.Weather;
 
 /**
  * What the cars do to the snow and the snow to the cars (weather, "Snow is
- * 3D and collects", "Snow trails", "Snow collects on the cars", "Explosions
- * and fire clear snow"). Looks and sound only: it reads the race's copy.
+ * 3D and collects", "Snow trails", "Snow collects on the cars", "Blasts
+ * throw the snow about, and nothing bares the ground"). Looks and sound
+ * only: it reads the race's copy.
  * <ul>
  * <li>Trails: every wheel on the ground presses a track into the snow, a
  * strip of flat pieces on the ground that the snowfall fills in again.
@@ -26,8 +27,10 @@ import nfm.lit.features.Weather;
  * and into the open backs of DR Monstaa and M A S H E E N while it snows.
  * A hard landing knocks it out, in lumps that stay on the ground; a ram
  * shakes some off both cars.
- * <li>Bare ground: an explosion clears the snow around it, and the snow
- * melts back around a burning (wasted) car.
+ * <li>Blasts: an explosion throws the snow around it outwards, into heaps
+ * round the edge of the blast, and the snow under it stays white. Nothing
+ * bares the ground: not a blast, not a burning car (the owner, 2026-12-02,
+ * picked "Remove them" for the dark patches these used to leave).
  * </ul>
  */
 final class Snow {
@@ -45,7 +48,7 @@ final class Snow {
     /** What a trail lays thinly over the snow: packed, darker. */
     static final int RUT_RGB = 0x76808c;
     static final float RUT_COVER = 0.42F;
-    /** Farther than this from the eye trails and bare ground are not drawn. */
+    /** Farther than this from the eye trails are not drawn. */
     static final float SEEN = 7000F;
     /**
      * Nearer than this a trail is drawn as what it is, a cut into the bed:
@@ -109,16 +112,14 @@ final class Snow {
     /** Tilted further than this from upright a car lies on its side or roof: the cosine. */
     static final float LYING = 0.35F;
 
-    /* ------------------------------------------------------- bare ground */
+    /* ------------------------------------------------------------ blasts */
 
-    static final int CLEARS = 32;
-    /** How far around a dynamite stick's blast the snow is gone, and around a burning car once it has melted back. */
-    static final float BLAST_CLEARS = 300F;
-    static final float FIRE_MELTS = 190F;
-    /** Ticks a fire takes to melt that far. */
-    static final int MELTS_IN = 19 * 12;
-    static final int BARE = 0x4c5056;
-    static final float BARE_COVER = 0.5F;
+    /** How far out a dynamite stick's blast throws the snow: the heaps it leaves ring the blast this far from it. */
+    static final float BLAST_THROWS = 300F;
+    /** How many heaps a blast leaves round it. */
+    static final int BLAST_HEAPS = 9;
+    /** A drift or heap is heard (a soft thump) only when a car hits it faster than this, units a tick. */
+    static final float THUMP_SPEED = 45F;
     private static final int ROUND = 10;
     private static final float GROUND = 250F;
 
@@ -180,21 +181,12 @@ final class Snow {
     /** How high the walls around the open back stand over its floor (0 for a flat deck). */
     private float[] trunkWall = new float[0];
     private int[] lastAir = new int[0];
-    /** Ticks since the car was wasted (it burns), or -1. */
-    private int[] burning = new int[0];
     /* each car's place and axes after the last tick, and its velocity */
     private float[] pose = new float[0];
     private float[] carV = new float[0];
     private float[] halfWide = new float[0];
     private float[] tyre = new float[0];
 
-    /* bare ground around blasts */
-    private final float[] clearX = new float[CLEARS];
-    private final float[] clearY = new float[CLEARS];
-    private final float[] clearZ = new float[CLEARS];
-    private final float[] clearR = new float[CLEARS];
-    private final int[] clearTick = new int[CLEARS];
-    private int clears;
     private int seenBlasts;
 
     final Particles puffs = new Particles(1400);
@@ -231,10 +223,9 @@ final class Snow {
     int thrown;
     int lumps;
     int heard;
-    /** Drawn in the last frame: trail pieces, heaps, bare patches, polygons on cars. */
+    /** Drawn in the last frame: trail pieces, heaps, polygons on cars. */
     int drawnRuts;
     int drawnHeaps;
-    int drawnBare;
     /** Sides and tops drawn since the last frame was queued: of the heaps lying, and of those cars push along. */
     int drawnSides;
     int drawnPushed;
@@ -251,7 +242,6 @@ final class Snow {
         ruts = 0;
         heapNext = 0;
         heaps = 0;
-        clears = 0;
         seenBlasts = Weather.blasts();
         thrown = 0;
         lumps = 0;
@@ -274,7 +264,6 @@ final class Snow {
             trunkLong = new float[cars];
             trunkWall = new float[cars];
             lastAir = new int[cars];
-            burning = new int[cars];
             pose = new float[cars * 12];
             carV = new float[cars * 3];
             halfWide = new float[cars];
@@ -296,7 +285,6 @@ final class Snow {
             pushed[c] = 0F;
             arch[c] = 0F;
             lastAir[c] = 0;
-            burning[c] = -1;
             CarShape s = r.shape[c];
             halfWide[c] = s != null && s.maxX > s.minX ? (s.maxX - s.minX) / 2F : 40F;
             tyre[c] = s != null && s.wheelHalfWidth[2] > 0F ? Math.max(8F, s.wheelHalfWidth[2] * 2F) : 14F;
@@ -340,7 +328,6 @@ final class Snow {
         cars = 0;
         ruts = 0;
         heaps = 0;
-        clears = 0;
         puffs.clear();
         bed.stop();
     }
@@ -575,10 +562,6 @@ final class Snow {
         if (touching > 0 && speed > 6F) {
             flatten(r, c);
         }
-        burning[c] = r.wasted[c] ? burning[c] + 1 : -1;
-        if (burning[c] >= 0) {
-            melt(r.x[c], r.z[c], melted(burning[c]));
-        }
         lastAir[c] = r.airTicks[c];
     }
 
@@ -610,11 +593,6 @@ final class Snow {
             }
         }
         return false;
-    }
-
-    /** How far around a car that has burned {@code ticks} ticks the snow has melted. */
-    static float melted(int ticks) {
-        return FIRE_MELTS * Math.max(0F, Math.min(1F, ticks / (float) MELTS_IN));
     }
 
     /** Trail {@code at} (a wheel's, or a body's channel if {@code body}) goes on to {@code (x, y, z)}, cut {@code cut} deep. */
@@ -724,7 +702,9 @@ final class Snow {
                 float ax = v > 0.5F ? vx / v : 0F;
                 float az = v > 0.5F ? vz / v : 1F;
                 heap(r.x[c] + ax * lead, GROUND, r.z[c] + az * lead, 26F + 36F * pushed[c], 9F + 15F * pushed[c]);
-                sound(r.x[c], r.y[c], r.z[c], 0.3F + 0.4F * pushed[c]);
+                if (pushed[c] > 0.5F) {
+                    sound(r.x[c], r.y[c], r.z[c], 0.3F + 0.4F * pushed[c]);
+                }
             }
             pushed[c] = 0F;
         }
@@ -838,9 +818,6 @@ final class Snow {
 
     /** Snow lands at {@code (x, z)} on ground at height {@code y}: a heap {@code r} wide and {@code h} high, or more of one already there. */
     void heap(float x, float y, float z, float r, float h) {
-        if (cleared(x, z)) {
-            return;
-        }
         for (int i = 0; i < HEAPS; i++) {
             float dx = heapX[i] - x;
             float dz = heapZ[i] - z;
@@ -904,9 +881,14 @@ final class Snow {
         heard++;
     }
 
-    /* ------------------------------------------------------- bare ground */
+    /* ------------------------------------------------------------ blasts */
 
-    /** The explosions since the last tick: each clears the snow around it and throws it outwards. */
+    /**
+     * The explosions since the last tick: each throws the snow around it
+     * outwards. The trails and heaps inside the blast are gone, a ring of
+     * heaps lies round its edge and powder flies; the snow under it stays
+     * white.
+     */
     private void blasts() {
         int now = Weather.blasts();
         if (now < seenBlasts) {
@@ -917,30 +899,27 @@ final class Snow {
             float x = Weather.blastX(slot);
             float y = Weather.blastGround(slot);
             float z = Weather.blastZ(slot);
-            float size = Math.max(0.5F, Weather.blastSize(slot));
-            int i = clears % CLEARS;
-            clears++;
-            clearX[i] = x;
-            clearY[i] = y;
-            clearZ[i] = z;
-            clearR[i] = BLAST_CLEARS * size;
-            clearTick[i] = tick;
-            melt(x, z, clearR[i]);
+            float reach = BLAST_THROWS * Math.max(0.5F, Weather.blastSize(slot));
+            sweep(x, z, reach * 0.8F);
+            float turn = dice.between(0F, 6.2831855F);
+            for (int k = 0; k < BLAST_HEAPS; k++) {
+                double a = turn + 2D * Math.PI * k / BLAST_HEAPS;
+                float out = reach * dice.between(0.85F, 1.1F);
+                heap(x + (float) Math.cos(a) * out, y, z + (float) Math.sin(a) * out, dice.between(40F, 70F),
+                        dice.between(12F, 22F));
+            }
             for (int k = 0; k < 14; k++) {
                 double a = 2D * Math.PI * k / 14D;
                 float out = dice.between(6F, 14F);
-                puff(x + (float) Math.cos(a) * clearR[i] * 0.5F, y, z + (float) Math.sin(a) * clearR[i] * 0.5F,
+                puff(x + (float) Math.cos(a) * reach * 0.5F, y, z + (float) Math.sin(a) * reach * 0.5F,
                         (float) Math.cos(a) * out, -dice.between(4F, 10F), (float) Math.sin(a) * out, 18F, 50F);
             }
         }
         seenBlasts = now;
     }
 
-    /** The heaps and trails within {@code r} of {@code (x, z)} are gone. */
-    private void melt(float x, float z, float r) {
-        if (r <= 0F) {
-            return;
-        }
+    /** The heaps, trails and imprints within {@code r} of {@code (x, z)} are thrown out: the snow there is fresh again. */
+    private void sweep(float x, float z, float r) {
         for (int i = 0; i < HEAPS; i++) {
             float dx = heapX[i] - x;
             float dz = heapZ[i] - z;
@@ -960,36 +939,7 @@ final class Snow {
                 }
             }
         }
-        bed.melt(x, z, r);
-    }
-
-    /** How much of the bare ground a blast left {@code ticks} ago still shows, 1 to 0: the snowfall covers it again. */
-    static float bare(int ticks) {
-        float t = ticks / (float) DrySpots.SNOWED_IN;
-        return t <= 0.6F ? 1F : Math.max(0F, 1F - (t - 0.6F) / 0.4F);
-    }
-
-    /** True if {@code (x, z)} is on ground a blast bared a moment ago or a fire keeps bare. */
-    boolean cleared(float x, float z) {
-        for (int n = Math.max(0, clears - CLEARS); n < clears; n++) {
-            int i = n % CLEARS;
-            float dx = clearX[i] - x;
-            float dz = clearZ[i] - z;
-            if (tick - clearTick[i] < DrySpots.SNOWED_IN / 2 && dx * dx + dz * dz < clearR[i] * clearR[i]) {
-                return true;
-            }
-        }
-        for (int c = 0; c < cars; c++) {
-            if (burning[c] >= 0) {
-                float r = melted(burning[c]);
-                float dx = pose[c * 12] - x;
-                float dz = pose[c * 12 + 2] - z;
-                if (dx * dx + dz * dz < r * r) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        bed.sweep(x, z, r);
     }
 
     /* ------------------------------------------------------------ drawing */
@@ -1011,9 +961,7 @@ final class Snow {
         if (!on) {
             return;
         }
-        boolean burns = false;
         for (int c = 0; c < cars; c++) {
-            burns |= burning[c] > 0;
             int at = c * 12;
             if (!near(pose[at], pose[at + 2], 5000F)) {
                 continue;
@@ -1033,7 +981,7 @@ final class Snow {
                 queue.within(c, -1, pose[at], GROUND - 10F, pose[at + 2], carBase + c * CAR_PARTS + 2);
             }
         }
-        if (ruts > 0 || clears > 0 || burns) {
+        if (ruts > 0) {
             queue.ground(groundItem);
         }
         bed.queue(queue, bedItem, driftBase, wheelBase);
@@ -1054,10 +1002,9 @@ final class Snow {
         return dx * dx + dz * dz < far * far;
     }
 
-    /** Draws the trails and the bare ground near enough to see. */
+    /** Draws the trails near enough to see. */
     void drawGround(Canvas canvas) {
         drawnRuts = 0;
-        drawnBare = 0;
         canvas.dither(1F);
         drawnRelief = 0;
         // the channels first: the wheels' trails run along their floors
@@ -1092,19 +1039,6 @@ final class Snow {
                     canvas.world(cx, cy, cz, 4);
                 }
                 drawnRuts++;
-            }
-        }
-        for (int n = Math.max(0, clears - CLEARS); n < clears; n++) {
-            int i = n % CLEARS;
-            float shows = bare(tick - clearTick[i]);
-            if (shows > 0.03F && near(clearX[i], clearZ[i], SEEN)) {
-                patch(canvas, clearX[i], clearY[i], clearZ[i], clearR[i], BARE_COVER * shows, i);
-            }
-        }
-        for (int c = 0; c < cars; c++) {
-            float r = burning[c] >= 0 ? melted(burning[c]) : 0F;
-            if (r > 12F && near(pose[c * 12], pose[c * 12 + 2], SEEN)) {
-                patch(canvas, pose[c * 12], GROUND, pose[c * 12 + 2], r, BARE_COVER, 100 + c);
             }
         }
         canvas.dither(1F);
@@ -1176,21 +1110,6 @@ final class Snow {
             }
         }
         drawnRelief++;
-    }
-
-    /** A patch of bare ground {@code r} around {@code (x, z)}: an uneven round, laid darkly and thinly over the snow. */
-    private void patch(Canvas canvas, float x, float y, float z, float r, float cover, int seed) {
-        for (int k = 0; k < ROUND; k++) {
-            double a = 2D * Math.PI * k / ROUND;
-            float reach = r * (0.84F + 0.3F * Fall.hash(seed, k, 9));
-            cx[k] = x + (float) Math.cos(a) * reach;
-            cy[k] = y - 0.5F;
-            cz[k] = z + (float) Math.sin(a) * reach;
-        }
-        canvas.color(canvas.fog(BARE, x, y, z));
-        canvas.dither(cover);
-        canvas.world(cx, cy, cz, ROUND);
-        drawnBare++;
     }
 
     /** Draws heap {@code i}. */
@@ -1383,8 +1302,18 @@ final class Snow {
         return false;
     }
 
-    /** The bare ground blasts have left, counted since the race started. */
-    int clears() {
-        return clears;
+    /** For the checks: the heaps lying between {@code from} and {@code to} away from {@code (x, z)}. */
+    int heapsBetween(float x, float z, float from, float to) {
+        int n = 0;
+        for (int i = 0; i < HEAPS; i++) {
+            float dx = heapX[i] - x;
+            float dz = heapZ[i] - z;
+            float d = dx * dx + dz * dz;
+            if (heapLive[i] && d >= from * from && d < to * to) {
+                n++;
+            }
+        }
+        return n;
     }
+
 }

@@ -682,7 +682,11 @@ public final class WeatherCheck {
                         + " after), heard; a car of another model " + (other < 0F ? "has no such back" : "fills too"));
     }
 
-    /** An explosion bares the ground around it, and the snowfall covers it again; the snow melts back around a burning car. */
+    /**
+     * An explosion throws the snow round it into heaps at the blast's edge
+     * and leaves the ground white; nothing bares it, nor does a burning car
+     * melt the snow (the owner, 2026-12-02, picked "Remove them").
+     */
     private void snowCleared() {
         start(Weather.SNOW);
         Snow snow = weather.snow;
@@ -692,46 +696,37 @@ public final class WeatherCheck {
             drive(40F, 12F, true);
         }
         v.vx[0] = 0F;
-        int heapsBefore = snow.heaps;
-        int rutsBefore = snow.ruts;
         float bx = v.x[0] - 100F;
         float bz = v.z[0] - 300F;
+        float reach = Snow.BLAST_THROWS;
+        int insideBefore = snow.heapsBetween(bx, bz, 0F, reach * 0.8F);
+        int rutsBefore = snow.ruts;
         int flewBefore = snow.thrown;
         Weather.blast(bx, 250F, bz, 1F, true, v.tick);
         ticks(1);
-        int heapsAfter = snow.heaps;
+        int insideAfter = snow.heapsBetween(bx, bz, 0F, reach * 0.8F);
+        int ring = snow.heapsBetween(bx, bz, reach * 0.8F, reach * 1.2F);
         int rutsAfter = snow.ruts;
         int flew = snow.thrown - flewBefore;
-        snow.heap(bx + 50F, 250F, bz, 20F, 7F);
-        int refused = snow.heaps;
-        frame(bx, 60F, bz - 900F, 0F, 0F);
-        int bare = snow.drawnBare;
-        float wide = canvas.span(Snow.BARE);
-        ticks(DrySpots.SNOWED_IN + 2);
-        frame(bx, 60F, bz - 900F, 0F, 0F);
-        int covered = snow.drawnBare;
-        // the other car burns
+        // snow can lie there again at once: nothing keeps the ground bare
+        int heapsNow = snow.heaps;
+        snow.heap(bx + 30F, 250F, bz, 20F, 7F);
+        boolean lies = snow.heaps == heapsNow + 1;
+        // the other car burns beside a heap, and the heap stays
+        snow.heap(v.x[1] + 60F, 250F, v.z[1], 30F, 9F);
+        int byFire = snow.heapsBetween(v.x[1], v.z[1], 0F, 150F);
         v.wasted[1] = true;
-        ticks(19);
-        frame(0F, 60F, v.z[1] - 900F, 0F, 0F);
-        float early = snow.drawnBare == 1 ? canvas.span(Snow.BARE) : 0F;
-        ticks(Snow.MELTS_IN);
-        frame(0F, 60F, v.z[1] - 900F, 0F, 0F);
-        float melted = snow.drawnBare == 1 ? canvas.span(Snow.BARE) : 0F;
-        ticks(DrySpots.SNOWED_IN);
-        frame(0F, 60F, v.z[1] - 900F, 0F, 0F);
-        int kept = snow.drawnBare;
+        ticks(19 * 15);
+        int byFireLater = snow.heapsBetween(v.x[1], v.z[1], 0F, 150F);
         v.wasted[1] = false;
-        check(F, "an explosion bares the ground and a burning car melts the snow", heapsBefore >= 2
-                && heapsAfter < heapsBefore && rutsAfter < rutsBefore && refused == heapsAfter && flew >= 10
-                && bare == 1 && wide > Snow.BLAST_CLEARS * 1.5F && covered == 0 && early > 0F && melted > early * 3F
-                && melted > Snow.FIRE_MELTS * 1.5F && kept == 1,
-                "a blast on the trail: " + heapsBefore + " heaps and " + rutsBefore + " trail pieces before, "
-                        + heapsAfter + " and " + rutsAfter + " after, " + flew + " puffs thrown out, bare ground "
-                        + n(wide) + " across, no snow heaped on it; covered again after "
-                        + DrySpots.SNOWED_IN / 19 + " s (" + covered + " drawn); around a burning car bare "
-                        + n(early) + " across after a second, " + n(melted) + " after " + Snow.MELTS_IN / 19
-                        + " s, and still there " + DrySpots.SNOWED_IN / 19 + " s later (" + kept + ")");
+        check(F, "an explosion throws the snow into heaps round it, and nothing bares the ground", insideBefore >= 1
+                && insideAfter == 0 && ring >= Snow.BLAST_HEAPS - 2 && rutsAfter < rutsBefore && flew >= 10 && lies
+                && byFire >= 1 && byFireLater == byFire,
+                "a blast on the trail: " + insideBefore + " heaps inside it before, " + insideAfter + " after, " + ring
+                        + " heaps ringing it, " + rutsBefore + " trail pieces before and " + rutsAfter + " after, "
+                        + flew + " puffs thrown out; snow " + (lies ? "lies" : "does not lie")
+                        + " on the blast's ground at once; beside a car burning 15 s, " + byFire + " heaps before and "
+                        + byFireLater + " after");
     }
 
     /** Nothing falls so near the eye that the game would leave it out, whichever way the camera looks and moves. */
@@ -1032,9 +1027,12 @@ public final class WeatherCheck {
                         + " player's screen");
     }
 
-    /** A dry spot shows where each car stood when the race started in rain or snow, for a while after it drove off. */
+    /**
+     * A dry spot shows where each car stood when the race started in rain,
+     * for a while after it drove off; in snow the grid is as white as the
+     * rest (the owner, 2026-12-02).
+     */
     private void theGrid() {
-        String[] names = {"", "rain", "", "snow"};
         for (int kind = Weather.RAIN; kind <= Weather.SNOW; kind += 2) {
             start(kind);
             v.z[1] = 400F; // both on the grid
@@ -1054,14 +1052,19 @@ public final class WeatherCheck {
             frame(0F, -300F, -600F, 0F, 30F);
             int justLeft = weather.dry.drawn;
             float showing = weather.dry.shows(0);
-            ticks(kind == Weather.SNOW ? DrySpots.SNOWED_IN : DrySpots.WET_IN);
+            ticks(DrySpots.WET_IN);
             frame(0F, -300F, -600F, 0F, 30F);
             int later = weather.dry.any() ? weather.dry.drawn : 0;
-            check(F, "a dry spot shows where each car stood on the grid in " + names[kind],
-                    standing == 2 && justLeft == 2 && showing > 0.5F && showing < 1F && later == 0,
-                    standing + " spots under 2 cars, " + justLeft + " a second after they drove off (" + n(showing)
-                            + " of each left), " + later + " after "
-                            + (kind == Weather.SNOW ? DrySpots.SNOWED_IN : DrySpots.WET_IN) / 19 + " s more");
+            if (kind == Weather.RAIN) {
+                check(F, "a dry spot shows where each car stood on the grid in rain",
+                        standing == 2 && justLeft == 2 && showing > 0.5F && showing < 1F && later == 0,
+                        standing + " spots under 2 cars, " + justLeft + " a second after they drove off ("
+                                + n(showing) + " of each left), " + later + " after " + DrySpots.WET_IN / 19
+                                + " s more");
+            } else {
+                check(F, "no dark spots on the grid in snow", standing == 0 && justLeft == 0 && later == 0,
+                        standing + " spots under 2 cars, " + justLeft + " after they drove off");
+            }
         }
         // a weather switched on in the middle of a race lays no spots
         start(Weather.RAIN);
