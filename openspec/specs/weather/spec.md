@@ -189,3 +189,10 @@ Snow SHALL be dynamic and 3D, SHALL accumulate during the race up to about 10 cm
 #### Scenario: Check: the bed at its cap
 - **WHEN** snow has fallen until the bed stops growing, and a car drives through it
 - **THEN** the bed is at most 6 units deep (10 cm at 60 units a metre), and the car leaves tyre tracks in it, not a channel as wide as its body
+
+### Requirement: Snow lies as a faceted bed the trails are cut into
+Off the road the snow SHALL lie as a faceted bed round the eye, each facet catching the light a little differently, within the bed's depth (still at most about 10 cm), and the trails SHALL be cut into it: a floor below its top, walls down to the floor, and berms of the pushed-aside snow standing above it. It is a look only. (Owner, 2026-12-02, picked "A: a deep faceted bed with ruts and berms" and kept the 10 cm cap.)
+
+#### Scenario: Check: the faceted bed and its trails
+- **WHEN** a car drives through snow at its cap and the eye looks along its trails from above, from under the ground, and beside a road
+- **THEN** hundreds of facets in many shades lie between the bed's depth and its lowest share of it, none nearer the eye than the falling snow, none on the road and none from under the ground; and the trail pieces near the eye are drawn with a floor below the bed's top, berms above it, and their faces turned from the eye left out

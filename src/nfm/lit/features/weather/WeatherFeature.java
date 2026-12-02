@@ -43,6 +43,7 @@ public final class WeatherFeature implements Feature {
     static final int SNOW_GROUND_ITEM = 92;
     static final int SNOW_BED_ITEM = 93;
     static final int REFLECT_ITEM = 94;
+    static final int SNOW_FIELD_ITEM = 95;
     static final int BOLT_ITEM = 96;
     static final int WASH_ITEM = 97;
     static final int SPLASH_ITEM = 100;
@@ -317,7 +318,7 @@ public final class WeatherFeature implements Feature {
             queue.ground(SPLASH_ITEM);
             storm.queue(queue, BOLT_ITEM, WASH_ITEM, FeatureSettings.on("flash"));
         } else {
-            snow.queue(queue, SNOW_GROUND_ITEM, SNOW_HEAP_ITEMS, SNOW_CAR_ITEMS, SNOW_PUFF_ITEMS, SNOW_BED_ITEM,
+            snow.queue(queue, SNOW_FIELD_ITEM, SNOW_GROUND_ITEM, SNOW_HEAP_ITEMS, SNOW_CAR_ITEMS, SNOW_PUFF_ITEMS, SNOW_BED_ITEM,
                     SNOW_DRIFT_ITEMS, SNOW_WHEEL_ITEMS);
         }
         if (lens[p].count > 0) {
@@ -348,6 +349,8 @@ public final class WeatherFeature implements Feature {
             snow.drawGround(canvas);
         } else if (item == SNOW_BED_ITEM) {
             snow.bed.drawGround(canvas);
+        } else if (item == SNOW_FIELD_ITEM) {
+            snow.field.draw(canvas);
         } else if (item == REFLECT_ITEM) {
             reflections.draw(canvas);
         } else if (item == BOLT_ITEM) {

@@ -344,9 +344,23 @@ the 4 more) and 6 (10 cm, at 60 units a metre) after four minutes ("Snow
 lies about ten centimetres deep at most", Owner, 2026-12-01). Nothing of it is part of the race: grip and the cars' way are as in
 the dry.
 
+- **The faceted bed** (`SnowField`, "Snow lies as a faceted bed the trails
+  are cut into", Owner, 2026-12-02): off the road, within 900 units of the
+  eye and fading out over the last 300, the bed's top is a grid of 50-unit
+  squares, each split into two flat-shaded triangles whose corners stand
+  between 55% and all of the bed's depth (a hash of the corner, so it is
+  the same every frame and every race). Each facet is lit by its slope,
+  worked out as if it were seven times steeper (low snow in a low sun
+  shows its facets more than its height alone would), between the bed's
+  white and a sky-blue shadow. No facet is drawn on a flat road piece, near
+  a crater, within 40 units ahead of the eye or from under the ground.
 - **Trails are cut into the bed**: within 1300 units of the eye a wheel's
-  trail is drawn as a cut with a floor (darker, the ground showing through
-  thin snow), a lit and a shaded wall and a pale lip on each side; farther
+  trail is drawn as a cut into the faceted bed's top: a floor (darker, the
+  ground showing through thin snow) as deep as the wheel pressed but never
+  through the bed, a sloping wall down to it inside each edge, and outside
+  each edge a berm of the snow pushed aside (up to 2.5 high for a tyre, 6
+  for a body's channel), each face lit by its slope as the facets are and
+  left out when it is turned from the eye; farther
   off as the flat strip it was (a body's channel is a cut within 2600).
   Deeper snow gives a deeper cut of packed snow; in thin snow the road
   shows through. An edge is at least 3 units wide, so thin snow still shows it. The distances are a wheel's

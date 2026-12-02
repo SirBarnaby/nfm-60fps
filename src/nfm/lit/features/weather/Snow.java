@@ -193,6 +193,8 @@ final class Snow {
     final Particles puffs = new Particles(1400);
     /** The bed itself: the cars' shapes pressed into it, its drifts, the snow about the wheels, what blows over it. */
     final SnowBed bed = new SnowBed(this);
+    /** The bed's faceted top round the eye, which the trails cut into. */
+    final SnowField field = new SnowField();
     private float windX;
     private float windZ;
     private Gusts gusts;
@@ -298,6 +300,7 @@ final class Snow {
             gusts.start(r.seed);
         }
         bed.start(r, windX, windZ, gusts);
+        field.start(r);
         place(r);
         if (Boolean.getBoolean("nfm.weather.show")) {
             show(r);
@@ -331,6 +334,7 @@ final class Snow {
         heaps = 0;
         puffs.clear();
         bed.stop();
+        field.stop();
     }
 
     private static boolean openBack(String model) {
@@ -451,6 +455,7 @@ final class Snow {
         }
         rams(r);
         bed.tick(r, SnowBed.deep(deep));
+        field.tick(SnowBed.deep(deep), r.groundColor);
         place(r);
         // the powder drifts off with the wind, farther in a gust
         float blow = 2F + 8F * gusts.at(tick);
@@ -957,8 +962,8 @@ final class Snow {
      * {@code heapBase}), the snow on each car after the car (from
      * {@code carBase}), the puffs (from {@code puffBase}).
      */
-    void queue(DrawQueue queue, int groundItem, int heapBase, int carBase, int puffBase, int bedItem, int driftBase,
-            int wheelBase) {
+    void queue(DrawQueue queue, int fieldItem, int groundItem, int heapBase, int carBase, int puffBase, int bedItem,
+            int driftBase, int wheelBase) {
         eyeX = queue.eyeX();
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
@@ -988,6 +993,7 @@ final class Snow {
                 queue.within(c, -1, pose[at], GROUND - 10F, pose[at + 2], carBase + c * CAR_PARTS + 2);
             }
         }
+        field.queue(queue, fieldItem); // the bed's top first: the trails are cut into it
         if (ruts > 0) {
             queue.ground(groundItem);
         }
@@ -1014,6 +1020,7 @@ final class Snow {
         drawnRuts = 0;
         canvas.dither(1F);
         drawnRelief = 0;
+        drawnBack = 0;
         // the channels first: the wheels' trails run along their floors
         for (int pass = 0; pass < 2; pass++) {
             for (int i = 0; i < RUTS; i++) {
@@ -1056,12 +1063,14 @@ final class Snow {
 
     /**
      * Trail piece {@code i} near the eye, {@code left} of it not yet filled
-     * in by the snowfall (1 to 0): its floor, and a wall inside each edge as
-     * wide as the cut is deep, lit or in shade by the way it faces.
+     * in by the snowfall (1 to 0), cut into the bed's top ({@link SnowField}):
+     * its floor sunk as deep as the wheel pressed (never through the bed),
+     * a sloping wall down to it inside each edge, and outside each edge a
+     * berm of the snow it pushed aside, each face lit by its slope; a face
+     * turned from the eye is left out. A body's channel has a taller lip.
      */
     private void relief(Canvas canvas, int i, float left) {
         int at = i * 4;
-        float y = rutY[i] - 0.3F;
         // corners 0 and 3 are one edge, 1 and 2 the other; across the trail from the first to the second
         float ax = rutX[at + 1] - rutX[at];
         float az = rutZ[at + 1] - rutZ[at];
@@ -1072,52 +1081,94 @@ final class Snow {
         if (al < 1F || bl < 1F) {
             return;
         }
-        float cut = rutCut[i] * (0.35F + 0.65F * left);
-        float wall = Math.min(Math.max(cut * 0.55F, 3F), Math.min(al, bl) * 0.3F); // thin snow still shows its edge
-        float lit = 0.5F + 0.5F * (ax / al * LIGHT_X + az / al * LIGHT_Z);
+        ax /= al;
+        az /= al;
+        bx /= bl;
+        bz /= bl;
+        float bedTop = SnowBed.deep(depth) * (1F + SnowField.LOWEST) / 2F; // the field's top, as it lies on the whole
+        float top = rutY[i] - bedTop - 0.2F;
+        float cut = Math.min(rutCut[i] * (0.35F + 0.65F * left), bedTop);
+        float floorY = top + Math.max(cut, 0.6F);
+        float wall = Math.min(Math.max(cut * 0.9F, 2.5F), Math.min(al, bl) * 0.3F); // thin snow still shows its edge
+        float berm = rutWide[i] ? Math.min(cut * 0.8F, 6F) : Math.min(cut * 0.5F, 2.5F);
+        float bermWide = rutWide[i] ? Math.min(Math.max(cut * 2.5F, 8F), 18F) : Math.min(Math.max(cut * 2.2F, 4F), 12F);
         float deep = Math.min(1F, cut / (SnowBed.THIN + SnowBed.DEEPENS)); // of the deepest the bed lies
         // the floor: a body skims the top off, packed snow; a wheel presses through to what lies under thin snow
         int floor = rutWide[i] ? Air.mix(rutUnder[i], FLOOR, 0.45F + 0.4F * deep)
                 : Air.mix(Air.mix(rutUnder[i], 0x000000, 0.15F), FLOOR, 0.15F + 0.6F * deep);
-        canvas.color(canvas.fog(floor, rutX[at], y, rutZ[at]));
+        canvas.color(canvas.fog(floor, rutX[at], floorY, rutZ[at]));
         canvas.dither(Math.min(1F, (rutWide[i] ? 0.8F : 0.92F) * (0.25F + 0.75F * left)));
-        for (int k = 0; k < 4; k++) {
-            cx[k] = rutX[at + k];
-            cy[k] = y;
-            cz[k] = rutZ[at + k];
-        }
+        cx[0] = rutX[at] + ax * wall;
+        cz[0] = rutZ[at] + az * wall;
+        cx[1] = rutX[at + 1] - ax * wall;
+        cz[1] = rutZ[at + 1] - az * wall;
+        cx[2] = rutX[at + 2] - bx * wall;
+        cz[2] = rutZ[at + 2] - bz * wall;
+        cx[3] = rutX[at + 3] + bx * wall;
+        cz[3] = rutZ[at + 3] + bz * wall;
+        cy[0] = cy[1] = cy[2] = cy[3] = floorY;
         canvas.world(cx, cy, cz, 4);
         canvas.dither(Math.min(1F, 0.3F + 0.7F * left));
-        // the wall along the first edge faces across to the second, and the second's back
         for (int side = 0; side < 2; side++) {
-            float way = side == 0 ? 1F : -1F;
-            float facing = side == 0 ? lit : 1F - lit;
+            float way = side == 0 ? 1F : -1F; // inwards across the trail from this edge
             int p = side == 0 ? at : at + 1;
             int q = side == 0 ? at + 3 : at + 2;
-            canvas.color(canvas.fog(Air.mix(WALL, LIT, facing * facing), rutX[at], y, rutZ[at]));
-            cx[0] = rutX[p];
-            cz[0] = rutZ[p];
-            cx[1] = rutX[p] + way * ax / al * wall;
-            cz[1] = rutZ[p] + way * az / al * wall;
-            cx[2] = rutX[q] + way * bx / bl * wall;
-            cz[2] = rutZ[q] + way * bz / bl * wall;
-            cx[3] = rutX[q];
-            cz[3] = rutZ[q];
-            cy[0] = cy[1] = cy[2] = cy[3] = y - 0.1F;
-            canvas.world(cx, cy, cz, 4);
-            if (rutWide[i]) {
-                // a channel's lip: the snow it pushed aside lies along its edge, lit from the other way
-                float lip = Math.min(cut * 0.8F, 16F);
-                canvas.color(canvas.fog(Air.mix(WALL, 0xffffff, 0.72F + 0.28F * (1F - facing)), rutX[at], y, rutZ[at]));
-                cx[1] = rutX[p] - way * ax / al * lip;
-                cz[1] = rutZ[p] - way * az / al * lip;
-                cx[2] = rutX[q] - way * bx / bl * lip;
-                cz[2] = rutZ[q] - way * bz / bl * lip;
-                canvas.world(cx, cy, cz, 4);
-            }
+            // the wall: from the edge on the bed's top down to the floor's edge
+            face(canvas, rutX[p], top, rutZ[p], rutX[p] + way * ax * wall, floorY, rutZ[p] + way * az * wall,
+                    rutX[q] + way * bx * wall, floorY, rutZ[q] + way * bz * wall, rutX[q], top, rutZ[q]);
+            // the berm: up from the edge to its crest, and down outside it to the bed again
+            float px = rutX[p] - way * ax * bermWide * 0.4F;
+            float pz = rutZ[p] - way * az * bermWide * 0.4F;
+            float qx = rutX[q] - way * bx * bermWide * 0.4F;
+            float qz = rutZ[q] - way * bz * bermWide * 0.4F;
+            face(canvas, rutX[p], top, rutZ[p], rutX[q], top, rutZ[q], qx, top - berm, qz, px, top - berm, pz);
+            face(canvas, px, top - berm, pz, qx, top - berm, qz, rutX[q] - way * bx * bermWide, top,
+                    rutZ[q] - way * bz * bermWide, rutX[p] - way * ax * bermWide, top, rutZ[p] - way * az * bermWide);
         }
         drawnRelief++;
     }
+
+    /** A face of a trail through four corners, lit by its slope as the bed's facets are; none if it is turned from the eye. */
+    private void face(Canvas canvas, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2,
+            float z2, float x3, float y3, float z3) {
+        // its normal, either way, and whether the eye is on the side of it that faces up
+        float ux = x1 - x0;
+        float uy = y1 - y0;
+        float uz = z1 - z0;
+        float vx = x3 - x0;
+        float vy = y3 - y0;
+        float vz = z3 - z0;
+        float nx = uy * vz - uz * vy;
+        float ny = uz * vx - ux * vz;
+        float nz = ux * vy - uy * vx;
+        if (ny > 0F) { // y grows downwards: make it the upward one
+            nx = -nx;
+            ny = -ny;
+            nz = -nz;
+        }
+        if ((eyeX - x0) * nx + (eyeY - y0) * ny + (eyeZ - z0) * nz <= 0F) {
+            drawnBack++;
+            return;
+        }
+        float facing = SnowField.facing(x0, -y0, z0, x1, -y1, z1, x3, -y3, z3);
+        canvas.color(canvas.fog(Air.mix(WALL, LIT, facing), x0, y0, z0));
+        cx[0] = x0;
+        cy[0] = y0;
+        cz[0] = z0;
+        cx[1] = x1;
+        cy[1] = y1;
+        cz[1] = z1;
+        cx[2] = x2;
+        cy[2] = y2;
+        cz[2] = z2;
+        cx[3] = x3;
+        cy[3] = y3;
+        cz[3] = z3;
+        canvas.world(cx, cy, cz, 4);
+    }
+
+    /** Faces of the trails left out in the last frame as turned from the eye. */
+    int drawnBack;
 
     /** Draws heap {@code i}. */
     void drawHeap(Canvas canvas, int i) {

@@ -118,6 +118,7 @@ public final class WeatherCheck {
             c.wetRoad();
             c.litRain();
             c.bedAnywhere();
+            c.snowField();
             c.carShapes();
             c.bedDeepens();
             c.drifts();
@@ -1331,6 +1332,106 @@ public final class WeatherCheck {
                         + n(SnowBed.deep(weather.depth)) + " deep); " + relief + " drawn as cuts with walls near"
                         + " the eye, flat strips from 4000 away (" + farRuts + ", " + far + " of them cuts), from 6000 away none ("
                         + farthest + ": a wheel's trail is a pixel or two there)");
+    }
+
+    /**
+     * The bed is a faceted blanket off the road, within its depth, never at
+     * the eye, from under the ground or on a road; the trails are cut into
+     * it: a floor below its top, walls down to it, berms above it, and faces
+     * turned from the eye left out.
+     */
+    private void snowField() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS); // at the cap, about 10 cm
+        float deep = SnowBed.deep(weather.depth);
+        for (int t = 0; t < 30; t++) {
+            drive(40F, 0F, true);
+        }
+        float eyeZ = v.z[0] - 500F;
+        frame(0F, 100F, eyeZ, 0F, 0F);
+        // the field and the trails alone, as that frame placed them
+        canvas.reset();
+        canvas.keeping = true;
+        snow.field.draw(canvas);
+        snow.drawGround(canvas);
+        canvas.keeping = false;
+        int facets = snow.field.drawnFacets;
+        float bedTop = 250F - deep * (1F + SnowField.LOWEST) / 2F;
+        float highest = 250F;
+        float lowest = 0F;
+        float nearest = Float.MAX_VALUE;
+        java.util.Set<Integer> shades = new java.util.HashSet<>();
+        int floors = 0;
+        int berms = 0;
+        float bermTop = 250F;
+        for (int j = 0; j < canvas.kept.size(); j++) {
+            float[] c = canvas.kept.get(j);
+            float y0 = Float.MAX_VALUE;
+            float y1 = -Float.MAX_VALUE;
+            for (int k = 1; k < c.length; k += 3) {
+                y0 = Math.min(y0, c[k]);
+                y1 = Math.max(y1, c[k]);
+            }
+            if (c.length == 9) { // a facet of the field
+                highest = Math.min(highest, y0);
+                lowest = Math.max(lowest, y1);
+                shades.add(canvas.keptColor.get(j));
+                for (int k = 0; k < 9; k += 3) {
+                    nearest = Math.min(nearest, c[k + 2] - eyeZ);
+                }
+            } else if (c.length == 12 && y1 - y0 < 0.01F && y0 > bedTop + 0.5F) {
+                floors++;
+            } else if (c.length == 12 && y0 < bedTop - 1F) {
+                berms++;
+                bermTop = Math.min(bermTop, y0);
+            }
+        }
+        int relief = snow.drawnRelief;
+        // low and off to the side: the berms' far slopes and the walls on the eye's side turn away
+        frame(300F, 242F, eyeZ, 0F, 0F);
+        canvas.reset();
+        snow.drawGround(canvas);
+        int back = snow.drawnBack;
+        // from under the ground (a camera in a crater's bowl): none
+        frame(0F, 249F, eyeZ, 0F, 0F);
+        int under = snow.field.drawnFacets;
+        // a road on the flat ground under the eye's way: no facet on it
+        v.pieces = 1;
+        v.pieceX = new float[] {0F};
+        v.pieceY = new float[] {250F};
+        v.pieceZ = new float[] {eyeZ + 2000F};
+        v.pieceRadX = new float[] {120F};
+        v.pieceRadY = new float[] {10F};
+        v.pieceRadZ = new float[] {2500F};
+        v.pieceXY = new int[] {0};
+        v.pieceZY = new int[] {0};
+        snow.field.start(v);
+        frame(0F, 100F, eyeZ, 0F, 0F);
+        canvas.reset();
+        canvas.keeping = true;
+        snow.field.draw(canvas);
+        canvas.keeping = false;
+        int beside = snow.field.drawnFacets;
+        int onRoad = 0;
+        for (float[] c : canvas.kept) {
+            if (snow.field.road((c[0] + c[3] + c[6]) / 3F, (c[2] + c[5] + c[8]) / 3F)) {
+                onRoad++;
+            }
+        }
+        snow.field.stop();
+        check(F, "the snow lies as a faceted bed off the road", facets >= 300 && highest >= 250F - deep - 0.01F
+                && lowest <= 250F - SnowField.LOWEST * deep + 0.01F && shades.size() >= 8 && nearest > Fall.NEAR
+                && under == 0 && beside >= 200 && onRoad == 0,
+                facets + " facets round the eye, their tops " + n(250F - lowest) + " to " + n(250F - highest)
+                        + " up in a bed " + n(deep) + " deep, in " + shades.size() + " shades, the nearest corner "
+                        + n(nearest) + " ahead of the eye; " + under + " from under the ground; " + beside
+                        + " beside a road and " + onRoad + " on it");
+        check(F, "the trails are cut into the bed with walls and berms", relief >= 20 && floors >= 20 && berms >= 20
+                && bermTop > 250F - 2F * SnowBed.deep(1F) && back >= 20,
+                relief + " trail pieces near the eye: " + floors + " floors below the bed's top (" + n(250F - bedTop)
+                        + " up), " + berms + " berm faces above it, the highest " + n(250F - bermTop) + " up; " + back
+                        + " faces turned from the eye left out");
     }
 
     /** A landing presses the car's own outline into the bed, turned as the car is; a car at rest on its roof leaves its shape too. */
