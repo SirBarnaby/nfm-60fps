@@ -138,6 +138,13 @@ public final class Sound3D implements Runnable {
         public float rasp;
         public float harsh;
         public float raspPitch = 1F;
+        /**
+         * What its tyres roll on that the weather extra adds: 0 nothing, 1 a
+         * wet road, 2 snow; and how they roll on it, 0 (standing, or in the
+         * air) to 1 (fast, every wheel on the ground).
+         */
+        public int tyres;
+        public float tyreRoll;
 
         float skid(int wheel) {
             return switch (wheel) {
@@ -2884,6 +2891,101 @@ public final class Sound3D implements Runnable {
         }
     }
 
+    /*
+     * the tyres on the weather's ground (the weather extra gives the recordings): for a wet road and for snow,
+     * what is heard as they roll, and what joins it at speed
+     */
+    private static final String[] TYRE_CLIPS = {null, "wx-tyrewet", "wx-tyresnow"};
+    private static final String[] TYRE_FAST_CLIPS = {null, "wx-spray", "wx-tyreslush"};
+    /** How loud the tyres are against the game's effects, and how quickly they follow the car, in seconds. */
+    private static final float TYRE_LEVEL = 0.5F;
+    private static final float TYRE_SMOOTHING = 0.15F;
+    /** Of how fast they roll (0 to 1), where the layer heard at speed starts. */
+    private static final float TYRE_FAST_FROM = 0.35F;
+
+    /**
+     * A car's tyres on the wet road or in the snow (the weather extra): the
+     * recordings laid grain by grain from random places in them
+     * ({@link EngineGrains.Skid}), so no loop and no rhythm is heard, as
+     * loud as the car rolls on the ground (silent in the air), streamed from
+     * the car. A tyre's hiss or its press through the snow, and from about a
+     * third of its speed the water it throws up or the swish of wet snow.
+     */
+    private final class TyreVoice {
+        private final Stream stream = new Stream();
+        private final EngineGrains.Skid rolling = new EngineGrains.Skid();
+        private final EngineGrains.Skid fast = new EngineGrains.Skid();
+        private final float[] block = new float[REBUILT_BLOCK];
+        private final ShortBuffer pcm = MemoryUtil.memAllocShort(REBUILT_BLOCK);
+        private float roll;
+        /** The ground whose recordings it plays: 1 wet, 2 snow; 0 none yet. */
+        private int kind;
+
+        TyreVoice() {
+            world(stream.source);
+        }
+
+        /** Rolls on ground {@code tyres} (0 for none) {@code target} hard (0 to 1), from {@code position}; null keeps the place. */
+        void update(int tyres, float target, float[] position, float[] velocity, float dt) {
+            float want = tyres == 0 ? 0F : Math.max(0F, Math.min(1F, target));
+            roll += (want - roll) * (1F - (float) Math.exp(-dt / TYRE_SMOOTHING));
+            if (want == 0F && roll < 0.002F) {
+                roll = 0F;
+            }
+            if (tyres != 0 && tyres != kind) {
+                kind = tyres;
+                rolling.use(null, 1);
+                fast.use(null, 1);
+            }
+            if (kind == 0 || roll == 0F && !rolling.sounding() && !fast.sounding()) {
+                return;
+            }
+            Recording a = extraRecording(TYRE_CLIPS[kind]);
+            Recording b = extraRecording(TYRE_FAST_CLIPS[kind]);
+            if (a != null) {
+                rolling.use(a.x(), a.rate());
+            }
+            if (b != null) {
+                fast.use(b.x(), b.rate());
+            }
+            if (position != null) {
+                alSource3f(stream.source, AL_POSITION, position[0], position[1], position[2]);
+                alSource3f(stream.source, AL_VELOCITY, velocity[0], velocity[1], velocity[2]);
+            }
+            float quick = Math.max(0F, (roll - TYRE_FAST_FROM) / (1F - TYRE_FAST_FROM));
+            float slow = (float) Math.pow(roll, 0.7D) * (1F - 0.35F * quick);
+            int ahead = lockstep ? STREAM_BUFFERS : STREAM_AHEAD;
+            int need = stream.free() - (STREAM_BUFFERS - ahead);
+            for (int n = 0; n < need; n++) {
+                Arrays.fill(block, 0F);
+                // bent a little with speed: a noise bent far turns to mush, so speed shows in the level
+                rolling.add(block, 0, REBUILT_BLOCK, 0.92F + 0.16F * roll, slow < SILENT ? 0F : slow, grainRandom);
+                fast.add(block, 0, REBUILT_BLOCK, 0.94F + 0.12F * roll, quick < SILENT ? 0F : quick, grainRandom);
+                pcm.clear();
+                for (int i = 0; i < REBUILT_BLOCK; i++) {
+                    pcm.put((short) Math.max(-32_768F, Math.min(32_767F, block[i] * 32_767F)));
+                }
+                pcm.flip();
+                stream.queue(pcm);
+            }
+            alSourcef(stream.source, AL_GAIN, TYRE_LEVEL * everyday * bus[BUS_EFFECTS]);
+            stream.keepPlaying();
+        }
+
+        void silence() {
+            roll = 0F;
+            stream.stop();
+            rolling.use(null, 1);
+            fast.use(null, 1);
+            kind = 0;
+        }
+
+        void delete() {
+            stream.delete();
+            MemoryUtil.memFree(pcm);
+        }
+    }
+
     /** The loops laid under a damaged car's engine: a broken exhaust's blat, and an engine running harsh. */
     public static final String RASP_CLIP = "xtra-rasp";
     public static final String HARSH_CLIP = "xtra-harsh";
@@ -3084,6 +3186,8 @@ public final class Sound3D implements Runnable {
         HumVoice hum;
         /** Nitrous burning in the car, made the first time it burns. */
         NitroVoice nitro;
+        /** Its tyres on the wet road or in the snow, made the first time the weather has them heard. */
+        TyreVoice tyres;
         /** A broken exhaust's blat and a harsh engine's crackle, each made the first time the car has it. */
         RoughVoice rasp;
         RoughVoice harsh;
@@ -3111,6 +3215,9 @@ public final class Sound3D implements Runnable {
                 }
                 if (nitro != null) {
                     nitro.update(0, null, null, dt);
+                }
+                if (tyres != null) {
+                    tyres.update(0, 0F, null, null, dt);
                 }
                 if (rasp != null) {
                     rasp.update(0F, 1F, 0F, null, null, dt);
@@ -3144,6 +3251,12 @@ public final class Sound3D implements Runnable {
                     nitro = new NitroVoice();
                 }
                 nitro.update(muted || !car.running ? 0 : car.nitro, position, velocity, dt);
+            }
+            if (car.tyres != 0 || tyres != null) {
+                if (tyres == null) {
+                    tyres = new TyreVoice();
+                }
+                tyres.update(muted ? 0 : car.tyres, car.tyreRoll, position, velocity, dt);
             }
             if (car.rasp > 0F || rasp != null) {
                 if (rasp == null) {
@@ -3348,6 +3461,9 @@ public final class Sound3D implements Runnable {
             if (nitro != null) {
                 nitro.silence();
             }
+            if (tyres != null) {
+                tyres.silence();
+            }
             if (rasp != null) {
                 rasp.silence();
             }
@@ -3368,6 +3484,9 @@ public final class Sound3D implements Runnable {
             }
             if (nitro != null) {
                 nitro.delete();
+            }
+            if (tyres != null) {
+                tyres.delete();
             }
             if (rasp != null) {
                 rasp.delete();
@@ -3439,6 +3558,25 @@ public final class Sound3D implements Runnable {
             }
         }
         return r == UNREADABLE ? null : r;
+    }
+
+    /** An extra's clip {@code name} as a recording to lay grain by grain, or null while it has not been given. */
+    private Recording extraRecording(String name) {
+        Recording r = skidCache.get(name);
+        if (r == null) {
+            short[] pcm = extraClips.get(name);
+            Integer rate = extraRates.get(name);
+            if (pcm == null || rate == null) {
+                return null;
+            }
+            float[] x = new float[pcm.length];
+            for (int i = 0; i < x.length; i++) {
+                x[i] = pcm[i] / 32_768F;
+            }
+            r = new Recording(x, rate);
+            skidCache.put(name, r);
+        }
+        return r;
     }
 
     /** Clip stream {@code in} as 16-bit little-endian samples, as OpenAL and the rebuilt sound read them. */

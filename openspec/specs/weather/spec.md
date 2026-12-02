@@ -190,6 +190,13 @@ Snow SHALL be dynamic and 3D, SHALL accumulate during the race up to about 10 cm
 - **WHEN** snow has fallen until the bed stops growing, and a car drives through it
 - **THEN** the bed is at most 6 units deep (10 cm at 60 units a metre), and the car leaves tyre tracks in it, not a channel as wide as its body
 
+### Requirement: Tyres are heard on the wet road and in the snow without a loop
+With the 3D sound every car's tyres SHALL be heard from the car on the wet road and in the snow, as loud as the car rolls on the ground and silent in the air: on the wet road a hiss, with the water thrown up at speed; in snow a press through the snow, not footsteps, with a swish of wet snow at speed. They SHALL be real recordings laid so that no loop point or rhythm is heard. Classic sound hears none of it. (Owner, 2026-12-02, picked "A: continuous tyre-surface beds".)
+
+#### Scenario: Check: tyres rolling in the weather
+- **WHEN** a car drives in snow and in rain, slower and faster, in the air and standing, and the race ends
+- **THEN** its tyres are heard in snow and on the wet road, louder the faster it rolls, not at all in the air, standing or after the race; and the recordings as they are laid repeat themselves at their own length far less than a loop of them would
+
 ### Requirement: Snow lies as a faceted bed the trails are cut into
 Off the road the snow SHALL lie as a faceted bed round the eye, each facet catching the light a little differently, within the bed's depth (still at most about 10 cm), and the trails SHALL be cut into it: a floor below its top, walls down to the floor, and berms of the pushed-aside snow standing above it. It is a look only. (Owner, 2026-12-02, picked "A: a deep faceted bed with ruts and berms" and kept the 10 cm cap.)
 

@@ -894,6 +894,10 @@ final class FeatureBridge {
         // nitrous burning: one of four sounds, by one or two at once and by the ground or the air
         int burns = replay ? 0 : PowerupsFeature.FEATURE.nitrousKind(c);
         car.nitro = burns == 0 ? 0 : (burns - 1) * 2 + (car.grounded ? 1 : 2);
+        // its tyres on the wet road or in the snow, as fast as it rolls there
+        nfm.lit.features.weather.WeatherFeature weather = nfm.lit.features.weather.WeatherFeature.FEATURE;
+        car.tyres = weather.tyres();
+        car.tyreRoll = weather.tyreRoll(c);
     }
 
     /* ------------------------------------------------------------- drawing */

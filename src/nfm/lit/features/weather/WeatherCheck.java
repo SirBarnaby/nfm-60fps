@@ -101,6 +101,7 @@ public final class WeatherCheck {
             c.dropsOnTheScreen();
             c.snowGetsDeeper();
             c.heard();
+            c.tyresHeard();
             c.smokeInRain();
             c.spray();
             c.puddles();
@@ -858,6 +859,106 @@ public final class WeatherCheck {
         return String.format("%06x", rgb);
     }
 
+    /**
+     * Each car's tyres are heard on the wet road and in the snow as fast as
+     * they roll, none in the air or the dry; laid grain by grain, so no loop
+     * is heard in them.
+     */
+    private void tyresHeard() {
+        start(Weather.SNOW);
+        for (int t = 0; t < 5; t++) {
+            drive(80F, 0F, true);
+        }
+        int snowGround = weather.tyres();
+        float rolling = weather.tyreRoll(0);
+        drive(30F, 0F, true);
+        float slower = weather.tyreRoll(0);
+        drive(80F, 0F, false);
+        float inAir = weather.tyreRoll(0);
+        drive(0F, 0F, true);
+        float standing = weather.tyreRoll(0);
+        start(Weather.RAIN);
+        drive(80F, 0F, true);
+        int wetGround = weather.tyres();
+        float wet = weather.tyreRoll(0);
+        weather.raceEnded(v);
+        int dry = weather.tyres();
+        float afterRace = weather.tyreRoll(0);
+        // the recordings laid as the 3D sound lays them: how much the loudness of each repeats itself at its own length
+        StringBuilder rhythm = new StringBuilder();
+        float worstGrains = 0F;
+        float leastLoop = 1F;
+        for (String name : new String[] {"tyrewet", "tyresnow", "tyreslush"}) {
+            nfm.lit.features.sounds.Recordings.Clip clip = nfm.lit.features.sounds.Recordings.clip(name);
+            if (clip == null) {
+                worstGrains = 1F;
+                rhythm.append(name).append(" missing; ");
+                continue;
+            }
+            float[] x = new float[clip.pcm().length];
+            for (int i = 0; i < x.length; i++) {
+                x[i] = clip.pcm()[i] / 32_768F;
+            }
+            int rate = nfm.lit.audio.EngineGrains.RATE;
+            float[] grains = new float[(int) (rate * Math.max(6F, 2.5F * clip.seconds()))]; // two of its lengths and more
+            nfm.lit.audio.EngineGrains.Skid skid = new nfm.lit.audio.EngineGrains.Skid();
+            skid.use(x, clip.rate());
+            java.util.Random random = new java.util.Random(5L);
+            for (int at = 0; at < grains.length; at += rate / 50) {
+                skid.add(grains, at, Math.min(rate / 50, grains.length - at), 1F, 1F, random);
+            }
+            // the same recording played as a loop, for the measure's sake
+            float[] looped = new float[grains.length];
+            for (int i = 0; i < looped.length; i++) {
+                looped[i] = x[(int) ((long) i * clip.rate() / rate % x.length)];
+            }
+            int period = (int) (x.length / (float) clip.rate() * 50F);
+            float g = repeats(grains, rate, period);
+            float l = repeats(looped, rate, period);
+            worstGrains = Math.max(worstGrains, g);
+            leastLoop = Math.min(leastLoop, l);
+            rhythm.append(name).append(' ').append(n(g)).append(" (looped ").append(n(l)).append("); ");
+        }
+        check(F, "the tyres are heard on the wet road and in the snow as they roll", snowGround == 2 && rolling > 0.4F
+                && slower < rolling && inAir == 0F && standing == 0F && wetGround == 1 && wet > 0.4F && dry == 0
+                && afterRace == 0F && worstGrains < 0.5F && leastLoop > 0.8F,
+                "in snow (ground " + snowGround + ") at 80 a tick " + n(rolling) + ", at 30 " + n(slower) + ", in the air "
+                        + n(inAir) + ", standing " + n(standing) + "; on the wet road (ground " + wetGround + ") "
+                        + n(wet) + "; after the race ground " + dry + ", " + n(afterRace) + ". How much the loudness"
+                        + " repeats at the recording's length, laid grain by grain: " + rhythm);
+    }
+
+    /**
+     * How much the loudness of {@code x} ({@code rate} a second), taken in
+     * 20 ms steps, repeats itself {@code period} steps later: about 1 for a
+     * loop of that length, near 0 for none.
+     */
+    private static float repeats(float[] x, int rate, int period) {
+        int step = rate / 50;
+        int n = x.length / step;
+        float[] e = new float[n];
+        float mean = 0F;
+        for (int k = 0; k < n; k++) {
+            float sum = 0F;
+            for (int i = k * step; i < (k + 1) * step; i++) {
+                sum += x[i] * x[i];
+            }
+            e[k] = (float) Math.sqrt(sum / step);
+            mean += e[k] / n;
+        }
+        float same = 0F;
+        float a = 0F;
+        float b = 0F;
+        for (int k = 0; k + period < n; k++) {
+            float p = e[k] - mean;
+            float q = e[k + period] - mean;
+            same += p * q;
+            a += p * p;
+            b += q * q;
+        }
+        return a <= 0F || b <= 0F ? 0F : same / (float) Math.sqrt(a * b);
+    }
+
     /** The rain is heard all around through the 3D sound, the roof from inside, the wind in snow; Classic hears none. */
     private void heard() {
         start(Weather.RAIN);
@@ -865,7 +966,7 @@ public final class WeatherCheck {
         boolean rain = WeatherSounds.RAIN.equals(asked.bed[WeatherSounds.RAIN_BED])
                 && asked.bed[WeatherSounds.ROOF_BED] == null && asked.bed[WeatherSounds.WIND_BED] == null;
         float open = asked.bedGain[WeatherSounds.RAIN_BED];
-        WeatherSounds.around(asked, false, 0F, true, 0F, 0F);
+        WeatherSounds.around(asked, false, 0F, true, 0F);
         boolean roof = WeatherSounds.ROOF.equals(asked.bed[WeatherSounds.ROOF_BED])
                 && asked.bedGain[WeatherSounds.RAIN_BED] < open;
         weather.raceEnded(v);

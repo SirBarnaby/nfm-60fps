@@ -242,9 +242,24 @@ Real recordings (`sounds\CREDITS.md`), looping around the listener through
 the 3D sound's beds (`Sound3D.bed`: a flat source whose loudness follows
 over a third of a second): rain all around, louder at speed; from the
 helmet cam of a car with a roof the rain is quieter and its drumming on the
-roof is heard; the player's tyres hiss on the wet road, louder with speed,
-while the car touches the ground; in snow, wind. A splash is heard where a
-car rams another in the rain. Classic sound hears none of it.
+roof is heard; in snow, wind. A splash is heard where a car rams another in
+the rain. Classic sound hears none of it.
+
+**The tyres** ("Weather sound: continuous tyre-surface beds", Owner,
+2026-12-02, picked "A"): every car's tyres are heard from the car on the
+wet road and in the snow, not only the player's, as a stream of its own
+(`Sound3D`'s tyre voice). Its recordings are laid grain by grain, 80 ms
+grains from random places in them (`EngineGrains.Skid`, as the skids are),
+so no loop point and no rhythm is heard: the old snow loop was cut from
+footsteps in snow, and its step was heard. How loud follows how the car
+rolls (`WeatherFeature.tyreRoll`): its speed over the ground (in full from
+150 units a tick) times the share of its wheels on the ground, so a car in
+the air is silent. On the wet road a tyre's hiss (`tyrewet`, from a car
+passing on a wet road), and from a third of full speed the water it throws
+up (`spray`); in snow a tyre pressing through it (`tyresnow`, cars driving
+over snow), and from a third of full speed the swish of wet snow
+(`tyreslush`, cars on a wet snowy road). Each is bent only a little with
+speed: speed shows in the level.
 
 ## Wipers (`Wiping`, `features/Wipers`)
 
@@ -326,8 +341,9 @@ Looks and sound only, from the race's copy; in snow, not in rain.
   more than 45 units a tick, and a heap a car pushes on its roof only once
   it is more than half grown; a hard landing that empties an open back is
   always heard.
-- **Sound**: the player's tyres crunch on the snow, louder with speed,
-  while the car touches the ground (a recording, a bed of the 3D sound).
+- **Sound**: every car's tyres press through the snow, and swish through
+  it at speed, as loud as the car rolls on the ground (see **The tyres**
+  under Sound).
 
 For a look at them in a screenshot, `-Dnfm.weather.show=true` (with
 `-Dnfm.weather=snow`) starts the race with six heaps beside the player's

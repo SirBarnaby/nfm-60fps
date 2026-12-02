@@ -246,9 +246,41 @@ public final class WeatherFeature implements Feature {
             rainLight.tick(race);
             storm.tick(race);
         }
-        // the hiss of the player's tyres on the wet road, or their crunch over the snow, while they touch it
-        float hiss = !race.grounded[0] ? 0F : Math.min(1F, race.groundSpeed(0) / Wet.MIST_FULL);
-        WeatherSounds.around(Features.hooks(), snow, speed(race, 0), inside[0], hiss, gusts.at(tick));
+        WeatherSounds.around(Features.hooks(), snow, speed(race, 0), inside[0], gusts.at(tick));
+        tyres(race);
+    }
+
+    /** A car's tyres are heard in full on the weather's ground from this speed over it, units a tick. */
+    static final float ROLL_FULL = 150F;
+    /** Each car's tyres on the wet road or in the snow after the last tick, 0 (still, or in the air) to 1. */
+    private float[] rolls = new float[0];
+
+    /** How each car's tyres roll on the weather's ground: by its speed over it, and by how many of its wheels touch it. */
+    private void tyres(RaceView race) {
+        if (rolls.length < race.cars) {
+            rolls = new float[race.cars];
+        }
+        for (int c = 0; c < race.cars; c++) {
+            int down = 0;
+            for (int w = 0; w < RaceView.WHEELS; w++) {
+                int at = c * RaceView.WHEELS + w;
+                down += at < race.contact.length && race.contact[at] ? 1 : 0;
+            }
+            rolls[c] = down / (float) RaceView.WHEELS * Math.min(1F, race.groundSpeed(c) / ROLL_FULL);
+        }
+    }
+
+    /**
+     * What the cars' tyres roll on, for the 3D sound: 0 nothing the weather
+     * adds (the dry), 1 a wet road, 2 snow.
+     */
+    public int tyres() {
+        return kind == Weather.DRY ? 0 : kind == Weather.SNOW ? 2 : 1;
+    }
+
+    /** How car {@code c}'s tyres roll on the weather's ground after the last tick, 0 (still, or in the air) to 1. */
+    public float tyreRoll(int c) {
+        return kind == Weather.DRY || c < 0 || c >= rolls.length ? 0F : rolls[c];
     }
 
     private static float speed(RaceView race, int car) {
@@ -288,6 +320,7 @@ public final class WeatherFeature implements Feature {
         hooks.cover(0, 0F, 0F);
         Weather.set(Weather.DRY, 0F);
         kind = Weather.DRY;
+        java.util.Arrays.fill(rolls, 0F);
         wiping.stop();
         snow.stop();
     }

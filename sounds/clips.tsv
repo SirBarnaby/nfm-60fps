@@ -47,6 +47,8 @@ rainroof	raincar	0.30	4.00	22050	loop	-	rain drumming on the roof and the glass,
 splash	splash	0.45	0.90	22050	shot	-	a wheel through a puddle
 spray	carwater	4.60	2.60	22050	loop	highpass=f=200	tyres throwing up water on a wet road
 snowwind	wind	0.20	2.50	22050	loop	-	wind in the snowfall
-snowroll	snow	1.30	1.70	22050	loop	-	tyres pressing through snow
+tyrewet	wetpass	1.75	1.50	22050	loop	highpass=f=250,dynaudnorm=f=100:g=3	a tyre hissing on a wet road, laid grain by grain
+tyresnow	snowcars	1.70	1.80	22050	loop	highpass=f=180,dynaudnorm=f=100:g=3	a tyre pressing through fresh snow, laid grain by grain
+tyreslush	wetsnow	0.00	7.00	22050	loop	highpass=f=300,dynaudnorm=f=60:g=5	tyres swishing through wet snow at speed, laid grain by grain
 snowhit	snowhit	0.00	0.90	22050	shot	-	a lump of snow landing
 thunder	thunder	0.00	6.50	22050	shot	-	thunder after a lightning strike
