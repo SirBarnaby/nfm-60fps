@@ -6222,7 +6222,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         }
         rd.drawImage(loadingmusic, Utility.centeredImageX(loadingmusic), 180 + textDrop, null);
         // how far the loading is: the stage is in, then its music, then the race played ahead to warm the game up
-        loadingBar(loaded ? 0.5F + 0.5F * Math.max(0F, Math.min(1F, readyShare)) : 0.3F, 318 + textDrop);
+        loadingBar(loaded ? 0.5F + 0.5F * Math.max(0F, Math.min(1F, LoadingProgress.ready)) : 0.3F, 318 + textDrop);
         rd.setFont(new Font("SansSerif", 1, 11));
         FontHandler.fMetrics = rd.getFontMetrics();
         String best = bestHere(stage);
@@ -6375,8 +6375,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         }
     }
 
-    /** Set by the game each frame on the screen before a race: how much of the warm-up is played, 0 to 1. */
-    public float readyShare;
     /* the player's best finish on the stage last asked for, read once a stage */
     private int bestStage = -1;
     private String bestText;
