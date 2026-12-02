@@ -7193,7 +7193,7 @@ public class GameSparker extends Panel implements Runnable {
         try {
             if (telemetry == null) {
                 telemetry = new java.io.PrintWriter(new java.io.FileWriter(TEST_TELEMETRY), true);
-                telemetry.println("tick keys x y z heading speed vx vz going skid ground capsized steer touch car stage wasted");
+                telemetry.println("tick keys x y z heading speed vx vz going skid ground capsized steer touch car stage wasted camera");
             }
             Madness m = racers[0];
             ContO car = sceneObjects[0];
@@ -7205,7 +7205,7 @@ public class GameSparker extends Panel implements Runnable {
             telemetry.println(telemetryTick++ + " " + held + " " + car.x + " " + car.y + " " + car.z + " " + car.xz + " "
                     + m.speed + " " + vx + " " + vz + " " + m.mxz + " " + m.skid + " " + (m.mtouch ? 1 : 0) + " "
                     + (m.capsized ? 1 : 0) + " " + car.wxz + " " + (m.wtouch ? 1 : 0) + " " + m.cn + " "
-                    + raceCheckpoints.stage + " " + (m.dest ? 1 : 0));
+                    + raceCheckpoints.stage + " " + (m.dest ? 1 : 0) + " " + m.cxz);
         } catch (java.io.IOException e) {
             System.out.println("[autotest] telemetry: " + e);
         }
