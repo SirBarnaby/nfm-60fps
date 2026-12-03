@@ -42,11 +42,18 @@ final class SnowField {
     private static final float LIGHT_X = 0.42F;
     private static final float LIGHT_Y = -0.8F;
     private static final float LIGHT_Z = -0.42F;
-    /** The shaded side's tint: the sky's blue in the snow's shadows, and how far towards it the most shaded facet goes. */
-    static final int SHADOW = 0x9db8e0;
-    static final float SHADED = 0.62F;
+    /**
+     * The shaded side's tint: the sky's periwinkle blue in the snow's
+     * shadows, and how far towards it the most shaded facet goes. With
+     * {@link #LEVEL} the bed is the picture's blue-white, its lit facets near
+     * white (the owner, 2026-12-03: "make it 1:1 in the game").
+     */
+    static final int SHADOW = 0x96aae1;
+    static final float SHADED = 0.9F;
     /** How far towards white the facet turned most to the light goes. */
     static final float BRIGHT = 0.6F;
+    /** How lit level snow is, from the shaded side's colour (0) to the lit side's (1): nearer the blue, as in the picture. */
+    static final float LEVEL = 0.3F;
     /** Heaped snow's faces tilted less than this (the cosine) are its tops, at most this much whiter. */
     static final float HEAP_TOP = 0.8F;
     static final float HEAP_WHITER = 0.65F;
@@ -213,7 +220,7 @@ final class SnowField {
 
     /**
      * How much a facet through three corners (heights up, made {@link #SHOWS}
-     * times steeper) faces the light, 0 (away) to 1, 0.5 for level.
+     * times steeper) faces the light, 0 (away) to 1, {@link #LEVEL} for level.
      */
     static float facing(float ax, float ay, float az, float bx, float by, float bz, float qx, float qy, float qz) {
         return facing(SHOWS, ax, ay, az, bx, by, bz, qx, qy, qz);
@@ -243,7 +250,7 @@ final class SnowField {
         }
         // the light comes down from above: towards it is up (y grows downwards in the world)
         float d = (nx * -LIGHT_X + ny * -LIGHT_Y + nz * -LIGHT_Z) / len;
-        return Math.max(0F, Math.min(1F, 0.5F + 1.6F * (d - 0.8F)));
+        return Math.max(0F, Math.min(1F, LEVEL + 1.6F * (d - 0.8F)));
     }
 
     /**

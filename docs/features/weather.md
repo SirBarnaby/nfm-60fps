@@ -377,8 +377,10 @@ it sits in the snow.
   between half and all of the bed's depth (a hash of the corner: the same
   every frame and every race). Each facet is lit by its slope, worked out
   as if it were eight times steeper, between a whiter white and the sky's
-  blue in shadow, so it lies in large white and pale-blue facets as in the
-  picture. None is drawn in a square a road on the flat ground lies in,
+  periwinkle blue in shadow, level snow 30% of the way from the blue, so
+  the bed is the picture's blue-white in large white and blue facets (on
+  stage 1 its middle tone measures within a few shades of the picture's).
+  None is drawn in a square a road on the flat ground lies in,
   near a crater, or from under the ground.
 - **Nothing is left out at the eye** (`Ahead`): the game leaves out a
   polygon with a corner at or behind the eye, so a big facet or a trench

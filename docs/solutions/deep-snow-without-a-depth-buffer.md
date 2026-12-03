@@ -53,3 +53,8 @@ down near the snow.
   car reaches the edge of stage 1), not the banks.
 - A look like the picture needs the picture's contrast first (tops, faces, shadows), detail
   second.
+- Measure the tone, not by eye: crop the same part of both pictures and compare the mean
+  colour and the brightness at 5%, 50% and 95%. The first deep bed measured a median of
+  244 against the picture's 215, and cyan where the picture is periwinkle; level snow 30%
+  of the way from a periwinkle shadow (`SnowField.LEVEL`, `SHADOW`, `SHADED`) brought it
+  to 205 to 218 with the same spread.
