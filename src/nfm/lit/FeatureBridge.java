@@ -251,6 +251,11 @@ final class FeatureBridge {
         return Features.raceGrip(car, grip);
     }
 
+    /** The cosine a car's way of travel is worked out from: held to -1 to 1 with a race extra, {@code cos} itself without. */
+    static double raceTravelCos(double cos) {
+        return Features.raceTravelCos(cos);
+    }
+
     /** The flat ground's height under a wheel at {@code (x, z)}: 250, lower in a race extra's crater and higher on its lip. */
     static float raceFloor(float x, float z) {
         return nfm.lit.features.Craters.RACE.ground(x, z);

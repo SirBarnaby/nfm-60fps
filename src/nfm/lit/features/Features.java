@@ -117,6 +117,14 @@ public final class Features {
      */
     public static final int CRATERS = 10;
 
+    /**
+     * Format 11, the way of travel of 2026-12-03 (the owner: "The reversing
+     * bug still happens, when driving forward"; picked "With the extras
+     * on"): in a race with a race extra, a car going exactly along -z goes
+     * that way ({@link #raceTravelCos}).
+     */
+    public static final int HEADING = 11;
+
     /** The race about to be set up plays by the rules of recording format {@code format}, or by every rule ({@link #EVERY_RULE}). */
     public static void playByRules(int format) {
         rules = format;
@@ -338,6 +346,18 @@ public final class Features {
             }
         }
         return b.toString();
+    }
+
+    /**
+     * The cosine a car's way of travel is worked out from, from its wheels:
+     * held to -1 to 1 in a race with a race extra (by the rule of
+     * {@link #HEADING}), {@code cos} itself in a classic race. The game's own
+     * rounding takes it just past -1 for many speeds of a car going exactly
+     * along -z, which then came out going the opposite way: the camera swung
+     * round, and after a landing the car backed up.
+     */
+    public static double raceTravelCos(double cos) {
+        return raceAny && rule(HEADING) ? Math.max(-1D, Math.min(1D, cos)) : cos;
     }
 
     /** Every race extra's id, as {@link #playRecorded} takes them: for the checks. */

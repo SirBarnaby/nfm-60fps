@@ -659,6 +659,18 @@ class Madness {
     }
 
     /**
+     * The way the wheels carry the car over the ground, in degrees (0 along
+     * +z, 180 along -z, on the side {@code sign} gives), from their travel
+     * summed ({@code sumX}, {@code sumZ}): the game's own maths, its cosine
+     * held to -1 to 1 with a race extra, so a car going exactly along -z no
+     * longer comes out going the opposite way ({@link FeatureBridge#raceTravelCos}).
+     */
+    static int travelHeading(float sumX, float sumZ, int sign) {
+        double cosHeading = FeatureBridge.raceTravelCos(sumZ / Math.sqrt(sumX * sumX + sumZ * sumZ));
+        return (int) ((StrictMath.acos(cosHeading) / 0.017453292519943295D) * sign);
+    }
+
+    /**
      * The box round the wheels not yet settled, into {@code reach} as lowest
      * and highest x, y and z; false if every wheel is settled. Only plain
      * comparisons, so a wheel at no number (which no piece takes) is left out
@@ -1180,8 +1192,7 @@ class Madness {
                 sign = -1;
             else
                 sign = 1;
-            double cosHeading = sumZ / Math.sqrt(sumX * sumX + sumZ * sumZ);
-            mxz = (int) ((StrictMath.acos(cosHeading) / 0.017453292519943295D) * sign);
+            mxz = travelHeading(sumX, sumZ, sign);
             if (skid == 2) {
                 if (!capsized) {
                     sumX /= 4F;

@@ -91,6 +91,7 @@ public final class ExtrasCheck {
             QolCheck.run();
         }
         if (wants(only, "race")) {
+            nfm.lit.HeadingCheck.run("race");
             RaceStartCheck.run(); // last: it leaves the race extras set up for a made-up race
         }
         System.out.println("[extras] checks: " + passed + " passed, " + failed + " failed"

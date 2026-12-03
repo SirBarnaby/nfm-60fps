@@ -34,6 +34,13 @@ On the new handling a car SHALL NOT glitch and refuse to go forward. (Owner, 202
 - **WHEN** a car lands a stunt turned over both ways, so that it faces the other way from its heading, and drives on
 - **THEN** it drives forward as before the stunt, and the drift assist never turns it against its steering
 
+### Requirement: With a race extra on, a car goes the way it drives
+In a race with any race extra on, a car going exactly along the map's north-south line SHALL go the way it drives: the original's rounding turned its way of travel round there, so the camera swung and, after a landing, the car backed up. A classic race SHALL keep the original's maths. (Owner, 2026-12-03: "The reversing bug still happens, when driving forward"; picked "With the extras on".)
+
+#### Scenario: Check: driving exactly along the map
+- **WHEN** a car's wheels carry it exactly along the map's north-south line at every speed up to its top, with a race extra on, in a classic race and in a race recorded before the rule
+- **THEN** with the race extra it goes that way at every speed, and the classic race and the older recording work its way out as the original did (`test\extras-check.ps1 race`)
+
 ### Requirement: Tailwhip
 With the handbrake and the normal brake held and left or right pressed, the car SHALL rotate a bit more easily. This can be used to tailwhip enemies, which gives the enemy some extra spin. A tailwhip SHALL be called out in the global chat for all players: X tailwhipped Y, "TAILWHIP!". It probably changes the handling model, so it SHALL be a toggle in the settings. (Owner, 2026-11-26.)
 

@@ -90,6 +90,24 @@ plays, and a recording names it (`RaceLog` format 7). Its trigonometry is
 returns `-1F` before touching anything, the game's own grip and lean run as
 written, and nothing is saved or hashed.
 
+## The way a car goes
+
+`Madness.travelHeading` works out the way the wheels carry a car, `mxz`,
+from the cosine of their summed travel. For a car going exactly along -z the
+float rounding of `sumX * sumX + sumZ * sumZ` takes that cosine just past -1
+at about four speeds in ten, `acos` gives NaN, and `(int) NaN` is 0: the
+opposite way. The camera chases `mxz`, the computer drivers aim by it
+(`CheckPoints.omxz`), and after a landing (`skid == 2`) the speed is worked
+out again from it, so the car backed up. The owner, 2026-12-03: "The
+reversing bug still happens, when driving forward." In a race with any race
+extra (this one or another), recorded in format 11 or later, the cosine is
+held to -1 to 1 (`Features.raceTravelCos`, through
+`FeatureBridge.raceTravelCos`); a classic race and an older recording keep
+the original's line. `HeadingCheck` (`test\extras-check.ps1 race`) measures
+it: today's line sends 2043 of 4800 speeds the opposite way, the held one
+none. In the owner's race of 2026-12-03 16:44 the first tick it changes is
+tick 722, a computer car backing slowly along -z: its `mxz` was 0 and is 180.
+
 ## The gap
 
 The requirement's first check says the race steps 120 times a second of game
