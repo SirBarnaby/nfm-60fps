@@ -183,12 +183,12 @@ A powerslide or a ram SHALL throw many more snow and rain particles from under t
 - **WHEN** a car powerslides fast in rain and in snow, and when two cars ram
 - **THEN** spray or snow bursts from the sliding wheels and from between the rammed cars, and the player's screen is splashed
 
-### Requirement: Snow lies about ten centimetres deep at most, and cars press tracks in it
-Snow SHALL be dynamic and 3D, SHALL accumulate during the race up to about 10 cm visually, and SHALL be flattened by driving, like Forza Horizon 3. (Owner, 2026-12-01.)
+### Requirement: Snow lies about forty centimetres deep at most, and cars plough through it
+Snow SHALL be dynamic and 3D, SHALL accumulate during the race up to about 40 cm visually, and SHALL be flattened by driving, like Forza Horizon 3: a car ploughs a channel as wide as its body, with its tyres' ruts along the floor and berms of the pushed-aside snow beside it. It is a look only: the cars drive as on dry ground. (Owner, 2026-12-01; on 2026-12-03 the owner picked "Deep like the picture", which lifted the cap of about 10 cm to about 40 cm.)
 
 #### Scenario: Check: the bed at its cap
 - **WHEN** snow has fallen until the bed stops growing, and a car drives through it
-- **THEN** the bed is at most 6 units deep (10 cm at 60 units a metre), and the car leaves tyre tracks in it, not a channel as wide as its body
+- **THEN** the bed is at most 24 units deep (40 cm at 60 units a metre), and the car leaves a channel as wide as its body, its floor below the bed's top with the tyres' ruts along it and berms standing above the bed beside it
 
 ### Requirement: Tyres are heard on the wet road and in the snow without a loop
 With the 3D sound every car's tyres SHALL be heard from the car on the wet road and in the snow, as loud as the car rolls on the ground and silent in the air: on the wet road a hiss, with the water thrown up at speed; in snow a press through the snow, not footsteps, with a swish of wet snow at speed. They SHALL be real recordings laid so that no loop point or rhythm is heard. Classic sound hears none of it. (Owner, 2026-12-02, picked "A: continuous tyre-surface beds".)
@@ -198,8 +198,15 @@ With the 3D sound every car's tyres SHALL be heard from the car on the wet road 
 - **THEN** its tyres are heard in snow and on the wet road, louder the faster it rolls, not at all in the air, standing or after the race; and the recordings as they are laid repeat themselves at their own length far less than a loop of them would
 
 ### Requirement: Snow lies as a faceted bed the trails are cut into
-Off the road the snow SHALL lie as a faceted bed round the eye, each facet catching the light a little differently, within the bed's depth (still at most about 10 cm), and the trails SHALL be cut into it: a floor below its top, walls down to the floor, and berms of the pushed-aside snow standing above it. It is a look only. (Owner, 2026-12-02, picked "A: a deep faceted bed with ruts and berms" and kept the 10 cm cap.)
+Off the road the snow SHALL lie as a faceted bed of large white and pale-blue facets reaching far out from the eye, each facet catching the light differently, within the bed's depth (at most about 40 cm), and the trails SHALL be cut into it: a floor below its top, walls down to the floor, and berms of the pushed-aside snow standing above it. It is a look only. (Owner, 2026-12-02, picked "A: a deep faceted bed with ruts and berms"; on 2026-12-03 the owner picked "Deep like the picture".)
 
 #### Scenario: Check: the faceted bed and its trails
 - **WHEN** a car drives through snow at its cap and the eye looks along its trails from above, from under the ground, and beside a road
 - **THEN** hundreds of facets in many shades lie between the bed's depth and its lowest share of it, none nearer the eye than the falling snow, none on the road and none from under the ground; and the trail pieces near the eye are drawn with a floor below the bed's top, berms above it, and their faces turned from the eye left out
+
+### Requirement: Snow stands in banks along the roads, and the road is packed and rutted
+In snow the roads SHALL have banks of snow along their edges, standing above the bed, and the road SHALL be packed snow with ruts running along it, as in the picture the owner asked to have "1:1 in the game". It is a look only. (Owner, 2026-12-03, picked "Deep like the picture".)
+
+#### Scenario: Check: banks along the road, and the road packed and rutted
+- **WHEN** a race starts in snow and the eye looks along a road, and then a car drives off the road through a bank
+- **THEN** banks of snow stand above the bed along both edges of the road and none on it, the road is packed snow at the bed's top with ruts running along it, and the car breaks the bank where it goes through, the snowfall building it up again

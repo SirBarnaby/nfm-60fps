@@ -24,6 +24,7 @@ One page per extra. Each lives in `src\nfm\lit\features\<feature>\`, has a switc
 - An extra that throws is switched off for the race and the log says where (`[extras] powerups failed and is off for this race: ... at FeatureBridge$Hooks.useKey:1155 < ...`).
 - Each race part's line in the log ends with the game thread's side: how long after a tick was due the presenter had its frames, and the longest tick, tick ahead, kept scene and making ready for the card (`FrameLog.ticks`). Uneven motion with these short is the presenter's or the card's; with these long it is the game thread's, the extras' work among it.
 - `-Dnfm.weather.show`, `-Dnfm.physx.show`, `-Dnfm.personality.show`, `-Dnfm.litter.show`, `-Dnfm.damage.show` (every wheel bent): a race that starts with the thing to look at.
+- `-Dnfm.weather.depth=1` (0.3 to 1): the snow lies that deep from the race's start, for a look at the deepest bed without four minutes of race.
 
 ## Rules
 

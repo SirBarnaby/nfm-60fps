@@ -34,11 +34,13 @@ import nfm.lit.features.Weather;
 final class SnowBed {
 
     /**
-     * How deep the bed is, units (60 to a metre): thin when a race starts, and as much deeper at the snow's
-     * cap, about ten centimetres (the owner, 2026-12-01: "accumulate during the race up to about 10 cm").
+     * How deep the bed is, units (60 to a metre): {@code THIN} and as much of {@code DEEPENS} as the snow's
+     * depth, about a quarter of a metre when a race starts and forty centimetres at its cap (the owner,
+     * 2026-12-01: "accumulate during the race"; 2026-12-03, picked "Deep like the picture", which lifted the
+     * cap of about ten centimetres).
      */
-    static final float THIN = 2F;
-    static final float DEEPENS = 4F;
+    static final float THIN = 10F;
+    static final float DEEPENS = 14F;
 
     /** The bed's depth in units for the snow's depth 0 to 1. */
     static float deep(float depth) {
@@ -174,6 +176,8 @@ final class SnowBed {
     /** Drawn in the last frame: imprints, their walls, drifts, their faces, mounds about wheels, waves at noses, streamers. */
     int drawnPrints;
     int drawnWalls;
+    /** Imprints' walls turned from the eye, left out, in the last frame. */
+    int turnedWalls;
     int drawnDrifts;
     int drawnFaces;
     int drawnWheels;
@@ -428,7 +432,8 @@ final class SnowBed {
                 wheelZ[at] = r.wheelZ[at];
                 touching += wheelIn[at] ? 1 : 0;
             }
-            float cut = deep - snow.clearance(c);
+            // the snow of its channel pushed ahead of the nose, the more where the bed stands above the car's floor
+            float cut = Math.max(deep - snow.clearance(c), (SnowField.level(deep) - Snow.PACK) * 0.6F);
             float speed = r.groundSpeed(c);
             plough[c] = touching >= 2 && cut > 1F && speed > 4F ? cut * Math.min(1F, speed / 20F) : 0F;
         }
@@ -640,6 +645,7 @@ final class SnowBed {
         queue.look(look);
         drawnPrints = 0;
         drawnWalls = 0;
+        turnedWalls = 0;
         drawnDrifts = 0;
         drawnFaces = 0;
         drawnWheels = 0;
@@ -684,7 +690,8 @@ final class SnowBed {
                 dWide[i] = d[3];
                 dHigh[i] = high;
                 // pulled a little towards the eye, so the road under it is drawn first
-                queue.at(eyeX + rx * 0.97F, eyeY + (GROUND - eyeY) * 0.97F, eyeZ + rz * 0.97F, driftBase + i);
+                queue.at(eyeX + rx * 0.97F, eyeY + (GROUND - SnowField.level(deep) - eyeY) * 0.97F, eyeZ + rz * 0.97F,
+                        driftBase + i);
             }
         }
         for (int c = 0; c < cars; c++) {
@@ -738,37 +745,53 @@ final class SnowBed {
             }
             int at = i * CORNERS;
             if (near(printX[at], printZ[at], Snow.SEEN)) {
-                imprint(canvas, i, 1F - age / (float) IMPRINT_FILLS);
+                imprint(canvas, snow.eye, i, 1F - age / (float) IMPRINT_FILLS);
             }
         }
         spindrift(canvas);
         canvas.dither(1F);
     }
 
-    /** Imprint {@code i}, {@code left} of it not yet snowed in: its floor, and near the eye a wall inside each edge. */
-    private void imprint(Canvas canvas, int i, float left) {
+    /**
+     * Imprint {@code i}, {@code left} of it not yet snowed in: a hollow cut
+     * into the bed's top, its floor as deep as the car pressed, and near the
+     * eye a wall from the top down to the floor inside each edge (those
+     * turned from the eye left out).
+     */
+    private void imprint(Canvas canvas, Ahead eye, int i, float left) {
         int at = i * CORNERS;
         int n = printN[i];
-        float y = printY[i] - 0.35F;
+        float top = printY[i] - snow.lift(printY[i]) - 0.35F;
+        float cut = Math.min(printCut[i] * (0.35F + 0.65F * left), snow.lift(printY[i]) + 0.35F);
+        float floor = top + Math.max(cut, 0.6F);
         float midX = 0F;
         float midZ = 0F;
         for (int k = 0; k < n; k++) {
-            cx[k] = printX[at + k];
-            cy[k] = y;
-            cz[k] = printZ[at + k];
-            midX += cx[k] / n;
-            midZ += cz[k] / n;
+            midX += printX[at + k] / n;
+            midZ += printZ[at + k] / n;
         }
-        float cut = printCut[i] * (0.35F + 0.65F * left);
-        float deepness = Math.min(1F, cut / (THIN + DEEPENS));
-        canvas.color(canvas.fog(Rgb.mix(Snow.LIT, Snow.FLOOR, 0.45F + 0.55F * deepness), midX, y, midZ));
-        canvas.dither(Math.min(1F, 0.8F * (0.25F + 0.75F * left)));
-        canvas.world(cx, cy, cz, n);
+        // the walls slope in by this much from the edge to the floor
+        float wall = Math.min(Math.max(cut * 0.4F, 3F), 16F);
+        for (int k = 0; k < n; k++) {
+            float ox = midX - printX[at + k];
+            float oz = midZ - printZ[at + k];
+            float o = (float) Math.sqrt(ox * ox + oz * oz) + 1e-3F;
+            cx[k] = printX[at + k] + ox / o * wall;
+            cy[k] = floor;
+            cz[k] = printZ[at + k] + oz / o * wall;
+        }
+        int white = snow.field.white();
+        float deepness = Math.min(1F, cut / SnowField.level(THIN + DEEPENS));
+        canvas.color(canvas.fog(Rgb.mix(snow.roads.packed(), SnowRoads.DEEP_SHADOW, 0.1F + 0.3F * deepness), midX,
+                floor, midZ));
+        canvas.dither(Math.min(1F, 0.85F * (0.25F + 0.75F * left)));
+        eye.world(canvas, cx, cy, cz, n);
         drawnPrints++;
         if (!near(midX, midZ, Snow.RELIEF)) {
             return;
         }
-        float wall = Math.min(Math.max(cut * 0.6F, 4F), 16F); // thin snow still shows its edge
+        int lit = SnowField.lit(white);
+        int shade = Rgb.mix(white, SnowRoads.DEEP_SHADOW, 0.85F);
         canvas.dither(Math.min(1F, 0.3F + 0.7F * left));
         for (int k = 0; k < n; k++) {
             int next = (k + 1) % n;
@@ -778,30 +801,44 @@ final class SnowBed {
             float z1 = printZ[at + next];
             float ex = x1 - x0;
             float ez = z1 - z0;
-            float len = (float) Math.sqrt(ex * ex + ez * ez);
-            if (len < 2F) {
+            if (ex * ex + ez * ez < 4F) {
                 continue;
             }
-            // square to the edge, into the hollow
-            float nx = -ez / len;
-            float nz = ex / len;
-            if (nx * (midX - x0) + nz * (midZ - z0) < 0F) {
-                nx = -nx;
-                nz = -nz;
-            }
-            float lit = 0.5F + 0.5F * (nx * Snow.LIGHT_X + nz * Snow.LIGHT_Z);
-            canvas.color(canvas.fog(Rgb.mix(Snow.WALL, Snow.LIT, lit * lit), midX, y, midZ));
+            // from the edge on the bed's top down to the floor's edge: seen only from over the hollow
             mx[0] = x0;
+            my[0] = top;
             mz[0] = z0;
             mx[1] = x1;
+            my[1] = top;
             mz[1] = z1;
-            mx[2] = x1 + nx * wall + (midX - x1) * 0.04F;
-            mz[2] = z1 + nz * wall + (midZ - z1) * 0.04F;
-            mx[3] = x0 + nx * wall + (midX - x0) * 0.04F;
-            mz[3] = z0 + nz * wall + (midZ - z0) * 0.04F;
-            my[0] = my[1] = my[2] = my[3] = y - 0.1F;
-            canvas.world(mx, my, mz, 4);
-            drawnWalls++;
+            mx[2] = cx[next];
+            my[2] = floor;
+            mz[2] = cz[next];
+            mx[3] = cx[k];
+            my[3] = floor;
+            mz[3] = cz[k];
+            float ux = mx[1] - mx[0];
+            float uz = mz[1] - mz[0];
+            float vx = mx[3] - mx[0];
+            float vy = my[3] - my[0];
+            float vz = mz[3] - mz[0];
+            float nx = -uz * vy;
+            float ny = uz * vx - ux * vz;
+            float nz = ux * vy;
+            if (ny > 0F) {
+                nx = -nx;
+                ny = -ny;
+                nz = -nz;
+            }
+            if ((eyeX - mx[0]) * nx + (eyeY - my[0]) * ny + (eyeZ - mz[0]) * nz <= 0F) {
+                turnedWalls++;
+                continue;
+            }
+            float facing = SnowField.facing(1F, mx[0], -my[0], mz[0], mx[1], -my[1], mz[1], mx[3], -my[3], mz[3]);
+            canvas.color(canvas.fog(Rgb.mix(shade, lit, facing), midX, top, midZ));
+            if (eye.world(canvas, mx, my, mz, 4)) {
+                drawnWalls++;
+            }
         }
     }
 
@@ -819,7 +856,7 @@ final class SnowBed {
         float midX = eyeX + look[0] * STREAM_MIDDLE;
         float midZ = eyeZ + look[2] * STREAM_MIDDLE;
         float slope = 0.72F * 16F / 9F * 1.6F;
-        float y = GROUND - 0.8F;
+        float y = GROUND - SnowField.level(deep) - 0.8F;
         for (int s = 0; s < STREAMERS; s++) {
             int period = 50 + s % 37;
             int since = tick + s * 13;
@@ -883,7 +920,8 @@ final class SnowBed {
         if (i < 0 || i >= queuedDrifts) {
             return;
         }
-        ridge(canvas, dX[i], GROUND, dZ[i], dAX[i], dAZ[i], dLong[i], dWide[i], dHigh[i], 0F, 0F);
+        ridge(canvas, dX[i], GROUND - SnowField.level(deep), dZ[i], dAX[i], dAZ[i], dLong[i], dWide[i], dHigh[i], 0F,
+                0F);
         drawnDrifts++;
     }
 

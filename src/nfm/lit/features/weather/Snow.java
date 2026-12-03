@@ -47,8 +47,7 @@ final class Snow {
     static final float RUT_STEP_MOST = 160F;
     /** Only the cars within this of a player leave trails (their rear wheels'; a player's car all four). */
     static final float RUTS_WITHIN = 9000F;
-    /** What a trail lays thinly over the snow: packed, darker. */
-    static final int RUT_RGB = 0x76808c;
+    /** How thickly a trail far off (a flat strip) covers the snow. */
     static final float RUT_COVER = 0.42F;
     /** Farther than this from the eye trails are not drawn. */
     static final float SEEN = 7000F;
@@ -65,17 +64,36 @@ final class Snow {
      */
     static final float WHEEL_SEEN = 4500F;
     static final float WHEEL_RELIEF = 1300F;
-    static final int FLOOR = 0xb4c0d0;
     /** What shows through a trail where the race tells no colour of the ground. */
     static final int UNDER = 0x6e7682;
-    static final int WALL = 0x7f8da6;
     /** The light comes from this way across the ground (as the heaps are lit). */
     static final float LIGHT_X = 0.6F;
     static final float LIGHT_Z = -0.8F;
-    /** A car's body cuts its own channel once the bed is deeper than the car stands high; of the body's width. */
+    /**
+     * A car on its wheels ploughs a channel through the bed this share of its
+     * body wide (the owner, 2026-12-03, picked "Deep like the picture": a
+     * channel as wide as the car, its tyres' ruts along the floor, berms
+     * beside it); the car presses the snow left in it down to this many
+     * units over the ground.
+     */
     static final float CHANNEL_WIDE = 0.94F;
-    /** A body cuts its channel only where the bed is this much deeper than its floor is high, units. */
-    static final float CHANNEL_FROM = 2F;
+    static final float PACK = 5F;
+    /**
+     * A channel's berms stand this many times as high above the bed as it is
+     * cut into it, at most {@link #BERM_MOST} units, and reach out this many
+     * times as far, between {@link #BERM_LEAST_WIDE} and
+     * {@link #BERM_MOST_WIDE}: the snow pushed aside piled up beside it.
+     */
+    static final float BERM_HIGH = 1.6F;
+    static final float BERM_MOST = 32F;
+    static final float BERM_OUT = 4F;
+    static final float BERM_LEAST_WIDE = 14F;
+    static final float BERM_MOST_WIDE = 64F;
+    /** Nearer than this a channel's berms are drawn in chunks about {@link #CHUNK} long, each its own height. */
+    static final float CHUNKY = 1600F;
+    static final float CHUNK = 40F;
+    /** Off the flat ground (on a piece above it, in a crater) the snow lies no deeper than this, units. */
+    static final float OFF_GROUND = 3F;
     /** Faster than this a car's rear wheels throw a plume of powder, units a tick, and the speed at which it is fullest. */
     static final float PLUME_FROM = 30F;
     static final float PLUME_FULL = 130F;
@@ -133,6 +151,8 @@ final class Snow {
     private final boolean[] rutLive = new boolean[RUTS];
     /** How deep each piece is cut into the bed, units, and whether a body cut it (a channel) or a wheel. */
     private final float[] rutCut = new float[RUTS];
+    /** How high the snow stands at each piece's edges over its floor's ground: the bed's level, or a channel's packed floor. */
+    private final float[] rutTop = new float[RUTS];
     /** What lies under the bed there (the road's colour, the earth's): a wheel's trail through thin snow shows it. */
     private final int[] rutUnder = new int[RUTS];
     private int underNow = UNDER;
@@ -196,6 +216,10 @@ final class Snow {
     final SnowBed bed = new SnowBed(this);
     /** The bed's faceted top round the eye, which the trails cut into. */
     final SnowField field = new SnowField();
+    /** The road's packed snow and its ruts, and the banks along it. */
+    final SnowRoads roads = new SnowRoads(this);
+    /** The eye of the frame being drawn: the trails are cut where they come too near it. */
+    final Ahead eye = new Ahead();
     private float windX;
     private float windZ;
     private Gusts gusts;
@@ -301,7 +325,8 @@ final class Snow {
             gusts.start(r.seed);
         }
         bed.start(r, windX, windZ, gusts);
-        field.start(r);
+        roads.start(r);
+        field.start(r, roads);
         place(r);
         if (Boolean.getBoolean("nfm.weather.show")) {
             show(r);
@@ -335,6 +360,7 @@ final class Snow {
         heaps = 0;
         puffs.clear();
         bed.stop();
+        roads.stop();
         field.stop();
     }
 
@@ -457,6 +483,7 @@ final class Snow {
         rams(r);
         bed.tick(r, SnowBed.deep(deep));
         field.tick(SnowBed.deep(deep), r.groundColor);
+        roads.tick(r, SnowBed.deep(deep), r.groundColor);
         place(r);
         // the powder drifts off with the wind, farther in a gust
         float blow = 2F + 8F * gusts.at(tick);
@@ -470,7 +497,15 @@ final class Snow {
         float sliding = 0F;
         int touching = 0;
         boolean trails = c < humans || nearPlayer(r, c);
-        float bedDeep = SnowBed.deep(depth);
+        // on the flat ground the bed lies at its level; on a piece above it, or in a crater, thinly
+        float under = groundUnder(r, c);
+        float rise = Math.abs(under - GROUND) < 1F ? SnowField.level(SnowBed.deep(depth)) : OFF_GROUND;
+        int down = 0;
+        for (int w = 0; w < RaceView.WHEELS; w++) {
+            down += r.contact[c * RaceView.WHEELS + w] && !r.wasted[c] ? 1 : 0;
+        }
+        // the body ploughs its channel; the wheels press their ruts into its floor
+        boolean ploughs = down >= 2 && trails && rise > OFF_GROUND && !onRamp(r, c);
         for (int w = 0; w < RaceView.WHEELS; w++) {
             int at = c * RaceView.WHEELS + w;
             if (!r.contact[at] || r.wasted[c]) {
@@ -485,7 +520,8 @@ final class Snow {
             if (r.onRamp[at] || !trails || w < 2 && c >= humans) {
                 rutOpen[at] = false;
             } else {
-                rut(at, x, y, z, tyre[c], Math.max(RUT_STEP_LEAST, Math.min(RUT_STEP_MOST, speed * 2F)), bedDeep,
+                float top = ploughs ? PACK : Math.abs(y - GROUND) < 1F ? rise : OFF_GROUND;
+                rut(at, x, y, z, tyre[c], Math.max(RUT_STEP_LEAST, Math.min(RUT_STEP_MOST, speed * 2F)), top, top,
                         false);
             }
             // powder behind the rear wheels at speed: a plume that hangs and blows off with the wind
@@ -532,14 +568,13 @@ final class Snow {
         if (touching > 0 && speed > 4F) {
             arch[c] = Math.min(1F, arch[c] + 1F / ARCH_FILLS);
         }
-        // the body's own channel, where the bed is well deeper than the car stands high: in snow no deeper
-        // than ten centimetres (the owner, 2026-12-01) no car on its wheels cuts one, only its tyres do
+        // the body's own channel, as wide as the car, its floor packed down
         int body = cars * RaceView.WHEELS + c;
-        float cut = bedDeep - clearance[c];
-        if (touching >= 2 && trails && cut > CHANNEL_FROM && !onRamp(r, c)) {
-            rut(body, r.x[c], groundUnder(r, c), r.z[c], halfWide[c] * 2F * CHANNEL_WIDE,
-                    Math.max(RUT_STEP_LEAST * 2F, Math.min(RUT_STEP_MOST, speed * 2F)), cut, true);
-            if (speed > 10F && dice.next() < 0.1F + 0.012F * cut) {
+        float cut = rise - PACK;
+        if (ploughs) {
+            rut(body, r.x[c], under, r.z[c], halfWide[c] * 2F * CHANNEL_WIDE,
+                    Math.max(RUT_STEP_LEAST * 2F, Math.min(RUT_STEP_MOST, speed * 2F)), cut, rise, true);
+            if (speed > 10F && dice.next() < 0.06F + 0.006F * cut) {
                 // ploughing: now and then a lump breaks off the wave at its nose
                 double yaw = Math.toRadians(r.xz[c]);
                 float side = dice.between(-1F, 1F) * halfWide[c];
@@ -552,6 +587,9 @@ final class Snow {
             }
         } else {
             rutOpen[body] = false;
+        }
+        if (down >= 2 && trails && Math.abs(under - GROUND) < 1F) {
+            roads.through(r, c, halfWide[c], dice); // a bank it drives into breaks
         }
         if (trunk[c] >= 0F) {
             trunk[c] = Math.min(1F, trunk[c] + 1F / TRUNK_FILLS);
@@ -602,8 +640,12 @@ final class Snow {
         return false;
     }
 
-    /** Trail {@code at} (a wheel's, or a body's channel if {@code body}) goes on to {@code (x, y, z)}, cut {@code cut} deep. */
-    private void rut(int at, float x, float y, float z, float wide, float step, float cut, boolean body) {
+    /**
+     * Trail {@code at} (a wheel's, or a body's channel if {@code body}) goes
+     * on to {@code (x, y, z)}, cut {@code cut} deep into snow standing
+     * {@code top} over the ground there.
+     */
+    private void rut(int at, float x, float y, float z, float wide, float step, float cut, float top, boolean body) {
         if (!rutOpen[at]) {
             rutOpen[at] = true;
             lastX[at] = x;
@@ -636,6 +678,7 @@ final class Snow {
         }
         rutLive[i] = true;
         rutCut[i] = cut;
+        rutTop[i] = top;
         rutWide[i] = body;
         rutUnder[i] = underNow;
         if (body) {
@@ -963,11 +1006,12 @@ final class Snow {
      * {@code heapBase}), the snow on each car after the car (from
      * {@code carBase}), the puffs (from {@code puffBase}).
      */
-    void queue(DrawQueue queue, int fieldItem, int groundItem, int heapBase, int carBase, int puffBase, int bedItem,
-            int driftBase, int wheelBase) {
+    void queue(DrawQueue queue, int fieldItem, int roadItem, int groundItem, int heapBase, int carBase, int puffBase,
+            int bedItem, int driftBase, int wheelBase, int bankBase) {
         eyeX = queue.eyeX();
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
+        eye.from(queue);
         drawnHeaps = 0;
         drawnSides = 0;
         drawnPushed = 0;
@@ -995,6 +1039,7 @@ final class Snow {
             }
         }
         field.queue(queue, fieldItem); // the bed's top first: the trails are cut into it
+        roads.queue(queue, roadItem, bankBase); // the road's snow beside it, and the banks by their distance
         if (ruts > 0) {
             queue.ground(groundItem);
         }
@@ -1003,7 +1048,7 @@ final class Snow {
             if (heapLive[i] && near(heapX[i], heapZ[i], SEEN)) {
                 // pulled a little towards the eye, so the road under it is drawn first
                 // (beside or under a car it is drawn as a part of the car, so it does not show through it)
-                queue.near(eyeX + (heapX[i] - eyeX) * 0.97F, eyeY + (heapY[i] - eyeY) * 0.97F,
+                queue.near(eyeX + (heapX[i] - eyeX) * 0.97F, eyeY + (heapY[i] - lift(heapY[i]) - eyeY) * 0.97F,
                         eyeZ + (heapZ[i] - eyeZ) * 0.97F, heapBase + i);
             }
         }
@@ -1016,14 +1061,16 @@ final class Snow {
         return dx * dx + dz * dz < far * far;
     }
 
-    /** Draws the trails near enough to see. */
+    /** Draws the trails near enough to see: the channels first (the wheels' trails run along their floors), each the farthest first. */
     void drawGround(Canvas canvas) {
         drawnRuts = 0;
         canvas.dither(1F);
         drawnRelief = 0;
         drawnBack = 0;
-        // the channels first: the wheels' trails run along their floors
+        int white = groundShown();
+        int far = Rgb.mix(white, SnowRoads.DEEP_SHADOW, 0.7F);
         for (int pass = 0; pass < 2; pass++) {
+            int near = 0;
             for (int i = 0; i < RUTS; i++) {
                 if (!rutLive[i] || rutWide[i] != (pass == 0)) {
                     continue;
@@ -1037,26 +1084,52 @@ final class Snow {
                     }
                     continue;
                 }
-                if (!near(rutX[i * 4], rutZ[i * 4], rutWide[i] ? SEEN : WHEEL_SEEN)) {
+                float dx = rutX[i * 4] - eyeX;
+                float dz = rutZ[i * 4] - eyeZ;
+                float d = dx * dx + dz * dz;
+                float seen = rutWide[i] ? SEEN : WHEEL_SEEN;
+                if (d > seen * seen || dx * eye.look[0] + dz * eye.look[2] < -RUT_STEP_MOST * 2F) {
+                    continue; // too far, or behind the eye
+                }
+                float relief = rutWide[i] ? RELIEF : WHEEL_RELIEF;
+                if (d < relief * relief) {
+                    // near: drawn as a cut once all are known, the farthest first
+                    order[near++] = (long) Float.floatToIntBits(d) << 32 | i;
                     continue;
                 }
                 float left = 1F - age / (float) RUT_FILLS;
-                if (near(rutX[i * 4], rutZ[i * 4], rutWide[i] ? RELIEF : WHEEL_RELIEF)) {
-                    relief(canvas, i, left);
-                } else {
-                    for (int k = 0; k < 4; k++) {
-                        cx[k] = rutX[i * 4 + k];
-                        cy[k] = rutY[i] - 0.3F;
-                        cz[k] = rutZ[i * 4 + k];
-                    }
-                    canvas.color(canvas.fog(RUT_RGB, cx[0], cy[0], cz[0]));
-                    canvas.dither((rutWide[i] ? 0.5F : 1F) * RUT_COVER * left);
-                    canvas.world(cx, cy, cz, 4);
+                for (int k = 0; k < 4; k++) {
+                    cx[k] = rutX[i * 4 + k];
+                    cy[k] = rutY[i] - rutTop[i] - 0.3F;
+                    cz[k] = rutZ[i * 4 + k];
                 }
+                canvas.color(canvas.fog(far, cx[0], cy[0], cz[0]));
+                canvas.dither((rutWide[i] ? 0.5F : 1F) * RUT_COVER * left);
+                eye.world(canvas, cx, cy, cz, 4);
+                drawnRuts++;
+            }
+            java.util.Arrays.sort(order, 0, near);
+            for (int n = near - 1; n >= 0; n--) {
+                int i = (int) order[n];
+                boolean chunky = Float.intBitsToFloat((int) (order[n] >>> 32)) < CHUNKY * CHUNKY;
+                relief(canvas, i, 1F - (tick - rutTick[i]) / (float) RUT_FILLS, white, chunky);
                 drawnRuts++;
             }
         }
         canvas.dither(1F);
+    }
+
+    /** The trail pieces near the eye, by their distance from it, for the frame being drawn. */
+    private final long[] order = new long[RUTS];
+
+    /** The snow's white as it is shown on this stage (the field's). */
+    private int groundShown() {
+        return field.white();
+    }
+
+    /** How high the bed stands over ground at height {@code y}: its level on the flat ground, nothing in a crater or up on a piece. */
+    float lift(float y) {
+        return Math.abs(y - GROUND) < 1F ? SnowField.level(SnowBed.deep(depth)) : 0F;
     }
 
     /** Trail pieces of the last frame drawn as cuts with walls. */
@@ -1064,13 +1137,17 @@ final class Snow {
 
     /**
      * Trail piece {@code i} near the eye, {@code left} of it not yet filled
-     * in by the snowfall (1 to 0), cut into the bed's top ({@link SnowField}):
-     * its floor sunk as deep as the wheel pressed (never through the bed),
-     * a sloping wall down to it inside each edge, and outside each edge a
-     * berm of the snow it pushed aside, each face lit by its slope; a face
-     * turned from the eye is left out. A body's channel has a taller lip.
+     * in by the snowfall (1 to 0), cut into the snow at its edges (the bed's
+     * level, or a channel's packed floor for a wheel's rut in it): its floor
+     * sunk as deep as it was cut, a steep wall down to it inside each edge,
+     * and outside each edge a berm of the snow it pushed aside, its crest
+     * standing higher in one place than another, each face lit by its slope;
+     * a face turned from the eye is left out. A body's channel has tall
+     * berms ({@link #BERM_HIGH}), in chunks when it is {@code chunky} (near
+     * the eye). The side farther from the eye is drawn first, so the nearer
+     * berm covers what lies behind it.
      */
-    private void relief(Canvas canvas, int i, float left) {
+    private void relief(Canvas canvas, int i, float left, int white, boolean chunky) {
         int at = i * 4;
         // corners 0 and 3 are one edge, 1 and 2 the other; across the trail from the first to the second
         float ax = rutX[at + 1] - rutX[at];
@@ -1086,19 +1163,24 @@ final class Snow {
         az /= al;
         bx /= bl;
         bz /= bl;
-        float bedTop = SnowBed.deep(depth) * (1F + SnowField.LOWEST) / 2F; // the field's top, as it lies on the whole
-        float top = rutY[i] - bedTop - 0.2F;
-        float cut = Math.min(rutCut[i] * (0.35F + 0.65F * left), bedTop);
+        float rise = rutTop[i];
+        float top = rutY[i] - rise - 0.2F;
+        float cut = Math.min(rutCut[i] * (0.35F + 0.65F * left), rise);
         float floorY = top + Math.max(cut, 0.6F);
-        float wall = Math.min(Math.max(cut * 0.9F, 2.5F), Math.min(al, bl) * 0.3F); // thin snow still shows its edge
-        float berm = rutWide[i] ? Math.min(cut * 0.8F, 6F) : Math.min(cut * 0.5F, 2.5F);
-        float bermWide = rutWide[i] ? Math.min(Math.max(cut * 2.5F, 8F), 18F) : Math.min(Math.max(cut * 2.2F, 4F), 12F);
-        float deep = Math.min(1F, cut / (SnowBed.THIN + SnowBed.DEEPENS)); // of the deepest the bed lies
-        // the floor: a body skims the top off, packed snow; a wheel presses through to what lies under thin snow
-        int floor = rutWide[i] ? Rgb.mix(rutUnder[i], FLOOR, 0.45F + 0.4F * deep)
-                : Rgb.mix(Rgb.mix(rutUnder[i], 0x000000, 0.15F), FLOOR, 0.15F + 0.6F * deep);
+        // steep walls in deep snow (thin snow still shows its edge)
+        float wall = Math.min(Math.max(cut * 0.35F, 2.5F), Math.min(al, bl) * 0.3F);
+        boolean channel = rutWide[i];
+        float berm = channel ? Math.min(cut * BERM_HIGH, BERM_MOST) : Math.min(cut * 0.5F, 2.5F);
+        float bermWide = channel ? Math.min(Math.max(cut * BERM_OUT, BERM_LEAST_WIDE), BERM_MOST_WIDE)
+                : Math.min(Math.max(cut * 2.2F, 4F), 12F);
+        float deep = Math.min(1F, cut / SnowField.level(SnowBed.THIN + SnowBed.DEEPENS)); // of the deepest it can be
+        int packed = roads.packed();
+        // the floor: a body packs the snow down; a wheel presses through to what lies under thin snow
+        int floor = channel ? Rgb.mix(packed, SnowRoads.DEEP_SHADOW, 0.15F)
+                : rise <= PACK ? Rgb.mix(white, SnowRoads.DEEP_SHADOW, 0.6F)
+                        : Rgb.mix(Rgb.mix(rutUnder[i], 0x000000, 0.15F), packed, 0.15F + 0.6F * deep);
         canvas.color(canvas.fog(floor, rutX[at], floorY, rutZ[at]));
-        canvas.dither(Math.min(1F, (rutWide[i] ? 0.8F : 0.92F) * (0.25F + 0.75F * left)));
+        canvas.dither(Math.min(1F, (channel ? 0.85F : 0.92F) * (0.25F + 0.75F * left)));
         cx[0] = rutX[at] + ax * wall;
         cz[0] = rutZ[at] + az * wall;
         cx[1] = rutX[at + 1] - ax * wall;
@@ -1108,30 +1190,126 @@ final class Snow {
         cx[3] = rutX[at + 3] + bx * wall;
         cz[3] = rutZ[at + 3] + bz * wall;
         cy[0] = cy[1] = cy[2] = cy[3] = floorY;
-        canvas.world(cx, cy, cz, 4);
+        eye.world(canvas, cx, cy, cz, 4);
         canvas.dither(Math.min(1F, 0.3F + 0.7F * left));
-        for (int side = 0; side < 2; side++) {
+        int lit = SnowField.lit(white);
+        int shade = Rgb.mix(white, SnowRoads.DEEP_SHADOW, 0.85F);
+        int bermShade = SnowRoads.heapShade(white);
+        // the side farther from the eye first
+        float m0x = (rutX[at] + rutX[at + 3]) / 2F - eyeX;
+        float m0z = (rutZ[at] + rutZ[at + 3]) / 2F - eyeZ;
+        float m1x = (rutX[at + 1] + rutX[at + 2]) / 2F - eyeX;
+        float m1z = (rutZ[at + 1] + rutZ[at + 2]) / 2F - eyeZ;
+        int first = m0x * m0x + m0z * m0z >= m1x * m1x + m1z * m1z ? 0 : 1;
+        int parts = 1;
+        if (channel && chunky) {
+            float length = Math.max(dist(rutX[at], rutZ[at], rutX[at + 3], rutZ[at + 3]),
+                    dist(rutX[at + 1], rutZ[at + 1], rutX[at + 2], rutZ[at + 2]));
+            parts = Math.max(1, Math.min(4, Math.round(length / CHUNK)));
+        }
+        for (int s = 0; s < 2; s++) {
+            int side = s == 0 ? first : 1 - first;
             float way = side == 0 ? 1F : -1F; // inwards across the trail from this edge
             int p = side == 0 ? at : at + 1;
             int q = side == 0 ? at + 3 : at + 2;
-            // the wall: from the edge on the bed's top down to the floor's edge
+            // the wall: from the edge at the snow's top down to the floor's edge
             face(canvas, rutX[p], top, rutZ[p], rutX[p] + way * ax * wall, floorY, rutZ[p] + way * az * wall,
-                    rutX[q] + way * bx * wall, floorY, rutZ[q] + way * bz * wall, rutX[q], top, rutZ[q]);
-            // the berm: up from the edge to its crest, and down outside it to the bed again
-            float px = rutX[p] - way * ax * bermWide * 0.4F;
-            float pz = rutZ[p] - way * az * bermWide * 0.4F;
-            float qx = rutX[q] - way * bx * bermWide * 0.4F;
-            float qz = rutZ[q] - way * bz * bermWide * 0.4F;
-            face(canvas, rutX[p], top, rutZ[p], rutX[q], top, rutZ[q], qx, top - berm, qz, px, top - berm, pz);
-            face(canvas, px, top - berm, pz, qx, top - berm, qz, rutX[q] - way * bx * bermWide, top,
-                    rutZ[q] - way * bz * bermWide, rutX[p] - way * ax * bermWide, top, rutZ[p] - way * az * bermWide);
+                    rutX[q] + way * bx * wall, floorY, rutZ[q] + way * bz * wall, rutX[q], top, rutZ[q], lit, shade);
+            // the berm: up from the edge to its crest, and down outside it to the snow's top again, in chunks
+            // along it, each corner's crest as high and as far out as it is at that place (a corner joined to the
+            // next piece is the same place in both)
+            // (the eye on the trail's side of this edge sees the berm from inside)
+            boolean inside = ((eyeX - rutX[p]) * ax + (eyeZ - rutZ[p]) * az) * way > 0F;
+            for (int k = 0; k < parts; k++) {
+                bermChunk(canvas, p, q, way, (float) k / parts, (float) (k + 1) / parts, ax, az, bx, bz, top, berm,
+                        bermWide, inside, lit, bermShade);
+            }
         }
         drawnRelief++;
     }
 
+    /**
+     * One chunk of a berm along the edge from corner {@code p} to {@code q},
+     * from share {@code t0} to {@code t1} of it: a steep face up from the
+     * edge, a top that falls a little outwards, and a slope down to the
+     * snow's top outside, each corner as high and as far out as it is at
+     * that place; the faces farther from the eye first ({@code inside}: the
+     * eye is on the trail's side).
+     */
+    private void bermChunk(Canvas canvas, int p, int q, float way, float t0, float t1, float ax, float az, float bx,
+            float bz, float top, float berm, float bermWide, boolean inside, int lit, int shade) {
+        float x0 = rutX[p] + (rutX[q] - rutX[p]) * t0;
+        float z0 = rutZ[p] + (rutZ[q] - rutZ[p]) * t0;
+        float x1 = rutX[p] + (rutX[q] - rutX[p]) * t1;
+        float z1 = rutZ[p] + (rutZ[q] - rutZ[p]) * t1;
+        // out from the trail, across it, as it turns from one end to the other
+        float o0x = -way * (ax + (bx - ax) * t0);
+        float o0z = -way * (az + (bz - az) * t0);
+        float o1x = -way * (ax + (bx - ax) * t1);
+        float o1z = -way * (az + (bz - az) * t1);
+        int r0x = Math.round(x0);
+        int r0z = Math.round(z0);
+        int r1x = Math.round(x1);
+        int r1z = Math.round(z1);
+        float h0 = berm * (0.6F + 0.8F * Fall.hash(r0x, r0z, 51));
+        float h1 = berm * (0.6F + 0.8F * Fall.hash(r1x, r1z, 51));
+        // the top's inner and outer edges: how far out, and the outer one's height
+        float i0 = bermWide * (0.05F + 0.07F * Fall.hash(r0x, r0z, 53));
+        float i1 = bermWide * (0.05F + 0.07F * Fall.hash(r1x, r1z, 53));
+        float c0 = bermWide * (0.4F + 0.22F * Fall.hash(r0x, r0z, 52));
+        float c1 = bermWide * (0.4F + 0.22F * Fall.hash(r1x, r1z, 52));
+        float d0 = h0 * (0.7F + 0.25F * Fall.hash(r0x, r0z, 54));
+        float d1 = h1 * (0.7F + 0.25F * Fall.hash(r1x, r1z, 54));
+        bx4[0] = x0;
+        by4[0] = top;
+        bz4[0] = z0;
+        bx4[1] = x0 + o0x * i0;
+        by4[1] = top - h0;
+        bz4[1] = z0 + o0z * i0;
+        bx4[2] = x0 + o0x * c0;
+        by4[2] = top - d0;
+        bz4[2] = z0 + o0z * c0;
+        bx4[3] = x0 + o0x * bermWide;
+        by4[3] = top;
+        bz4[3] = z0 + o0z * bermWide;
+        bx4[4] = x1;
+        by4[4] = top;
+        bz4[4] = z1;
+        bx4[5] = x1 + o1x * i1;
+        by4[5] = top - h1;
+        bz4[5] = z1 + o1z * i1;
+        bx4[6] = x1 + o1x * c1;
+        by4[6] = top - d1;
+        bz4[6] = z1 + o1z * c1;
+        bx4[7] = x1 + o1x * bermWide;
+        by4[7] = top;
+        bz4[7] = z1 + o1z * bermWide;
+        for (int m = 0; m < 3; m++) {
+            int k = inside ? 2 - m : m; // seen from inside, the outer slope is the farther
+            heapFace(canvas, k, k + 4, k + 5, lit, shade);
+            heapFace(canvas, k, k + 5, k + 1, lit, shade);
+        }
+    }
+
+    /* a berm chunk's corners: across at its first end (0 to 3), then at its second (4 to 7) */
+    private final float[] bx4 = new float[8];
+    private final float[] by4 = new float[8];
+    private final float[] bz4 = new float[8];
+
+    /** A face of a berm chunk through its corners {@code a, b, c}, lit as heaped snow; none if turned from the eye. */
+    private void heapFace(Canvas canvas, int a, int b, int c, int lit, int shade) {
+        face(canvas, bx4[a], by4[a], bz4[a], bx4[b], by4[b], bz4[b], bx4[c], by4[c], bz4[c], lit, shade);
+    }
+
+    private static float dist(float x0, float z0, float x1, float z1) {
+        float dx = x1 - x0;
+        float dz = z1 - z0;
+        return (float) Math.sqrt(dx * dx + dz * dz);
+    }
+
     /** A face of a trail through four corners, lit by its slope as the bed's facets are; none if it is turned from the eye. */
     private void face(Canvas canvas, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2,
-            float z2, float x3, float y3, float z3) {
+            float z2, float x3, float y3, float z3, int lit, int shade) {
         // its normal, either way, and whether the eye is on the side of it that faces up
         float ux = x1 - x0;
         float uy = y1 - y0;
@@ -1151,8 +1329,8 @@ final class Snow {
             drawnBack++;
             return;
         }
-        float facing = SnowField.facing(x0, -y0, z0, x1, -y1, z1, x3, -y3, z3);
-        canvas.color(canvas.fog(Rgb.mix(WALL, LIT, facing), x0, y0, z0));
+        float facing = SnowField.facing(1F, x0, -y0, z0, x1, -y1, z1, x3, -y3, z3);
+        canvas.color(canvas.fog(Rgb.mix(shade, lit, facing), x0, y0, z0));
         cx[0] = x0;
         cy[0] = y0;
         cz[0] = z0;
@@ -1165,7 +1343,43 @@ final class Snow {
         cx[3] = x3;
         cy[3] = y3;
         cz[3] = z3;
-        canvas.world(cx, cy, cz, 4);
+        eye.world(canvas, cx, cy, cz, 4);
+    }
+
+    /** A face of a berm through three corners, lit by its slope as heaped snow ({@link SnowField#heaped}); none if it is turned from the eye. */
+    private void face(Canvas canvas, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2,
+            float z2, int lit, int shade) {
+        float ux = x1 - x0;
+        float uy = y1 - y0;
+        float uz = z1 - z0;
+        float vx = x2 - x0;
+        float vy = y2 - y0;
+        float vz = z2 - z0;
+        float nx = uy * vz - uz * vy;
+        float ny = uz * vx - ux * vz;
+        float nz = ux * vy - uy * vx;
+        if (ny > 0F) {
+            nx = -nx;
+            ny = -ny;
+            nz = -nz;
+        }
+        if ((eyeX - x0) * nx + (eyeY - y0) * ny + (eyeZ - z0) * nz <= 0F) {
+            drawnBack++;
+            return;
+        }
+        float up = -ny / (float) Math.sqrt(nx * nx + ny * ny + nz * nz + 1e-12F);
+        float facing = SnowField.heaped(SnowField.facing(1F, x0, -y0, z0, x1, -y1, z1, x2, -y2, z2), up);
+        canvas.color(canvas.fog(Rgb.mix(shade, lit, facing), x0, y0, z0));
+        cx[0] = x0;
+        cy[0] = y0;
+        cz[0] = z0;
+        cx[1] = x1;
+        cy[1] = y1;
+        cz[1] = z1;
+        cx[2] = x2;
+        cy[2] = y2;
+        cz[2] = z2;
+        eye.world(canvas, cx, cy, cz, 3);
     }
 
     /** Faces of the trails left out in the last frame as turned from the eye. */
@@ -1176,9 +1390,10 @@ final class Snow {
         if (i < 0 || i >= HEAPS || !heapLive[i]) {
             return;
         }
-        // seen from (ex, ey, ez) in the heap's own numbers: x and z as the world's, up positive
-        mound(canvas, -1, heapX[i], heapY[i], heapZ[i], heapR[i], heapR[i], heapH[i], eyeX - heapX[i],
-                heapY[i] - eyeY, eyeZ - heapZ[i], i, 0F, 0F, 0F);
+        // seen from (ex, ey, ez) in the heap's own numbers: x and z as the world's, up positive; on the bed's top
+        float foot = heapY[i] - lift(heapY[i]);
+        mound(canvas, -1, heapX[i], foot, heapZ[i], heapR[i], heapR[i], heapH[i], eyeX - heapX[i], foot - eyeY,
+                eyeZ - heapZ[i], i, 0F, 0F, 0F);
         drawnHeaps++;
     }
 
@@ -1210,7 +1425,8 @@ final class Snow {
                 float hx = pose[at] + vx / v * lead;
                 float hz = pose[at + 2] + vz / v * lead;
                 float r = 24F + 34F * pushed[c];
-                mound(canvas, -1, hx, GROUND, hz, r, r, 8F + 14F * pushed[c], eyeX - hx, GROUND - eyeY, eyeZ - hz,
+                float foot = GROUND - lift(GROUND);
+                mound(canvas, -1, hx, foot, hz, r, r, 8F + 14F * pushed[c], eyeX - hx, foot - eyeY, eyeZ - hz,
                         200 + c, vx, 0F, vz);
             }
         }

@@ -47,6 +47,7 @@ public final class WeatherFeature implements Feature {
     static final int SNOW_FIELD_ITEM = 95;
     static final int BOLT_ITEM = 96;
     static final int WASH_ITEM = 97;
+    static final int SNOW_ROAD_ITEM = 98;
     static final int SPLASH_ITEM = 100;
     static final int LENS_ITEM = 101;
     static final int SPRAY_ITEMS = 200;
@@ -58,6 +59,7 @@ public final class WeatherFeature implements Feature {
     static final int SNOW_HEAP_ITEMS = 1600;
     static final int SNOW_DRIFT_ITEMS = 1800;
     static final int SNOW_WHEEL_ITEMS = 2000;
+    static final int SNOW_BANK_ITEMS = 2600;
     static final int SNOW_PUFF_ITEMS = 3000;
 
     private static final float[] HELMET_SCREEN = new float[5];
@@ -81,9 +83,12 @@ public final class WeatherFeature implements Feature {
     /**
      * How much of a road's and a car's upward faces full snow hides (the
      * bed lies on the roads as it does beside them: "everywhere there is a
-     * plain of snow"), and how much the wet of rain shows on them.
+     * plain of snow"), and how much the wet of rain shows on them. In snow
+     * as deep as the owner picked (2026-12-03) a road is packed snow from the
+     * start ({@link #SNOW_ROADS_START} of it), all of it at the cap.
      */
     static final float SNOW_ON_ROADS = 0.92F;
+    static final float SNOW_ROADS_START = 0.8F;
     static final float SNOW_ON_CARS = 0.38F;
     static final float WET_ON_ROADS = 0.2F;
     static final float WET_ON_CARS = 0.12F;
@@ -176,7 +181,8 @@ public final class WeatherFeature implements Feature {
             this.snow.stop();
         }
         dry.start(race, snow);
-        HLogger.info("[extras] weather: " + FeatureSettings.find(ID).name(kind) + " on stage " + race.stage);
+        HLogger.info("[extras] weather: " + FeatureSettings.find(ID).name(kind) + " on stage " + race.stage
+                + (snow ? ", " + this.snow.roads.banks + " pieces of bank along its roads" : ""));
         WeatherSounds.make();
         coveredAt = -1;
         depth = snowAt(tick);
@@ -186,7 +192,26 @@ public final class WeatherFeature implements Feature {
 
     /** How deep the snow lies {@code ticks} into a race: from {@link #SNOW_START} to 1 over {@link #SNOW_FULL_TICKS}, then no deeper. */
     static float snowAt(int ticks) {
+        if (LOOK_DEPTH > 0F) {
+            return LOOK_DEPTH;
+        }
         return Math.min(1F, SNOW_START + (1F - SNOW_START) * Math.max(0, ticks) / SNOW_FULL_TICKS);
+    }
+
+    /**
+     * For a look at the snow in a hidden test run's screenshots,
+     * {@code -Dnfm.weather.depth=1} has it lie that deep from the race's
+     * start ({@link #SNOW_START} to 1, as {@link #snowAt}); unset, it
+     * deepens as the race goes.
+     */
+    private static final float LOOK_DEPTH = lookDepth(System.getProperty("nfm.weather.depth"));
+
+    private static float lookDepth(String value) {
+        try {
+            return value == null ? 0F : Math.max(SNOW_START, Math.min(1F, Float.parseFloat(value.trim())));
+        } catch (NumberFormatException e) {
+            return 0F;
+        }
     }
 
     /** What lies on the ground, the roads and the cars now: told to the game once a second, and when the weather changes. */
@@ -204,7 +229,7 @@ public final class WeatherFeature implements Feature {
                 hooks.ground(ground, air.patchesUnder(depth));
             }
             snow.groundRgb = ground >= 0 ? ground : Snow.LIT;
-            float lies = 0.45F + 0.55F * depth;
+            float lies = SNOW_ROADS_START + (1F - SNOW_ROADS_START) * depth;
             hooks.cover(Air.SNOW_WHITE, SNOW_ON_ROADS * lies, SNOW_ON_CARS * lies);
         } else if (coveredAt != -2) {
             coveredAt = -2;
@@ -348,8 +373,8 @@ public final class WeatherFeature implements Feature {
             queue.ground(SPLASH_ITEM);
             storm.queue(queue, BOLT_ITEM, WASH_ITEM, FeatureSettings.on("flash"));
         } else {
-            snow.queue(queue, SNOW_FIELD_ITEM, SNOW_GROUND_ITEM, SNOW_HEAP_ITEMS, SNOW_CAR_ITEMS, SNOW_PUFF_ITEMS, SNOW_BED_ITEM,
-                    SNOW_DRIFT_ITEMS, SNOW_WHEEL_ITEMS);
+            snow.queue(queue, SNOW_FIELD_ITEM, SNOW_ROAD_ITEM, SNOW_GROUND_ITEM, SNOW_HEAP_ITEMS, SNOW_CAR_ITEMS,
+                    SNOW_PUFF_ITEMS, SNOW_BED_ITEM, SNOW_DRIFT_ITEMS, SNOW_WHEEL_ITEMS, SNOW_BANK_ITEMS);
         }
         if (lens[p].count > 0) {
             if (helmet) {
@@ -380,7 +405,9 @@ public final class WeatherFeature implements Feature {
         } else if (item == SNOW_BED_ITEM) {
             snow.bed.drawGround(canvas);
         } else if (item == SNOW_FIELD_ITEM) {
-            snow.field.draw(canvas);
+            snow.field.draw(canvas, snow.eye);
+        } else if (item == SNOW_ROAD_ITEM) {
+            snow.roads.drawLayer(canvas);
         } else if (item == REFLECT_ITEM) {
             reflections.draw(canvas);
         } else if (item == BOLT_ITEM) {
@@ -389,6 +416,8 @@ public final class WeatherFeature implements Feature {
             storm.drawWash(canvas);
         } else if (item >= SNOW_PUFF_ITEMS) {
             snow.drawPuff(canvas, item - SNOW_PUFF_ITEMS);
+        } else if (item >= SNOW_BANK_ITEMS) {
+            snow.roads.drawBank(canvas, item - SNOW_BANK_ITEMS);
         } else if (item >= SNOW_WHEEL_ITEMS) {
             snow.bed.drawAbout(canvas, item - SNOW_WHEEL_ITEMS);
         } else if (item >= SNOW_DRIFT_ITEMS) {

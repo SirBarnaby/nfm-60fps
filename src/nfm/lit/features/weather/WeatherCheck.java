@@ -120,6 +120,8 @@ public final class WeatherCheck {
             c.litRain();
             c.bedAnywhere();
             c.snowField();
+            c.banksAndRoads();
+            c.manyBanks();
             c.carShapes();
             c.bedDeepens();
             c.drifts();
@@ -841,7 +843,8 @@ public final class WeatherCheck {
         float roadsFull = asked.coverRoads;
         ticks(19 * 240);
         float after = weather.depth;
-        boolean whiter = lumOf(groundFull) > lumOf(groundFirst) + 8F && roadsFull > roadsFirst + 0.1F;
+        // (a quarter of a metre of snow at the start hides nearly all the ground: it whitens only a little more)
+        boolean whiter = lumOf(groundFull) > lumOf(groundFirst) + 2F && roadsFull > roadsFirst + 0.1F;
         check(F, "snow gets deeper during the race and stops at its cap",
                 first < middle && middle < full && full == 1F && after == 1F && asked.ground == groundFull && whiter
                         && asked.coverRoads <= 0.95F,
@@ -1399,7 +1402,7 @@ public final class WeatherCheck {
         backCars = null;
         lowCars = false;
         Snow snow = weather.snow;
-        ticks(WeatherFeature.SNOW_FULL_TICKS); // the snow at its cap, about 10 cm: even the lowest car cuts no channel
+        ticks(WeatherFeature.SNOW_FULL_TICKS); // the snow at its cap, about 40 cm: the body ploughs its channel
         // far from anything the stage has: no track point, no piece
         v.x[0] = 61000F;
         v.z[0] = -47000F;
@@ -1416,13 +1419,13 @@ public final class WeatherCheck {
         int farRuts = snow.drawnRuts;
         frame(v.x[0], 100F, v.z[0] - 6000F, 0F, 0F);
         int farthest = snow.drawnRuts;
-        check(F, "a car leaves its marks in the bed anywhere on the map", ruts >= 20 && channels == 0 && relief >= 20
-                && polygons >= relief * 3 && far == 0 && farRuts >= 20 && farthest == 0,
+        check(F, "a car leaves its marks in the bed anywhere on the map", ruts >= 20 && channels >= 10 && relief >= 20
+                && polygons >= relief * 3 && far == 0 && farRuts >= 20 && farthest > 0 && farthest <= channels,
                 "61000 across and 47000 back from the start: " + ruts + " pieces of trail after 30 ticks, " + channels
-                        + " of them a channel cut by its body (none in snow this thin: it stands " + n(snow.clearance(0)) + " high in a bed "
-                        + n(SnowBed.deep(weather.depth)) + " deep); " + relief + " drawn as cuts with walls near"
-                        + " the eye, flat strips from 4000 away (" + farRuts + ", " + far + " of them cuts), from 6000 away none ("
-                        + farthest + ": a wheel's trail is a pixel or two there)");
+                        + " of them the channel its body ploughs through a bed " + n(SnowBed.deep(weather.depth))
+                        + " deep; " + relief + " drawn as cuts with walls near the eye, flat strips from 4000 away ("
+                        + farRuts + ", " + far + " of them cuts), from 6000 away only the channel's (" + farthest
+                        + ": a wheel's trail is a pixel or two there)");
     }
 
     /**
@@ -1434,25 +1437,38 @@ public final class WeatherCheck {
     private void snowField() {
         start(Weather.SNOW);
         Snow snow = weather.snow;
-        ticks(WeatherFeature.SNOW_FULL_TICKS); // at the cap, about 10 cm
+        ticks(WeatherFeature.SNOW_FULL_TICKS); // at the cap, about 40 cm
         float deep = SnowBed.deep(weather.depth);
         for (int t = 0; t < 30; t++) {
             drive(40F, 0F, true);
         }
         float eyeZ = v.z[0] - 500F;
         frame(0F, 100F, eyeZ, 0F, 0F);
-        // the field and the trails alone, as that frame placed them
+        // the field alone, as that frame placed it
         canvas.reset();
         canvas.keeping = true;
-        snow.field.draw(canvas);
-        snow.drawGround(canvas);
+        snow.field.draw(canvas, snow.eye);
         canvas.keeping = false;
         int facets = snow.field.drawnFacets;
-        float bedTop = 250F - deep * (1F + SnowField.LOWEST) / 2F;
+        float bedTop = 250F - SnowField.level(deep);
         float highest = 250F;
         float lowest = 0F;
         float nearest = Float.MAX_VALUE;
         java.util.Set<Integer> shades = new java.util.HashSet<>();
+        for (int j = 0; j < canvas.kept.size(); j++) {
+            float[] c = canvas.kept.get(j);
+            for (int k = 0; k < c.length; k += 3) {
+                highest = Math.min(highest, c[k + 1]);
+                lowest = Math.max(lowest, c[k + 1]);
+                nearest = Math.min(nearest, c[k + 2] - eyeZ);
+            }
+            shades.add(canvas.keptColor.get(j));
+        }
+        // then the trails alone: flat floors below the bed's top, berm faces above it
+        canvas.reset();
+        canvas.keeping = true;
+        snow.drawGround(canvas);
+        canvas.keeping = false;
         int floors = 0;
         int berms = 0;
         float bermTop = 250F;
@@ -1464,16 +1480,9 @@ public final class WeatherCheck {
                 y0 = Math.min(y0, c[k]);
                 y1 = Math.max(y1, c[k]);
             }
-            if (c.length == 9) { // a facet of the field
-                highest = Math.min(highest, y0);
-                lowest = Math.max(lowest, y1);
-                shades.add(canvas.keptColor.get(j));
-                for (int k = 0; k < 9; k += 3) {
-                    nearest = Math.min(nearest, c[k + 2] - eyeZ);
-                }
-            } else if (c.length == 12 && y1 - y0 < 0.01F && y0 > bedTop + 0.5F) {
+            if (c.length == 12 && y1 - y0 < 0.01F && y0 > bedTop + 0.5F) {
                 floors++;
-            } else if (c.length == 12 && y0 < bedTop - 1F) {
+            } else if (y0 < bedTop - 1F) {
                 berms++;
                 bermTop = Math.min(bermTop, y0);
             }
@@ -1497,11 +1506,12 @@ public final class WeatherCheck {
         v.pieceRadZ = new float[] {2500F};
         v.pieceXY = new int[] {0};
         v.pieceZY = new int[] {0};
-        snow.field.start(v);
+        snow.roads.start(v);
+        snow.field.start(v, snow.roads);
         frame(0F, 100F, eyeZ, 0F, 0F);
         canvas.reset();
         canvas.keeping = true;
-        snow.field.draw(canvas);
+        snow.field.draw(canvas, snow.eye);
         canvas.keeping = false;
         int beside = snow.field.drawnFacets;
         int onRoad = 0;
@@ -1512,7 +1522,7 @@ public final class WeatherCheck {
         }
         snow.field.stop();
         check(F, "the snow lies as a faceted bed off the road", facets >= 300 && highest >= 250F - deep - 0.01F
-                && lowest <= 250F - SnowField.LOWEST * deep + 0.01F && shades.size() >= 8 && nearest > Fall.NEAR
+                && lowest <= 250F - SnowField.LOWEST * deep + 0.01F && shades.size() >= 8 && nearest >= Fall.NEAR - 0.01F
                 && under == 0 && beside >= 200 && onRoad == 0,
                 facets + " facets round the eye, their tops " + n(250F - lowest) + " to " + n(250F - highest)
                         + " up in a bed " + n(deep) + " deep, in " + shades.size() + " shades, the nearest corner "
@@ -1523,6 +1533,189 @@ public final class WeatherCheck {
                 relief + " trail pieces near the eye: " + floors + " floors below the bed's top (" + n(250F - bedTop)
                         + " up), " + berms + " berm faces above it, the highest " + n(250F - bermTop) + " up; " + back
                         + " faces turned from the eye left out");
+    }
+
+    /**
+     * A road on the flat ground has banks of snow along both its edges,
+     * standing above the bed and none on it; the road is packed snow at the
+     * bed's top with ruts along it; a car driving off it through a bank
+     * breaks it, and the snowfall builds it up again.
+     */
+    private void banksAndRoads() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        SnowRoads roads = snow.roads;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        float top = 250F - SnowField.level(SnowBed.deep(weather.depth));
+        // one long road along the way the eye looks, on the flat ground
+        v.pieces = 1;
+        v.pieceX = new float[] {0F};
+        v.pieceY = new float[] {250F};
+        v.pieceZ = new float[] {4000F};
+        v.pieceRadX = new float[] {700F};
+        v.pieceRadY = new float[] {10F};
+        v.pieceRadZ = new float[] {4000F};
+        v.pieceXY = new int[] {0};
+        v.pieceZY = new int[] {0};
+        roads.start(v);
+        snow.field.start(v, roads);
+        float[] b = new float[4];
+        int left = 0;
+        int right = 0;
+        int onRoad = 0;
+        for (int i = 0; roads.bankAt(i, b); i++) {
+            left += b[2] < -0.5F ? 1 : 0;
+            right += b[2] > 0.5F ? 1 : 0;
+            onRoad += roads.on(b[0] + b[2] * SnowRoads.BANK_WIDE / 3F, b[1] + b[3] * SnowRoads.BANK_WIDE / 3F) ? 1 : 0;
+        }
+        // the eye over the road, looking along it
+        v.x[0] = 0F;
+        v.z[0] = 1200F;
+        frame(0F, 120F, 900F, 0F, 6F);
+        int tiles = roads.drawnTiles;
+        int ruts = roads.drawnRuts;
+        int queued = roads.queuedBanks;
+        int faces = roads.drawnFaces;
+        // the banks alone: above the bed, beside the road
+        canvas.reset();
+        canvas.keeping = true;
+        for (int q = 0; q < queued; q++) {
+            roads.drawBank(canvas, q);
+        }
+        canvas.keeping = false;
+        float crest = 250F;
+        float inside = 0F; // the farthest a bank reaches in over the road from its edge
+        for (float[] c : canvas.kept) {
+            for (int k = 0; k < c.length; k += 3) {
+                crest = Math.min(crest, c[k + 1]);
+                if (roads.on(c[k], c[k + 2])) {
+                    inside = Math.max(inside, Math.min(700F - Math.abs(c[k]), Math.min(c[k + 2], 8000F - c[k + 2])));
+                }
+            }
+        }
+        // the road's snow alone: packed, at the bed's top
+        canvas.reset();
+        canvas.keeping = true;
+        roads.drawLayer(canvas);
+        canvas.keeping = false;
+        int packed = canvas.drawn(roads.packed());
+        float layer0 = Float.MAX_VALUE;
+        float layer1 = -Float.MAX_VALUE;
+        for (float[] c : canvas.kept) {
+            for (int k = 1; k < c.length; k += 3) {
+                layer0 = Math.min(layer0, c[k]);
+                layer1 = Math.max(layer1, c[k]);
+            }
+        }
+        // a car off the road through the bank on its left: the bank piece there breaks
+        int broken = roads.broken;
+        v.z[0] = 3000F;
+        for (int t = 0; t < 12; t++) {
+            v.x[0] = -560F - 40F * t;
+            v.grounded[0] = true;
+            for (int w = 0; w < RaceView.WHEELS; w++) {
+                v.contact[w] = true;
+                v.wheelX[w] = v.x[0] + ((w & 1) == 0 ? -40F : 40F);
+                v.wheelY[w] = 250F;
+                v.wheelZ[w] = v.z[0] + (w < 2 ? 70F : -70F);
+            }
+            v.vx[0] = -40F;
+            v.vz[0] = 0F;
+            ticks(1);
+        }
+        int breaks = roads.broken - broken;
+        int hit = -1; // the left bank's piece where the car went through
+        float nearest = Float.MAX_VALUE;
+        for (int i = 0; roads.bankAt(i, b); i++) {
+            if (b[2] < -0.5F && Math.abs(b[1] - 3000F) < nearest) {
+                nearest = Math.abs(b[1] - 3000F);
+                hit = i;
+            }
+        }
+        float justAfter = hit < 0 ? 1F : roads.grown(hit);
+        v.x[0] = -3000F; // gone
+        ticks(SnowRoads.BANK_REGROWS);
+        float later = hit < 0 ? 0F : roads.grown(hit);
+        roads.stop();
+        snow.field.stop();
+        check(F, "banks of snow stand along the roads, and the road is packed and rutted", left >= 20 && right >= 20
+                && onRoad == 0 && queued >= 10 && faces >= queued * 4 && crest < top - 8F && inside <= 6.5F
+                && tiles >= 4 && packed >= tiles && Math.abs(layer1 - top) < 0.01F && layer0 > top - 1F && ruts >= 20
+                && breaks >= 1 && justAfter < SnowRoads.BANK_SHOWS && later == 1F,
+                left + " bank pieces along the left edge and " + right + " along the right, " + onRoad
+                        + " on the road; " + queued + " near the eye drawn in " + faces + " faces, the highest "
+                        + n(top - crest) + " above the bed and none more than " + n(inside) + " in from the road's edge; "
+                        + tiles + " tiles of packed snow (" + packed + " in its colour) " + n(250F - layer1) + " to "
+                        + n(250F - layer0) + " up (the bed's top " + n(250F - top) + "), " + ruts
+                        + " stretches of ruts; a car off the road broke " + breaks + " bank piece, " + n(justAfter)
+                        + " of it left, " + n(later) + " after " + SnowRoads.BANK_REGROWS / 19 + " s of snowfall");
+    }
+
+    /**
+     * A stage with many roads: every bank piece along them is laid (stage 16
+     * has more than 4,096), they draw wherever the eye is, and when more are
+     * in view than are drawn, the nearest are.
+     */
+    private void manyBanks() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        SnowRoads roads = snow.roads;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        // a town of blocks 600 across and 1000 apart, each a road piece with banks round it
+        int across = 40;
+        int n = across * across;
+        v.pieces = n;
+        v.pieceX = new float[n];
+        v.pieceY = new float[n];
+        v.pieceZ = new float[n];
+        v.pieceRadX = new float[n];
+        v.pieceRadY = new float[n];
+        v.pieceRadZ = new float[n];
+        v.pieceXY = new int[n];
+        v.pieceZY = new int[n];
+        for (int i = 0; i < n; i++) {
+            v.pieceX[i] = i % across * 1000F;
+            v.pieceY[i] = 250F;
+            v.pieceZ[i] = i / across * 1000F;
+            v.pieceRadX[i] = 300F;
+            v.pieceRadY[i] = 10F;
+            v.pieceRadZ[i] = 300F;
+        }
+        roads.start(v);
+        snow.field.start(v, roads);
+        int laid = roads.banks;
+        // over the blocks laid last
+        frame(across * 1000F - 1500F, 120F, across * 1000F - 2500F, 0F, 6F);
+        int last = roads.queuedBanks;
+        // over the town's middle, looking back over the blocks laid first: the farthest come first in the list
+        float eyeX = across * 500F;
+        float eyeZ = across * 500F;
+        frame(eyeX, 120F, eyeZ, 180F, 6F);
+        int queued = roads.queuedBanks;
+        int faces = roads.drawnFaces;
+        boolean[] drawn = new boolean[laid];
+        for (int q = 0; q < queued; q++) {
+            drawn[roads.queued(q)] = true;
+        }
+        // the pieces near the eye and straight ahead of it: every one drawn
+        float[] b = new float[4];
+        int near = 0;
+        int missed = 0;
+        for (int i = 0; roads.bankAt(i, b); i++) {
+            float dx = b[0] + b[2] * SnowRoads.BANK_WIDE * 0.4F - eyeX;
+            float dz = b[1] + b[3] * SnowRoads.BANK_WIDE * 0.4F - eyeZ;
+            if (dz < -300F && Math.abs(dx) < -dz && dx * dx + dz * dz < 2000F * 2000F) {
+                near++;
+                missed += drawn[i] ? 0 : 1;
+            }
+        }
+        roads.stop();
+        snow.field.stop();
+        check(F, "a stage with many roads lays every bank piece and draws the nearest", laid > 4096 && last > 0
+                && queued == SnowRoads.BANKS_DRAWN && faces >= queued * 4 && near >= 10 && missed == 0,
+                laid + " bank pieces round " + n + " road pieces; " + last + " drawn over the last laid; "
+                        + queued + " of the most drawn in a frame over the middle (" + faces + " faces), " + near
+                        + " near the eye and ahead of it, " + missed + " of them left out");
     }
 
     /** A landing presses the car's own outline into the bed, turned as the car is; a car at rest on its roof leaves its shape too. */
@@ -1560,6 +1753,7 @@ public final class WeatherCheck {
         frame(v.x[0] - 300F, 80F, v.z[0] - 500F, 30F, 5F);
         int prints = bed.drawnPrints;
         int walls = bed.drawnWalls;
+        int turned = bed.turnedWalls;
         // on its roof, at rest
         v.xz[0] = 0;
         for (int t = 0; t < 10; t++) {
@@ -1576,11 +1770,12 @@ public final class WeatherCheck {
         int filled = bed.drawnPrints;
         check(F, "a landing presses the car's own shape into the bed", before == 0 && landed == 1 && corners >= 4
                 && Math.abs(along1 - along0 - 100F) < 8F && Math.abs(across1 - across0 - 40F) < 6F && cut[0] > 2F
-                && prints == 1 && walls >= 4 && filled == 0,
+                && prints == 1 && walls >= 2 && walls + turned >= 4 && filled == 0,
                 landed + " imprint after a landing (" + before + " before), " + corners + " corners, "
                         + n(along1 - along0) + " along the car and " + n(across1 - across0) + " across it (the car"
                         + " is 100 by 40, turned 30 degrees), " + n(cut[0]) + " deep; drawn as a hollow with "
-                        + walls + " walls; " + filled + " left once the snowfall has filled it in ("
+                        + walls + " walls seen and " + turned + " turned from the eye; " + filled
+                        + " left once the snowfall has filled it in ("
                         + SnowBed.IMPRINT_FILLS / 19 + " s)");
         check(F, "a car at rest on its roof leaves its shape", sliding == landed && rested == landed + 1,
                 (rested - sliding) + " more imprint where it came to rest, " + (sliding - landed)
@@ -1617,7 +1812,7 @@ public final class WeatherCheck {
         }
         ticks(WeatherFeature.SNOW_FULL_TICKS);
         float capped = SnowBed.deep(weather.depth);
-        check(F, "the bed gets deeper, and the marks in it with it", thin >= 2F && deep > thin * 1.5F && deep <= 6F && capped == deep
+        check(F, "the bed gets deeper, and the marks in it with it", thin >= 2F && deep > thin * 1.5F && deep <= 24F + 0.01F && capped == deep
                 && last > first * 1.5F && SnowBed.driftHigh(1F, deep) > SnowBed.driftHigh(1F, thin) * 1.8F,
                 "the bed " + n(thin) + " units deep when a race starts, " + n(deep) + " after four minutes and "
                         + n(capped) + " after eight; the same landing presses " + n(first) + " deep at the start and "

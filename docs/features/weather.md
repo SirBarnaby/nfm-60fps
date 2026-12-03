@@ -160,17 +160,19 @@ wheels are left alone.
 
 - **Rain**: a sheen of the sky's colour, a fifth on the roads and an eighth
   on the cars.
-- **Snow**: white, on the roads from 36% when a race starts to 58% at the
-  cap, on the cars' roofs and bonnets from 23% to 38%. The road stays
-  readable against the whiter ground.
+- **Snow**: white, on the roads from 79% when a race starts to 92% at the
+  cap, on the cars' roofs and bonnets from 33% to 38%. Over the flat ground
+  the road's own packed snow lies on top (see **The road** under The snow
+  bed).
 
 ## Snow gets deeper
 
 The snow's depth runs from 0.3 when a race starts to 1 after four minutes
 of race, and stays there (`snowAt`). Once a second the ground's and its
 patches' colours are worked out again from the stage file's own
-(`Air.groundUnder`: 64% hidden at the start, 95% at the cap) and handed to
-the game (`Hooks.ground`), with the roads' and cars' shares above.
+(`Air.groundUnder`: 91% hidden at the start, 98% at the cap, as a quarter
+of a metre of snow hides nearly all of it) and handed to the game
+(`Hooks.ground`), with the roads' and cars' shares above.
 `Weather.snow()` gives the depth to the other extras.
 
 ## Drops on the screen (`Lens`)
@@ -349,47 +351,95 @@ For a look at them in a screenshot, `-Dnfm.weather.show=true` (with
 `-Dnfm.weather=snow`) starts the race with six heaps beside the player's
 car and every arch and open back full; with `-Dnfm.weather=rain` lightning
 strikes every three seconds ahead of the player's car and stands for two.
+`-Dnfm.weather.depth=1` has the snow lie at its cap from the race's start
+(0.3 to 1, as `snowAt`), for a look at the deepest bed without four
+minutes of race.
 
-## The snow bed (`SnowBed`, `Snow`)
+## The snow bed (`SnowBed`, `Snow`, `SnowField`, `SnowRoads`)
 
-"Snow is a bed over the whole map" (Owner, 2026-11-27): the snow lies as
-a bed everywhere, on the roads too (up to 92% of the road's colour is
-snow), and the cars shape it. The bed is `SnowBed.deep`: 3.2 units deep when
-a race starts (the snow already lies at 30% of its depth, 2 units and 30% of
-the 4 more) and 6 (10 cm, at 60 units a metre) after four minutes ("Snow
-lies about ten centimetres deep at most", Owner, 2026-12-01). Nothing of it is part of the race: grip and the cars' way are as in
-the dry.
+"Snow is a bed over the whole map" (Owner, 2026-11-27), and since 3 Dec
+2026 a deep one, as in the picture the owner asked to have "1:1 in the
+game" ("Snow lies about forty centimetres deep at most, and cars plough
+through it": the owner picked "Deep like the picture", which lifted the
+cap of about 10 cm). The bed is `SnowBed.deep`: 14.2 units deep when a race
+starts (10 units and 30% of the 14 more) and 24 (40 cm, at 60 units a
+metre) after four minutes. Its top stands between half and all of that,
+three quarters on the whole (`SnowField.level`): there the road's snow lies
+and the trails are cut from. Nothing of it is part of the race: grip and
+the cars' way are as in the dry, and a car's wheels stay on the ground, so
+it sits in the snow.
 
 - **The faceted bed** (`SnowField`, "Snow lies as a faceted bed the trails
-  are cut into", Owner, 2026-12-02): off the road, within 900 units of the
-  eye and fading out over the last 300, the bed's top is a grid of 50-unit
-  squares, each split into two flat-shaded triangles whose corners stand
-  between 55% and all of the bed's depth (a hash of the corner, so it is
-  the same every frame and every race). Each facet is lit by its slope,
-  worked out as if it were seven times steeper (low snow in a low sun
-  shows its facets more than its height alone would), between the bed's
-  white and a sky-blue shadow. No facet is drawn on a flat road piece, near
-  a crater, within 40 units ahead of the eye or from under the ground.
+  are cut into"): off the road, out to 3800 units from the eye and fading
+  into the stage's ground over the last 1500, the bed's top is a grid of
+  160-unit squares whose corners lie up to a quarter of a square off their
+  places, each split into two flat-shaded triangles whose corners stand
+  between half and all of the bed's depth (a hash of the corner: the same
+  every frame and every race). Each facet is lit by its slope, worked out
+  as if it were eight times steeper, between a whiter white and the sky's
+  blue in shadow, so it lies in large white and pale-blue facets as in the
+  picture. None is drawn in a square a road on the flat ground lies in,
+  near a crater, or from under the ground.
+- **Nothing is left out at the eye** (`Ahead`): the game leaves out a
+  polygon with a corner at or behind the eye, so a big facet or a trench
+  under the camera would leave a hole at the bottom of the picture; every
+  polygon of the bed, the road's snow, the banks and the trails is cut
+  where it comes nearer than 40 units along the way the eye looks, and the
+  part ahead of that is drawn.
+- **The road** (`SnowRoads`, "Snow stands in banks along the roads, and
+  the road is packed and rutted", Owner, 2026-12-03): over every level
+  piece on the flat ground the road is packed snow (the white 45% towards
+  the shadows' blue) at the bed's level, laid in tiles up to 700 units
+  each way out to 9000 units, on the ground right after the bed. Along
+  each long piece (at least 1.6 times as long as it is wide) run the ruts
+  of the traffic before the race: a car's track, two ruts 24 wide about
+  120 apart, every 190 units across give or take a fifth, four places in
+  five taken, weaving 12 units to either side over 1800; their places
+  across follow from where they lie, so they run on from one piece to the
+  next. Within 1800 units a rut is a floor between a lit lip and a shaded
+  one, farther a single strip that fades out by 6000.
+- **The banks**: along every edge of a level piece that no other piece
+  meets (found in 20-unit steps, 30 units out), a bank of snow reaches 230
+  units out, its crest 0.9 times the bed's depth and 6 more above the
+  bed, give or take nearly a half: a steep face up from the road, a top
+  falling a little outwards, a long slope down to the bed. Past an outer
+  corner of the road it runs on 140 units, so the two sides' banks meet.
+  It is laid in pieces about 260 long, as many as the stage's roads need
+  (stages 15 and 16 lay about 4,300), each drawn among the cars by its
+  distance (out to 5200 units, the nearest 240 pieces at most): within 1700
+  units in chunks about 40 long, each shaped by where it lies, farther in
+  two. A car
+  on its wheels through a bank breaks that piece in a burst of powder and
+  lumps (heard as a thump above 45 units a tick), and the snowfall builds
+  it up again in a minute.
+- **Heaped snow's light**: a bank's and a berm's faces are lit by their
+  true slope, their tops (tilted less than about 37 degrees) up to 65%
+  whiter, as snow thrown up catches the light, and their shaded side bluer
+  than the bed's (60% of the way to a deep sky-blue).
+- **The body's channel**: every car with two wheels or more on the flat
+  ground, off the ramps, ploughs a channel as wide as its body (94%)
+  through the bed and the road's snow down to a floor packed 5 units over
+  the ground, and its tyres press their ruts into that floor (a computer
+  car's within 9000 units of a player). Each side of it stands a berm of
+  the pushed-aside snow 1.6 times as high as the channel is deep (32 at
+  most) and four times as wide (14 to 64): a steep face up from the
+  channel's edge, a top falling a little outwards, a slope down to the bed.
+  Within 1600 units of the eye a berm stands in chunks about 40 long, each
+  as high as it is at that place (0.6 to 1.4 of the berm's height), so it
+  stands in blocks as in the picture. Within 2600 units the channel is
+  drawn as a cut, its floor, a steep wall down to it inside each edge and
+  the berms, the side farther from the eye first and faces turned from the
+  eye left out; farther off it is a flat strip, out to 7000. The body
+  breaks lumps out of the bed at its nose (`Weather.lump`; with PhysX on
+  they tumble as blocks).
 - **Trails are cut into the bed**: within 1300 units of the eye a wheel's
-  trail is drawn as a cut into the faceted bed's top: a floor (darker, the
-  ground showing through thin snow) as deep as the wheel pressed but never
-  through the bed, a sloping wall down to it inside each edge, and outside
-  each edge a berm of the snow pushed aside (up to 2.5 high for a tyre, 6
-  for a body's channel), each face lit by its slope as the facets are and
-  left out when it is turned from the eye; farther
-  off as the flat strip it was (a body's channel is a cut within 2600).
-  Deeper snow gives a deeper cut of packed snow; in thin snow the road
-  shows through. An edge is at least 3 units wide, so thin snow still shows it. The distances are a wheel's
-  trail's own since 27 Nov 2026: a tyre's cut is too narrow to tell from
-  the strip beyond them, and a scene has 385 of these polygons where it
-  had 630.
-- **The body's channel**: where the bed is more than two units deeper than
-  the car's clearance, the body ploughs a channel as wide as the car (94%
-  of it) between the wheel trails, drawn the same way, and breaks lumps
-  out of the bed (`Weather.lump`; with PhysX on they tumble as blocks). In
-  snow no deeper than 10 cm no car on its wheels does: only its tyres
-  press tracks. A car cutting more than half a unit into the bed pushes a
-  small wave at its nose.
+  trail is drawn as a cut into the bed's top (or into its channel's floor):
+  a floor (darker, the ground showing through where the snow is thin) as
+  deep as the wheel pressed, a sloping wall down to it inside each edge,
+  and outside each edge a berm up to 2.5 high, each face lit by its slope
+  and left out when it is turned from the eye; farther off, out to 4500, a
+  flat strip. A trail off the flat ground (on a piece above it, in a
+  crater) is cut into snow no deeper than 3 units.
 - **The car's shape**: a car leaves its outline (the hull of its body's
   corners, at most twelve) pressed into the bed where it lands after eight
   ticks or more in the air (deeper the longer it flew), where it comes to

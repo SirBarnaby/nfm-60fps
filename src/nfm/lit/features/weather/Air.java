@@ -18,9 +18,13 @@ final class Air {
     static final int SNOW_WHITE = 0xeef1f6;
     /** The ground's patches under snow: a little bluer, so the ground is not one flat white. */
     static final int SNOW_SHADE = 0xdde4ee;
-    /** How much of the ground's colour the thinnest snow hides, and how much more the deepest does. */
-    static final float SNOW_HIDES = 0.5F;
-    static final float SNOW_HIDES_MORE = 0.45F;
+    /**
+     * How much of the ground's colour the thinnest snow hides, and how much
+     * more the deepest does: a quarter of a metre of it when a race starts
+     * hides nearly all (the owner, 2026-12-03, picked "Deep like the picture").
+     */
+    static final float SNOW_HIDES = 0.88F;
+    static final float SNOW_HIDES_MORE = 0.1F;
 
     /** How much of the ground's colour snow {@code depth} deep (0 to 1) hides. */
     static float hides(float depth) {
