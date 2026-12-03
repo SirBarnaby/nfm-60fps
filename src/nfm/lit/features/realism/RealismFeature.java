@@ -46,14 +46,13 @@ public final class RealismFeature implements Feature, CarLook {
     static final int CRACKS = 9;
     static final int SCRATCH = 10;
     static final int LAMPS = 12;
-    /** A car's two pipes, its wipers, and its wipers as the helmet sees them. */
-    static final int PIPE = 13;
+    /** A car's wipers, and its wipers as the helmet sees them. */
     static final int WIPERS = 15;
     static final int WIPERS_HELMET = 8;
     /** The spots of oil a leaking car left, after every car's parts. */
     static final int OIL = 4000;
     static final int OIL_KEPT = 600;
-    /** Farther than this from the eye a car's wipers and pipes are not drawn: too small to see. */
+    /** Farther than this from the eye a car's wipers are not drawn: too small to see. */
     private static final float FITTED_FAR = 4500F;
     /** Farther than this from the eye a car's parts are not drawn. */
     private static final float FAR = 12000F;
@@ -441,9 +440,8 @@ public final class RealismFeature implements Feature, CarLook {
         eye[2] = s.ahead[0] * dx + s.ahead[1] * dy + s.ahead[2] * dz;
     }
 
-    /** Car {@code c}'s pipes, over or under the car by where the eye is, and its wipers if its windscreen faces the eye. */
+    /** Car {@code c}'s wipers, if its windscreen faces the eye. */
     private void queueFitted(DrawQueue queue, int c, CarState s, boolean helmet) {
-        Fitted fitted = s.fitted;
         float dx = s.at[0] - eyeX;
         float dy = s.at[1] - eyeY;
         float dz = s.at[2] - eyeZ;
@@ -452,16 +450,7 @@ public final class RealismFeature implements Feature, CarLook {
         }
         int base = CAR + c * PER_CAR;
         localEye(s);
-        if (!helmet && Fitted.DRAWN) {
-            // parts of the car: drawn among its own polygons, never before the one they come out of
-            for (int pipe = 0; pipe < fitted.pipes; pipe++) {
-                fitted.middle(pipe, p);
-                queue.within(c, fitted.on[pipe], s.at[0] + s.right[0] * p[0] + s.down[0] * p[1] + s.ahead[0] * p[2],
-                        s.at[1] + s.right[1] * p[0] + s.down[1] * p[1] + s.ahead[1] * p[2],
-                        s.at[2] + s.right[2] * p[0] + s.down[2] * p[1] + s.ahead[2] * p[2], base + PIPE + pipe);
-            }
-        }
-        Wipers w = fitted.wipers;
+        Wipers w = s.fitted.wipers;
         if (!w.has || Weather.raining()) {
             return; // in the rain the weather draws them wiping
         }
@@ -488,10 +477,9 @@ public final class RealismFeature implements Feature, CarLook {
     /**
      * The car select's car (car 0 of {@code one}, a view of just that car)
      * is about to be drawn, seen from {@code (ex, ey, ez)}: readies what it
-     * is fitted with and returns how many pipes it has. Nothing of the race
-     * is touched.
+     * is fitted with. Nothing of the race is touched.
      */
-    public int showroomFits(RaceView one, float ex, float ey, float ez) {
+    public void showroomFits(RaceView one, float ex, float ey, float ez) {
         CarState s = shown;
         if (one.shape[0] != shownShape || !shownModel.equals(one.modelName[0])) {
             shownShape = one.shape[0];
@@ -500,52 +488,17 @@ public final class RealismFeature implements Feature, CarLook {
             s.fitted.build(shownShape, s.parts);
         }
         if (s.parts.shape == null) {
-            return 0;
+            return;
         }
         s.pose(one, 0, p);
         shownEyeX = ex;
         shownEyeY = ey;
         shownEyeZ = ez;
-        return Fitted.DRAWN ? s.fitted.pipes : 0;
     }
 
     private float shownEyeX;
     private float shownEyeY;
     private float shownEyeZ;
-
-    /** How far from the eye the car select's car's pipe {@code pipe} is ({@link #showroomFits} first). */
-    public float showroomPipeFar(int pipe) {
-        CarState s = shown;
-        s.fitted.middle(pipe, p);
-        float dx = s.at[0] + s.right[0] * p[0] + s.down[0] * p[1] + s.ahead[0] * p[2] - shownEyeX;
-        float dy = s.at[1] + s.right[1] * p[0] + s.down[1] * p[1] + s.ahead[1] * p[2] - shownEyeY;
-        float dz = s.at[2] + s.right[2] * p[0] + s.down[2] * p[1] + s.ahead[2] * p[2] - shownEyeZ;
-        return (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-    }
-
-    /** The polygon of the car select's car its pipe {@code pipe} comes out of or stands on, or -1. */
-    public int showroomPipeOn(int pipe) {
-        return shown.fitted.on[pipe];
-    }
-
-    /** Draws the car select's car's pipe {@code pipe}, as a part of the car (among its polygons, by how far it is). */
-    public void showroomPipe(Canvas canvas, int pipe) {
-        CarState s = shown;
-        if (s.parts.shape == null) {
-            return;
-        }
-        float keptX = eyeX;
-        float keptY = eyeY;
-        float keptZ = eyeZ;
-        eyeX = shownEyeX;
-        eyeY = shownEyeY;
-        eyeZ = shownEyeZ;
-        localEye(s);
-        s.fitted.draw(canvas, 0, pipe, eye[0], eye[1], eye[2], Fitted.STEEL, Fitted.MOUTH);
-        eyeX = keptX;
-        eyeY = keptY;
-        eyeZ = keptZ;
-    }
 
     /** Draws the car select's car's wipers, parked, after the car, if its windscreen faces the eye. */
     public void showroomWipers(Canvas canvas) {
@@ -629,11 +582,6 @@ public final class RealismFeature implements Feature, CarLook {
         } else if (part == WIPERS_HELMET) {
             canvas.color(canvas.fog(Wipers.RGB, s.at[0], s.at[1], s.at[2]));
             WeatherFeature.helmetWipers(canvas, c, sweep(s));
-        } else if (part >= PIPE && part < PIPE + 2) {
-            localEye(s);
-            s.fitted.draw(canvas, c, part - PIPE, eye[0], eye[1], eye[2],
-                    canvas.fog(Fitted.STEEL, s.at[0], s.at[1], s.at[2]),
-                    canvas.fog(Fitted.MOUTH, s.at[0], s.at[1], s.at[2]));
         } else if (part < CRACKS) {
             drawing.flame(canvas, c, s, part - FLAME, nitrous[c]);
         } else if (part == CRACKS) {

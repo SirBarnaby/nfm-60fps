@@ -1342,11 +1342,10 @@ public final class RealismCheck {
      * Every car has wipers and an exhaust pipe: the made-up car carries two
      * simple wipers on its windscreen and pipes where its sheet says its
      * exhaust ends (out of the tail, upright behind the cab, along the
-     * sills), each a square tube with a dark mouth; a car whose model has
-     * pipes of its own is given none; and the car select's car has them too.
-     * While the pipes are not drawn (the owner, 2026-12-01: remove them, keep
-     * the effects) the pipes are still placed, the flames still come out of
-     * their mouths, and no mouth is drawn.
+     * sills); a car whose model has pipes of its own is given none; and the
+     * car select's car has them too. The pipes are not drawn (the owner,
+     * 2026-12-01: remove them, keep the effects), but still placed, and the
+     * flames still come out of their mouths.
      */
     private void fitted() {
         String[] lines = {"tail V8 front front no disc 2", "single I4 front front no disc 1",
@@ -1356,7 +1355,6 @@ public final class RealismCheck {
         int[] kind = {Fitted.BACK, Fitted.BACK, Fitted.UP, Fitted.SIDE, -1};
         StringBuilder said = new StringBuilder();
         boolean ok = true;
-        int most = 0;
         for (int k = 0; k < lines.length; k++) {
             start(CarSheets.parseLine(lines[k]), true);
             Fitted f = s.fitted;
@@ -1380,28 +1378,17 @@ public final class RealismCheck {
                 // the flames and pops come out of the mouth
                 placed &= parts.pipeX[pipe] == f.toX[pipe] && parts.pipeY[pipe] == f.toY[pipe]
                         && parts.pipeZ[pipe] == f.toZ[pipe];
-                canvas.reset();
-                most = Math.max(most, f.draw(canvas, 0, pipe, 60F, -150F, -300F, Fitted.STEEL, Fitted.MOUTH));
             }
-            // seen from behind, above and a little to the right: every mouth; from ahead: the wipers
-            frame(60F, GROUND - 150F, carZ - 300F);
-            int mouths = canvas.drawn(Fitted.MOUTH);
+            // seen from ahead: the wipers
             frame(0F, GROUND - 60F, carZ + 300F);
             int blades = canvas.drawn(Wipers.RGB);
-            ok &= placed && mouths == 0 && blades == 4 && f.wipers.has;
+            ok &= placed && blades == 4 && f.wipers.has;
             said.append(lines[k].split(" ")[0]).append(' ').append(f.pipes).append(placed ? "" : " (misplaced)")
-                    .append('/').append(mouths).append('/').append(blades).append(", ");
+                    .append('/').append(blades).append(", ");
         }
         // the car select's car: a view of the one car, nothing of a race
         start();
         RealismFeature shop = new RealismFeature();
-        canvas.reset();
-        int shopPipes = shop.showroomFits(v, 60F, GROUND - 150F, carZ - 300F);
-        for (int pipe = 0; pipe < shopPipes; pipe++) {
-            shop.showroomPipe(canvas, pipe);
-        }
-        shop.showroomWipers(canvas);
-        int shopMouths = canvas.drawn(Fitted.MOUTH);
         canvas.reset();
         shop.showroomFits(v, 0F, GROUND - 60F, carZ + 300F);
         shop.showroomWipers(canvas);
@@ -1413,8 +1400,8 @@ public final class RealismCheck {
         CarParts bareParts = new CarParts();
         bareParts.build(open, CarSheet.DEFAULT, DROP);
         bare.build(open, bareParts);
-        // no fitted pipe is drawn, in a race or the car select (the owner, 2026-12-01), though each is placed
-        ok &= shopMouths == 0 && shop.shown().fitted.pipes > 0 && shopBlades == 4 && most <= 8;
+        // the car select's car is fitted too: its pipes placed, its wipers drawn
+        ok &= shop.shown().fitted.pipes > 0 && shopBlades == 4;
         // the game's own cars, each model as the game's files have it
         List<String> noWipers = new ArrayList<>();
         List<String> noPipe = new ArrayList<>();
@@ -1445,9 +1432,9 @@ public final class RealismCheck {
                 + (read - noWipers.size()) + " have wipers" + (noWipers.isEmpty() ? "" : " (none: " + noWipers
                 + ", which has no windscreen to carry them)") + " and " + (read - noPipe.size()) + " an exhaust pipe ("
                 + ownPipes + " their model's own" + (noPipe.isEmpty() ? "" : ", none: " + noPipe) + "); made-up cars,"
-                + " pipes fitted/mouths seen from behind/wiper polygons seen from ahead: " + said + "a pipe is " + most
-                + " polygons at most; the car select's car shows " + shopMouths + " pipes and " + shopBlades
-                + " wiper polygons; a model with no windscreen has wipers: " + bare.wipers.has);
+                + " pipes fitted/wiper polygons seen from ahead: " + said + "the car select's car has "
+                + shop.shown().fitted.pipes + " pipes and shows " + shopBlades + " wiper polygons; a model with no"
+                + " windscreen has wipers: " + bare.wipers.has);
     }
 
     /**

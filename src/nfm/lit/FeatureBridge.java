@@ -609,10 +609,8 @@ final class FeatureBridge {
     /**
      * The car select draws car model {@code car} ({@code model}, where it
      * stands): what the damage extra fits every car with. Before the car is
-     * drawn ({@code over} false) its exhaust pipes are readied, and the
-     * car's own drawing then puts each among its polygons by how far it is
-     * ({@link #withinDepth}); after it ({@code over} true) come the wipers.
-     * Nothing with the extra off.
+     * drawn ({@code over} false) the car is fitted; after it ({@code over}
+     * true) come the wipers. Nothing with the extra off.
      */
     static void showroom(Graphics2D g, ContO model, int car, boolean over) {
         if (car < 0 || model == null || !FeatureSettings.on(nfm.lit.features.realism.RealismFeature.ID)) {
@@ -621,10 +619,6 @@ final class FeatureBridge {
         nfm.lit.features.realism.RealismFeature damage = nfm.lit.features.realism.RealismFeature.FEATURE;
         try {
             if (over) {
-                while (showLeft > 0) {
-                    drawWithin();
-                }
-                withinDepth = DrawQueue.NONE;
                 FeatureCanvas c = showCanvas;
                 c.begin(g, 1F, 1F, showScene, 1);
                 c.startItem();
@@ -649,60 +643,14 @@ final class FeatureBridge {
             showView.xy[0] = model.xy;
             showView.zy[0] = model.zy;
             showScene[0] = model;
-            showTarget = g;
             Precise.cameraAngles(); // the menu's camera: the race's last is no longer it
-            int pipes = damage.showroomFits(showView, Medium.x + Medium.cx, Medium.y + Medium.cy, Medium.z);
-            showLeft = 0;
-            for (int pipe = 0; pipe < pipes && pipe < showPipe.length; pipe++) {
-                int far = (int) damage.showroomPipeFar(pipe);
-                int on = damage.showroomPipeOn(pipe);
-                if (on >= 0 && on < model.npl && model.p[on].av > 0 && model.p[on].av <= far) {
-                    far = model.p[on].av - 1;
-                }
-                // the farthest first
-                int at = showLeft++;
-                while (at > 0 && showFar[at - 1] < far) {
-                    showFar[at] = showFar[at - 1];
-                    showPipe[at] = showPipe[at - 1];
-                    at--;
-                }
-                showFar[at] = far;
-                showPipe[at] = pipe;
-            }
-            showNext = 0;
-            withinDepth = showLeft > 0 ? showFar[0] : DrawQueue.NONE;
+            damage.showroomFits(showView, Medium.x + Medium.cx, Medium.y + Medium.cy, Medium.z);
         } catch (RuntimeException e) {
-            showLeft = 0;
-            withinDepth = DrawQueue.NONE;
             fallk.logmaster.HLogger.error("[extras] the car select's car could not be fitted: " + e);
         } finally {
             if (over) {
                 showScene[0] = null;
             }
-        }
-    }
-
-    /* the car select's car's pipes not drawn yet, the farthest first */
-    private static final int[] showPipe = new int[2];
-    private static final int[] showFar = new int[2];
-    private static int showNext;
-    private static int showLeft;
-    private static Graphics2D showTarget;
-
-    /** Draws the car select's car's farthest pipe left; {@link #withinDepth} becomes the next one's. */
-    private static void drawShownPipe() {
-        int pipe = showPipe[showNext++];
-        showLeft--;
-        withinDepth = showLeft > 0 ? showFar[showNext] : DrawQueue.NONE;
-        try {
-            FeatureCanvas c = showCanvas;
-            c.begin(showTarget, 1F, 1F, showScene, 1);
-            c.startItem();
-            nfm.lit.features.realism.RealismFeature.FEATURE.showroomPipe(c, pipe);
-            c.endItem();
-            c.end();
-        } catch (RuntimeException e) {
-            fallk.logmaster.HLogger.error("[extras] the car select's car's pipe could not be drawn: " + e);
         }
     }
 
@@ -961,10 +909,6 @@ final class FeatureBridge {
 
     /** Draws the farthest thing left within the car being drawn; {@link #withinDepth} becomes the next one's. */
     static void drawWithin() {
-        if (showLeft > 0) {
-            drawShownPipe();
-            return;
-        }
         withinDepth = drawing ? queue.withinNext(DRAWER) : DrawQueue.NONE;
     }
 
