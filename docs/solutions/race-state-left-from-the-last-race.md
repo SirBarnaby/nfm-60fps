@@ -24,9 +24,11 @@ and checks that every crater value in the race's state is 0 again ("a race start
 nothing of the last race's craters in its state"); it failed with 4 values left before
 the fix.
 
-Recordings made before the fix, after a race that dug craters, still carry the old
-values in their fingerprints, so they replay only after the race they followed. New
-recordings replay alone.
+Recordings made before the fix, after a race that dug craters, carry the old values in
+their fingerprints, so the verifier no longer passes them at all: alone they differ at
+tick 0 as before, and after the race they followed the fixed game has emptied the slots
+the fingerprint still has. They play back in the game as they were driven (playback
+replays the inputs; only the verifier compares fingerprints). New recordings replay alone.
 
 ## How to apply
 
