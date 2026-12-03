@@ -145,7 +145,7 @@ public final class WeatherFeature implements Feature {
     public void raceStarted(RaceView race) {
         kind = FeatureSettings.get(ID);
         if (kind == Weather.DRY) {
-            Weather.set(Weather.DRY, 0F);
+            Weather.set(Weather.DRY);
             return;
         }
         players = Math.max(1, Math.min(PLAYERS, Math.min(race.humans, race.cars)));
@@ -179,7 +179,7 @@ public final class WeatherFeature implements Feature {
         WeatherSounds.make();
         coveredAt = -1;
         depth = snowAt(tick);
-        Weather.set(kind, depth);
+        Weather.set(kind);
         cover(race);
     }
 
@@ -223,7 +223,7 @@ public final class WeatherFeature implements Feature {
         }
         tick = race.tick;
         depth = snowAt(tick);
-        Weather.set(kind, depth);
+        Weather.set(kind);
         cover(race);
         boolean snow = kind == Weather.SNOW;
         for (int p = 0; p < players && p < race.cars; p++) {
@@ -318,7 +318,7 @@ public final class WeatherFeature implements Feature {
         GameHooks hooks = Features.hooks();
         WeatherSounds.silence(hooks);
         hooks.cover(0, 0F, 0F);
-        Weather.set(Weather.DRY, 0F);
+        Weather.set(Weather.DRY);
         kind = Weather.DRY;
         java.util.Arrays.fill(rolls, 0F);
         wiping.stop();

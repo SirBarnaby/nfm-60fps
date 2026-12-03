@@ -5,8 +5,10 @@ package nfm.lit.features;
  * frames: the suspension handling's body riding on its springs, pitched,
  * rolled and lowered over the wheels. The game asks it for every polygon of a
  * race car's body (not its wheels', which {@link CarLook#bend} may bend), on
- * the processor and for the kept scene alike. At most one feature is asked
- * ({@link Features#carBody}). Its pose for a frame is worked out in
+ * the processor and for the kept scene alike. Every feature on that is one
+ * is asked, in the features' order, each moving on from what the one before
+ * made of the corners ({@link Features#carBody}): the springs, then a car's
+ * own quirk on them. Its pose for a frame is worked out in
  * {@link Feature#queue}, which comes first, with the frame's
  * {@link DrawQueue#share}.
  * <p>

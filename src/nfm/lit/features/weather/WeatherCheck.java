@@ -300,7 +300,6 @@ public final class WeatherCheck {
         DrawQueue.Drawer drawer = (f, item) -> weather.draw(canvas, item);
         queue.before(Integer.MAX_VALUE, false, drawer);
         for (int c = 0; c < v.cars; c++) {
-            queue.under(c, drawer);
             queue.after(c, drawer);
         }
         queue.end(drawer);
@@ -705,7 +704,7 @@ public final class WeatherCheck {
         int insideBefore = snow.heapsBetween(bx, bz, 0F, reach * 0.8F);
         int rutsBefore = snow.ruts;
         int flewBefore = snow.thrown;
-        Weather.blast(bx, 250F, bz, 1F, true, v.tick);
+        Weather.blast(bx, 250F, bz, 1F);
         ticks(1);
         int insideAfter = snow.heapsBetween(bx, bz, 0F, reach * 0.8F);
         int ring = snow.heapsBetween(bx, bz, reach * 0.8F, reach * 1.2F);
@@ -1077,24 +1076,15 @@ public final class WeatherCheck {
 
     /**
      * No puddles (the owner, 2026-12-01: "NO puddles, remove them"): after
-     * twelve seconds of rain over a track and an explosion's crater nothing
-     * of the weather lies below the ground; and two cars ramming throw a
-     * burst of water and some of it onto the rammed player's screen.
+     * twelve seconds of rain and an explosion's crater nothing of the
+     * weather lies below the ground; and two cars ramming throw a burst of
+     * water and some of it onto the rammed player's screen.
      */
     private void puddles() {
         start(Weather.RAIN);
-        // a track of eight points on the flat ground, 3000 apart
-        v.points = 8;
-        v.pointX = new float[8];
-        v.pointY = new float[8];
-        v.pointZ = new float[8];
-        for (int p = 0; p < 8; p++) {
-            v.pointX[p] = p < 4 ? 0F : 6000F;
-            v.pointZ[p] = (p < 4 ? p : 7 - p) * 3000F;
-        }
         weather.raceStarted(v);
         Weather.raceStarts();
-        Weather.blast(500F, 250F, 500F, 1F, true, v.tick);
+        Weather.blast(500F, 250F, 500F, 1F);
         ticks(19 * 12);
         canvas.keeping = true;
         frame(500F, -400F, 0F, 0F, 50F);

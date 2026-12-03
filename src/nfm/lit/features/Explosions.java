@@ -236,7 +236,7 @@ public final class Explosions {
             cratered = craterSize[i];
             craters++;
         }
-        Weather.blast(x, ground, z, cratered, crater, r.tick);
+        Weather.blast(x, ground, z, cratered);
     }
 
     /** The smoke already there is blown outwards, the nearest the most. */

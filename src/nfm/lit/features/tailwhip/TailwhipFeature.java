@@ -61,7 +61,7 @@ public final class TailwhipFeature implements Feature {
     /* the look's: what of whips[] the players have been told */
     private int[] told = new int[0];
     private boolean logged;
-    /** For the checks: the lines said, newest last. */
+    /** For the checks: the lines said in this race, newest last. */
     final java.util.List<String> said = new java.util.ArrayList<>();
 
     private TailwhipFeature() {
@@ -218,6 +218,7 @@ public final class TailwhipFeature implements Feature {
     public void raceStarted(RaceView r) {
         told = whips.clone(); // switched on mid-race, or a race restored: nothing old is called out
         logged = false;
+        said.clear();
     }
 
     /** After a real tick: every tailwhip since the last is called out to every player. */

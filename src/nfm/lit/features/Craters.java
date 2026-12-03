@@ -11,11 +11,11 @@ import java.util.Arrays;
  * <p>
  * {@link #RACE} is part of the race: dug inside the race tick, saved and
  * restored with the race extras' state ({@link Features#syncRace}), read
- * by the wheels ({@link Features#raceFloor}). {@link #SEEN} is its copy
- * after each real tick, for what is only drawn: the craters themselves,
- * and whatever lies on the ground (clods, snow, the splashes of the rain).
- * The shape is one closed formula ({@link #dip}), so what is drawn is
- * where the wheels go. Every number here is the race's: no
+ * by the wheels (the game's {@code FeatureBridge.raceFloor}). {@link #SEEN}
+ * is its copy after each real tick, for what is only drawn: the craters
+ * themselves, and whatever lies on the ground (clods, snow, the splashes
+ * of the rain). The shape is one closed formula ({@link #dip}), so what is
+ * drawn is where the wheels go. Every number here is the race's: no
  * {@code Math.sin} and no random, so a race replays the same.
  */
 public final class Craters {
@@ -71,11 +71,6 @@ public final class Craters {
         Arrays.fill(z, 0F);
         Arrays.fill(size, 0F);
         dug = 0;
-    }
-
-    /** Craters dug in this race so far. */
-    public int dug() {
-        return dug;
     }
 
     /** Craters lying now. */

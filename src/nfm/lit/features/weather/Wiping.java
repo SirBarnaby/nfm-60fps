@@ -149,7 +149,7 @@ final class Wiping {
                 wiped += lens[c].wipe(px, py, length / (2F * HALF_PICTURE), PARKED + (SWEPT - PARKED) * before[c],
                         PARKED + (SWEPT - PARKED) * now, aspect);
             }
-            if (c == 0 && (tick + c * APART) % Wipers.CYCLE == 0 && Features.hooks().sound3d()) {
+            if (c == 0 && tick % Wipers.CYCLE == 0 && Features.hooks().sound3d()) {
                 Sound3D.carSound(c, WeatherSounds.WIPE, 0.2F, 1.12F);
                 heard++;
             }

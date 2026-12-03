@@ -205,7 +205,7 @@ final class FeatureBridge {
         Features.raceStarting(TICK, RaceRandom.derive(seed, RaceRandom.STREAM_EXTRAS));
         view.keepsFiles = keepsFiles;
         starting = true;
-        hits = 0;
+        clearTick();
         view.seed = seed;
         view.tick = 0;
         view.stage = checkpoints.stage;
@@ -213,17 +213,6 @@ final class FeatureBridge {
         view.groundColor = Medium.cgrnd[0] << 16 | Medium.cgrnd[1] << 8 | Medium.cgrnd[2];
         view.skyColor = Medium.csky[0] << 16 | Medium.csky[1] << 8 | Medium.csky[2];
         view.fogColor = Medium.cfade[0] << 16 | Medium.cfade[1] << 8 | Medium.cfade[2];
-        view.points = checkpoints.n;
-        if (view.pointX.length < view.points) {
-            view.pointX = new float[view.points];
-            view.pointY = new float[view.points];
-            view.pointZ = new float[view.points];
-        }
-        for (int p = 0; p < view.points; p++) {
-            view.pointX[p] = checkpoints.x[p];
-            view.pointY[p] = checkpoints.y[p];
-            view.pointZ[p] = checkpoints.z[p];
-        }
         view.pieces = trackers == null ? 0 : trackers.nt;
         if (view.pieceX.length < view.pieces) {
             view.pieceX = new float[view.pieces];
@@ -262,17 +251,17 @@ final class FeatureBridge {
         return Features.raceGrip(car, grip);
     }
 
-    /** How far car {@code car} turns this tick: the game's own {@code turn} (steering, or in the air its carried-over spin), or a race extra's say. */
     /** The flat ground's height under a wheel at {@code (x, z)}: 250, lower in a race extra's crater and higher on its lip. */
     static float raceFloor(float x, float z) {
         return nfm.lit.features.Craters.RACE.ground(x, z);
     }
 
     /** The heading a computer driver at {@code (x, z)} takes for {@code aim}: round a crater in its way, else {@code aim}. */
-    static int raceAim(int car, float x, float z, int aim) {
-        return Features.raceAim(car, x, z, aim);
+    static int raceAim(float x, float z, int aim) {
+        return Features.raceAim(x, z, aim);
     }
 
+    /** How far car {@code car} turns this tick: the game's own {@code turn} (steering, or in the air its carried-over spin), or a race extra's say. */
     static int raceHeldTurn(int car, int turn, int nose, int path, float speed, boolean air) {
         return Features.raceHeldTurn(car, turn, nose, path, speed, air);
     }
@@ -382,8 +371,8 @@ final class FeatureBridge {
 
     /** A hit of {@code force} on car {@code car}'s corner {@code wheel}, along {@code axis} (0 x, 1 y, 2 z). */
     static void hit(int car, int wheel, int axis, float force) {
-        if (hits == RaceView.MAX_HITS || SoundManager.isDiscarding()) {
-            return; // a run-ahead tick is played again for real, and its hits with it
+        if (hits == RaceView.MAX_HITS || !realTick()) {
+            return;
         }
         hitCar[hits] = car;
         hitWheel[hits] = wheel;
@@ -398,7 +387,7 @@ final class FeatureBridge {
      */
     static void touch(int car, int wheel, int axis, float force) {
         int at = car * RaceView.WHEELS + wheel;
-        if (at < 0 || at >= touchX.length || SoundManager.isDiscarding()) {
+        if (at < 0 || at >= touchX.length || !realTick()) {
             return;
         }
         float[] pushes = axis == 0 ? touchX : touchZ;
@@ -412,7 +401,7 @@ final class FeatureBridge {
      * {@code push} units a tick: a ram, as the game works it out between two cars that touch.
      */
     static void ram(int car, int wheel, int other, int otherWheel, float push) {
-        if (rams == RaceView.MAX_RAMS || SoundManager.isDiscarding()) {
+        if (rams == RaceView.MAX_RAMS || !realTick()) {
             return;
         }
         ramCar[rams] = car;
@@ -424,19 +413,32 @@ final class FeatureBridge {
 
     /** Car {@code car} went through a repair hoop this tick: everything about it is fixed. */
     static void repaired(int car) {
-        if (car >= 0 && car < repairedNow.length && !SoundManager.isDiscarding()) {
+        if (car >= 0 && car < repairedNow.length && realTick()) {
             repairedNow[car] = true;
         }
+    }
+
+    /**
+     * False while run-ahead plays a tick ahead (its sounds are discarded): what that tick hits, touches, rams
+     * and repairs is told when the tick is played again for real.
+     */
+    private static boolean realTick() {
+        return !SoundManager.isDiscarding();
+    }
+
+    /** Forgets this tick's hits, touches, rams and repairs: the extras were told, or nobody listens. */
+    private static void clearTick() {
+        hits = 0;
+        java.util.Arrays.fill(touchX, 0F);
+        java.util.Arrays.fill(touchZ, 0F);
+        java.util.Arrays.fill(repairedNow, false);
+        rams = 0;
     }
 
     /** A real race tick has ended: the view is filled and handed to the extras. */
     static void afterTick(Madness[] racers, Control[] controls, ContO[] scene, Trackers trackers, int ticks) {
         if (!starting && !Features.anyActive() && !Features.anySwitchedOn()) {
-            hits = 0;
-            java.util.Arrays.fill(touchX, 0F);
-            java.util.Arrays.fill(touchZ, 0F);
-            java.util.Arrays.fill(repairedNow, false);
-            rams = 0;
+            clearTick();
             return;
         }
         fill(racers, controls, scene, trackers, ticks);
@@ -447,18 +449,14 @@ final class FeatureBridge {
             }
             Features.raceStarted(view);
         }
-        boolean looking = Features.carLook() != null || Features.carBodies(); // recoloured, or bodies on springs
+        boolean looking = Features.carLooks() || Features.carBodies(); // recoloured, or bodies on springs
         boolean helmet = HelmetCam.FEATURE.ready(0); // the players' cars say which polygons the eyes see
         for (int c = 0; c < cars; c++) {
             scene[c].carSlot = looking || helmet && c < view.humans ? c : -1;
             scene[c].raceCar = true;
         }
         Features.afterTick(view);
-        hits = 0;
-        java.util.Arrays.fill(touchX, 0F);
-        java.util.Arrays.fill(touchZ, 0F);
-        java.util.Arrays.fill(repairedNow, false);
-        rams = 0;
+        clearTick();
     }
 
     private static void fill(Madness[] racers, Control[] controls, ContO[] scene, Trackers trackers, int ticks) {
@@ -882,7 +880,6 @@ final class FeatureBridge {
     static void beforeObject(int dist, int index, ContO o) {
         queue.before(dist, o.flat(), DRAWER);
         if (index < cars) {
-            queue.under(index, DRAWER);
             withinDepth = queue.within(index);
         }
     }

@@ -158,12 +158,8 @@ public final class HelmetCam implements Feature {
         return true;
     }
 
-    /** The slopes from the eyes at which the helmet's windscreen ends: at its pillars' feet and heads, and at the roof's edge. */
-    public static final float GLASS_FOOT_ASIDE = Interior.PILLAR_FOOT;
-    public static final float GLASS_HEAD_ASIDE = Interior.PILLAR_HEAD;
+    /** The slope from the eyes at which the helmet's windscreen ends at the top: the roof's edge. */
     public static final float GLASS_TOP = Interior.ROOF_EDGE;
-    /** How far above the cowl the dark scuttle stands, as a slope: a wiper's pivot hides in it. */
-    public static final float SCUTTLE = Interior.SCUTTLE_HIGH;
 
     /** True while the extra is on in a race and has a head for {@code player}. */
     public boolean ready(int player) {

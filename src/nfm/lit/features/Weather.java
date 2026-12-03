@@ -2,9 +2,10 @@ package nfm.lit.features;
 
 /**
  * The weather of the race being played, for the extras whose look changes
- * with it (smoke sinks in rain, a landing throws snow): which it is, and
- * how deep the snow lies. The weather extra sets it; with that extra off it
- * is dry. Only a look and a sound: nothing in a race reads it.
+ * with it (smoke sinks in rain, a landing throws snow), and what they tell
+ * the weather (the explosions, the lumps of snow thrown). The weather extra
+ * sets which it is; with that extra off it is dry. Only a look and a sound:
+ * nothing in a race reads it.
  */
 public final class Weather {
 
@@ -14,7 +15,6 @@ public final class Weather {
     public static final int SNOW = 3;
 
     private static volatile int kind;
-    private static volatile float snow;
 
     /** At most this many explosions are kept; the oldest make way. */
     public static final int BLASTS = 32;
@@ -22,8 +22,6 @@ public final class Weather {
     private static final float[] blastGround = new float[BLASTS];
     private static final float[] blastZ = new float[BLASTS];
     private static final float[] blastSize = new float[BLASTS];
-    private static final boolean[] blastCrater = new boolean[BLASTS];
-    private static final int[] blastTick = new int[BLASTS];
     private static int blasts;
 
     private Weather() {
@@ -37,18 +35,15 @@ public final class Weather {
 
     /**
      * An explosion's look says where it went off, for what the weather
-     * does with it (rain fills a crater, a blast clears snow): over ground
-     * at height {@code ground}, {@code size} 1 for a dynamite stick, leaving
-     * a crater or not, {@code tick} ticks into the race.
+     * does with it (a blast clears snow, the pieces fly): over ground at
+     * height {@code ground}, {@code size} 1 for a dynamite stick.
      */
-    public static void blast(float x, float ground, float z, float size, boolean crater, int tick) {
+    public static void blast(float x, float ground, float z, float size) {
         int i = blasts % BLASTS;
         blastX[i] = x;
         blastGround[i] = ground;
         blastZ[i] = z;
         blastSize[i] = size;
-        blastCrater[i] = crater;
-        blastTick[i] = tick;
         blasts++;
     }
 
@@ -71,14 +66,6 @@ public final class Weather {
 
     public static float blastSize(int slot) {
         return blastSize[slot];
-    }
-
-    public static boolean blastCrater(int slot) {
-        return blastCrater[slot];
-    }
-
-    public static int blastTick(int slot) {
-        return blastTick[slot];
     }
 
     /* ------------------------------------------------------------- lumps */
@@ -129,14 +116,8 @@ public final class Weather {
         return kind == SNOW;
     }
 
-    /** How deep the snow lies, 0 (none) to 1 (as deep as it gets); 0 unless it snows. */
-    public static float snow() {
-        return kind == SNOW ? snow : 0F;
-    }
-
-    /** The weather extra says what the weather is ({@code depth}: the snow's). */
-    public static void set(int weather, float depth) {
+    /** The weather extra says what the weather is. */
+    public static void set(int weather) {
         kind = weather;
-        snow = depth;
     }
 }

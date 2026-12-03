@@ -73,7 +73,6 @@ public final class PowerupsFeature implements Feature {
     final float[] bombY = new float[PowerupRace.BOMBS];
     final float[] bombZ = new float[PowerupRace.BOMBS];
     final float[] bombVY = new float[PowerupRace.BOMBS];
-    final int[] bombAge = new int[PowerupRace.BOMBS];
     /** The race being looked at, for the cars' places and shapes. */
     RaceView view;
     /** Damage and heat draws the nitrous flame, when it is on. */
@@ -272,7 +271,6 @@ public final class PowerupsFeature implements Feature {
         System.arraycopy(race.bombY, 0, bombY, 0, PowerupRace.BOMBS);
         System.arraycopy(race.bombZ, 0, bombZ, 0, PowerupRace.BOMBS);
         System.arraycopy(race.bombVY, 0, bombVY, 0, PowerupRace.BOMBS);
-        System.arraycopy(race.bombAge, 0, bombAge, 0, PowerupRace.BOMBS);
         System.arraycopy(race.stickOwner, 0, stickOwner, 0, PowerupRace.STICKS);
         System.arraycopy(race.stickX, 0, stickX, 0, PowerupRace.STICKS);
         System.arraycopy(race.stickY, 0, stickY, 0, PowerupRace.STICKS);

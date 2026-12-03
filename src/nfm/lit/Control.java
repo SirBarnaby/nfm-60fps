@@ -1525,7 +1525,7 @@ public class Control {
                 }
                 for (; pan > 180; pan -= 360) {
                 }
-                int aimed = FeatureBridge.raceAim(madness.im, car.x, car.z, pan); // round a race extra's crater in the way: pan without one
+                int aimed = FeatureBridge.raceAim(car.x, car.z, pan); // round a race extra's crater in the way: pan without one
                 for (; aimed < 0; aimed += 360) {
                 }
                 for (; aimed > 180; aimed -= 360) {

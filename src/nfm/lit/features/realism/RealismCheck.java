@@ -1137,7 +1137,7 @@ public final class RealismCheck {
     private void rainWash() {
         start();
         int ground = 0x8a6a40;
-        Weather.set(Weather.DRY, 0F);
+        Weather.set(Weather.DRY);
         for (int t = 0; t < 300; t++) {
             carZ += 20F;
             place(50F, 20F, true);
@@ -1149,7 +1149,7 @@ public final class RealismCheck {
         }
         float dusty = s.dirt;
         int dustSide = real.color(0, LEFT_SIDE, BODY_RGB);
-        Weather.set(Weather.RAIN, 0F);
+        Weather.set(Weather.RAIN);
         int washedIn = -1;
         for (int t = 0; t < 19 * 30; t++) {
             drive(50F, true, false);
@@ -1186,7 +1186,7 @@ public final class RealismCheck {
         float mud = s.mud;
         int mudSide = real.color(0, LEFT_SIDE, BODY_RGB);
         Arrays.fill(v.slipSide, 0F);
-        Weather.set(Weather.DRY, 0F);
+        Weather.set(Weather.DRY);
         boolean ok = dusty > 0.5F && washed < 0.01F && washedIn > 0 && mudBefore == 0F && cleanSide == BODY_RGB
                 && rolled == 0F && dustInRain < 0.01F && mud > 0.5F && light(mudSide) < light(dustSide) - 20F
                 && distance(mudSide, dustSide) > 30F;

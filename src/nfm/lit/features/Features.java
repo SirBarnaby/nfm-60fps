@@ -51,12 +51,13 @@ public final class Features {
     private static final CarLook[] looks = new CarLook[ALL.length];
     private static final int[] lookOwners = new int[ALL.length];
     private static int lookCount;
-    /** The feature that draws the cars' bodies elsewhere (on their springs), and its place; null and -1 if none. */
-    private static CarBody body;
-    private static int bodyOwner = -1;
-    /** A second feature that moves parts of the cars' bodies, after {@link #body} (a car's own quirk on its springs), and its place. */
-    private static CarBody body2;
-    private static int body2Owner = -1;
+    /**
+     * The features on now that draw the cars' bodies elsewhere, in the features' order (the springs, then a
+     * car's own quirk on them), and their places.
+     */
+    private static final CarBody[] bodies = new CarBody[ALL.length];
+    private static final int[] bodyOwners = new int[ALL.length];
+    private static int bodyCount;
     /** True if the last {@link #carBody} moved its polygon with a feature that {@link CarBody#bendsEachFrame}. */
     private static boolean bentEachFrame;
 
@@ -357,11 +358,11 @@ public final class Features {
     }
 
     /**
-     * The heading a computer driver of car {@code car} at {@code (x, z)}
-     * takes when it wants {@code aim}: round the nearest crater in its way
+     * The heading a computer driver at {@code (x, z)} takes when it wants
+     * {@code aim}: round the nearest crater in its way
      * ({@link Craters#around}); {@code aim} itself without one.
      */
-    public static int raceAim(int car, float x, float z, int aim) {
+    public static int raceAim(float x, float z, int aim) {
         if (!raceAny || Craters.RACE.count() == 0) {
             return aim;
         }
@@ -485,7 +486,10 @@ public final class Features {
         }
         racing = true;
         lastView = race;
+        // what the look extras tell each other starts empty, whoever wrote it last race (and if it then failed)
         Weather.raceStarts();
+        CarLooks.clear(race.cars);
+        CarLooks.keepDebris(null);
         java.util.Arrays.fill(broken, false);
         seenVersion = FeatureSettings.version();
         activeCount = 0;
@@ -614,11 +618,6 @@ public final class Features {
         }
     }
 
-    /** The first feature that recolours the cars' polygons in the race being played, or null: the game asks them for each. */
-    public static CarLook carLook() {
-        return lookCount > 0 ? looks[0] : null;
-    }
-
     /** {@link CarLook#color} of each feature that recolours the cars, one after the other; a feature that throws is switched off. */
     public static int carColor(int car, int plane, int rgb) {
         lamp = -1;
@@ -712,10 +711,9 @@ public final class Features {
 
     /** True while a feature draws the cars' bodies elsewhere ({@link CarBody}): the game asks it for their polygons. */
     public static boolean carBodies() {
-        return body != null;
+        return bodyCount > 0;
     }
 
-    /** {@link CarBody#body}; false when no feature moves the cars' bodies (or it threw, and is off). */
     /**
      * True if the last {@link #carBody} moved its polygon with a feature that
      * bends it for each frame (the springs): a kept scene then keeps the
@@ -735,80 +733,73 @@ public final class Features {
     public static boolean carBodyForFrames(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX,
             int[] outY, int[] outZ) {
         boolean moved = false;
-        for (int k = 0; k < 2; k++) {
-            CarBody b = k == 0 ? body : body2;
-            if (b == null || b.bendsEachFrame()) {
+        for (int k = 0; k < bodyCount; k++) {
+            CarBody b = bodies[k];
+            if (b.bendsEachFrame()) {
                 continue;
             }
             try {
-                if (moved) {
-                    chain(outX, outY, outZ, n);
-                    b.body(car, plane, chainX, chainY, chainZ, n, outX, outY, outZ);
-                } else {
-                    moved = b.body(car, plane, x, y, z, n, outX, outY, outZ);
-                }
+                moved |= move(b, car, plane, x, y, z, n, outX, outY, outZ, moved);
             } catch (RuntimeException e) {
-                fail(k == 0 ? bodyOwner : body2Owner, e);
+                fail(bodyOwners[k], e);
                 return false;
             }
         }
         return moved;
     }
 
+    /**
+     * {@link CarBody#body} of each feature that moves the cars' bodies, each given what the one before made of
+     * the corners; false when none does (or the first threw, and is off).
+     */
     public static boolean carBody(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY,
             int[] outZ) {
-        CarBody b = body;
         bentEachFrame = false;
-        if (b == null) {
-            return false;
-        }
-        boolean moved;
-        long from = COST ? System.nanoTime() : 0L;
-        try {
-            moved = b.body(car, plane, x, y, z, n, outX, outY, outZ);
-        } catch (RuntimeException e) {
-            fail(bodyOwner, e);
-            return false;
-        }
-        if (COST) {
-            cost(bodyOwner, C_CARS, from);
-        }
-        bentEachFrame = moved && b.bendsEachFrame();
-        CarBody second = body2;
-        if (second != null) {
+        boolean moved = false;
+        for (int k = 0; k < bodyCount; k++) {
+            CarBody b = bodies[k];
+            long from = COST ? System.nanoTime() : 0L;
+            boolean movedNow;
             try {
-                if (!moved) {
-                    return second.body(car, plane, x, y, z, n, outX, outY, outZ);
-                }
-                chain(outX, outY, outZ, n);
-                second.body(car, plane, chainX, chainY, chainZ, n, outX, outY, outZ);
+                movedNow = move(b, car, plane, x, y, z, n, outX, outY, outZ, moved);
             } catch (RuntimeException e) {
-                fail(body2Owner, e);
+                fail(bodyOwners[k], e);
+                return moved;
             }
+            if (COST) {
+                cost(bodyOwners[k], C_CARS, from);
+            }
+            bentEachFrame |= movedNow && b.bendsEachFrame();
+            moved |= movedNow;
         }
         return moved;
+    }
+
+    /**
+     * {@code b} moves the body polygon: from the model's corners, or with {@code chained} from what the
+     * features before it made of them (into the same {@code out} arrays). True if it moved them.
+     */
+    private static boolean move(CarBody b, int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX,
+            int[] outY, int[] outZ, boolean chained) {
+        if (!chained) {
+            return b.body(car, plane, x, y, z, n, outX, outY, outZ);
+        }
+        chain(outX, outY, outZ, n);
+        return b.body(car, plane, chainX, chainY, chainZ, n, outX, outY, outZ);
     }
 
     /** Finds the features on now that recolour the cars and move their bodies, if any. */
     private static void relook() {
         lookCount = 0;
-        body = null;
-        bodyOwner = -1;
-        body2 = null;
-        body2Owner = -1;
+        bodyCount = 0;
         for (int f = 0; f < ALL.length; f++) {
             if (active[f] && ALL[f] instanceof CarLook l) {
                 looks[lookCount] = l;
                 lookOwners[lookCount++] = f;
             }
             if (active[f] && ALL[f] instanceof CarBody b) {
-                if (body == null) {
-                    body = b;
-                    bodyOwner = f;
-                } else if (body2 == null) {
-                    body2 = b;
-                    body2Owner = f;
-                }
+                bodies[bodyCount] = b;
+                bodyOwners[bodyCount++] = f;
             }
         }
     }

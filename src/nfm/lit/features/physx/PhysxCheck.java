@@ -196,7 +196,7 @@ public final class PhysxCheck {
         v.wasted[0] = true;
         ticks(1);
         int wreck = physx.chunks;
-        Weather.blast(500F, 250F, 500F, 1F, false, v.tick);
+        Weather.blast(500F, 250F, 500F, 1F);
         ticks(1);
         int blast = physx.chunks - wreck;
         Weather.lump(200F, 240F, 200F, 3F, -6F, 2F, 14F);
@@ -250,7 +250,6 @@ public final class PhysxCheck {
         DrawQueue.Drawer drawer = (f, item) -> physx.draw(canvas, item);
         queue.before(Integer.MAX_VALUE, false, drawer);
         for (int c = 0; c < v.cars; c++) {
-            queue.under(c, drawer);
             queue.after(c, drawer);
         }
         queue.end(drawer);

@@ -284,7 +284,7 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
             k.lastVy = race.vy[c];
             k.lastAir = race.airTicks[c];
             if (SHOW) {
-                show(race, c, k);
+                show(k);
             }
         }
         chunks();
@@ -294,7 +294,7 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
     /** A hidden test run's screenshots show every personality at its fullest, all the time ({@code -Dnfm.personality.show=true}). */
     private static final boolean SHOW = Boolean.getBoolean("nfm.personality.show");
 
-    private void show(RaceView race, int c, Quirk k) {
+    private static void show(Quirk k) {
         k.dust = 1F;
         k.dip = k.dipWas = k.room;
         k.shake = k.shakeWas = 1F;

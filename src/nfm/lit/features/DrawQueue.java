@@ -28,8 +28,7 @@ public final class DrawQueue {
     private static final int DEPTH = 1;
     private static final int AFTER = 2;
     private static final int AFTER_FIRST = 3;
-    private static final int UNDER = 4;
-    private static final int WITHIN = 5;
+    private static final int WITHIN = 4;
     /** No item is left to draw within the car ({@link #within(int)}). */
     public static final int NONE = Integer.MIN_VALUE;
 
@@ -91,7 +90,6 @@ public final class DrawQueue {
         count = 0;
         depthCount = 0;
         afterCount = 0;
-        underCount = 0;
         withinCount = 0;
         withinNext = 0;
         withinEnd = 0;
@@ -238,18 +236,6 @@ public final class DrawQueue {
         add(AFTER_FIRST, item, car);
         afterCount++;
     }
-
-    /**
-     * Item {@code item} is on car {@code car} where the car hides it: drawn
-     * right before the car, so the car's own polygons cover what of it they
-     * are in front of (a pipe sticking out behind a car seen from ahead).
-     */
-    public void under(int car, int item) {
-        add(UNDER, item, car);
-        underCount++;
-    }
-
-    private int underCount;
 
     /** The race whose frame this is (for the game): {@link #near} asks it where the cars are. */
     public void cars(RaceView race) {
@@ -434,18 +420,6 @@ public final class DrawQueue {
         while (nextDepth >= 0 && (int) (order[nextDepth] >> 32) >= dist) {
             int i = count - 1 - (int) order[nextDepth--];
             drawer.draw(owner[i], items[i]);
-        }
-    }
-
-    /** Before the game draws car {@code car}: what it hides ({@link #under(int, int)}). */
-    public void under(int car, Drawer drawer) {
-        if (underCount == 0) {
-            return;
-        }
-        for (int i = 0; i < count; i++) {
-            if (kinds[i] == UNDER && where[i] == car) {
-                drawer.draw(owner[i], items[i]);
-            }
         }
     }
 

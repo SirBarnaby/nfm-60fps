@@ -3,9 +3,10 @@ package nfm.lit.features;
 /**
  * A feature that changes how the cars' own polygons are drawn: their colour
  * (dirt, lights, broken glass, an open bonnet's bay) and, for a bent wheel,
- * its corners, and what is drawn on them (a wheel's openings). The game asks it for every polygon of a race car it draws, on
- * the processor and for the kept scene alike, before the fog is laid over.
- * At most one feature is asked ({@link Features#carLook}).
+ * its corners, and what is drawn on them (a wheel's openings). The game asks
+ * it for every polygon of a race car it draws, on the processor and for the
+ * kept scene alike, before the fog is laid over. Every feature on that is one
+ * is asked, in the features' order ({@link Features#carColor}).
  * <p>
  * Called on the game thread only, many times a frame: nothing allocated.
  */

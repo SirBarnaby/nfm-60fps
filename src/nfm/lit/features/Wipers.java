@@ -138,10 +138,11 @@ public final class Wipers {
 
     /** True if both blades' ends are on the glass halfway up and at the top of the wipe. */
     private boolean staysOn() {
+        float[] uv = new float[2];
         for (int k = 0; k < 2; k++) {
             for (float sweep = 0.5F; sweep <= 1F; sweep += 0.5F) {
-                double a = Math.toRadians(PARKED + (SWEPT - PARKED) * sweep);
-                if (!onGlass(pivot[k] - (float) Math.cos(a) * length, pivotDown - (float) Math.sin(a) * length)) {
+                end(k, sweep, uv);
+                if (!onGlass(uv[0], uv[1])) {
                     return false;
                 }
             }
