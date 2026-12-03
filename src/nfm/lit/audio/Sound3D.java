@@ -286,6 +286,8 @@ public final class Sound3D implements Runnable {
     private static final int EXTRA_AT = 12;
     /** An exhaust pop of a car (see {@link #carPop}). */
     private static final int POP = 13;
+    /** What a bed plays, in step with the race in a test render (see {@link #bed}). */
+    private static final int BED = 14;
 
     private final ConcurrentLinkedQueue<Command> commands = new ConcurrentLinkedQueue<>();
     private volatile Moment latest;
@@ -782,7 +784,9 @@ public final class Sound3D implements Runnable {
      * at a place (rain, wind): a few looping sources heard as they are. The
      * game thread says what each plays and how loud; the sound thread
      * follows over a third of a second, so nothing starts or ends with a
-     * click, and a bed whose clip changes fades out first.
+     * click, and a bed whose clip changes fades out first. In a test render
+     * what the game says goes in step with the race's ticks, as every other
+     * command does, so a render with the weather on is the same each time.
      */
     public static final int BEDS = 6;
     private static final float BED_SMOOTHING = 0.33F;
@@ -795,9 +799,21 @@ public final class Sound3D implements Runnable {
         if (slot < 0 || slot >= BEDS) {
             return;
         }
+        String playing = clip != null && gain > 0F && extraClips.containsKey(clip) ? clip : null;
+        Sound3D sound = instance;
+        if (sound != null && sound.lockstep) {
+            if (!SoundManager.isDiscarding()) {
+                sound.steps.add(new Command(BED, playing, slot, gain, pitch));
+            }
+            return;
+        }
+        setBed(slot, playing, gain, pitch);
+    }
+
+    private static void setBed(int slot, String playing, float gain, float pitch) {
         synchronized (bedClip) {
-            bedClip[slot] = clip != null && gain > 0F && extraClips.containsKey(clip) ? clip : null;
-            bedGain[slot] = bedClip[slot] == null ? 0F : gain;
+            bedClip[slot] = playing;
+            bedGain[slot] = playing == null ? 0F : gain;
             bedPitch[slot] = pitch;
         }
     }
@@ -1807,6 +1823,7 @@ public final class Sound3D implements Runnable {
                     pop(c.car, c.a, c.b != 0F);
                 }
             }
+            case BED -> setBed(c.car, c.clip, c.a, c.b);
             case STOP_ALL -> stopEverything();
             case MUSIC_PLAY -> startMusic(c.music);
             case MUSIC_PAUSE, MUSIC_RESUME -> pauseMusic(c.music, c.kind == MUSIC_PAUSE);
