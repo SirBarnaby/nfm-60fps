@@ -1,5 +1,6 @@
 package nfm.lit.features.personality;
 
+import nfm.lit.features.Rgb;
 import fallk.logmaster.HLogger;
 import nfm.lit.audio.Sound3D;
 import nfm.lit.features.Canvas;
@@ -451,7 +452,7 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
         for (int w = 0; w < 2; w++) {
             if (race.contact[w0 + w] && race.surface[w0 + w] != 0 && speed > 4F) {
                 k.dirt = Math.min(1F, k.dirt + 0.5F / MASHEEN_FILLS);
-                k.dirtRgb = shade(race.groundRgb[w0 + w], 0.82F);
+                k.dirtRgb = Rgb.times(race.groundRgb[w0 + w], 0.82F);
             }
         }
         float nose = -(float) Math.toDegrees(Math.asin(Math.sin(race.zy[c] * DEG)));
@@ -472,7 +473,7 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
                 chunkVZ[j] = race.vz[c] + (q[2] - race.z[c]) * dice.between(0.5F, 1.2F) + dice.between(-1.5F, 1.5F);
                 chunkSize[j] = k.half * dice.between(0.2F, 0.32F);
                 chunkTurn[j] = dice.between(0F, 6.28F);
-                chunkRgb[j] = shade(k.dirtRgb, dice.between(0.85F, 1.1F));
+                chunkRgb[j] = Rgb.times(k.dirtRgb, dice.between(0.85F, 1.1F));
                 tipped++;
             }
             k.dirt = 0F;
@@ -498,7 +499,7 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
                 for (int n = 0; n < 2; n++) {
                     particles.add(chunkX[j], GROUND - 3F, chunkZ[j], chunkVX[j] * 0.2F + dice.between(-1.5F, 1.5F),
                             -dice.between(0.5F, 1.5F), chunkVZ[j] * 0.2F + dice.between(-1.5F, 1.5F),
-                            dice.between(12F, 18F), 8F, 26F, shade(chunkRgb[j], 1.25F), 0.3F, 0.1F, 0.02F, false);
+                            dice.between(12F, 18F), 8F, 26F, Rgb.times(chunkRgb[j], 1.25F), 0.3F, 0.1F, 0.02F, false);
                 }
             }
         }
@@ -621,7 +622,7 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
                 || k.shape.glass[plane] || k.shape.wheel[plane] >= 0 || k.shape.light[plane] != 0) {
             return rgb;
         }
-        return mix(rgb, SHARK_DUST, k.dust * SHARK_COVER);
+        return Rgb.mix(rgb, SHARK_DUST, k.dust * SHARK_COVER);
     }
 
     @Override
@@ -906,7 +907,7 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
             cx[3] = x0;
             cy[3] = k.partBottom - 1F;
             cz[3] = k.partBack + deep * (0.45F + 0.5F * k.dirt);
-            canvas.color(canvas.fog(shade(k.dirtRgb, strip == 1 ? 1.06F : strip == 0 ? 0.9F : 0.84F), p[0], p[1],
+            canvas.color(canvas.fog(Rgb.times(k.dirtRgb, strip == 1 ? 1.06F : strip == 0 ? 0.9F : 0.84F), p[0], p[1],
                     p[2]));
             canvas.onCar(c, cx, cy, cz, 4);
             drawnDirt++;
@@ -937,20 +938,5 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
     static float wrap(float degrees) {
         float a = degrees % 360F;
         return a > 180F ? a - 360F : a < -180F ? a + 360F : a;
-    }
-
-    static int mix(int a, int b, float share) {
-        float t = Math.max(0F, Math.min(1F, share));
-        int r = Math.round((a >> 16 & 0xff) + ((b >> 16 & 0xff) - (a >> 16 & 0xff)) * t);
-        int g = Math.round((a >> 8 & 0xff) + ((b >> 8 & 0xff) - (a >> 8 & 0xff)) * t);
-        int bl = Math.round((a & 0xff) + ((b & 0xff) - (a & 0xff)) * t);
-        return r << 16 | g << 8 | bl;
-    }
-
-    static int shade(int color, float f) {
-        int r = Math.max(0, Math.min(255, (int) ((color >> 16 & 0xff) * f)));
-        int g = Math.max(0, Math.min(255, (int) ((color >> 8 & 0xff) * f)));
-        int b = Math.max(0, Math.min(255, (int) ((color & 0xff) * f)));
-        return r << 16 | g << 8 | b;
     }
 }

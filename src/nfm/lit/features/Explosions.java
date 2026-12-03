@@ -90,9 +90,6 @@ public final class Explosions {
     }
 
     /* light from above, a little from the side (y grows downwards) */
-    private static final float LIGHT_X = 0.36F;
-    private static final float LIGHT_Y = -0.84F;
-    private static final float LIGHT_Z = 0.40F;
 
     private static boolean soundsMade;
 
@@ -133,16 +130,11 @@ public final class Explosions {
         }
         soundsMade = true;
         if (!Recordings.give(BLAST, "blast", true)) {
-            give(BLAST, boom(2.4F, 35F));
+            Recordings.give(BLAST, boom(2.4F, 35F), 22050, true);
         }
         if (!Recordings.give(BANG, "bang", true)) {
-            give(BANG, boom(1.2F, 60F));
+            Recordings.give(BANG, boom(1.2F, 60F), 22050, true);
         }
-    }
-
-    private static void give(String name, short[] samples) {
-        Sound3D.extraClip(name, samples, 22050);
-        Features.hooks().classicClip(name, samples, 22050);
     }
 
     /** A race starts: no smoke, no craters, the race's wind. */
@@ -301,7 +293,7 @@ public final class Explosions {
             // lit from above: the top of the cloud pale, its foot darker and dustier
             float lit = up / (reach * 0.55F);
             int grey = (int) (100F + 80F * lit + dice.between(-12F, 12F));
-            int rgb = mix(grey << 16 | grey << 8 | (grey + 4), groundColor, 0.12F - 0.08F * lit);
+            int rgb = Rgb.blend(grey << 16 | grey << 8 | (grey + 4), groundColor, 0.12F - 0.08F * lit);
             // thick at its heart, see-through towards its edge, so it reads as smoke and not as a rock
             float cover = 0.95F - 0.4F * (out / reach);
             int puff = particles.add(x + dice.between(-20F, 20F) * size, ground - 30F * size,
@@ -329,7 +321,7 @@ public final class Explosions {
             float a = first + k * 6.2832F / ring + dice.between(-0.2F, 0.2F);
             float out = dice.between(10F, 20F) * size;
             int grey = (int) dice.between(70F, 110F);
-            int rgb = mix(grey << 16 | grey << 8 | grey, groundColor, 0.35F);
+            int rgb = Rgb.blend(grey << 16 | grey << 8 | grey, groundColor, 0.35F);
             int puff = particles.add(x + (float) Math.cos(a) * 60F * size, ground - 25F,
                     z + (float) Math.sin(a) * 60F * size, (float) Math.cos(a) * out, dice.between(-0.6F, 0F),
                     (float) Math.sin(a) * out, dice.between(140F, 200F), dice.between(60F, 90F) * size,
@@ -429,11 +421,11 @@ public final class Explosions {
         float z = craterZ[i];
         float s = craterSize[i];
         int ground = groundColor;
-        int burnt = mix(ground, SOOT, 0.7F);
-        int earth = mix(ground, 0x5A4A38, 0.6F);
+        int burnt = Rgb.blend(ground, SOOT, 0.7F);
+        int earth = Rgb.blend(ground, 0x5A4A38, 0.6F);
         // the scorched patch, see-through
         canvas.dither(0.55F);
-        canvas.color(canvas.fog(mix(ground, 0x141210, 0.8F), x, y, z));
+        canvas.color(canvas.fog(Rgb.blend(ground, 0x141210, 0.8F), x, y, z));
         for (int k = 0; k < SIDES; k++) {
             px[k] = x + RING_COS[k] * SCORCH * s;
             py[k] = y - 0.5F;
@@ -442,7 +434,7 @@ public final class Explosions {
         canvas.world(px, py, pz, SIDES);
         canvas.dither(1F);
         // the bowl's floor
-        canvas.color(canvas.fog(lit(burnt, 0F, -1F, 0F), x, y, z));
+        canvas.color(canvas.fog(Rgb.lit(burnt, 0F, -1F, 0F), x, y, z));
         for (int k = 0; k < SIDES; k++) {
             px[k] = x + RING_COS[k] * FLOOR * s;
             py[k] = y + DEPTH * s;
@@ -495,10 +487,10 @@ public final class Explosions {
         float z = craterZ[i];
         float s = craterSize[i];
         int ground = groundColor;
-        int burnt = mix(ground, SOOT, 0.7F);
-        int earth = mix(ground, 0x5A4A38, 0.6F);
+        int burnt = Rgb.blend(ground, SOOT, 0.7F);
+        int earth = Rgb.blend(ground, 0x5A4A38, 0.6F);
         canvas.dither(0.55F);
-        canvas.color(canvas.fog(mix(ground, 0x141210, 0.8F), x, y, z));
+        canvas.color(canvas.fog(Rgb.blend(ground, 0x141210, 0.8F), x, y, z));
         for (int k = 0; k < SIDES; k++) {
             px[k] = x + RING_COS[k] * SCORCH * s;
             py[k] = y - 0.5F;
@@ -587,7 +579,7 @@ public final class Explosions {
         float nz = sm * rise / len;
         float ny = -run / len;
         float rm = (r0 + r1) * 0.5F;
-        canvas.color(canvas.fog(lit(rgb, nx, ny, nz), x + cm * rm, y + (d0 + d1) * 0.5F, z + sm * rm));
+        canvas.color(canvas.fog(Rgb.lit(rgb, nx, ny, nz), x + cm * rm, y + (d0 + d1) * 0.5F, z + sm * rm));
         canvas.world(px, py, pz, n);
     }
 
@@ -636,26 +628,8 @@ public final class Explosions {
         float nx = -cm * (-rise) / len;
         float nz = -sm * (-rise) / len;
         float ny = -run / len;
-        canvas.color(canvas.fog(lit(rgb, nx, ny, nz), x, y, z));
+        canvas.color(canvas.fog(Rgb.lit(rgb, nx, ny, nz), x, y, z));
         canvas.world(px, py, pz, 4);
-    }
-
-    /** {@code rgb} lit by the light from above: a face turned to it full, one turned away darker. */
-    private static int lit(int rgb, float nx, float ny, float nz) {
-        float d = -(nx * LIGHT_X + ny * LIGHT_Y + nz * LIGHT_Z);
-        float k = 0.62F + 0.38F * Math.max(-0.4F, Math.min(1F, d));
-        int r = Math.min(255, (int) (((rgb >> 16) & 0xFF) * k));
-        int g = Math.min(255, (int) (((rgb >> 8) & 0xFF) * k));
-        int b = Math.min(255, (int) ((rgb & 0xFF) * k));
-        return r << 16 | g << 8 | b;
-    }
-
-    /** {@code a} turned {@code share} of the way to {@code b}. */
-    private static int mix(int a, int b, float share) {
-        int r = (int) (((a >> 16) & 0xFF) + ((((b >> 16) & 0xFF) - ((a >> 16) & 0xFF)) * share));
-        int g = (int) (((a >> 8) & 0xFF) + ((((b >> 8) & 0xFF) - ((a >> 8) & 0xFF)) * share));
-        int bl = (int) ((a & 0xFF) + (((b & 0xFF) - (a & 0xFF)) * share));
-        return r << 16 | g << 8 | bl;
     }
 
     /** A falling boom, a roar of low noise dying away, and debris crackling: what plays if a recording is missing. */

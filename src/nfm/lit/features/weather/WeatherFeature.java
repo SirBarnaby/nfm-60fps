@@ -1,5 +1,6 @@
 package nfm.lit.features.weather;
 
+import nfm.lit.features.Rgb;
 import fallk.logmaster.HLogger;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.DrawQueue;
@@ -208,7 +209,7 @@ public final class WeatherFeature implements Feature {
         } else if (coveredAt != -2) {
             coveredAt = -2;
             // the wet: a sheen of the sky on every upward face
-            hooks.cover(Air.mix(race.skyColor, 0x000000, 0.2F), WET_ON_ROADS, WET_ON_CARS);
+            hooks.cover(Rgb.mix(race.skyColor, 0x000000, 0.2F), WET_ON_ROADS, WET_ON_CARS);
         }
     }
 
@@ -231,7 +232,7 @@ public final class WeatherFeature implements Feature {
             camVY[p] = race.vy[p];
             camVZ[p] = race.vz[p];
             tail[p] = tailing(race, p);
-            lens[p].tick(speed(race, p), tail[p]);
+            lens[p].tick(race.speedShare(p), tail[p]);
         }
         dry.tick(race);
         if (snow) {
@@ -246,7 +247,7 @@ public final class WeatherFeature implements Feature {
             rainLight.tick(race);
             storm.tick(race);
         }
-        WeatherSounds.around(Features.hooks(), snow, speed(race, 0), inside[0], gusts.at(tick));
+        WeatherSounds.around(Features.hooks(), snow, race.speedShare(0), inside[0], gusts.at(tick));
         tyres(race);
     }
 
@@ -281,10 +282,6 @@ public final class WeatherFeature implements Feature {
     /** How car {@code c}'s tyres roll on the weather's ground after the last tick, 0 (still, or in the air) to 1. */
     public float tyreRoll(int c) {
         return kind == Weather.DRY || c < 0 || c >= rolls.length ? 0F : rolls[c];
-    }
-
-    private static float speed(RaceView race, int car) {
-        return Math.min(1F, Math.abs(race.speed[car]) / Math.max(1F, race.topSpeed[car]));
     }
 
     /**
@@ -407,8 +404,8 @@ public final class WeatherFeature implements Feature {
         } else if (item >= WIPER_ITEMS && item < HELMET_WIPER_ITEM) {
             wiping.draw(canvas, item - WIPER_ITEMS, share);
         } else if (item >= LENS_ITEM && item < LENS_ITEM + PLAYERS) {
-            lens[item - LENS_ITEM].draw(canvas, aspect, Air.mix(skyRgb, 0xffffff, 0.55F),
-                    Air.mix(skyRgb, 0xffffff, 0.92F), Air.mix(skyRgb, 0x000000, 0.6F));
+            lens[item - LENS_ITEM].draw(canvas, aspect, Rgb.mix(skyRgb, 0xffffff, 0.55F),
+                    Rgb.mix(skyRgb, 0xffffff, 0.92F), Rgb.mix(skyRgb, 0x000000, 0.6F));
         }
     }
 }

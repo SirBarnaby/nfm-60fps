@@ -1,5 +1,6 @@
 package nfm.lit.features.realism;
 
+import nfm.lit.features.Rgb;
 import nfm.lit.features.RaceView;
 
 /**
@@ -64,7 +65,7 @@ final class HeatEffects {
     void tick(RaceView race, int c, CarState s) {
         CarParts p = s.parts;
         CarSheet sheet = p.sheet;
-        float share = RealismFeature.speedShare(race, c);
+        float share = race.speedShare(c);
         float ground = race.groundSpeed(c);
         boolean alive = !race.wasted[c];
         boolean footBrake = alive && race.down[c] && race.speed[c] > 2F;
@@ -177,12 +178,12 @@ final class HeatEffects {
     /** The colour of a disc at heat {@code t}: dull red, red, orange, almost yellow. */
     static int discColor(float t) {
         if (t < 0.7F) {
-            return RealismFeature.mix(0x5c1408, 0xc82a0c, (t - VISIBLE) / (0.7F - VISIBLE));
+            return Rgb.mix(0x5c1408, 0xc82a0c, (t - VISIBLE) / (0.7F - VISIBLE));
         }
         if (t < 0.95F) {
-            return RealismFeature.mix(0xc82a0c, 0xff7a1c, (t - 0.7F) / 0.25F);
+            return Rgb.mix(0xc82a0c, 0xff7a1c, (t - 0.7F) / 0.25F);
         }
-        return RealismFeature.mix(0xff7a1c, 0xffb04a, (t - 0.95F) / 0.25F);
+        return Rgb.mix(0xff7a1c, 0xffb04a, (t - 0.95F) / 0.25F);
     }
 
     /** How much a disc at heat {@code t} glows. */

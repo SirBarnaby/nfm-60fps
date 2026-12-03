@@ -49,16 +49,16 @@ final class PowerupSounds {
         }
         made = true;
         if (!Recordings.give(PICKUP, "bell", true)) {
-            give(PICKUP, pickup());
+            Recordings.give(PICKUP, pickup(), RATE, true);
         }
         if (!Recordings.give(HUM + PowerupRace.NITROUS, "bottle", true)) {
-            give(HUM + PowerupRace.NITROUS, nitrousHum());
+            Recordings.give(HUM + PowerupRace.NITROUS, nitrousHum(), RATE, true);
         }
         if (!Recordings.give(HUM + PowerupRace.DYNAMITE, "fuse", true)) {
-            give(HUM + PowerupRace.DYNAMITE, fuseHum());
+            Recordings.give(HUM + PowerupRace.DYNAMITE, fuseHum(), RATE, true);
         }
         if (!Recordings.give(HUM + PowerupRace.BOMB, "clock", true)) {
-            give(HUM + PowerupRace.BOMB, bombHum());
+            Recordings.give(HUM + PowerupRace.BOMB, bombHum(), RATE, true);
         }
         // nitrous burning: the two recordings the 3D sound mixes as it plays, and the four mixes for Classic sound
         Recordings.give(Sound3D.NITRO_HISS, "nitro", false);
@@ -71,16 +71,11 @@ final class PowerupSounds {
             }
         }
         if (!Recordings.give(THROW, "toss", true)) {
-            give(THROW, toss());
+            Recordings.give(THROW, toss(), RATE, true);
         }
         if (!Recordings.give(DROP, "knock", true)) {
-            give(DROP, clunk());
+            Recordings.give(DROP, clunk(), RATE, true);
         }
-    }
-
-    private static void give(String name, short[] pcm) {
-        Sound3D.extraClip(name, pcm, RATE);
-        Features.hooks().classicClip(name, pcm, RATE);
     }
 
     /** The pickup, if its recording is missing: a rising chime, three bell notes close together. */

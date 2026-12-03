@@ -1,5 +1,6 @@
 package nfm.lit.features.weather;
 
+import nfm.lit.features.Rgb;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.Craters;
 import nfm.lit.features.Dice;
@@ -155,7 +156,7 @@ final class Fall {
         driftZ = windZ * (snowing ? SNOW_DRIFT : RAIN_DRIFT);
         fogRgb = fog;
         // rain catches the sky's light; snow is white, a little of the sky in it
-        rgb = snowing ? Air.mix(0xffffff, skyRgb, 0.1F) : Air.mix(skyRgb, 0xffffff, 0.5F);
+        rgb = snowing ? Rgb.mix(0xffffff, skyRgb, 0.1F) : Rgb.mix(skyRgb, 0xffffff, 0.5F);
         Dice dice = new Dice(seed, "weather fall");
         for (int l = 0; l < LAYERS; l++) {
             int n = DROPS[l];
@@ -366,7 +367,7 @@ final class Fall {
         }
         // farther off they sink into the fog and thin out
         float far = Math.min(1F, shell * shell / FAR[LAYERS - 1]);
-        int colour = Air.mix(rgb, fogRgb, 0.75F * far);
+        int colour = Rgb.mix(rgb, fogRgb, 0.75F * far);
         float cover = snow ? 0.95F - 0.4F * far : 0.55F + 0.15F * gust - 0.3F * far;
         canvas.color(colour);
         canvas.dither(cover);
@@ -383,7 +384,7 @@ final class Fall {
             float s = shine[i];
             if (s > GLITTERS) {
                 // it glitters in the light it falls through
-                canvas.color(Air.mix(colour, shineRgb[i], Math.min(1F, 0.55F + 0.45F * s)));
+                canvas.color(Rgb.mix(colour, shineRgb[i], Math.min(1F, 0.55F + 0.45F * s)));
                 canvas.glow(0.6F * s);
                 canvas.dither(Math.min(0.95F, cover + 0.6F * s));
                 litLast = true;
@@ -512,7 +513,7 @@ final class Fall {
         float r = 1.2F * scale + grows * age;
         float y = Craters.SEEN.ground(x, z) - 0.5F; // the flat ground, or a crater's bowl or lip
         float fade = 1F - age / (float) SPLASH_TICKS;
-        canvas.color(Air.mix(rgb, fogRgb, 0.5F * Math.min(1F, d / SITE_FAR)));
+        canvas.color(Rgb.mix(rgb, fogRgb, 0.5F * Math.min(1F, d / SITE_FAR)));
         canvas.dither(0.5F * fade);
         for (int k = 0; k < 6; k++) {
             float a = k * 1.0472F;

@@ -1,5 +1,6 @@
 package nfm.lit.features.powerups;
 
+import nfm.lit.features.Rgb;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.RaceView;
@@ -66,9 +67,6 @@ final class PowerupDrawing {
     }
 
     /* light from above, a little from the side (y grows downwards) */
-    private static final float LIGHT_X = 0.36F;
-    private static final float LIGHT_Y = -0.84F;
-    private static final float LIGHT_Z = 0.40F;
 
     /* a cube's corners (unit) and faces (corner indices, outward normals) */
     private static final float[] CX = {-1, 1, 1, -1, -1, 1, 1, -1};
@@ -129,7 +127,7 @@ final class PowerupDrawing {
                 continue;
             }
             int rgb = ny != 0F ? BOX_TOP : (face & 1) == 0 ? BOX_SIDE : BOX_SIDE_DARK;
-            canvas.color(canvas.fog(lit(rgb, nx, ny, nz), x, y, z));
+            canvas.color(canvas.fog(Rgb.lit(rgb, nx, ny, nz), x, y, z));
             int[] corners = FACES[face];
             for (int k = 0; k < 4; k++) {
                 corner(k, corners[k]);
@@ -268,7 +266,7 @@ final class PowerupDrawing {
             if (!facing(nx, ny, nz, cx, cy, cz)) {
                 continue;
             }
-            canvas.color(canvas.fog(lit(rgb, nx, ny, nz), x, y, z));
+            canvas.color(canvas.fog(Rgb.lit(rgb, nx, ny, nz), x, y, z));
             for (int k = 0; k < 4; k++) {
                 corner(k, face[k]);
             }
@@ -429,8 +427,8 @@ final class PowerupDrawing {
             if (!facing(nx, ny, nz, x + nx * r, y + ny * r, z + nz * r)) {
                 continue;
             }
-            float light = Math.max(0F, Math.min(1F, -(nx * LIGHT_X + ny * LIGHT_Y + nz * LIGHT_Z)));
-            canvas.color(canvas.fog(mix(BOMB_DARK, BOMB_SHINE, light * light), x, y, z));
+            float light = Math.max(0F, Math.min(1F, Rgb.light(nx, ny, nz)));
+            canvas.color(canvas.fog(Rgb.blend(BOMB_DARK, BOMB_SHINE, light * light), x, y, z));
             for (int k = 0; k < 3; k++) {
                 float[] corner = BALL[face[k]];
                 px[k] = x + corner[0] * r;
@@ -517,23 +515,5 @@ final class PowerupDrawing {
     /** True if a face at {@code (x, y, z)} with normal {@code n} is turned toward the eye. */
     private boolean facing(float nx, float ny, float nz, float x, float y, float z) {
         return nx * (f.eyeX - x) + ny * (f.eyeY - y) + nz * (f.eyeZ - z) > 0F;
-    }
-
-    /** {@code rgb} lit by the light from above: a face turned to it full, one turned away darker. */
-    private static int lit(int rgb, float nx, float ny, float nz) {
-        float d = -(nx * LIGHT_X + ny * LIGHT_Y + nz * LIGHT_Z);
-        float k = 0.62F + 0.38F * Math.max(-0.4F, Math.min(1F, d));
-        int r = Math.min(255, (int) (((rgb >> 16) & 0xFF) * k));
-        int g = Math.min(255, (int) (((rgb >> 8) & 0xFF) * k));
-        int b = Math.min(255, (int) ((rgb & 0xFF) * k));
-        return r << 16 | g << 8 | b;
-    }
-
-    /** {@code a} turned {@code share} of the way to {@code b}. */
-    private static int mix(int a, int b, float share) {
-        int r = (int) (((a >> 16) & 0xFF) + ((((b >> 16) & 0xFF) - ((a >> 16) & 0xFF)) * share));
-        int g = (int) (((a >> 8) & 0xFF) + ((((b >> 8) & 0xFF) - ((a >> 8) & 0xFF)) * share));
-        int bl = (int) ((a & 0xFF) + (((b & 0xFF) - (a & 0xFF)) * share));
-        return r << 16 | g << 8 | bl;
     }
 }

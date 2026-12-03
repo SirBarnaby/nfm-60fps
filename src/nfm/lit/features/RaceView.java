@@ -174,6 +174,11 @@ public final class RaceView {
     public final int[] ramOtherWheel = new int[MAX_RAMS];
     public final float[] ramPush = new float[MAX_RAMS];
 
+    /** Car {@code c}'s speed, either way, as a share of its top speed: 0 to 1. */
+    public float speedShare(int c) {
+        return Math.min(1F, Math.abs(speed[c]) / Math.max(1F, topSpeed[c]));
+    }
+
     /** Room for {@code n} cars. */
     public void fit(int n) {
         if (model.length >= n) {

@@ -1,5 +1,6 @@
 package nfm.lit.features.realism;
 
+import nfm.lit.features.Rgb;
 import nfm.lit.features.CarLooks;
 import nfm.lit.features.RaceView;
 import nfm.lit.features.Weather;
@@ -115,7 +116,7 @@ final class DamageEffects {
         }
         touches(race, c, s, sin, cos);
         spikes(race, c, s);
-        float share = RealismFeature.speedShare(race, c);
+        float share = race.speedShare(c);
         steam(race, c, s, share);
         smoke(race, c, s);
         sparks(race, c, s);
@@ -641,14 +642,14 @@ final class DamageEffects {
         }
         if (rain) {
             if (sliding > 0) {
-                int wet = RealismFeature.mix(rgb, 0x120e08, MUD_DARK);
-                s.mudRgb = s.mud < 0.02F ? wet : RealismFeature.mix(s.mudRgb, wet, 0.08F);
+                int wet = Rgb.mix(rgb, 0x120e08, MUD_DARK);
+                s.mudRgb = s.mud < 0.02F ? wet : Rgb.mix(s.mudRgb, wet, 0.08F);
                 s.mud = Math.min(1F, s.mud + MUD_THROWN * sliding / 4F);
             }
             return; // wet ground does not dust
         }
         if (loose > 0) {
-            s.dirtRgb = s.dirt < 0.02F ? rgb : RealismFeature.mix(s.dirtRgb, rgb, 0.08F);
+            s.dirtRgb = s.dirt < 0.02F ? rgb : Rgb.mix(s.dirtRgb, rgb, 0.08F);
             s.dirt = Math.min(1F, s.dirt + 0.004F * loose / 4F * Math.min(1F, share * 2F + 0.2F));
         } else if (road > 0) {
             s.dirt = Math.max(0F, s.dirt - 0.0006F * (0.3F + share));

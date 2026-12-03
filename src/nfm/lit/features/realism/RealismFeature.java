@@ -1,5 +1,6 @@
 package nfm.lit.features.realism;
 
+import nfm.lit.features.Rgb;
 import nfm.lit.audio.Sound3D;
 import nfm.lit.features.CarLook;
 import nfm.lit.features.CarLooks;
@@ -201,11 +202,6 @@ public final class RealismFeature implements Feature, CarLook {
 
     /* ------------------------------------------------------------ helpers */
 
-    /** A car's speed as a share of its top speed, 0 to 1. */
-    static float speedShare(RaceView race, int c) {
-        return CarParts.clamp(Math.abs(race.speed[c]) / Math.max(1F, race.topSpeed[c]));
-    }
-
     /** The height of the ground under car {@code c}: its wheels' where they touch, else below its middle. */
     static float groundUnder(RaceView race, int c, CarState s) {
         float sum = 0F;
@@ -237,15 +233,6 @@ public final class RealismFeature implements Feature, CarLook {
     /** Plays clip {@code clip} at car {@code c}. */
     void sound(int c, String clip, float gain, float pitch) {
         ears.play(c, clip, gain, pitch);
-    }
-
-    /** {@code a} mixed toward {@code b} by {@code t} (0 to 1), each 0xRRGGBB. */
-    static int mix(int a, int b, float t) {
-        float k = CarParts.clamp(t);
-        int r = Math.round((a >> 16 & 0xff) + ((b >> 16 & 0xff) - (a >> 16 & 0xff)) * k);
-        int g = Math.round((a >> 8 & 0xff) + ((b >> 8 & 0xff) - (a >> 8 & 0xff)) * k);
-        int bl = Math.round((a & 0xff) + ((b & 0xff) - (a & 0xff)) * k);
-        return r << 16 | g << 8 | bl;
     }
 
     /** {@code rgb} brightened or darkened by {@code k}. */
@@ -289,7 +276,7 @@ public final class RealismFeature implements Feature, CarLook {
                 }
                 if (s.braking) {
                     lamp = 1;
-                    return mix(scale(rgb, 1.5F), BRAKE_LIGHT, 0.6F);
+                    return Rgb.mix(scale(rgb, 1.5F), BRAKE_LIGHT, 0.6F);
                 }
             }
             case CarParts.LIGHT_FRONT -> {
@@ -310,10 +297,10 @@ public final class RealismFeature implements Feature, CarLook {
         }
         float d = s.dirt * parts.low[plane] * 0.8F;
         if (d > 0.01F) {
-            out = mix(out, shaded(s.dirtRgb, rgb, base), d);
+            out = Rgb.mix(out, shaded(s.dirtRgb, rgb, base), d);
         }
         float m = s.mud > 0.01F ? mud(s.mud, parts, plane) : 0F;
-        return m > 0.01F ? mix(out, shaded(s.mudRgb, rgb, base), m) : out;
+        return m > 0.01F ? Rgb.mix(out, shaded(s.mudRgb, rgb, base), m) : out;
     }
 
     /** Mud reaches this far up the car, from its sills (1) towards its roof (0), and covers at most this much of a polygon. */

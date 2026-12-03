@@ -54,11 +54,16 @@ public final class Recordings {
         if (c == null) {
             return false;
         }
-        Sound3D.extraClip(as, c.pcm, c.rate);
-        if (classic) {
-            Features.hooks().classicClip(as, c.pcm, c.rate);
-        }
+        give(as, c.pcm, c.rate, classic);
         return true;
+    }
+
+    /** Gives the 3D sound {@code pcm}, {@code rate} samples a second, as its clip {@code as}; with {@code classic}, Classic sound too. */
+    public static void give(String as, short[] pcm, int rate, boolean classic) {
+        Sound3D.extraClip(as, pcm, rate);
+        if (classic) {
+            Features.hooks().classicClip(as, pcm, rate);
+        }
     }
 
     /** One line of the credits: a clip, the recording it was cut from, who made that, its license and what was changed. */

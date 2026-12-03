@@ -1,5 +1,6 @@
 package nfm.lit.features.skidmarks;
 
+import nfm.lit.features.Rgb;
 import fallk.logmaster.HLogger;
 import java.util.Arrays;
 import nfm.lit.features.Canvas;
@@ -231,10 +232,10 @@ public final class SkidmarksFeature implements Feature {
         int color;
         float cover;
         if (loose) {
-            color = MarkRing.darker(race.groundRgb[at], 0.55F); // a rut in the ground itself
+            color = Rgb.times(race.groundRgb[at], 0.55F); // a rut in the ground itself
             cover = intensity[at] * 0.6F;
         } else {
-            color = mix(RUBBER[kind], MarkRing.darker(mudRgb[at], 0.7F), mud[at] * 0.75F);
+            color = Rgb.mix(RUBBER[kind], Rgb.times(mudRgb[at], 0.7F), mud[at] * 0.75F);
             cover = intensity[at] * 0.85F;
         }
         // where the tyre points: the fronts as they are steered
@@ -280,13 +281,13 @@ public final class SkidmarksFeature implements Feature {
             return;
         }
         if (dice.next() < level * 0.7F) {
-            int dust = brighter(race.groundRgb[at], 1.25F);
+            int dust = Rgb.times(race.groundRgb[at], 1.25F);
             particles.add(x, y - 4F, z, vx * 0.35F + dice.between(-1.5F, 1.5F), -dice.between(0.8F, 2F),
                     vz * 0.35F + dice.between(-1.5F, 1.5F), dice.between(18F, 28F), 8F, 38F, dust, 0.4F, 0.1F,
                     0.03F, false);
         }
         if (dice.next() < level * 0.5F) {
-            int clod = MarkRing.darker(race.groundRgb[at], 0.6F);
+            int clod = Rgb.times(race.groundRgb[at], 0.6F);
             int slot = particles.add(x, y - 3F, z, vx * 0.5F + dice.between(-3F, 3F), -dice.between(4F, 9F),
                     vz * 0.5F + dice.between(-3F, 3F), dice.between(12F, 20F), 2.5F, 2.5F, clod, 1F, 0.02F, -0.9F,
                     false);
@@ -421,21 +422,5 @@ public final class SkidmarksFeature implements Feature {
 
     private static float mid(float[] corners, int q) {
         return (corners[q * 4] + corners[q * 4 + 2]) / 2F;
-    }
-
-    /** {@code a} moved {@code share} of the way to {@code b}. */
-    static int mix(int a, int b, float share) {
-        float t = Math.max(0F, Math.min(1F, share));
-        int r = Math.round((a >> 16 & 0xff) + ((b >> 16 & 0xff) - (a >> 16 & 0xff)) * t);
-        int g = Math.round((a >> 8 & 0xff) + ((b >> 8 & 0xff) - (a >> 8 & 0xff)) * t);
-        int bl = Math.round((a & 0xff) + ((b & 0xff) - (a & 0xff)) * t);
-        return r << 16 | g << 8 | bl;
-    }
-
-    static int brighter(int color, float f) {
-        int r = Math.min(255, (int) ((color >> 16 & 0xff) * f));
-        int g = Math.min(255, (int) ((color >> 8 & 0xff) * f));
-        int b = Math.min(255, (int) ((color & 0xff) * f));
-        return r << 16 | g << 8 | b;
     }
 }

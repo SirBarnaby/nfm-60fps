@@ -1,5 +1,6 @@
 package nfm.lit.features.skidmarks;
 
+import nfm.lit.features.Rgb;
 import nfm.lit.features.Canvas;
 
 /**
@@ -217,13 +218,13 @@ final class MarkRing {
         }
         if (kind[q] == SkidSlip.LOCKED) {
             // streaks along the mark: two darker threads
-            canvas.color(darker(base, 0.6F));
+            canvas.color(Rgb.times(base, 0.6F));
             canvas.dither(Math.min(1F, c + 0.25F));
             thread(canvas, q, 0.3F, 0.08F);
             thread(canvas, q, 0.7F, 0.08F);
         } else if (kind[q] == SkidSlip.SIDEWAYS) {
             // fine diagonal striations, along the tyre
-            canvas.color(darker(base, 0.75F));
+            canvas.color(Rgb.times(base, 0.75F));
             canvas.dither(Math.min(1F, c + 0.15F));
             striation(canvas, q, 0.33F);
             striation(canvas, q, 0.66F);
@@ -279,12 +280,5 @@ final class MarkRing {
         pz[3] = mz + hz * len + hx * w;
         py[0] = py[1] = py[2] = py[3] = y;
         canvas.world(px, py, pz, 4);
-    }
-
-    static int darker(int color, float f) {
-        int r = (int) ((color >> 16 & 0xff) * f);
-        int g = (int) ((color >> 8 & 0xff) * f);
-        int b = (int) ((color & 0xff) * f);
-        return r << 16 | g << 8 | b;
     }
 }

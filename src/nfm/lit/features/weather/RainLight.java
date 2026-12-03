@@ -1,5 +1,6 @@
 package nfm.lit.features.weather;
 
+import nfm.lit.features.Rgb;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.DrawQueue;
@@ -328,7 +329,7 @@ final class RainLight {
         float d = (float) Math.sqrt(dx * dx + dz * dz);
         // farther off a crown is drawn larger, or it would be less than a pixel
         float scale = 1F + d / 600F;
-        canvas.color(Air.mix(skyRgb, 0xffffff, 0.88F));
+        canvas.color(Rgb.mix(skyRgb, 0xffffff, 0.88F));
         canvas.dither(0.9F * (1F - 0.7F * d / SEEN));
         for (int k = 0; k < SITES; k++) {
             int period = 2 + (k * 5 + c) % 4;

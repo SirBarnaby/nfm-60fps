@@ -1,5 +1,6 @@
 package nfm.lit.features.physx;
 
+import nfm.lit.features.Rgb;
 import fallk.logmaster.HLogger;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.CarShape;
@@ -465,7 +466,7 @@ public final class PhysxFeature implements Feature {
             }
             // lit from above and from one side, as the snow's heaps are
             float lit = Math.max(0F, Math.min(1F, 0.55F - 0.35F * p[1] + 0.25F * (p[0] * 0.6F - p[2] * 0.8F)));
-            canvas.color(canvas.fog(shade(rgb[i], 0.5F + 0.5F * lit), now[at], now[at + 1], now[at + 2]));
+            canvas.color(canvas.fog(Rgb.times(rgb[i], 0.5F + 0.5F * lit), now[at], now[at + 1], now[at + 2]));
             for (int k = 0; k < 4; k++) {
                 int c = FACES[f][k];
                 cx[k] = cornerX[c];
@@ -479,13 +480,6 @@ public final class PhysxFeature implements Feature {
             drawnFaces++;
         }
         canvas.dither(1F);
-    }
-
-    private static int shade(int rgb, float share) {
-        int r = (int) ((rgb >> 16 & 0xff) * share);
-        int g = (int) ((rgb >> 8 & 0xff) * share);
-        int b = (int) ((rgb & 0xff) * share);
-        return r << 16 | g << 8 | b;
     }
 
     /** Piece {@code i}'s eight corners in the world, by the poses in {@code poses}. */

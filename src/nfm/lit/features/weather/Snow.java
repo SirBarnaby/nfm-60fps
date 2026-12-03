@@ -1,5 +1,6 @@
 package nfm.lit.features.weather;
 
+import nfm.lit.features.Rgb;
 import nfm.lit.audio.Sound3D;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.CarShape;
@@ -1094,8 +1095,8 @@ final class Snow {
         float bermWide = rutWide[i] ? Math.min(Math.max(cut * 2.5F, 8F), 18F) : Math.min(Math.max(cut * 2.2F, 4F), 12F);
         float deep = Math.min(1F, cut / (SnowBed.THIN + SnowBed.DEEPENS)); // of the deepest the bed lies
         // the floor: a body skims the top off, packed snow; a wheel presses through to what lies under thin snow
-        int floor = rutWide[i] ? Air.mix(rutUnder[i], FLOOR, 0.45F + 0.4F * deep)
-                : Air.mix(Air.mix(rutUnder[i], 0x000000, 0.15F), FLOOR, 0.15F + 0.6F * deep);
+        int floor = rutWide[i] ? Rgb.mix(rutUnder[i], FLOOR, 0.45F + 0.4F * deep)
+                : Rgb.mix(Rgb.mix(rutUnder[i], 0x000000, 0.15F), FLOOR, 0.15F + 0.6F * deep);
         canvas.color(canvas.fog(floor, rutX[at], floorY, rutZ[at]));
         canvas.dither(Math.min(1F, (rutWide[i] ? 0.8F : 0.92F) * (0.25F + 0.75F * left)));
         cx[0] = rutX[at] + ax * wall;
@@ -1151,7 +1152,7 @@ final class Snow {
             return;
         }
         float facing = SnowField.facing(x0, -y0, z0, x1, -y1, z1, x3, -y3, z3);
-        canvas.color(canvas.fog(Air.mix(WALL, LIT, facing), x0, y0, z0));
+        canvas.color(canvas.fog(Rgb.mix(WALL, LIT, facing), x0, y0, z0));
         cx[0] = x0;
         cy[0] = y0;
         cz[0] = z0;
@@ -1305,7 +1306,7 @@ final class Snow {
                 corner(1, x + c1 * rx, y, z + s1 * rz);
                 corner(2, x + c1 * rx * 0.55F, y - h * 0.7F, z + s1 * rz * 0.55F);
                 corner(3, x + c0 * rx * 0.55F, y - h * 0.7F, z + s0 * rz * 0.55F);
-                canvas.color(canvas.fog(Air.mix(SHADE, LIT, 0.15F + 0.6F * lit), fogX, fogY, fogZ));
+                canvas.color(canvas.fog(Rgb.mix(SHADE, LIT, 0.15F + 0.6F * lit), fogX, fogY, fogZ));
                 emit(canvas, car, 4, vx, vy, vz);
             }
             // the top: a shallow triangle to the peak; outward normal (nx * 0.3 h, 0.55 r, nz * 0.3 h) or so
@@ -1315,7 +1316,7 @@ final class Snow {
                 corner(0, x + c0 * rx * 0.55F, y - h * 0.7F, z + s0 * rz * 0.55F);
                 corner(1, x + c1 * rx * 0.55F, y - h * 0.7F, z + s1 * rz * 0.55F);
                 corner(2, x, y - h, z);
-                canvas.color(canvas.fog(Air.mix(SHADE, LIT, 0.55F + 0.45F * lit), fogX, fogY, fogZ));
+                canvas.color(canvas.fog(Rgb.mix(SHADE, LIT, 0.55F + 0.45F * lit), fogX, fogY, fogZ));
                 emit(canvas, car, 3, vx, vy, vz);
             }
         }

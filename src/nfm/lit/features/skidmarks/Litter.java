@@ -1,5 +1,6 @@
 package nfm.lit.features.skidmarks;
 
+import nfm.lit.features.Rgb;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.Dice;
 import nfm.lit.features.DrawQueue;
@@ -153,7 +154,7 @@ final class Litter {
         if (loose) {
             // a stone of the ground's own colour, paler or darker
             size[i] = dice.between(6F, 15F);
-            rgb[i] = shade(ground, dice.between(0.62F, 1.2F));
+            rgb[i] = Rgb.times(ground, dice.between(0.62F, 1.2F));
             corners[i] = (byte) (4 + dice.below(2));
             light[i] = dice.between(0.12F, 0.4F);
             high[i] = size[i] * dice.between(0.3F, 0.55F);
@@ -316,7 +317,7 @@ final class Litter {
         float ez = eyeZ - z[i];
         boolean lump = ex * ex + ez * ez < LUMP_WITHIN * LUMP_WITHIN;
         // the foot, in the shade of the lump over it
-        canvas.color(canvas.fog(lump ? shade(rgb[i], 0.7F) : rgb[i], x[i], y[i], z[i]));
+        canvas.color(canvas.fog(lump ? Rgb.times(rgb[i], 0.7F) : rgb[i], x[i], y[i], z[i]));
         canvas.dither(1F);
         if (still) {
             canvas.world(cx, cy, cz, n);
@@ -347,7 +348,7 @@ final class Litter {
                     sz[2] = z[i];
                     // lit from one side of the world: the sides turned to it paler
                     float lit = 0.95F + 0.25F * (midX * 0.6F - midZ * 0.8F) / Math.max(0.01F, r);
-                    canvas.color(canvas.fog(shade(rgb[i], lit), x[i], y[i], z[i]));
+                    canvas.color(canvas.fog(Rgb.times(rgb[i], lit), x[i], y[i], z[i]));
                     if (still) {
                         canvas.world(sx, sy, sz, 3);
                     } else {
@@ -366,12 +367,5 @@ final class Litter {
             }
         }
         drawn++;
-    }
-
-    private static int shade(int color, float f) {
-        int r = Math.min(255, (int) ((color >> 16 & 0xff) * f));
-        int g = Math.min(255, (int) ((color >> 8 & 0xff) * f));
-        int b = Math.min(255, (int) ((color & 0xff) * f));
-        return r << 16 | g << 8 | b;
     }
 }

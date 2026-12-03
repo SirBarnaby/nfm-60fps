@@ -1,5 +1,6 @@
 package nfm.lit.features.weather;
 
+import nfm.lit.features.Rgb;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -760,7 +761,7 @@ final class SnowBed {
         }
         float cut = printCut[i] * (0.35F + 0.65F * left);
         float deepness = Math.min(1F, cut / (THIN + DEEPENS));
-        canvas.color(canvas.fog(Air.mix(Snow.LIT, Snow.FLOOR, 0.45F + 0.55F * deepness), midX, y, midZ));
+        canvas.color(canvas.fog(Rgb.mix(Snow.LIT, Snow.FLOOR, 0.45F + 0.55F * deepness), midX, y, midZ));
         canvas.dither(Math.min(1F, 0.8F * (0.25F + 0.75F * left)));
         canvas.world(cx, cy, cz, n);
         drawnPrints++;
@@ -789,7 +790,7 @@ final class SnowBed {
                 nz = -nz;
             }
             float lit = 0.5F + 0.5F * (nx * Snow.LIGHT_X + nz * Snow.LIGHT_Z);
-            canvas.color(canvas.fog(Air.mix(Snow.WALL, Snow.LIT, lit * lit), midX, y, midZ));
+            canvas.color(canvas.fog(Rgb.mix(Snow.WALL, Snow.LIT, lit * lit), midX, y, midZ));
             mx[0] = x0;
             mz[0] = z0;
             mx[1] = x1;
@@ -995,9 +996,9 @@ final class SnowBed {
         }
         // the bed's own colour where it lies level; whiter turned to the light, in shade turned from it
         float bright = Math.max(0F, Math.min(1F, 0.6F + 1.5F * (nx * Snow.LIGHT_X + nz * Snow.LIGHT_Z) / len));
-        int base = Air.mix(snow.groundRgb, Snow.LIT, 0.35F);
-        int rgb = bright >= 0.6F ? Air.mix(base, 0xffffff, (bright - 0.6F) / 0.4F * 0.85F)
-                : Air.mix(base, DEEP_SHADE, (0.6F - bright) / 0.6F * 0.75F);
+        int base = Rgb.mix(snow.groundRgb, Snow.LIT, 0.35F);
+        int rgb = bright >= 0.6F ? Rgb.mix(base, 0xffffff, (bright - 0.6F) / 0.4F * 0.85F)
+                : Rgb.mix(base, DEEP_SHADE, (0.6F - bright) / 0.6F * 0.75F);
         canvas.color(canvas.fog(rgb, px[a], py[a], pz[a]));
         canvas.dither(1F);
         int n = e < 0 ? 3 : 4;

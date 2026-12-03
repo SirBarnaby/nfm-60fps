@@ -1,5 +1,6 @@
 package nfm.lit.features.weather;
 
+import nfm.lit.features.Rgb;
 import nfm.lit.features.StageAir;
 import nfm.lit.features.Weather;
 
@@ -83,8 +84,8 @@ final class Air {
             }
             case StageAir.SKY, StageAir.FOG -> pale(c, 0.8F);
             case StageAir.CLOUDS -> pale(c, 0.6F);
-            case StageAir.GROUND -> put(c, mix(rgb(c), SNOW_WHITE, hides(WeatherFeature.SNOW_START)));
-            case StageAir.POLYS -> put(c, mix(rgb(c), SNOW_SHADE, hides(WeatherFeature.SNOW_START)));
+            case StageAir.GROUND -> put(c, Rgb.mix(rgb(c), SNOW_WHITE, hides(WeatherFeature.SNOW_START)));
+            case StageAir.POLYS -> put(c, Rgb.mix(rgb(c), SNOW_SHADE, hides(WeatherFeature.SNOW_START)));
             case StageAir.FADE -> c[0] = Math.round(c[0] * 0.6F);
             case StageAir.DENSITY -> c[0] = Math.max(2, c[0] - 2);
             default -> {
@@ -94,12 +95,12 @@ final class Air {
 
     /** The ground's colour under snow {@code depth} deep (0 to 1), as a stage file would give it; -1 if the file gave none. */
     int groundUnder(float depth) {
-        return ground < 0 ? -1 : mix(ground, SNOW_WHITE, hides(depth));
+        return ground < 0 ? -1 : Rgb.mix(ground, SNOW_WHITE, hides(depth));
     }
 
     /** The patches' colour under snow {@code depth} deep; -1 if the file gave none (they follow the ground). */
     int patchesUnder(float depth) {
-        return patches < 0 ? -1 : mix(patches, SNOW_SHADE, hides(depth));
+        return patches < 0 ? -1 : Rgb.mix(patches, SNOW_SHADE, hides(depth));
     }
 
     /** {@code c} mostly to a grey {@code level} times as bright as it was, a touch blue, {@code share} of the way. */
@@ -130,14 +131,5 @@ final class Air {
         c[0] = rgb >> 16 & 0xff;
         c[1] = rgb >> 8 & 0xff;
         c[2] = rgb & 0xff;
-    }
-
-    /** {@code a} with {@code share} of {@code b}. */
-    static int mix(int a, int b, float share) {
-        float s = Math.max(0F, Math.min(1F, share));
-        int r = Math.round((a >> 16 & 0xff) + ((b >> 16 & 0xff) - (a >> 16 & 0xff)) * s);
-        int g = Math.round((a >> 8 & 0xff) + ((b >> 8 & 0xff) - (a >> 8 & 0xff)) * s);
-        int bl = Math.round((a & 0xff) + ((b & 0xff) - (a & 0xff)) * s);
-        return r << 16 | g << 8 | bl;
     }
 }

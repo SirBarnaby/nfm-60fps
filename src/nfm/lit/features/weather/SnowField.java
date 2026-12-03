@@ -1,5 +1,6 @@
 package nfm.lit.features.weather;
 
+import nfm.lit.features.Rgb;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -110,8 +111,8 @@ final class SnowField {
     /** Draws the facets round the eye, the farthest first. */
     void draw(Canvas canvas) {
         drawnFacets = 0;
-        int lit = Air.mix(groundRgb, 0xffffff, 0.55F);
-        int shade = Air.mix(groundRgb, SHADOW, 0.5F);
+        int lit = Rgb.mix(groundRgb, 0xffffff, 0.55F);
+        int shade = Rgb.mix(groundRgb, SHADOW, 0.5F);
         float lx = look[0];
         float lz = look[2];
         float ll = (float) Math.sqrt(lx * lx + lz * lz);
@@ -183,7 +184,7 @@ final class SnowField {
         cx[2] = qx;
         cy[2] = GROUND - qh;
         cz[2] = qz;
-        canvas.color(canvas.fog(Air.mix(shade, lit, facing(ax, -ah, az, bx, -bh, bz, qx, -qh, qz)),
+        canvas.color(canvas.fog(Rgb.mix(shade, lit, facing(ax, -ah, az, bx, -bh, bz, qx, -qh, qz)),
                 (ax + bx + qx) / 3F, GROUND, (az + bz + qz) / 3F));
         canvas.world(cx, cy, cz, 3);
         drawnFacets++;

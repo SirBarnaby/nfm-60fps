@@ -95,7 +95,7 @@ public final class HelmetCam implements Feature {
             carZ[p] = race.z[p];
             float held = (race.right[p] ? 1F : 0F) - (race.left[p] ? 1F : 0F);
             steer[p] += (held - steer[p]) * STEER_FOLLOW;
-            speed[p] = Math.min(1F, Math.abs(race.speed[p]) / Math.max(1F, race.topSpeed[p]));
+            speed[p] = race.speedShare(p);
             power[p] = Math.max(0F, Math.min(1F, race.power[p] / 98F));
         }
     }

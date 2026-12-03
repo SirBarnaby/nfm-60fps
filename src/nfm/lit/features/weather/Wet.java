@@ -1,5 +1,6 @@
 package nfm.lit.features.weather;
 
+import nfm.lit.features.Rgb;
 import nfm.lit.audio.Sound3D;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.Dice;
@@ -51,7 +52,7 @@ final class Wet {
         tick = r.tick;
         dice.reset(r.seed, "weather wet");
         spray.clear();
-        mistRgb = Air.mix(r.skyColor, 0xffffff, 0.6F);
+        mistRgb = Rgb.mix(r.skyColor, 0xffffff, 0.6F);
         if (heard.length < r.cars) {
             heard = new int[r.cars];
         }
