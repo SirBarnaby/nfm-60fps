@@ -24,7 +24,8 @@
 # Run it after any change that could touch gameplay or drawing. Exit code 0
 # means every race played out exactly as recorded and every frame looked the
 # same, 1 that a race or a frame differed (the first differing tick, car and
-# fields, or the changed pixels, are printed), 2 that a race could not be run.
+# fields, or the changed pixels, are printed) or that an extra failed in a race
+# (an ERROR line names the race and what threw), 2 that a race could not be run.
 # Build first with build.ps1: this uses madness.jar and the runtime it makes.
 
 param(

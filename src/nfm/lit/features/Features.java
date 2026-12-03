@@ -501,7 +501,7 @@ public final class Features {
     private static void raceFail(int f, RuntimeException e) {
         if (!raceFailed[f]) {
             raceFailed[f] = true;
-            HLogger.error("[extras] " + ALL[f].id() + " failed in the race: " + e);
+            failed("[extras] " + ALL[f].id() + " failed in the race: " + e);
             e.printStackTrace();
         }
     }
@@ -529,7 +529,7 @@ public final class Features {
                 try {
                     f.air(what, c);
                 } catch (RuntimeException e) {
-                    HLogger.error("[extras] " + f.id() + " failed on the stage's air: " + e);
+                    failed("[extras] " + f.id() + " failed on the stage's air: " + e);
                 }
             }
         }
@@ -876,8 +876,28 @@ public final class Features {
         try {
             ALL[f].raceEnded(race);
         } catch (RuntimeException e) {
-            HLogger.error("[extras] " + ALL[f].id() + " failed ending the race: " + e);
+            failed("[extras] " + ALL[f].id() + " failed ending the race: " + e);
         }
+    }
+
+    /** Times an extra has failed (thrown) since the game started, and the log's line on the last. */
+    private static int failures;
+    private static String lastFailure = "";
+
+    /** How many times an extra has failed since the game started: a verify run reports each race one failed in. */
+    public static int failures() {
+        return failures;
+    }
+
+    /** The log's line on the last time an extra failed. */
+    public static String lastFailure() {
+        return lastFailure;
+    }
+
+    private static void failed(String line) {
+        failures++;
+        lastFailure = line;
+        HLogger.error(line);
     }
 
     private static void fail(int f, RuntimeException e) {
@@ -888,7 +908,7 @@ public final class Features {
             where.append(k == 0 ? " at " : " < ").append(stack[k].getClassName().replace("nfm.lit.", "")).append('.')
                     .append(stack[k].getMethodName()).append(':').append(stack[k].getLineNumber());
         }
-        HLogger.error("[extras] " + ALL[f].id() + " failed and is off for this race: " + e + where);
+        failed("[extras] " + ALL[f].id() + " failed and is off for this race: " + e + where);
         e.printStackTrace();
         broken[f] = true;
         if (active[f]) {

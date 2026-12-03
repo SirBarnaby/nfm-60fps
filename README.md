@@ -411,7 +411,7 @@ To add races you played yourself to the corpus, add `vm.arg.2=-Dnfm.record=test\
 
 | Property | Meaning |
 | --- | --- |
-| `-Dnfm.verify=<file or dir>` | Play each recorded race again from its input alone, with no window or sound, and compare every tick. Exits with 0 if every race matched, 1 if one differed, 2 if one could not be run. |
+| `-Dnfm.verify=<file or dir>` | Play each recorded race again from its input alone, with no window or sound, and compare every tick. Exits with 0 if every race matched, 1 if one differed or an extra failed in one (an `ERROR` line names the race and what threw), 2 if one could not be run. |
 | `-Dnfm.verify.canonical=true` | Compare only the canonical state, even if the full state would line up. |
 | `-Dnfm.verify.perturb=<tick>` | Self-test: flip the left key on that tick, so the check must report a mismatch there. |
 | `-Dnfm.verify.rollback=<n>` | Rollback self-test: every `n` ticks, capture the whole race, play 8 ticks ahead with the steering and throttle reversed, rewind and carry on. Every value the race can reach must be back as it was, and the race must still match (`verify-races.ps1 -Rollback <n>`). |

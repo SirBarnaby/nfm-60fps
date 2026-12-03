@@ -695,6 +695,9 @@ final class RaceSession {
         private int failed;
         private int errors;
         private int passed;
+        /** Races an extra failed (threw) in, and the extras' failures counted up to the end of the race before. */
+        private int extrasFailed;
+        private int failuresSeen;
 
         private File file;
         private RaceLog log;
@@ -776,6 +779,9 @@ final class RaceSession {
         private void startNext() {
             if (log != null) {
                 return;
+            }
+            if (file != null) {
+                extrasFailedIn(file.getName());
             }
             if (next >= files.size()) {
                 summary();
@@ -1196,6 +1202,22 @@ final class RaceSession {
             }
         }
 
+        /**
+         * Race {@code race} has ended, the extras with it: if one failed in it
+         * (and so was off for the rest of it, or went on without what threw),
+         * it is reported as an error, though the race still matched.
+         */
+        private void extrasFailedIn(String race) {
+            int now = nfm.lit.features.Features.failures();
+            if (now > failuresSeen) {
+                extrasFailed++;
+                System.out.println(TAG_VERIFY + "ERROR: an extra failed " + (now - failuresSeen)
+                        + (now - failuresSeen == 1 ? " time" : " times") + " in " + race + ", last: "
+                        + nfm.lit.features.Features.lastFailure());
+                failuresSeen = now;
+            }
+        }
+
         private void summary() {
             System.out.println(TAG_VERIFY + passed + " matched, " + failed + " differed, " + errors
                     + " could not be run");
@@ -1206,7 +1228,7 @@ final class RaceSession {
             if (golden != null) {
                 System.out.println(TAG_VERIFY + golden.summary());
             }
-            System.exit(errors > 0 ? 2 : failed > 0 || framesChanged ? 1 : 0);
+            System.exit(errors > 0 ? 2 : failed > 0 || framesChanged || extrasFailed > 0 ? 1 : 0);
         }
     }
 }
