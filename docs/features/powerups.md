@@ -95,7 +95,7 @@ Powerups change races, so everything `PowerupRace` changes is race state:
   bit 64 is the key (masked out of the canonical state). The verifier plays a
   recording with the extras it names, whatever the switches.
 - `RaceLog` format 9 (2026-12-02) marks the nitrous rule of that day
-  (`Features.nitrousAirFixed`): while nitrous burns, and in the air for the
+  (`Features.NITROUS_AIR_RULE`): while nitrous burns, and in the air for the
   rest of a flight it burned in, a turn that would take the nose more than
   50 degrees past the car's path is taken back (`PowerupRace.heldTurn`,
   through `FeatureBridge.raceHeldTurn` at the game's two turns in
@@ -107,8 +107,9 @@ Powerups change races, so everything `PowerupRace` changes is race state:
 - `RaceLog` format 8 (2026-12-01) marks the nitrous rules of that day:
   nitrous no longer adds to reversing (`backBoost` in `Madness.drive`), and
   the suspension handling keeps the nose within 50 degrees of the car's path
-  while nitrous burns. `Features.nitrousFixed` is false while an older
-  recording plays, so it plays by the rules it was made with.
+  while nitrous burns (`Features.NITROUS_RULES`). An older recording plays
+  by the rules of its format (`Features.playByRules`, `Features.rule`), so it
+  plays by the rules it was made with.
 - The boost is one line in `Madness.drive` after the game's own:
   `boost += FeatureBridge.raceBoost(im)`, 0 without a race extra; the grip
   one more, `grip = FeatureBridge.raceGrip(im, grip)`, which hands the grip
@@ -167,7 +168,7 @@ bomb dropped, bang).
   (`Control`, through `raceAim`) look 1500 ahead and aim past the nearest
   crater in their way, 110 wide of its crest. Saved and restored with the
   race extras (`Features.syncRace`); a race recorded before format 10
-  digs none (`Features.cratersDug`). Drawn (`Explosions.bowl`) as the
+  digs none (`Features.CRATERS`). Drawn (`Explosions.bowl`) as the
   scorched patch, then 10 rings of 24 facets at the formula's heights,
   the farthest first, the bowl burnt and the lip earth, each lit by its
   slope and a shade apart; a crater not dug (in the air near a road) is

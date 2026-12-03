@@ -36,12 +36,6 @@ final class RaceLog {
 
     private static final int MAGIC = 0x4E464D52; // "NFMR"
     private static final int VERSION = 10;
-    /** The last format recorded before explosions dug craters, 2026-12-02 ({@link nfm.lit.features.Features#cratersDug}); still read, played without them. */
-    private static final int VERSION_WITHOUT_CRATERS = 9;
-    /** The last format recorded before the nitrous air rule of 2026-12-02 ({@link nfm.lit.features.Features#nitrousAirFixed}); still read, played without it. */
-    private static final int VERSION_WITHOUT_NITROUS_AIR_RULE = 8;
-    /** The last format recorded before the nitrous rules of 2026-12-01 ({@link nfm.lit.features.Features#nitrousFixed}); still read, played by the old rules. */
-    private static final int VERSION_WITHOUT_NITROUS_RULES = 7;
     /** The last format without the race extras that played (powerups); still read, as a race without them. */
     private static final int VERSION_WITHOUT_EXTRAS = 6;
     /** The last format without a custom game's choices; still read, as a classic race. */
@@ -131,12 +125,12 @@ final class RaceLog {
     String custom = "";
     /** The race extras that played, see {@link nfm.lit.features.Features#raceIds}: empty for a race without them. */
     String extras = "";
-    /** False for a race recorded before the nitrous rules of 2026-12-01, which plays back by the old ones. */
-    boolean nitrousFixed = true;
-    /** False for a race recorded before the nitrous air rule of 2026-12-02, which plays back without it. */
-    boolean nitrousAirFixed = true;
-    /** False for a race recorded before explosions dug craters (2026-12-02), which plays back without them. */
-    boolean cratersDug = true;
+    /**
+     * The format it was recorded in: it plays back by that format's race
+     * rules ({@link nfm.lit.features.Features#playByRules}), so a race
+     * recorded before a rule plays without it.
+     */
+    int version = VERSION;
 
     /* Ticks. */
     private int ticks;
@@ -416,9 +410,7 @@ final class RaceLog {
             }
             RaceLog log = new RaceLog();
             log.hasSounds = version != VERSION_WITHOUT_SOUND;
-            log.nitrousFixed = version > VERSION_WITHOUT_NITROUS_RULES;
-            log.nitrousAirFixed = version > VERSION_WITHOUT_NITROUS_AIR_RULE;
-            log.cratersDug = version > VERSION_WITHOUT_CRATERS;
+            log.version = version;
             log.note = in.readUTF();
             log.seed = in.readLong();
             log.stage = in.readInt();

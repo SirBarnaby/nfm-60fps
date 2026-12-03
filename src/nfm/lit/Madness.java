@@ -836,7 +836,7 @@ class Madness {
                         boost = (float) (boost * 0.90000000000000002D);
                 float backBoost = boost; // the nitrous pushes forwards only (the owner, 2026-12-01: it made cars reverse)
                 boost += FeatureBridge.raceBoost(im); // a race extra's (the powerups' nitrous): 0 without one
-                if (!nfm.lit.features.Features.nitrousFixed)
+                if (!nfm.lit.features.Features.rule(nfm.lit.features.Features.NITROUS_RULES))
                     backBoost = boost; // a race recorded before the rule plays as it was recorded
                 if (control.down)
                     if (speed > 0.0F) {

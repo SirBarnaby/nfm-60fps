@@ -111,11 +111,11 @@ public final class Craters {
      * ground at {@code ground}: on the flat ground, or in a crater, it digs
      * one, as big as fits between the stage's pieces there (none if too
      * little does). Inside the race tick, and only by the rules of
-     * 2026-12-02 ({@link Features#cratersDug}). Returns the size dug, 0
+     * 2026-12-02 ({@link Features#CRATERS}). Returns the size dug, 0
      * for none.
      */
     public float dig(RaceTick race, float px, float pz, float ground, float want) {
-        if (!Features.cratersDug || ground < GROUND - 0.5F) {
+        if (!Features.rule(Features.CRATERS) || ground < GROUND - 0.5F) {
             return 0F; // a race recorded before craters were dug, or a raised road, a ramp, a roof
         }
         float room = race.clearOfPieces(px, pz, LIP_END * want + CLEAR) - CLEAR;

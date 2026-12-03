@@ -869,9 +869,9 @@ public final class PowerupsCheck {
 
         // none on a raised road or in a race recorded before; a smaller one beside a wall, none hard against it
         float raised = Craters.RACE.dig(t, 9000F, 0F, 180F, 1F);
-        Features.cratersDug = false;
+        Features.playByRules(Features.CRATERS - 1);
         float before = Craters.RACE.dig(t, 9000F, 0F, 250F, 1F);
-        Features.cratersDug = true;
+        Features.playByRules(Features.EVERY_RULE);
         t.pieceClear = 200F;
         float walled = Craters.RACE.dig(t, 12000F, 0F, 250F, 1F);
         t.pieceClear = 100F;

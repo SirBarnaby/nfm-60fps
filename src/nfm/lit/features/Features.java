@@ -80,36 +80,52 @@ public final class Features {
     };
 
     /**
-     * The nitrous rules of 2026-12-01 (the owner: nitrous turned the car round
-     * and made it reverse): nitrous no longer adds to reversing, and the
-     * suspension handling keeps the nose within reach of the car's path while
-     * nitrous burns. True for every race played now; false while a race
-     * recorded before them (format 7 or older) is played back, so it plays as
-     * it was recorded. Set as a race is set up, before its first tick.
+     * The race rules a race is played by, as the recording format that
+     * brought the newest of them: every race played now goes by them all
+     * ({@link #EVERY_RULE}); a recording plays back by the rules of its
+     * format, so it plays as it was recorded. Set as a race is set up, before
+     * its first tick ({@link #playByRules}).
      */
-    public static boolean nitrousFixed = true;
+    private static int rules = Integer.MAX_VALUE;
+
+    /** Every race rule: a race played now. */
+    public static final int EVERY_RULE = Integer.MAX_VALUE;
 
     /**
-     * The nitrous rules of 2026-12-02 (the owner: on nitrous the camera still
-     * started to turn round as if the car reversed): a car that burns
-     * nitrous in the air, or took off while it burned, stops spinning round
-     * there once its nose is 50 degrees past its path, so it no longer lands
-     * backwards; and with the game's own handling, steering on nitrous turns
-     * the nose no more than 50 degrees past the path on the ground either
-     * (the suspension handling has held it so since 2026-12-01). True for
-     * every race played now; false while a race recorded before them
-     * (format 8 or older) is played back. Set with {@link #nitrousFixed}.
+     * Format 8, the nitrous rules of 2026-12-01 (the owner: nitrous turned the
+     * car round and made it reverse): nitrous no longer adds to reversing,
+     * and the suspension handling keeps the nose within reach of the car's
+     * path while nitrous burns.
      */
-    public static boolean nitrousAirFixed = true;
+    public static final int NITROUS_RULES = 8;
 
     /**
-     * The craters of 2026-12-02 (the owner picked "a real bowl the car drops
-     * into"): dynamite, the bomb and an exploding wreck dig a crater the
-     * cars drive in ({@link Craters}). True for every race played now; false
-     * while a race recorded before them (format 9 or older) is played back,
-     * whose explosions dig none. Set with {@link #nitrousFixed}.
+     * Format 9, the nitrous rules of 2026-12-02 (the owner: on nitrous the
+     * camera still started to turn round as if the car reversed): a car that
+     * burns nitrous in the air, or took off while it burned, stops spinning
+     * round there once its nose is 50 degrees past its path, so it no longer
+     * lands backwards; and with the game's own handling, steering on nitrous
+     * turns the nose no more than 50 degrees past the path on the ground
+     * either (the suspension handling has held it so since 2026-12-01).
      */
-    public static boolean cratersDug = true;
+    public static final int NITROUS_AIR_RULE = 9;
+
+    /**
+     * Format 10, the craters of 2026-12-02 (the owner picked "a real bowl the
+     * car drops into"): dynamite, the bomb and an exploding wreck dig a
+     * crater the cars drive in ({@link Craters}).
+     */
+    public static final int CRATERS = 10;
+
+    /** The race about to be set up plays by the rules of recording format {@code format}, or by every rule ({@link #EVERY_RULE}). */
+    public static void playByRules(int format) {
+        rules = format;
+    }
+
+    /** True if the race goes by the rule recording format {@code format} brought (such as {@link #CRATERS}). */
+    public static boolean rule(int format) {
+        return rules >= format;
+    }
 
     /** A computer driver looks this far ahead for a crater in its way, and passes this far wide of its lip. */
     private static final float CRATER_LOOK = 1500F;
