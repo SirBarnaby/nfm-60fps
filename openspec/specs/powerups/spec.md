@@ -126,7 +126,7 @@ Explosions SHALL deform the ground, leaving craters about four times larger than
 - **THEN** each leaves a crater, the stick's scorch reaching 400 units out (it was 200)
 
 ### Requirement: Craters are real bowls the cars drive in
-A crater SHALL be a real bowl in the ground that the cars drive in, not a picture on the road: a dynamite stick on the flat ground digs one about 100 units deep and 600 across inside a raised lip about 25 high (a bomb's half that, a wreck's three quarters). A slow car dips into it and climbs out; a fast one is thrown up by its far wall and lip, like a ramp. It is drawn as a faceted bowl exactly where the wheels find it, part of the race (saved, restored and replayed with it), and the computer drivers steer round one in their way. None is dug on a raised road, a ramp or a roof, a smaller one beside a wall. Races recorded before (format 9 or older) play back without them. (Owner, 2026-12-02, picked "A: a real bowl the car drops into".)
+A crater SHALL be a real bowl the cars drive in: dynamite on flat ground digs one about 100 deep and 600 across in a lip about 25 high (a bomb's half that, a wreck's three quarters). A slow car dips in and climbs out; a fast one is thrown up as off a ramp. It is drawn where the wheels find it, is part of the race, and the computer drivers steer round it. None on raised roads, ramps or roofs; smaller beside a wall. (Owner, 2026-12-02, picked "A: a real bowl the car drops into".)
 
 #### Scenario: Check: the bowl and the wheels
 - **WHEN** a dynamite stick blows up on the flat ground

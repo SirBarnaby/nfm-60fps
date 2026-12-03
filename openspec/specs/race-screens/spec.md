@@ -13,7 +13,7 @@ The screen before a race, as the game loads the stage, SHALL show the stage's na
 - **THEN** the screen shows its name, the coach's tip, the bar filling until it is full when loading is complete, and the best finish's time on the first stage and no time line on the second
 
 ### Requirement: The results show how the race went
-The results screen after a race SHALL sum up the player's race beside the game's own results: the time, against the best finish on the stage, each lap's time on a stage of more than one lap, the top speed, the time in the air and the longest jump, the stunts and the best of them, and the damage taken; and it SHALL let the player keep the race's replay for good, past the tidying that deletes old races. It reads the race and never changes it, and a split-screen race, which is not kept, is not summed up. (Owner, 2026-12-02, picked "Results breakdown: splits, top speed, airtime, stunts, damage, 'save highlight'".)
+The results screen SHALL sum up the player's race: the time against the best on the stage, each lap's time, the top speed, the airtime and longest jump, the stunts and the best, and the damage taken; and SHALL let the player keep the race's replay for good. It never changes the race; split-screen races, which are not kept, are not summed up. (Owner, 2026-12-02, picked "Results breakdown: splits, top speed, airtime, stunts, damage, 'save highlight'".)
 
 #### Scenario: Check: the results of a race
 - **WHEN** a race of three laps is run with jumps, stunts, damage and a repair, and the player keeps it from the results
