@@ -324,6 +324,28 @@ public final class Features {
         return b.toString();
     }
 
+    /** Every race extra's id, as {@link #playRecorded} takes them: for the checks. */
+    static String[] everyRaceId() {
+        int n = 0;
+        String[] ids = new String[ALL.length];
+        for (Feature f : ALL) {
+            if (f.changesRaces() && f.playsInRaces()) {
+                ids[n++] = f.id();
+            }
+        }
+        return java.util.Arrays.copyOf(ids, n);
+    }
+
+    /** True if a race extra has failed in this race (and is called out in the log): for the checks. */
+    static boolean raceFailedAny() {
+        for (boolean failed : raceFailed) {
+            if (failed) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** One tick of the race proper, after every car has driven: inside the race tick, run-ahead's too. */
     public static void raceTick(RaceTick race) {
         if (!raceAny) {

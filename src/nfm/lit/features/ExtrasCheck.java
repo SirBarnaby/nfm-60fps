@@ -90,6 +90,9 @@ public final class ExtrasCheck {
         if (wants(only, "qol")) {
             QolCheck.run();
         }
+        if (wants(only, "race")) {
+            RaceStartCheck.run(); // last: it leaves the race extras set up for a made-up race
+        }
         System.out.println("[extras] checks: " + passed + " passed, " + failed + " failed"
                 + (waiting > 0 ? ", " + waiting + " waiting for the owner" : ""));
         System.exit(failed == 0 && passed > 0 ? 0 : 1);

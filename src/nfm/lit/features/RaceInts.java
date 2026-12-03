@@ -77,6 +77,21 @@ public final class RaceInts {
         return saved == other.saved && Arrays.equals(data, 0, saved, other.data, 0, saved);
     }
 
+    /** How many of the saved values differ from {@code other}'s, every one past the shorter counted: for the checks. */
+    int differing(RaceInts other) {
+        int both = Math.min(saved, other.saved);
+        int n = Math.abs(saved - other.saved);
+        for (int i = 0; i < both; i++) {
+            n += data[i] != other.data[i] ? 1 : 0;
+        }
+        return n;
+    }
+
+    /** Sets every saved value to {@code bits}: for the checks, what a race might leave behind. */
+    void fill(int bits) {
+        Arrays.fill(data, 0, saved, bits);
+    }
+
     public int value(int v) {
         switch (mode) {
             case RESTORING -> {
