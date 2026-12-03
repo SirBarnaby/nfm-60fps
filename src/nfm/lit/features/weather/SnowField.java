@@ -254,6 +254,16 @@ final class SnowField {
     }
 
     /**
+     * How much a face turned the way of unit normal {@code (nx, up, nz)} (up
+     * positive) faces the light, as {@link #facing}: a face that need not
+     * turn upwards, such as a block's side.
+     */
+    static float facingOut(float nx, float up, float nz) {
+        float d = nx * -LIGHT_X + up * -LIGHT_Y + nz * -LIGHT_Z;
+        return Math.max(0F, Math.min(1F, LEVEL + 1.6F * (d - 0.8F)));
+    }
+
+    /**
      * How lit a face of heaped snow is (a berm, a bank), {@code facing} lit
      * as {@link #facing} and turned {@code up} (the cosine of its tilt): its
      * tops whiter, as snow thrown up catches the light.

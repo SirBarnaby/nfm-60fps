@@ -120,6 +120,7 @@ public final class WeatherCheck {
             c.litRain();
             c.bedAnywhere();
             c.snowField();
+            c.trench();
             c.banksAndRoads();
             c.manyBanks();
             c.carShapes();
@@ -1533,6 +1534,76 @@ public final class WeatherCheck {
                 relief + " trail pieces near the eye: " + floors + " floors below the bed's top (" + n(250F - bedTop)
                         + " up), " + berms + " berm faces above it, the highest " + n(250F - bermTop) + " up; " + back
                         + " faces turned from the eye left out");
+    }
+
+    /**
+     * A channel through deep snow is as in the picture the owner picked: the
+     * tyres' ruts lie in its floor, a strip in from its walls; its berms are
+     * drawn after the ruts, so a berm covers the ruts behind it; and they
+     * stand in blocks, each its own height, white on top and blue on the
+     * faces turned away from the light.
+     */
+    private void trench() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS); // at the cap, about 40 cm
+        for (int t = 0; t < 30; t++) {
+            drive(40F, 0F, true);
+        }
+        frame(v.x[0], 100F, v.z[0] - 500F, 0F, 0F);
+        canvas.reset();
+        canvas.keeping = true;
+        snow.drawGround(canvas);
+        canvas.keeping = false;
+        float bedTop = 250F - SnowField.level(SnowBed.deep(weather.depth));
+        float floorOut = 0F;
+        float rutOut = 0F;
+        int ruts = 0;
+        int lastRut = -1;
+        int firstBerm = Integer.MAX_VALUE;
+        int white = 0;
+        int blue = 0;
+        float snowWhite = luma(snow.field.white());
+        Set<Integer> heights = new HashSet<>();
+        for (int j = 0; j < canvas.kept.size(); j++) {
+            float[] c = canvas.kept.get(j);
+            float y0 = Float.MAX_VALUE;
+            float y1 = -Float.MAX_VALUE;
+            float x0 = Float.MAX_VALUE;
+            float x1 = -Float.MAX_VALUE;
+            for (int k = 0; k < c.length; k += 3) {
+                x0 = Math.min(x0, c[k] - v.x[0]);
+                x1 = Math.max(x1, c[k] - v.x[0]);
+                y0 = Math.min(y0, c[k + 1]);
+                y1 = Math.max(y1, c[k + 1]);
+            }
+            boolean flat = y1 - y0 < 0.01F;
+            if (flat && y0 > 249F) { // a rut, pressed through the channel's packed floor to the ground
+                ruts++;
+                rutOut = Math.max(rutOut, Math.max(-x0, x1));
+                lastRut = j;
+            } else if (flat && y0 > bedTop + 0.5F && x0 < 0F && x1 > 0F) { // the channel's floor, across the car's way
+                floorOut = Math.max(floorOut, Math.max(-x0, x1));
+            } else if (y0 < bedTop - 1F) { // a berm's face
+                firstBerm = Math.min(firstBerm, j);
+                int rgb = canvas.keptColor.get(j);
+                // white: as the snow's own white or near it; blue: well darker, and bluer than it is red
+                white += luma(rgb) >= snowWhite * 0.97F ? 1 : 0;
+                blue += luma(rgb) <= snowWhite * 0.9F && (rgb & 0xff) >= (rgb >> 16 & 0xff) + 40 ? 1 : 0;
+                heights.add(Math.round(y0));
+            }
+        }
+        check(F, "a channel's berms stand in blocks beside the ruts in its floor, as in the picture", ruts >= 10
+                && rutOut < floorOut - 1F && rutOut > floorOut * 0.6F && lastRut < firstBerm && white >= 10
+                && blue >= 10 && heights.size() >= 8,
+                ruts + " ruts in the channel's floor reaching " + n(rutOut) + " out of its " + n(floorOut)
+                        + (lastRut < firstBerm ? ", all drawn before the berms" : ", some drawn after a berm") + "; "
+                        + white + " white faces and " + blue + " blue ones on its berms, their tops at "
+                        + heights.size() + " heights");
+    }
+
+    private static float luma(int rgb) {
+        return 0.299F * (rgb >> 16 & 0xff) + 0.587F * (rgb >> 8 & 0xff) + 0.114F * (rgb & 0xff);
     }
 
     /**

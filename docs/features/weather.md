@@ -421,27 +421,43 @@ it sits in the snow.
 - **The body's channel**: every car with two wheels or more on the flat
   ground, off the ramps, ploughs a channel as wide as its body (94%)
   through the bed and the road's snow down to a floor packed 5 units over
-  the ground, and its tyres press their ruts into that floor (a computer
-  car's within 9000 units of a player). Each side of it stands a berm of
-  the pushed-aside snow 1.6 times as high as the channel is deep (32 at
-  most) and four times as wide (14 to 64): a steep face up from the
-  channel's edge, a top falling a little outwards, a slope down to the bed.
-  Within 1600 units of the eye a berm stands in chunks about 40 long, each
-  as high as it is at that place (0.6 to 1.4 of the berm's height), so it
-  stands in blocks as in the picture. Within 2600 units the channel is
-  drawn as a cut, its floor, a steep wall down to it inside each edge and
-  the berms, the side farther from the eye first and faces turned from the
-  eye left out; farther off it is a flat strip, out to 7000. The body
-  breaks lumps out of the bed at its nose (`Weather.lump`; with PhysX on
-  they tumble as blocks).
+  the ground (a computer car's within 9000 units of a player), and its
+  tyres press their ruts into that floor down to the ground: 70% of the
+  way out from its middle to where the wheels run, so a strip of floor
+  (6 units at least) lies between each rut and the wall, as in the picture
+  the owner picked. Each side of it stands a berm of the pushed-aside snow
+  up to 2.2 times as high as the channel is deep (32 at most) and reaching
+  out four times as far (14 to 64), in blocks: each a face up from the
+  channel's lip leaning out half its height, a flat top 0.7 to 1 of the
+  reach wide falling a little outwards, a short steep side down to the
+  bed, and a face at each end, a crack between it and the next. A block is
+  0.55 to 1 of the berm's height at the end towards the trail's older end
+  and about 0.7 of that at the other, so the berm steps up block by block
+  with each step facing back along the trail to the eye behind the car,
+  and each block lies askew, each end as steep and as wide as its own; all
+  of it is worked out from where the block lies, so it is the same every
+  frame. Within 1600 units of the eye a piece's berm is split unevenly
+  into blocks about 40 long, farther off a piece is one block. The
+  channel's colours are the picture's: its walls the deepest blue
+  (`Snow.TRENCH`), the ruts nearly as deep, the berms' faces up from it and
+  the steps between blocks the bed's periwinkle shadow, their tops white
+  as heaped snow's, its floor the packed snow of the roads. Within 2600
+  units the channel is drawn as a cut, the farthest first: all the near
+  channels' floors, then the ruts in them, then their walls (leaning out
+  to a lip 0.4 times as far past the edge as the channel is deep) and
+  berms, the side farther from the eye first, so a berm covers the ruts
+  behind it; faces turned from the eye are left out. Farther off it is a
+  flat strip, out to 7000. The body breaks lumps out of the bed at its
+  nose (`Weather.lump`; with PhysX on they tumble as blocks).
 - **Trails are cut into the bed**: within 1300 units of the eye a wheel's
   trail is drawn as a cut into the bed's top (or into its channel's floor):
   a floor (darker, the ground showing through where the snow is thin) as
   deep as the wheel pressed, a sloping wall down to it inside each edge,
-  and outside each edge a berm up to 2.5 high, each face lit by its slope
-  and left out when it is turned from the eye; farther off, out to 4500, a
-  flat strip. A trail off the flat ground (on a piece above it, in a
-  crater) is cut into snow no deeper than 3 units.
+  and outside each edge a berm up to 2.5 high (none in a channel's packed
+  floor, where its walls are in the trench's shade), each face lit by its
+  slope and left out when it is turned from the eye; farther off, out to
+  4500, a flat strip. A trail off the flat ground (on a piece above it, in
+  a crater) is cut into snow no deeper than 3 units.
 - **The car's shape**: a car leaves its outline (the hull of its body's
   corners, at most twelve) pressed into the bed where it lands after eight
   ticks or more in the air (deeper the longer it flew), where it comes to
