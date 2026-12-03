@@ -909,6 +909,17 @@ public final class PowerupsCheck {
         check(F, "a computer driver steers round a crater in its way, and only then", round != 0
                 && wide >= Craters.CREST && beside == 0 && behind == 0, "ahead: turns to " + round
                         + " degrees, passing its middle " + n(wide) + " off; beside " + beside + ", behind " + behind);
+
+        // a race start leaves nothing of the last race's craters in the race's state, so a race replays alone as after another
+        Craters.RACE.dig(t, 0F, 800F, 250F, 1F);
+        Craters.RACE.clear();
+        int[] left = new int[1];
+        RaceInts visit = new RaceInts();
+        visit.startVisiting((index, bits) -> left[0] += bits != 0 ? 1 : 0);
+        Craters.RACE.sync(visit);
+        visit.endVisiting();
+        check(F, "a race starts with nothing of the last race's craters in its state", left[0] == 0,
+                left[0] + " values of the last race's craters left");
     }
 
     /** The middle of the cloud's held puffs, x and z. */

@@ -1,5 +1,7 @@
 package nfm.lit.features;
 
+import java.util.Arrays;
+
 /**
  * The craters explosions dig into the flat ground (the owner, 2026-12-02:
  * "a real bowl the car drops into"): a bowl, a raised lip round it, and
@@ -58,8 +60,16 @@ public final class Craters {
     private Craters() {
     }
 
-    /** A race starts: no craters. */
+    /**
+     * A race starts: no craters. The slots are emptied too: they are part of
+     * the race's state ({@link #sync}), so the last race's craters must not
+     * stay in it, or a race would replay differently alone than after
+     * another.
+     */
     public void clear() {
+        Arrays.fill(x, 0F);
+        Arrays.fill(z, 0F);
+        Arrays.fill(size, 0F);
         dug = 0;
     }
 
