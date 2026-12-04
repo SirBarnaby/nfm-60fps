@@ -161,13 +161,14 @@ public final class WeatherFeature implements Feature {
         boolean snow = kind == Weather.SNOW;
         gusts.start(race.seed);
         fall.start(race.seed, snow, wind[0], wind[1], race.skyColor, race.fogColor, gusts);
-        fall.lights = snow ? null : rainLight;
+        fall.lights = rainLight;
         storm.start(race.seed, !snow, tick);
         for (int p = 0; p < PLAYERS; p++) {
             lens[p].reset(race.seed, p, snow);
             tail[p] = 0F;
             inside[p] = false;
         }
+        rainLight.start(race);
         if (snow) {
             wet.spray.clear();
             wiping.stop();
@@ -176,7 +177,6 @@ public final class WeatherFeature implements Feature {
         } else {
             wet.start(race, wind[0], wind[1]);
             reflections.start(race);
-            rainLight.start(race);
             wiping.start(race);
             this.snow.stop();
         }
@@ -260,6 +260,7 @@ public final class WeatherFeature implements Feature {
             lens[p].tick(race.speedShare(p), tail[p]);
         }
         dry.tick(race);
+        rainLight.tick(race);
         if (snow) {
             this.snow.tick(race, depth);
             for (int p = 0; p < players && p < race.cars && p < this.snow.atScreen.length; p++) {
@@ -269,7 +270,6 @@ public final class WeatherFeature implements Feature {
             wet.tick(race, lens, players);
             wiping.tick(race, lens, players, inside, aspect);
             reflections.tick(race);
-            rainLight.tick(race);
             storm.tick(race);
         }
         WeatherSounds.around(Features.hooks(), snow, race.speedShare(0), inside[0], gusts.at(tick));
@@ -359,9 +359,8 @@ public final class WeatherFeature implements Feature {
         share = queue.share();
         boolean helmet = HelmetCam.FEATURE.framing() == p;
         inside[p] = helmet && HelmetCam.FEATURE.closed(p);
-        if (kind != Weather.SNOW) {
-            rainLight.queue(queue, RAIN_CAR_ITEMS); // first: the fall asks it which drops the lights catch
-        }
+        // first: the fall asks it where the lights catch what falls (and in the rain, crowns bounce off the cars)
+        rainLight.queue(queue, RAIN_CAR_ITEMS, kind != Weather.SNOW);
         fall.queue(queue, tick, camVX[p], camVY[p], camVZ[p], FALL_ITEMS);
         // on the ground, in this order: the dry spots, the rain's splashes over them
         if (dry.any()) {

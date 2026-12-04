@@ -7,26 +7,39 @@ import nfm.lit.features.DrawQueue;
 import nfm.lit.features.RaceView;
 
 /**
- * Where the rain catches the light (weather, "Rain shows where light
- * catches it"; the owner's pick of 2026-12-02, "Lit rain and splashes"):
+ * Where the rain or the snow catches the cars' light (weather, "Rain shows
+ * where light catches it"; the owner's pick of 2026-12-02, "Lit rain and
+ * splashes"; 2026-12-04, the streaks clearly seen in the lights, and only
+ * while the lights are on):
  * <ul>
  * <li>each car's lamps, worked out from its own model (the polygons it
- * marks as front and rear lights): a drop falling through a headlight's
- * beam glitters warm white, one by a tail light glows red, brighter while
- * the car brakes ({@link #glitter});
- * <li>tiny splash crowns bouncing off each car's roof, bonnet and boot, the
- * faces of its body that look up ({@link #drawCar}).
+ * marks as front and rear lights): on a stage whose lamps are lit (a night
+ * stage) a drop or flake in a headlight's beam glitters warm white and one
+ * by a tail light glows red, brighter and farther while the car brakes; by
+ * day the headlights light nothing and the tail lights only a braking car's
+ * rain ({@link #glitter}). The fall draws more of what falls in the light
+ * than the pattern alone holds ({@link #regions}), so a beam is full of
+ * streaks;
+ * <li>tiny splash crowns bouncing off each car's roof, bonnet and boot in
+ * the rain, the faces of its body that look up ({@link #drawCar}).
  * </ul>
  * Only a look: it reads the race's copy and draws.
  */
 final class RainLight {
 
-    /** How far a headlight's beam reaches, units, and how wide it opens: its half width over its length. */
-    static final float BEAM_LONG = 900F;
-    static final float BEAM_OPENS = 0.38F;
-    /** How far round a tail light the rain glows red, and while the car brakes. */
-    static final float TAIL_GLOW = 140F;
-    static final float BRAKE_GLOW = 230F;
+    /**
+     * How far a headlight's beam reaches, units; how wide it opens to each
+     * side and how tall up and down, both over its length; and how far its
+     * middle falls along it (it is aimed at the road ahead).
+     */
+    static final float BEAM_LONG = 1300F;
+    static final float BEAM_OPENS = 0.34F;
+    static final float BEAM_TALL = 0.11F;
+    static final float BEAM_DIPS = 0.035F;
+    /** How far round a tail light what falls glows red, and while the car brakes; and how brightly at most. */
+    static final float TAIL_GLOW = 170F;
+    static final float BRAKE_GLOW = 260F;
+    static final float TAIL_LEVEL = 0.7F;
     /** Cars farther than this from the eye light no rain and splash on no roof. */
     static final float SEEN = 2200F;
     /** Splash sites on each car's upward faces. */
@@ -44,6 +57,8 @@ final class RainLight {
     /* after the tick: each lamp in the world, and the way the car's nose points */
     private float[] lamp = new float[0];
     private float[] nose = new float[0];
+    /* the way across each car's beams, level: x and z */
+    private float[] across = new float[0];
     private float[] site = new float[0];
     private float[] carVX = new float[0];
     private float[] carVY = new float[0];
@@ -51,10 +66,32 @@ final class RainLight {
     private boolean[] lit = new boolean[0];
     private boolean[] braking = new boolean[0];
     private int tick;
+    /** Whether the cars' lamps are lit (a night stage). */
+    private boolean lampsOn;
 
     /* the cars near enough to light the frame being drawn */
     private int[] near = new int[0];
     private int nearCount;
+    /**
+     * In the frame being drawn, where what falls is lit: each a box about
+     * {@code (regionX, regionY, regionZ)} reaching {@code regionHalfX},
+     * {@code regionHalfY} and {@code regionHalfZ} to each side, round a
+     * headlight pair's beams or a car's tail lights' glow. The fall draws
+     * the drops lit there besides its own pattern's.
+     */
+    int regions;
+    float[] regionX = new float[0];
+    float[] regionY = new float[0];
+    float[] regionZ = new float[0];
+    float[] regionHalfX = new float[0];
+    float[] regionHalfY = new float[0];
+    float[] regionHalfZ = new float[0];
+    /* whose lamps light each region, whether they are its headlights (else its tail lights), and how far they glow */
+    private int[] regionCar = new int[0];
+    private boolean[] regionHeads = new boolean[0];
+    private float[] regionGlow = new float[0];
+    /* the box being found for a region: least and most x, y, z */
+    private final float[] box = new float[6];
     private float eyeX;
     private float eyeY;
     private float eyeZ;
@@ -81,6 +118,7 @@ final class RainLight {
             siteLocal = new float[cars * SITES * 3];
             lamp = new float[cars * LAMPS * 3];
             nose = new float[cars * 3];
+            across = new float[cars * 2];
             site = new float[cars * SITES * 3];
             carVX = new float[cars];
             carVY = new float[cars];
@@ -88,6 +126,15 @@ final class RainLight {
             lit = new boolean[cars];
             braking = new boolean[cars];
             near = new int[cars];
+            regionX = new float[cars * 2];
+            regionY = new float[cars * 2];
+            regionZ = new float[cars * 2];
+            regionHalfX = new float[cars * 2];
+            regionHalfY = new float[cars * 2];
+            regionHalfZ = new float[cars * 2];
+            regionCar = new int[cars * 2];
+            regionHeads = new boolean[cars * 2];
+            regionGlow = new float[cars * 2];
         }
         for (int c = 0; c < cars; c++) {
             lamps(r.shape[c], r.radius[c], c);
@@ -95,6 +142,13 @@ final class RainLight {
             lit[c] = false;
         }
         tick = r.tick;
+        lampsOn = r.lightsOn;
+        regions = 0;
+    }
+
+    /** Whether the cars' lamps are lit on this stage (a night stage): only then do the headlights light what falls. */
+    boolean lampsOn() {
+        return lampsOn;
     }
 
     /** Car {@code c}'s four lamps: the middles of its model's left and right front and rear lights, or where they would be. */
@@ -198,6 +252,7 @@ final class RainLight {
             start(r);
         }
         tick = r.tick;
+        lampsOn = r.lightsOn;
         for (int c = 0; c < cars; c++) {
             lit[c] = !r.wasted[c];
             if (!lit[c]) {
@@ -212,6 +267,9 @@ final class RainLight {
             nose[c * 3] = (p[0] - q[0]) / 100F;
             nose[c * 3 + 1] = (p[1] - q[1]) / 100F;
             nose[c * 3 + 2] = (p[2] - q[2]) / 100F;
+            float level = (float) Math.sqrt(nose[c * 3] * nose[c * 3] + nose[c * 3 + 2] * nose[c * 3 + 2]);
+            across[c * 2] = level > 1e-4F ? nose[c * 3 + 2] / level : 1F;
+            across[c * 2 + 1] = level > 1e-4F ? -nose[c * 3] / level : 0F;
             for (int k = 0; k < LAMPS; k++) {
                 int at = (c * LAMPS + k) * 3;
                 r.toWorld(c, lampLocal[at], lampLocal[at + 1], lampLocal[at + 2], p);
@@ -229,17 +287,148 @@ final class RainLight {
         }
     }
 
-    /** The frame to be drawn looks from {@code (x, y, z)}: the cars near enough to light its rain. */
+    /** The frame to be drawn looks from {@code (x, y, z)}: the cars near enough to light what falls, and where they light it. */
     void frame(float x, float y, float z) {
         eyeX = x;
         eyeY = y;
         eyeZ = z;
         nearCount = 0;
+        regions = 0;
         for (int c = 0; c < cars; c++) {
-            if (lit[c] && close(c, SEEN + BEAM_LONG)) {
-                near[nearCount++] = c;
+            if (!lit[c] || !close(c, SEEN + BEAM_LONG)) {
+                continue;
+            }
+            near[nearCount++] = c;
+            if (lampsOn) {
+                beams(c);
+            }
+            if (lampsOn || braking[c]) {
+                glow(c, braking[c] ? BRAKE_GLOW : TAIL_GLOW);
             }
         }
+    }
+
+    /**
+     * Car {@code c}'s headlight beams as a region: the box round both, from
+     * the lamps to as far and as wide as they reach at their end.
+     */
+    private void beams(int c) {
+        float nx = nose[c * 3];
+        float ny = nose[c * 3 + 1];
+        float nz = nose[c * 3 + 2];
+        float wide = 12F + BEAM_LONG * BEAM_OPENS;
+        float tall = 6F + BEAM_LONG * BEAM_TALL;
+        float outX = Math.abs(across[c * 2]) * wide + tall;
+        float outZ = Math.abs(across[c * 2 + 1]) * wide + tall;
+        open();
+        for (int k = 0; k < 2; k++) {
+            int at = (c * LAMPS + k) * 3;
+            float endX = lamp[at] + nx * BEAM_LONG;
+            float endY = lamp[at + 1] + (ny + BEAM_DIPS) * BEAM_LONG;
+            float endZ = lamp[at + 2] + nz * BEAM_LONG;
+            take(lamp[at], lamp[at + 1], lamp[at + 2], 0F, 0F, 0F);
+            take(endX, endY, endZ, outX, tall, outZ);
+        }
+        region(c, true, 0F);
+    }
+
+    /** Car {@code c}'s tail lights' glow, reaching {@code glow} round each, as a region. */
+    private void glow(int c, float glow) {
+        open();
+        for (int k = 2; k < LAMPS; k++) {
+            int at = (c * LAMPS + k) * 3;
+            take(lamp[at], lamp[at + 1], lamp[at + 2], glow, glow, glow);
+        }
+        region(c, false, glow);
+    }
+
+    private void open() {
+        box[0] = Float.MAX_VALUE;
+        box[1] = Float.MAX_VALUE;
+        box[2] = Float.MAX_VALUE;
+        box[3] = -Float.MAX_VALUE;
+        box[4] = -Float.MAX_VALUE;
+        box[5] = -Float.MAX_VALUE;
+    }
+
+    /** Widens the region's box to hold {@code (x, y, z)} give or take {@code (outX, outY, outZ)}. */
+    private void take(float x, float y, float z, float outX, float outY, float outZ) {
+        box[0] = Math.min(box[0], x - outX);
+        box[1] = Math.min(box[1], y - outY);
+        box[2] = Math.min(box[2], z - outZ);
+        box[3] = Math.max(box[3], x + outX);
+        box[4] = Math.max(box[4], y + outY);
+        box[5] = Math.max(box[5], z + outZ);
+    }
+
+    /** The box found as region {@code regions}, lit by car {@code c}'s headlights or (glowing {@code glow}) tail lights. */
+    private void region(int c, boolean heads, float glow) {
+        regionCar[regions] = c;
+        regionHeads[regions] = heads;
+        regionGlow[regions] = glow;
+        regionX[regions] = (box[0] + box[3]) / 2F;
+        regionY[regions] = (box[1] + box[4]) / 2F;
+        regionZ[regions] = (box[2] + box[5]) / 2F;
+        regionHalfX[regions] = (box[3] - box[0]) / 2F;
+        regionHalfY[regions] = (box[4] - box[1]) / 2F;
+        regionHalfZ[regions] = (box[5] - box[2]) / 2F;
+        regions++;
+    }
+
+    /** Whether {@code (x, y, z)} lies in region {@code r}'s box. */
+    boolean holds(int r, float x, float y, float z) {
+        return Math.abs(x - regionX[r]) <= regionHalfX[r] && Math.abs(z - regionZ[r]) <= regionHalfZ[r]
+                && Math.abs(y - regionY[r]) <= regionHalfY[r];
+    }
+
+    /**
+     * Whether the lamps that light region {@code r} (a car's headlights or
+     * its tail lights) reach {@code (x, y, z)} at all: cheaper than
+     * {@link #glitter}, which finds how brightly.
+     */
+    boolean reaches(int r, float x, float y, float z) {
+        return level(r, x, y, z, false) > 0F;
+    }
+
+    /**
+     * How brightly region {@code r}'s lamps light {@code (x, y, z)}, 0 to 1;
+     * or ({@code bright} false) only whether they do, 1 or 0.
+     */
+    private float level(int r, float x, float y, float z, boolean bright) {
+        int c = regionCar[r];
+        float nx = nose[c * 3];
+        float ny = nose[c * 3 + 1];
+        float nz = nose[c * 3 + 2];
+        float best = 0F;
+        for (int k = regionHeads[r] ? 0 : 2, last = k + 2; k < last; k++) {
+            int at = (c * LAMPS + k) * 3;
+            float dx = x - lamp[at];
+            float dy = y - lamp[at + 1];
+            float dz = z - lamp[at + 2];
+            float along = dx * nx + dy * ny + dz * nz;
+            float level;
+            if (regionHeads[r]) {
+                float off = off(dx, dy, dz, along, c);
+                if (off >= 1F) {
+                    continue;
+                }
+                // brightest on the beam's middle and near the lamp, gone at its edges and its end
+                level = bright ? (float) Math.pow(1F - along / BEAM_LONG, 0.7F) * (1F - off) : 1F;
+            } else {
+                // a tail light lights only what is behind the car
+                float glow = regionGlow[r];
+                float d2 = dx * dx + dy * dy + dz * dz;
+                if (along > 20F || d2 >= glow * glow) {
+                    continue;
+                }
+                level = bright ? (1F - (float) Math.sqrt(d2) / glow) * (braking[c] ? 1F : TAIL_LEVEL) : 1F;
+            }
+            if (!bright) {
+                return 1F;
+            }
+            best = Math.max(best, level);
+        }
+        return best;
     }
 
     private boolean close(int c, float far) {
@@ -249,62 +438,65 @@ final class RainLight {
     }
 
     /**
-     * How brightly a drop at {@code (x, y, z)} catches a car's light, 0
-     * (not at all) to 1, and the light's colour into {@link #glitterRgb}:
-     * the strongest of the headlight beams it falls through and the tail
-     * lights it falls by.
+     * How brightly a drop or flake at {@code (x, y, z)} catches a car's
+     * light, 0 (not at all) to 1, and the light's colour into
+     * {@link #glitterRgb}: the strongest of the headlight beams it falls
+     * through (only while the lamps are lit) and the tail lights it falls by
+     * (while they are lit, or the car brakes), as the lit regions hold them.
      */
     float glitter(float x, float y, float z) {
         float best = 0F;
         int rgb = HEAD_RGB;
-        for (int n = 0; n < nearCount; n++) {
-            int c = near[n];
-            float nx = nose[c * 3];
-            float ny = nose[c * 3 + 1];
-            float nz = nose[c * 3 + 2];
-            for (int k = 0; k < LAMPS; k++) {
-                int at = (c * LAMPS + k) * 3;
-                float dx = x - lamp[at];
-                float dy = y - lamp[at + 1];
-                float dz = z - lamp[at + 2];
-                float level;
-                if (k < 2) {
-                    float along = dx * nx + dy * ny + dz * nz;
-                    if (along <= 0F || along >= BEAM_LONG) {
-                        continue;
-                    }
-                    float across2 = dx * dx + dy * dy + dz * dz - along * along;
-                    float wide = 12F + along * BEAM_OPENS;
-                    if (across2 >= wide * wide) {
-                        continue;
-                    }
-                    float across = (float) Math.sqrt(Math.max(0F, across2)) / wide;
-                    // brightest on the beam's line and near the lamp, gone at its edge and its end
-                    level = (1F - along / BEAM_LONG) * (1F - across * across);
-                } else {
-                    float reach = braking[c] ? BRAKE_GLOW : TAIL_GLOW;
-                    float d2 = dx * dx + dy * dy + dz * dz;
-                    if (d2 >= reach * reach) {
-                        continue;
-                    }
-                    float d = 1F - (float) Math.sqrt(d2) / reach;
-                    level = d * d * (braking[c] ? 0.95F : 0.6F);
-                }
-                if (level > best) {
-                    best = level;
-                    rgb = k < 2 ? HEAD_RGB : TAIL_RGB;
-                }
+        for (int r = 0; r < regions; r++) {
+            if (!holds(r, x, y, z)) {
+                continue;
+            }
+            float level = level(r, x, y, z, true);
+            if (level > best) {
+                best = level;
+                rgb = regionHeads[r] ? HEAD_RGB : TAIL_RGB;
             }
         }
         glitterRgb = rgb;
         return best;
     }
 
-    /** Queues the crowns on each car near the eye, drawn over the car. */
-    void queue(DrawQueue queue, int base) {
+    /**
+     * How far off car {@code c}'s headlight beam a point {@code (dx, dy, dz)}
+     * from the lamp lies, {@code along} the nose: below 1 inside, 0 on its
+     * middle; 1 or more outside it, behind the lamp or past its end. The
+     * beam is wider than it is tall and its middle falls along it.
+     */
+    private float off(float dx, float dy, float dz, float along, int c) {
+        if (along <= 0F || along >= BEAM_LONG) {
+            return 1F;
+        }
+        // off the beam's middle: to the side (level across the nose) and up or down
+        float rx = dx - nose[c * 3] * along;
+        float ry = dy - nose[c * 3 + 1] * along - BEAM_DIPS * along;
+        float rz = dz - nose[c * 3 + 2] * along;
+        float side = rx * across[c * 2] + rz * across[c * 2 + 1];
+        float wide = 12F + along * BEAM_OPENS;
+        if (side * side >= wide * wide) {
+            return 1F;
+        }
+        float upDown2 = Math.max(0F, rx * rx + ry * ry + rz * rz - side * side);
+        float tall = 6F + along * BEAM_TALL;
+        return side * side / (wide * wide) + upDown2 / (tall * tall);
+    }
+
+    /**
+     * The frame {@code queue} is filled for: where the cars light what falls
+     * in it ({@link #frame}), and in the rain ({@code crowns}) the crowns on
+     * each car near the eye, drawn over the car.
+     */
+    void queue(DrawQueue queue, int base, boolean crowns) {
         queue.look(look);
         frame(queue.eyeX(), queue.eyeY(), queue.eyeZ());
-        crowns = 0;
+        this.crowns = 0;
+        if (!crowns) {
+            return;
+        }
         for (int n = 0; n < nearCount; n++) {
             int c = near[n];
             float ahead = (lamp[c * LAMPS * 3] - eyeX) * look[0] + (lamp[c * LAMPS * 3 + 1] - eyeY) * look[1]

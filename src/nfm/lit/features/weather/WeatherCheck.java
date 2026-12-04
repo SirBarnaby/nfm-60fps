@@ -82,6 +82,8 @@ public final class WeatherCheck {
     private String backCars;
     /** The back cars stand as low as a car can, 4 units: in snow at its cap their floor is in the bed. */
     private boolean lowCars;
+    /** The next races are on a night stage: the cars' lamps are lit. */
+    private boolean night;
     private WeatherFeature weather;
     private Asked asked;
     private final CheckCanvas canvas = new CheckCanvas();
@@ -117,7 +119,7 @@ public final class WeatherCheck {
             c.rainAtSpeed();
             c.storm();
             c.wetRoad();
-            c.litRain();
+            c.litFall();
             c.bedAnywhere();
             c.snowField();
             c.trench();
@@ -150,6 +152,7 @@ public final class WeatherCheck {
         v.skyColor = 0x9fb4c8;
         v.fogColor = 0xb0bcc8;
         v.groundColor = 0xd6caae;
+        v.lightsOn = night;
         for (int c = 0; c < 2; c++) {
             v.x[c] = 0F;
             v.y[c] = 220F;
@@ -1298,51 +1301,169 @@ public final class WeatherCheck {
     }
 
     /**
-     * Rain shows where light catches it (the owner's pick of 2026-12-02):
-     * drops in a car's headlight beam glitter, those against the sky are
-     * almost hidden, and crowns bounce off the cars' roofs; none of it in
-     * snow or from a wrecked car's dead lamps.
+     * What falls shows where light catches it (the owner's picks of
+     * 2026-12-02, "Lit rain and splashes", and 2026-12-04, the streaks
+     * clearly seen in the lights and only while they are on): at night, the
+     * cars' lamps lit, the drops and flakes in a car's headlight beams and by
+     * its tail lights are drawn bright and thick, more of them than the
+     * pattern alone holds, and what falls in the dark faintly; by day the
+     * headlights light nothing and the tail lights only while the car
+     * brakes; raindrops against the sky are almost hidden, crowns bounce off
+     * the cars, and a wrecked car's dead lamps light nothing.
      */
-    private void litRain() {
+    private void litFall() {
+        night = true;
         start(Weather.RAIN);
         for (int t = 0; t < 5; t++) {
             drive(8F, 0F, true);
         }
-        // from ahead of the car, looking back along its beams; and from behind it
+        // from ahead of the car, looking back along its beams; and from behind it, as the chase camera does
         int ahead = 0;
         int behind = 0;
+        int lightOnly = 0;
+        int red = 0;
         int crowns = 0;
+        float[] cover = new float[2];
+        int[] covered = new int[2];
         for (int f = 0; f < 6; f++) {
             drive(8F, 0F, true);
             frame(v.x[0], 140F, v.z[0] + 700F, 180F, 6F);
             ahead += weather.fall.glittering;
             crowns += weather.rainLight.crowns;
+            canvas.keeping = true;
             frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+            canvas.keeping = false;
             behind += weather.fall.glittering;
+            lightOnly += weather.fall.litOnly;
+            red += lit(cover, covered);
         }
+        float litCover = cover[1] / Math.max(1, covered[1]);
+        float darkCover = cover[0] / Math.max(1, covered[0]);
+        // snow at night: the flakes in the beams, drawn bigger than those in the dark
+        start(Weather.SNOW);
+        drive(8F, 0F, true);
+        canvas.keeping = true;
+        frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+        canvas.keeping = false;
+        int flakes = weather.fall.glittering;
+        float bigger = litBigger(v.x[0], 120F, v.z[0] - 500F);
+        // a wrecked car's lamps are dead
+        start(Weather.RAIN);
+        java.util.Arrays.fill(v.wasted, true);
+        drive(8F, 0F, true);
+        frame(v.x[0], 140F, v.z[0] + 700F, 180F, 6F);
+        int dead = weather.fall.glittering;
+        frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+        dead += weather.fall.glittering;
+        java.util.Arrays.fill(v.wasted, false);
+        // by day: the headlights are off, the tail lights light the rain only while the car brakes
+        night = false;
+        start(Weather.RAIN);
+        drive(8F, 0F, true);
+        frame(v.x[0], 140F, v.z[0] + 700F, 180F, 6F);
+        int dayAhead = weather.fall.glittering;
+        frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+        int dayBehind = weather.fall.glittering;
+        v.down[0] = true;
+        drive(8F, 0F, true);
+        frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+        int braking = weather.fall.glittering;
+        v.down[0] = false;
+        start(Weather.SNOW);
+        drive(8F, 0F, true);
+        frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+        int dayFlakes = weather.fall.glittering;
         // looking up, with the sky behind the rain, and down at the ground
+        start(Weather.RAIN);
+        drive(8F, 0F, true);
         frame(v.x[0] + 3000F, 100F, v.z[0], 90F, -25F);
         int sky = weather.fall.skyBacked;
         int up = weather.fall.shown;
         frame(v.x[0] + 3000F, -300F, v.z[0], 90F, 30F);
         int groundSky = weather.fall.skyBacked;
         int down = weather.fall.shown;
-        // a wrecked car's lamps are dead
-        java.util.Arrays.fill(v.wasted, true);
-        drive(8F, 0F, true);
-        frame(v.x[0], 140F, v.z[0] + 700F, 180F, 6F);
-        int dead = weather.fall.glittering;
-        java.util.Arrays.fill(v.wasted, false);
-        start(Weather.SNOW);
-        drive(8F, 0F, true);
-        frame(v.x[0], 140F, v.z[0] + 700F, 180F, 6F);
-        int snowLit = weather.fall.glittering;
-        check(F, "rain glitters in the car lights, hides against the sky, and bounces off the cars", ahead >= 6
-                && behind >= 6 && crowns >= 3 && sky > up / 2 && groundSky < down / 2 && dead == 0 && snowLit == 0,
-                ahead + " drops lit in the beams in 6 frames from ahead, " + behind + " from behind, " + crowns
-                        + " crowns on the cars; looking up " + sky + " of " + up + " drops against the sky, looking"
-                        + " down " + groundSky + " of " + down + "; " + dead + " lit by wrecked cars, " + snowLit
-                        + " flakes lit in snow");
+        check(F, "at night the rain and snow are seen clearly in the car lights, by day only by a braking car's",
+                ahead >= 6 * 60 && behind >= 6 * 60 && lightOnly >= behind / 2 && red >= 6 * 10
+                        && litCover >= 0.65F && litCover >= 4F * darkCover && flakes >= 120 && bigger >= 2.5F
+                        && dead == 0 && dayAhead == 0 && dayBehind == 0 && braking >= 10 && dayFlakes == 0,
+                "at night " + ahead + " drops lit in 6 frames from ahead and " + behind + " from behind (" + lightOnly
+                        + " only seen in the light, " + red + " red by the tail lights), lit ones covering "
+                        + n(litCover) + " of their pixels and those in the dark " + n(darkCover) + "; " + flakes
+                        + " flakes lit in a frame of snow, " + n(bigger) + " times the size of those in the dark; "
+                        + dead + " lit by wrecked cars; by day " + dayAhead
+                        + " lit from ahead, " + dayBehind + " from behind, " + braking + " while braking, "
+                        + dayFlakes + " flakes");
+        check(F, "rain hides against the sky and bounces off the cars", crowns >= 3 && sky > up / 2
+                && groundSky < down / 2,
+                crowns + " crowns on the cars; looking up " + sky + " of " + up + " drops against the sky, looking"
+                        + " down " + groundSky + " of " + down);
+    }
+
+    /**
+     * Of the polygons kept in the last frame, those the fall drew: how much
+     * of their pixels the lit ones ({@code [1]}) and the others ({@code [0]})
+     * cover, added up in {@code cover} and counted in {@code covered}; and
+     * how many are lit red.
+     */
+    /**
+     * Of the flakes kept in the last frame, seen from {@code (x, y, z)}, as
+     * far off as the beams reach: how many times as much of the view the
+     * middle lit one fills as the middle one in the dark (each flake's area
+     * over its distance squared; the middle ones, so the few streamers of
+     * spindrift, also four corners drawn moving, do not count).
+     */
+    private float litBigger(float x, float y, float z) {
+        java.util.List<java.util.List<Float>> sizes = java.util.List.of(new java.util.ArrayList<>(),
+                new java.util.ArrayList<>());
+        for (int j = 0; j < canvas.kept.size(); j++) {
+            float[] c = canvas.kept.get(j);
+            if (c.length != 12 || !canvas.keptMoving.get(j)) {
+                continue; // a flake is four corners, drawn moving
+            }
+            // half the cross of the diagonals is the area of the four-cornered flake
+            float ax = c[6] - c[0];
+            float ay = c[7] - c[1];
+            float az = c[8] - c[2];
+            float bx = c[9] - c[3];
+            float by = c[10] - c[4];
+            float bz = c[11] - c[5];
+            float cx = ay * bz - az * by;
+            float cy = az * bx - ax * bz;
+            float cz = ax * by - ay * bx;
+            float area = (float) Math.sqrt(cx * cx + cy * cy + cz * cz) / 2F;
+            float dx = (c[0] + c[6]) / 2F - x;
+            float dy = (c[1] + c[7]) / 2F - y;
+            float dz = (c[2] + c[8]) / 2F - z;
+            float far = dx * dx + dy * dy + dz * dz;
+            if (far >= 400F * 400F && far <= 1600F * 1600F) {
+                sizes.get(canvas.keptGlow.get(j) > 0F ? 1 : 0).add(area / far);
+            }
+        }
+        if (sizes.get(0).isEmpty() || sizes.get(1).isEmpty()) {
+            return 0F;
+        }
+        for (java.util.List<Float> l : sizes) {
+            java.util.Collections.sort(l);
+        }
+        return sizes.get(1).get(sizes.get(1).size() / 2) / Math.max(1e-12F, sizes.get(0).get(sizes.get(0).size() / 2));
+    }
+
+    private int lit(float[] cover, int[] covered) {
+        int red = 0;
+        for (int j = 0; j < canvas.kept.size(); j++) {
+            if (canvas.kept.get(j).length != 12) {
+                continue; // a drop is four corners
+            }
+            boolean glows = canvas.keptGlow.get(j) > 0F;
+            int k = glows ? 1 : 0;
+            cover[k] += canvas.keptCoverage.get(j);
+            covered[k]++;
+            int rgb = canvas.keptColor.get(j);
+            if (glows && (rgb >> 16 & 0xff) > (rgb >> 8 & 0xff) + 60) {
+                red++;
+            }
+        }
+        return red;
     }
 
     /** The wet tarmac shows the cars' lights (not on dirt); fast cars throw rooster tails and bow spray. */

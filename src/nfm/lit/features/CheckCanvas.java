@@ -26,12 +26,17 @@ public final class CheckCanvas implements Canvas {
     public final java.util.List<float[]> kept = new java.util.ArrayList<>();
     public final java.util.List<Integer> keptColor = new java.util.ArrayList<>();
     public final java.util.List<Float> keptGlow = new java.util.ArrayList<>();
+    /** How much of each pixel each kept polygon covers ({@link #dither}), and whether it was drawn moving. */
+    public final java.util.List<Float> keptCoverage = new java.util.ArrayList<>();
+    public final java.util.List<Boolean> keptMoving = new java.util.ArrayList<>();
     private float glowNow;
 
     public void reset() {
         kept.clear();
         keptColor.clear();
         keptGlow.clear();
+        keptCoverage.clear();
+        keptMoving.clear();
         glowNow = 0F;
         polygons = 0;
         corners = 0;
@@ -84,13 +89,13 @@ public final class CheckCanvas implements Canvas {
 
     @Override
     public void moving(float[] x, float[] y, float[] z, float vx, float vy, float vz, int n) {
-        count(x, y, z, n);
+        count(x, y, z, n, true);
         moving++;
     }
 
     @Override
     public void moving(float[] x, float[] y, float[] z, float[] vx, float[] vy, float[] vz, int n) {
-        count(x, y, z, n);
+        count(x, y, z, n, true);
         moving++;
     }
 
@@ -131,6 +136,10 @@ public final class CheckCanvas implements Canvas {
     }
 
     private void count(float[] x, float[] y, float[] z, int n) {
+        count(x, y, z, n, false);
+    }
+
+    private void count(float[] x, float[] y, float[] z, int n, boolean moves) {
         polygons++;
         corners += n;
         if (keeping) {
@@ -143,6 +152,8 @@ public final class CheckCanvas implements Canvas {
             kept.add(c);
             keptColor.add(lastColor);
             keptGlow.add(glowNow);
+            keptCoverage.add(lastCoverage);
+            keptMoving.add(moves);
         }
         colors.merge(lastColor, 1, Integer::sum);
         float widest = 0F;

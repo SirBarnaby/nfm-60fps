@@ -213,6 +213,7 @@ final class FeatureBridge {
         view.groundColor = Medium.cgrnd[0] << 16 | Medium.cgrnd[1] << 8 | Medium.cgrnd[2];
         view.skyColor = Medium.csky[0] << 16 | Medium.csky[1] << 8 | Medium.csky[2];
         view.fogColor = Medium.cfade[0] << 16 | Medium.cfade[1] << 8 | Medium.cfade[2];
+        view.lightsOn = Medium.lightson;
         view.pieces = trackers == null ? 0 : trackers.nt;
         if (view.pieceX.length < view.pieces) {
             view.pieceX = new float[view.pieces];

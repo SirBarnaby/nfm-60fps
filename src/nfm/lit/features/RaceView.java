@@ -36,6 +36,8 @@ public final class RaceView {
     /** The stage's sky and the colour things fade into with the distance, 0xRRGGBB, as shown. */
     public int skyColor;
     public int fogColor;
+    /** Whether the cars' lamps are lit on this stage: a night stage, whose file says {@code lightson}. */
+    public boolean lightsOn;
     /**
      * The stage's solid pieces, filled when the stage loads: what the cars
      * drive on and into, each a box about {@code (pieceX, pieceY, pieceZ)}

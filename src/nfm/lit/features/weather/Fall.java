@@ -25,6 +25,10 @@ import nfm.lit.features.DrawQueue;
  * rain and splashes"): against the bright sky a drop is almost invisible,
  * against the ground and darker things it shows, and in a car's headlight
  * beam or by its tail lights it glitters in their colour ({@link RainLight}).
+ * At night, while the cars' lamps are lit, the rain and the snow are seen
+ * clearly in the lights (the owner, 2026-12-04): what falls in a beam or by
+ * a tail light is drawn bright and thick, from a denser pattern of its own
+ * ({@link #BEAM_DROPS}), and what falls in the dark faintly.
  */
 final class Fall {
 
@@ -43,8 +47,21 @@ final class Fall {
     static final int SHELLS = 64;
     /** The flat ground's height. */
     static final float GROUND = 250F;
-    /** At most this many drops are drawn in a frame. */
-    static final int SHOWN = 3000;
+    /** At most this many drops of the three layers are drawn in a frame, and at most this many more lit by the cars. */
+    static final int SHOWN_FALL = 3000;
+    static final int SHOWN_LIT = 1400;
+    static final int SHOWN = SHOWN_FALL + SHOWN_LIT;
+    /**
+     * The drops only seen in the cars' light: a pattern of its own, this
+     * many over a square this wide and from the ground this high, looked at
+     * about each place a car lights ({@link RainLight#regions}).
+     */
+    static final int BEAM_DROPS = 5200;
+    private static final float BEAM_SIDE = 1700F;
+    private static final float BEAM_HIGH = 300F;
+    /** Each tick that pattern is sorted into this many cells each way, so a lit place looks only at the drops near it. */
+    private static final int CELLS = 16;
+    private static final float CELL = BEAM_SIDE / CELLS;
 
     /** How fast rain and snow fall, units a tick, and how many times the wind's speed they drift. */
     static final float RAIN_FALL = 46F;
@@ -73,6 +90,30 @@ final class Fall {
     static final float SKY_HIDES = 0.8F;
     /** A drop catching a light at least this much is drawn lit. */
     static final float GLITTERS = 0.04F;
+    /**
+     * A lit drop or flake: at least this far to the light's colour (all of
+     * it when lit by half), covering this much more of each pixel for each
+     * share of light (all of them when lit by a third: its brightness is in
+     * its colour, so a streak is never broken into dots), and this much
+     * wider.
+     */
+    static final float LIT_LEAST = 0.35F;
+    static final float LIT_COVERS = 3F;
+    static final float LIT_WIDER = 1F;
+    /**
+     * A lit flake: a flake has no streak to carry the light, so it is at
+     * least this far to the light's colour and this much wider again for
+     * each share of light, still as long as it is wide.
+     */
+    static final float FLAKE_LIT_LEAST = 0.7F;
+    static final float FLAKE_LIT_WIDER = 3.2F;
+    /**
+     * At night (the cars' lamps lit) what falls in the dark is drawn this
+     * much as plainly as by day, rain and snow, and in these colours: the
+     * night sky's in the rain, white greyed by it in the snow.
+     */
+    static final float NIGHT_DROPS = 0.35F;
+    static final float NIGHT_FLAKES = 0.45F;
     /** The longest a raindrop's streak gets at any speed, units, in the nearest layer. */
     static final float RAIN_LONG = 40F;
 
@@ -89,6 +130,22 @@ final class Fall {
     /** Each drop's own share of the fall's speed, and where in its sway a flake starts. */
     private final float[][] pace = new float[LAYERS][];
     private final float[][] phase = new float[LAYERS][];
+    /* the pattern of drops only seen in the light */
+    private final float[] lx = new float[BEAM_DROPS];
+    private final float[] ly = new float[BEAM_DROPS];
+    private final float[] lz = new float[BEAM_DROPS];
+    private final float[] lpace = new float[BEAM_DROPS];
+    private final float[] lphase = new float[BEAM_DROPS];
+    /* where the tick has carried each of them: within one side (one height) of the pattern's corner */
+    private final float[] litX = new float[BEAM_DROPS];
+    private final float[] litY = new float[BEAM_DROPS];
+    private final float[] litZ = new float[BEAM_DROPS];
+    /* those drops by cell: the drops of cell k are inCell[cellFirst[k]] up to inCell[cellFirst[k + 1]] */
+    private final int[] cellFirst = new int[CELLS * CELLS + 1];
+    private final int[] cellFill = new int[CELLS * CELLS];
+    private final int[] inCell = new int[BEAM_DROPS];
+    /* the drops in the cells a lit place's box covers */
+    private final int[] picked = new int[BEAM_DROPS];
 
     private boolean snow;
     private Gusts gusts;
@@ -101,6 +158,7 @@ final class Fall {
     private float driftX;
     private float driftZ;
     private int rgb;
+    private int nightRgb;
     private int fogRgb;
 
     /* the drops shown in the frame being drawn: each one's low end, its move a tick, its streak back and its half width */
@@ -118,11 +176,13 @@ final class Fall {
     private final float[] backing = new float[SHOWN];
     private final float[] shine = new float[SHOWN];
     private final int[] shineRgb = new int[SHOWN];
-    /** The cars' lights the rain catches; null in snow. */
+    /** The cars' lights the rain or the snow catches. */
     RainLight lights;
-    /** For the checks, in the last frame drawn: raindrops lit by a car's light, and those against the sky. */
+    /** For the checks, in the last frame drawn: drops or flakes lit by a car's light, and raindrops against the sky. */
     int glittering;
     int skyBacked;
+    /** For the checks: of the drops drawn in the last frame, how many come from the pattern only seen in the light. */
+    int litOnly;
     private final int[] next = new int[SHOWN];
     private final int[] first = new int[SHELLS];
     int shown;
@@ -155,8 +215,9 @@ final class Fall {
         driftX = windX * (snowing ? SNOW_DRIFT : RAIN_DRIFT);
         driftZ = windZ * (snowing ? SNOW_DRIFT : RAIN_DRIFT);
         fogRgb = fog;
-        // rain catches the sky's light; snow is white, a little of the sky in it
+        // rain catches the sky's light; snow is white, a little of the sky in it (more of it at night)
         rgb = snowing ? Rgb.mix(0xffffff, skyRgb, 0.1F) : Rgb.mix(skyRgb, 0xffffff, 0.5F);
+        nightRgb = snowing ? Rgb.mix(0xffffff, skyRgb, 0.35F) : Rgb.mix(skyRgb, 0xffffff, 0.2F);
         Dice dice = new Dice(seed, "weather fall");
         for (int l = 0; l < LAYERS; l++) {
             int n = DROPS[l];
@@ -175,6 +236,13 @@ final class Fall {
                 phase[l][i] = dice.between(0F, 6.2832F);
             }
         }
+        for (int i = 0; i < BEAM_DROPS; i++) {
+            lx[i] = dice.next() * BEAM_SIDE;
+            ly[i] = dice.next() * BEAM_HIGH;
+            lz[i] = dice.next() * BEAM_SIDE;
+            lpace[i] = dice.between(0.86F, 1.14F);
+            lphase[i] = dice.between(0F, 6.2832F);
+        }
     }
 
     /**
@@ -192,12 +260,17 @@ final class Fall {
         shown = 0;
         glittering = 0;
         skyBacked = 0;
+        litOnly = 0;
         longest = 0F;
         nearest = Float.MAX_VALUE;
         java.util.Arrays.fill(first, -1);
         // the picture's edges as slopes, widened: between ticks the camera turns a little further
         float slopeX = 0.72F * queue.aspect() * 1.15F;
         float slopeY = 0.72F * 1.15F;
+        if (lights != null && lights.regions > 0) {
+            lit(tick, camVX, camVY, camVZ, slopeX, slopeY);
+        }
+        litOnly = shown;
         for (int l = 0; l < LAYERS; l++) {
             layer(l, tick, camVX, camVY, camVZ, slopeX, slopeY);
         }
@@ -240,7 +313,7 @@ final class Fall {
         float fx = look[0];
         float fy = look[1];
         float fz = look[2];
-        for (int i = 0; i < falling && shown < SHOWN; i++) {
+        for (int i = 0; i < falling && shown - litOnly < SHOWN_FALL; i++) {
             float vx = driftX * p[i];
             float vy = fall * p[i];
             float vz = driftZ * p[i];
@@ -283,8 +356,176 @@ final class Fall {
                 vx += nowX - (float) Math.sin(a - w) * sway;
                 vz += nowZ - (float) Math.cos((a - w) * 0.83F) * sway;
             }
-            show(x, y, z, vx, vy, vz, d, p[i], camVX, camVY, camVZ);
+            float s = lights == null ? 0F : lights.glitter(x, y, z);
+            show(x, y, z, vx, vy, vz, d, p[i], camVX, camVY, camVZ, s, lights == null ? rgb : lights.glitterRgb);
         }
+    }
+
+    /**
+     * The drops of the pattern only seen in the light that fall in the
+     * lit regions ({@link RainLight#regions}) and in the picture: each
+     * where the tick puts it, as the layers' drops, shown only as far as a
+     * car's light catches it, and once where two regions overlap.
+     */
+    private void lit(int tick, float camVX, float camVY, float camVZ, float slopeX, float slopeY) {
+        gust = gusts.at(tick);
+        double t = tick + reach * gusts.sum(tick);
+        double fell = tick + GUST_FALLS * gusts.sum(tick);
+        float blow = 1F + reach * gust;
+        float falls = 1F + GUST_FALLS * gust;
+        // as many of them fall as of the layers' drops: fewer in the calm, and in the snow fewer at speed
+        int falling = (int) (BEAM_DROPS * (CALM + (1F - CALM) * Math.min(1F, gust * 1.6F)));
+        if (snow) {
+            float cam = (float) Math.sqrt(camVX * camVX + camVY * camVY + camVZ * camVZ);
+            falling = (int) (falling * (1F - (1F - SNOW_AT_SPEED) * Math.min(1F, cam / THIN_FULL)));
+        }
+        // where the tick puts each, once for all the regions, and by cell
+        java.util.Arrays.fill(cellFirst, 0);
+        for (int i = 0; i < falling; i++) {
+            litX[i] = around(lx[i] + driftX * lpace[i] * t, BEAM_SIDE);
+            litZ[i] = around(lz[i] + driftZ * lpace[i] * t, BEAM_SIDE);
+            litY[i] = around(ly[i] + fall * lpace[i] * fell, BEAM_HIGH);
+            cellFirst[cell(litX[i], litZ[i]) + 1]++;
+        }
+        for (int k = 0; k < CELLS * CELLS; k++) {
+            cellFirst[k + 1] += cellFirst[k];
+            cellFill[k] = cellFirst[k];
+        }
+        for (int i = 0; i < falling; i++) {
+            inCell[cellFill[cell(litX[i], litZ[i])]++] = i;
+        }
+        float far = FAR[LAYERS - 1];
+        for (int r = 0; r < lights.regions && shown < SHOWN_LIT; r++) {
+            float midX = lights.regionX[r];
+            float midY = lights.regionY[r];
+            float midZ = lights.regionZ[r];
+            // the box is never wider than the pattern: each drop is in it once at most
+            float halfX = Math.min(lights.regionHalfX[r], BEAM_SIDE / 2F - 1F);
+            float halfY = lights.regionHalfY[r];
+            float halfZ = Math.min(lights.regionHalfZ[r], BEAM_SIDE / 2F - 1F);
+            float top = litTop(midY);
+            if (!inView(midX, midY, midZ, (float) Math.sqrt(halfX * halfX + halfY * halfY + halfZ * halfZ), far,
+                    slopeX, slopeY)) {
+                continue;
+            }
+            // the pattern's corner as seen from the region's middle, and the drops in the cells its box covers
+            float cornerX = around(midX, BEAM_SIDE);
+            float cornerZ = around(midZ, BEAM_SIDE);
+            float cornerY = around(top, BEAM_HIGH);
+            int picks = pick(cornerX, halfX, cornerZ, halfZ);
+            for (int n = 0; n < picks && shown < SHOWN_LIT; n++) {
+                int i = picked[n];
+                float dx = wrap(litX[i] - cornerX, BEAM_SIDE);
+                if (Math.abs(dx) > halfX) {
+                    continue;
+                }
+                float dz = wrap(litZ[i] - cornerZ, BEAM_SIDE);
+                if (Math.abs(dz) > halfZ) {
+                    continue;
+                }
+                float down = litY[i] - cornerY;
+                float x = midX + dx;
+                float y = top + (down < 0F ? down + BEAM_HIGH : down);
+                float z = midZ + dz;
+                if (y > GROUND || Math.abs(y - midY) > halfY || !lights.reaches(r, x, y, z)) {
+                    continue;
+                }
+                float rx = x - eyeX;
+                float ry = y - eyeY;
+                float rz = z - eyeZ;
+                float d = rx * look[0] + ry * look[1] + rz * look[2];
+                if (d < NEAR || d >= far || Math.abs(rx * look[3] + rz * look[5]) > d * slopeX + 40F
+                        || Math.abs(rx * look[6] + ry * look[7] + rz * look[8]) > d * slopeY + 60F
+                        || litBefore(r, x, y, z)) {
+                    continue;
+                }
+                float vx = driftX * lpace[i] * blow;
+                float vy = fall * lpace[i] * falls;
+                float vz = driftZ * lpace[i] * blow;
+                if (snow) {
+                    float sway = SWAY * 2.5F;
+                    float w = 0.11F + 0.05F * lpace[i];
+                    float a = (float) (tick * (double) w) + lphase[i];
+                    float nowX = (float) Math.sin(a) * sway;
+                    float nowZ = (float) Math.cos(a * 0.83F) * sway;
+                    x += nowX;
+                    z += nowZ;
+                    vx += nowX - (float) Math.sin(a - w) * sway;
+                    vz += nowZ - (float) Math.cos((a - w) * 0.83F) * sway;
+                }
+                float s = lights.glitter(x, y, z);
+                if (s > GLITTERS) {
+                    show(x, y, z, vx, vy, vz, d, lpace[i], camVX, camVY, camVZ, s, lights.glitterRgb);
+                }
+            }
+        }
+    }
+
+    /**
+     * Into {@link #picked}: the drops of the light's pattern in the cells
+     * that a box reaching {@code halfX} and {@code halfZ} either way of
+     * {@code (cornerX, cornerZ)} covers, each cell once; how many.
+     */
+    private int pick(float cornerX, float halfX, float cornerZ, float halfZ) {
+        int fromX = (int) Math.floor((cornerX - halfX) / CELL);
+        int fromZ = (int) Math.floor((cornerZ - halfZ) / CELL);
+        int acrossX = Math.min(CELLS, (int) Math.floor((cornerX + halfX) / CELL) - fromX + 1);
+        int acrossZ = Math.min(CELLS, (int) Math.floor((cornerZ + halfZ) / CELL) - fromZ + 1);
+        int picks = 0;
+        for (int a = 0; a < acrossX; a++) {
+            int column = Math.floorMod(fromX + a, CELLS) * CELLS;
+            for (int b = 0; b < acrossZ; b++) {
+                int k = column + Math.floorMod(fromZ + b, CELLS);
+                for (int at = cellFirst[k]; at < cellFirst[k + 1]; at++) {
+                    picked[picks++] = inCell[at];
+                }
+            }
+        }
+        return picks;
+    }
+
+    /** Whether any of a ball about {@code (x, y, z)}, {@code round} across, may be in the picture, nearer than {@code far}. */
+    private boolean inView(float x, float y, float z, float round, float far, float slopeX, float slopeY) {
+        float rx = x - eyeX;
+        float ry = y - eyeY;
+        float rz = z - eyeZ;
+        float d = rx * look[0] + ry * look[1] + rz * look[2];
+        if (d + round < NEAR || d - round >= far) {
+            return false;
+        }
+        float reachX = (d + round) * slopeX + 40F + round;
+        float reachY = (d + round) * slopeY + 60F + round;
+        return Math.abs(rx * look[3] + rz * look[5]) <= reachX
+                && Math.abs(rx * look[6] + ry * look[7] + rz * look[8]) <= reachY;
+    }
+
+    /** The cell of the light's pattern that a drop {@code (x, z)} of it lies in. */
+    private static int cell(float x, float z) {
+        return Math.min(CELLS - 1, (int) (x / CELL)) * CELLS + Math.min(CELLS - 1, (int) (z / CELL));
+    }
+
+    /** The top of the slab of the light's pattern about a lit place at height {@code midY}: never below the ground. */
+    private static float litTop(float midY) {
+        return Math.min(GROUND - BEAM_HIGH, midY - BEAM_HIGH / 2F);
+    }
+
+    /** Whether a lit region before {@code r} holds the drop at {@code (x, y, z)} in its light: it was shown there. */
+    private boolean litBefore(int r, float x, float y, float z) {
+        for (int q = 0; q < r; q++) {
+            float topQ = litTop(lights.regionY[q]);
+            if (y >= topQ && y < topQ + BEAM_HIGH
+                    && Math.abs(x - lights.regionX[q]) <= Math.min(lights.regionHalfX[q], BEAM_SIDE / 2F - 1F)
+                    && Math.abs(z - lights.regionZ[q]) <= Math.min(lights.regionHalfZ[q], BEAM_SIDE / 2F - 1F)
+                    && Math.abs(y - lights.regionY[q]) <= lights.regionHalfY[q] && lights.reaches(q, x, y, z)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** {@code v} into 0 up to {@code side}, as the pattern repeats. */
+    private static float around(double v, float side) {
+        return (float) (v - side * Math.floor(v / side));
     }
 
     /** {@code v} (already within one {@code side} of 0 either way) into the half side either way of 0. */
@@ -293,10 +534,16 @@ final class Fall {
         return v < -halfSide ? v + side : v >= halfSide ? v - side : v;
     }
 
-    /** One drop in the picture, {@code d} from the eye along the view: its streak, and its place in the order. */
+    /**
+     * One drop in the picture, {@code d} from the eye along the view,
+     * catching light {@code lit} (0 to 1) in colour {@code litRgb}: its
+     * streak, and its place in the order.
+     */
     private void show(float x, float y, float z, float vx, float vy, float vz, float d, float size, float camVX,
-            float camVY, float camVZ) {
+            float camVY, float camVZ, float lit, int litRgb) {
         int i = shown++;
+        shine[i] = lit;
+        shineRgb[i] = litRgb;
         nearest = Math.min(nearest, d);
         sx[i] = x;
         sy[i] = y;
@@ -319,7 +566,7 @@ final class Fall {
         if (snow) {
             // a flake a few pixels across at any distance. It stays a flake however fast the camera passes
             // it: as long as it is standing still in the snowfall, never drawn out into a streak
-            half[i] = (0.25F + 0.32F * (size - 0.86F) / 0.28F) * (1F + d / 190F);
+            half[i] = (0.25F + 0.32F * (size - 0.86F) / 0.28F) * (1F + d / 190F) * (1F + FLAKE_LIT_WIDER * lit);
             length = Math.max(2F * half[i], Math.min(FLAKE_LONG, speed * 0.45F) * (1F + d / 1400F));
         } else {
             half[i] = Math.max(0.22F, d * 0.0014F) * (1F + 0.5F * gust);
@@ -329,9 +576,7 @@ final class Fall {
             float ez = z - eyeZ;
             float up = -ey / Math.max(1F, (float) Math.sqrt(ex * ex + ey * ey + ez * ez));
             backing[i] = Math.max(0F, Math.min(1F, (up + 0.015F) / 0.06F));
-            shine[i] = lights == null ? 0F : lights.glitter(x, y, z);
-            shineRgb[i] = lights == null ? rgb : lights.glitterRgb;
-            half[i] *= 1F + 0.6F * shine[i];
+            half[i] *= 1F + LIT_WIDER * lit;
             // what a drop moves in a short exposure: at speed only a little longer than standing (the owner,
             // 2026-12-01: "the streaks extend a lot when driving")
             length = Math.max(14F, Math.min(RAIN_LONG, speed * 0.24F)) * (1F + d / 1100F);
@@ -365,28 +610,24 @@ final class Fall {
         if (shell < 0 || shell >= SHELLS || first[shell] < 0) {
             return;
         }
-        // farther off they sink into the fog and thin out
+        // farther off they sink into the fog and thin out; at night only what the lights catch is plain
+        boolean night = lights != null && lights.lampsOn();
         float far = Math.min(1F, shell * shell / FAR[LAYERS - 1]);
-        int colour = Rgb.mix(rgb, fogRgb, 0.75F * far);
-        float cover = snow ? 0.95F - 0.4F * far : 0.55F + 0.15F * gust - 0.3F * far;
+        int colour = Rgb.mix(night ? nightRgb : rgb, fogRgb, 0.75F * far);
+        float cover = (snow ? 0.95F - 0.4F * far : 0.55F + 0.15F * gust - 0.3F * far)
+                * (night ? snow ? NIGHT_FLAKES : NIGHT_DROPS : 1F);
         canvas.color(colour);
         canvas.dither(cover);
-        if (snow) {
-            for (int i = first[shell]; i >= 0; i = next[i]) {
-                streak(i);
-                canvas.moving(cx, cy, cz, svx[i], svy[i], svz[i], 4);
-            }
-            return;
-        }
         boolean litLast = false;
         for (int i = first[shell]; i >= 0; i = next[i]) {
             streak(i);
             float s = shine[i];
             if (s > GLITTERS) {
                 // it glitters in the light it falls through
-                canvas.color(Rgb.mix(colour, shineRgb[i], Math.min(1F, 0.55F + 0.45F * s)));
-                canvas.glow(0.6F * s);
-                canvas.dither(Math.min(0.95F, cover + 0.6F * s));
+                float least = snow ? FLAKE_LIT_LEAST : LIT_LEAST;
+                canvas.color(Rgb.mix(colour, shineRgb[i], Math.min(1F, least + 2F * (1F - least) * s)));
+                canvas.glow(0.8F * s);
+                canvas.dither(Math.min(1F, cover + LIT_COVERS * s));
                 litLast = true;
                 glittering++;
             } else {
@@ -395,9 +636,13 @@ final class Fall {
                     canvas.glow(0F);
                     litLast = false;
                 }
-                canvas.dither(cover * (1F - SKY_HIDES * backing[i]));
-                if (backing[i] > 0.5F) {
-                    skyBacked++;
+                if (snow) {
+                    canvas.dither(cover);
+                } else {
+                    canvas.dither(cover * (1F - SKY_HIDES * backing[i]));
+                    if (backing[i] > 0.5F) {
+                        skyBacked++;
+                    }
                 }
             }
             canvas.moving(cx, cy, cz, svx[i], svy[i], svz[i], 4);

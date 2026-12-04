@@ -80,10 +80,12 @@ from the tick alone, so a race replayed rains the same.
   with a little crown standing in the first. They are a ground item:
   everything that stands on the ground covers them.
 
-## Rain in the light (`RainLight`, `Fall`)
+## Rain and snow in the light (`RainLight`, `Fall`)
 
 The owner's pick of 2026-12-02, "Lit rain and splashes": rain shows where
-light catches it.
+light catches it; and of 2026-12-04: "you can clearly see the streaks of
+rain or snow, and only when we have our headlights active. Same for
+taillights."
 
 - **The sky behind**: a raindrop whose line from the eye goes on upwards
   has the sky behind it and is drawn at a fifth of its cover (`Fall.SKY_HIDES`
@@ -91,12 +93,34 @@ light catches it.
   the ground it is drawn as before.
 - **Lamps**: each car's four lamps are the middles of its model's left and
   right front-light and rear-light polygons (`CarShape.light`), or where
-  they would be on a model without them. A drop in a headlight's beam (a
-  cone 900 units long opening 0.38 of its length to each side) or within
-  140 units of a tail light (230 while the car brakes) glitters: drawn in
-  the light's colour, thicker, with more cover and a glow, by how near the
-  beam's line and the lamp it is. Wrecked cars' lamps are dead. Only cars
-  within 3,100 units of the eye are looked at.
+  they would be on a model without them. They are lit on a night stage, the
+  ones whose file turns the cars' lamps on (`Medium.lightson`, carried to
+  the extras as `RaceView.lightsOn`); by day only a braking car's tail
+  lights are. Wrecked cars' lamps are dead. Only cars within 3,500 units of
+  the eye are looked at.
+- **What the lamps light**: a headlight's beam is a cone 1,300 units long,
+  opening 0.34 of its length to each side and 0.11 up and down, its middle
+  falling 0.035 along it; a tail light lights what is behind the car within
+  170 units (260 while the car brakes; coasting it glows at 0.7 of a
+  braking one's, `TAIL_LEVEL`). A drop or flake there
+  glitters by how near the beam's middle and the lamp it is: drawn at least
+  35% of the way to the lamp's colour (warm white ahead, red behind), all of
+  it from half-lit, solid from a third lit (`LIT_COVERS`), twice as thick
+  at most, with a glow; a flake at least 70% of the way and up to 4.2 times
+  as wide, still as long as it is wide, so it never becomes a streak.
+- **Many in the light, few in the dark**: the layers' drops lie 500 to
+  1,400 units from the chase camera where the beams are, and there they are
+  sparse, so the light has a pattern of its own (`Fall.BEAM_DROPS`, 5,200
+  drops over a square 1,700 wide and 300 high, falling and blowing as the
+  layers' do), looked at round each lit place (`RainLight.regions`: a box
+  round a car's beams, one round its tail lights) and shown only where a
+  lamp lights it, each drop once where two lit places overlap. At night the
+  rain in the dark is drawn at 35% of its cover in the night sky's colour,
+  the snow at 45% in white greyed by it (`NIGHT_DROPS`, `NIGHT_FLAKES`). In
+  the checks' scene a car standing at night shows about 110 lit drops a
+  frame from ahead and 270 from behind, and 240 lit flakes, 3.7 times the
+  size of those in the dark; lit drops cover 0.72 of their pixels against
+  0.07 in the dark.
 - **Crowns on the cars**: twenty points on each car's upward faces (its
   roof, bonnet and boot, chosen by area, the same every race) take turns
   every two to five ticks to throw a crown, a spike of water that stands up
@@ -519,7 +543,10 @@ replayed); a strike (the bolt's pieces ahead of the eye, the picture's wash
 and none with the flash off, the thunder later by its distance, none in
 snow); the wet road (rooster tails and bow spray at speed, none slow or in
 the air; a car's lights on tarmac, the tail lights glowing under braking,
-nothing on dirt);
+nothing on dirt); of 2026-12-04, the rain and snow in the lights (at night
+many drops bright and solid in a standing car's beams and by its tail
+lights, several times as plain as those in the dark, the lit flakes bigger;
+none lit by a wrecked car's lamps; by day none, unless the car brakes);
 the bed anywhere on the map, a car's shape in it after a landing, lying
 and standing, the same marks deeper later in the race, drifts flattened
 and grown back, and the mounds at the wheels and the nose.
