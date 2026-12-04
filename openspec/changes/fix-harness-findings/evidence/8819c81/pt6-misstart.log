@@ -1,0 +1,187 @@
+﻿My first start of step 4 passed the options to java as one comma-joined string, so the game ran as a normal session (not an autotest) until I stopped it.
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu,-Dnfm.physx=on,-Dnfm.weather=snow,-Dnfm.autotest=out\pt6,-Dnfm.projectiontest=200 -jar madness.jar
+[exit code -1, 631 s, 22:26:28-22:36:59]
+[CW queue log lines from 15 min before the start: 0] 
+-- the whole console:
+[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT
+64BIT WINDOWS 10
+os.name: windows 10
+os.arch: amd64
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\bass.dll
+LOADED=bass.dll | FROM=.\lib\dlls\win64\
+bass successfully loaded
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\NativeBass64.dll
+LOADED=NativeBass64.dll | FROM=.\lib\dlls\win64\
+NativeBass successfully loaded
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\bass_aac.dll
+LOADED=bass_aac.dll | FROM=.\lib\dlls\win64\
+bass_aac successfully loaded
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\bass_ac3.dll
+LOADED=bass_ac3.dll | FROM=.\lib\dlls\win64\
+bass_ac3 successfully loaded
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\bass_alac.dll
+LOADED=bass_alac.dll | FROM=.\lib\dlls\win64\
+bass_alac successfully loaded
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\bass_fx.dll
+LOADED=bass_fx.dll | FROM=.\lib\dlls\win64\
+bass_fx successfully loaded
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\bass_mpc.dll
+LOADED=bass_mpc.dll | FROM=.\lib\dlls\win64\
+bass_mpc successfully loaded
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\bass_spx.dll
+LOADED=bass_spx.dll | FROM=.\lib\dlls\win64\
+bass_spx successfully loaded
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\bassenc.dll
+LOADED=bassenc.dll | FROM=.\lib\dlls\win64\
+bassenc successfully loaded
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\bassflac.dll
+LOADED=bassflac.dll | FROM=.\lib\dlls\win64\
+bassflac successfully loaded
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\bassmidi.dll
+LOADED=bassmidi.dll | FROM=.\lib\dlls\win64\
+bassmidi successfully loaded
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\bassmix.dll
+LOADED=bassmix.dll | FROM=.\lib\dlls\win64\
+bassmix successfully loaded
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204b\.\lib\dlls\win64\basswv.dll
+LOADED=basswv.dll | FROM=.\lib\dlls\win64\
+basswv successfully loaded
+[+0.5s] [Info] [nfm.lit.GameSparker] winwidth.dat probably doesn't exist
+[+0.5s] [Info] [nfm.lit.GameSparker] winheight.dat probably doesn't exist
+[+1.1s] [Info] [nfm.lit.FontHandler] Done loading fonts!
+[+1.1s] [Info] [nfm.lit.GameSparker] uizoom.dat probably doesn't exist
+[+1.1s] [Info] [nfm.lit.WindowsScheduling] Windows will not throttle the game to save power (EcoQoS off)
+[+1.2s] [Info] [nfm.lit.WindowsScheduling] Windows schedules Thread-1 as a game thread (MMCSS Games, high)
+[+1.2s] [Info] [nfm.lit.Utility] Timer started!
+[+1.2s] [Info] [nfm.lit.GameSparker] fullscreen.dat probably doesn't exist
+[+1.6s] [Info] [nfm.lit.GameSparker] Contos loaded: 86
+[+1.7s] [Info] [nfm.lit.GameUi] Images loaded: 74
+[+1.7s] [Info] [nfm.lit.Utility] Timer ended at 501 ms
+[+1.7s] [Info] [nfm.lit.GameSparker] unlocked.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] usercar.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] gameprfact.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] fpslimit.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] batteryfps.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] vsyncmode.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] occlusion.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] soundpaths.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] trackreverb.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] audiorange.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind01.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind02.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind03.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind04.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind05.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind06.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind07.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind08.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind09.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind10.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind11.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind12.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] keybind13.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitview.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitrivals.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitaudio.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitpadone.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitpadtwo.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitcarone.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitcartwo.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey01.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey02.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey03.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey04.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey05.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey06.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey07.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey08.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey09.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey10.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey11.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey12.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey13.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey14.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey15.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey16.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey17.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey18.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey19.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey20.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey21.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey22.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey23.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey24.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey25.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey26.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey27.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey28.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey29.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey30.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey31.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey32.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey33.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey34.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey35.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey36.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey37.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey38.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey39.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] splitkey40.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] customrivals.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] customlineup.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] runahead.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] fullresw.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] fullresh.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] msaa.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] supersamples.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] ssaa.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] dynres.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] hdr.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] paperwhite.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] peaknits.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] sound3d.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] musicsep.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] volmaster.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] volengines.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] voleffects.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] volmusic.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] volinterface.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] soundmono.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] speakerplays.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] smoothfx.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] camfov.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] camdist.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] camheight.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] camsmooth.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtramarks.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtradetail.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtrazones.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtrawing.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtrareal.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtrahelmet.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtraengine.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtraboxes.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtraflash.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtragrip.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtrawreck.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtrawhip.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtraquirks.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtraweather.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtraphysx.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] xtracustom.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] perfhud.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] gamepad.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] rumble.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] stickcurve.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] stickzone.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.GameSparker] sticksens.dat probably doesn't exist
+[+1.7s] [Info] [nfm.lit.WindowsScheduling] Windows schedules nfm-presenter as a game thread (MMCSS Games)
+[+1.8s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1280x720 shown 1x, race 1280x720 drawn at 1280x720
+[+2.2s] [Info] [nfm.lit.audio.Sound3D] 3D sound: on, OpenAL Soft
+[+2.6s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 608 ms)
+[+6.6s] [Info] [nfm.lit.GameUi] Developer Console triggered
+[+6.9s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 5.0 s, half within 39.9 ms, 99% within 56.4 ms, longest 56 ms, card 0.2 ms, picture 100%
+
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu,-Dnfm.physx=on,-Dnfm.weather=snow,-Dnfm.autotest=out\pt6,-Dnfm.projectiontest=200 -jar madness.jar
+[exit code -1, 631 s, 22:26:28-22:36:59]
+[CW queue log lines from 15 min before the start: 0] 
