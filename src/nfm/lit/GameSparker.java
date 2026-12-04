@@ -4539,11 +4539,12 @@ public class GameSparker extends Panel implements Runnable {
             }
             if (onCard) {
                 // the card places every point: only what the frame's moment changes goes to it
-                k.stencilBands(placedFor == span ? placedSpanVersion : -2L); // a tick behind: not the scene's span
+                long bandsFor = placedFor == span ? placedSpanVersion : -2L; // a tick behind: not the scene's span
+                k.stencilBands(bandsFor);
                 k.frameConstants(pose, pose2);
                 if (projectionTests > 0 && ++projectionTestFrame % 30 == 0) {
                     projectionTests--;
-                    testProjection(k);
+                    testProjection(k, bandsFor != k.spanVersion, alpha);
                 }
             }
             boolean flash = k.flash && k.version != flashedVersion;
@@ -4601,9 +4602,14 @@ public class GameSparker extends Panel implements Runnable {
          * Draws this frame twice, placed here and on the card, and logs how
          * many pixels differ: the proof that placing on the card shows what
          * placing here does. The pictures of the first frame that differs
-         * most go to the autotest folder.
+         * most go to the autotest folder, and those of every frame that
+         * differs by more than {@link #PROJECTION_KEEP}, numbered as the log
+         * numbers the comparisons, with a third picture of where they differ;
+         * the log line says where that is, in which split-screen pane, whether
+         * the frame filled its band polygons with the stencil ({@code bands})
+         * and how far between its ticks it was placed ({@code alpha}).
          */
-        private void testProjection(Kept k) {
+        private void testProjection(Kept k, boolean bands, float alpha) {
             nfm.lit.gpu.SceneList list = k.shown().list();
             if (!showOnGpu(true, list, null, k.hud, -1L, -1L, false, null, true, FrameLog.NO_MOTION, 0L)) {
                 return;
@@ -4625,6 +4631,12 @@ public class GameSparker extends Panel implements Runnable {
             int[] b = onCard.getRGB(0, 0, w, h, null, 0, w);
             int differ = 0;
             int worst = 0;
+            int left = w;
+            int top = h;
+            int right = -1;
+            int bottom = -1;
+            Rectangle[] areas = k.split ? k.panes().areas : null;
+            int[] byPane = new int[areas == null ? 0 : areas.length];
             for (int i = 0; i < a.length; i++) {
                 int x = a[i];
                 int y = b[i];
@@ -4633,18 +4645,51 @@ public class GameSparker extends Panel implements Runnable {
                     int d = Math.max(Math.abs((x >> 16 & 0xff) - (y >> 16 & 0xff)), Math.max(
                             Math.abs((x >> 8 & 0xff) - (y >> 8 & 0xff)), Math.abs((x & 0xff) - (y & 0xff))));
                     worst = Math.max(worst, d);
+                    int px = i % w;
+                    int py = i / w;
+                    left = Math.min(left, px);
+                    right = Math.max(right, px);
+                    top = Math.min(top, py);
+                    bottom = Math.max(bottom, py);
+                    for (int p = 0; p < byPane.length; p++) {
+                        // the panes are placed in the race's picture, which the capture may show larger or smaller
+                        if (areas[p] != null && areas[p].contains(px * GameFacts.sceneWidth / w,
+                                py * GameFacts.sceneHeight / h)) {
+                            byPane[p]++;
+                        }
+                    }
                 }
             }
             double share = 100D * differ / a.length;
-            HLogger.info(String.format("Projection test: %d of %d pixels differ (%.4f%%), at most by %d; points by kind %s",
-                    differ, a.length, share, worst, pointKinds(k)));
-            if (share > projectionWorst) {
-                projectionWorst = share;
+            int n = ++projectionCompared;
+            HLogger.info(String.format("Projection test %d: %d of %d pixels differ (%.4f%%), at most by %d%s%s;"
+                    + " bands %s, alpha %.3f; points by kind %s", n, differ, a.length, share, worst,
+                    differ == 0 ? "" : String.format(", within x %d-%d, y %d-%d", left, right, top, bottom),
+                    areas == null ? "" : ", by pane " + Arrays.toString(byPane), bands ? "stencilled" : "plain",
+                    alpha, pointKinds(k)));
+            boolean keep = share > PROJECTION_KEEP;
+            if (share > projectionWorst || keep) {
                 try {
                     java.io.File folder = new java.io.File(System.getProperty("nfm.autotest", "autotest"));
                     folder.mkdirs();
-                    javax.imageio.ImageIO.write(here, "png", new java.io.File(folder, "projection-here.png"));
-                    javax.imageio.ImageIO.write(onCard, "png", new java.io.File(folder, "projection-card.png"));
+                    if (share > projectionWorst) {
+                        projectionWorst = share;
+                        ImageIO.write(here, "png", new java.io.File(folder, "projection-here.png"));
+                        ImageIO.write(onCard, "png", new java.io.File(folder, "projection-card.png"));
+                    }
+                    if (keep) {
+                        // where they differ in magenta over the picture placed here, darkened
+                        BufferedImage changes = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+                        int[] c = new int[a.length];
+                        for (int i = 0; i < a.length; i++) {
+                            c[i] = a[i] != b[i] ? 0xff00ff : (a[i] >> 2) & 0x3f3f3f;
+                        }
+                        changes.setRGB(0, 0, w, h, c, 0, w);
+                        String name = String.format("projection-%03d-", n);
+                        ImageIO.write(here, "png", new java.io.File(folder, name + "here.png"));
+                        ImageIO.write(onCard, "png", new java.io.File(folder, name + "card.png"));
+                        ImageIO.write(changes, "png", new java.io.File(folder, name + "changes.png"));
+                    }
                 } catch (java.io.IOException ex) {
                     HLogger.warn("Projection test: " + ex);
                 }
@@ -4652,6 +4697,10 @@ public class GameSparker extends Panel implements Runnable {
         }
 
         private double projectionWorst;
+        /** The comparisons the projection test made this run, numbered in the log and the pictures it keeps. */
+        private static int projectionCompared;
+        /** A comparison whose pixels differ by more than this share (%) keeps its pictures. */
+        private static final double PROJECTION_KEEP = 0.1D;
 
         /**
          * How many points of each kind the card placed for the frame, as
