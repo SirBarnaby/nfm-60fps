@@ -2917,8 +2917,12 @@ public final class Sound3D implements Runnable {
      */
     private static final String[] TYRE_CLIPS = {null, "wx-tyrewet", "wx-tyresnow"};
     private static final String[] TYRE_FAST_CLIPS = {null, "wx-spray", "wx-tyreslush"};
-    /** How loud the tyres are against the game's effects, and how quickly they follow the car, in seconds. */
-    private static final float TYRE_LEVEL = 0.5F;
+    /**
+     * How loud the tyres are against the game's effects, and how quickly they follow the car, in seconds. At 0.5
+     * the tyres in snow added as much to the time the mix sat near its limiter as the snow's wind (the sound
+     * harness, 2026-12-04).
+     */
+    private static final float TYRE_LEVEL = 0.35F;
     private static final float TYRE_SMOOTHING = 0.15F;
     /** Of how fast they roll (0 to 1), where the layer heard at speed starts. */
     private static final float TYRE_FAST_FROM = 0.35F;

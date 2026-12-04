@@ -31,6 +31,14 @@ final class WeatherSounds {
     /** Thunder, a second or so after its lightning. */
     static final String THUNDER = "wx-thunder";
 
+    /*
+     * How loud the beds are against the cars. At first the rain alone was 2.5 to 6 dB louder than every car
+     * together, and the rain and the snow's wind pushed the mix to its limiter (the sound harness, 2026-12-04):
+     * now they lie under the engines, heard all around.
+     */
+    static final float RAIN_LEVEL = 0.32F;
+    static final float WIND_LEVEL = 0.5F;
+
     /** The 3D sound's beds the weather uses. */
     static final int RAIN_BED = 0;
     static final int ROOF_BED = 1;
@@ -68,14 +76,16 @@ final class WeatherSounds {
         if (snow) {
             hooks.bed(RAIN_BED, null, 0F, 1F);
             hooks.bed(ROOF_BED, null, 0F, 1F);
-            hooks.bed(WIND_BED, WIND, (0.3F + 0.3F * speed + 0.4F * gust) * (inside ? 0.55F : 1F),
+            hooks.bed(WIND_BED, WIND, WIND_LEVEL * (0.3F + 0.3F * speed + 0.4F * gust) * (inside ? 0.55F : 1F),
                     0.92F + 0.2F * speed + 0.12F * gust);
         } else {
             // the wind is heard in the rain only while it gusts
             float wind = Math.max(0F, gust - 0.3F) * 0.7F;
-            hooks.bed(WIND_BED, wind > 0.02F ? WIND : null, wind * (inside ? 0.55F : 1F), 0.9F + 0.2F * gust);
-            hooks.bed(RAIN_BED, RAIN, inside ? 0.26F + 0.1F * gust : 0.5F + 0.2F * speed + 0.25F * gust, 1F);
-            hooks.bed(ROOF_BED, inside ? ROOF : null, inside ? 0.6F : 0F, 1F);
+            hooks.bed(WIND_BED, wind > 0.02F ? WIND : null, WIND_LEVEL * wind * (inside ? 0.55F : 1F),
+                    0.9F + 0.2F * gust);
+            hooks.bed(RAIN_BED, RAIN, RAIN_LEVEL * (inside ? 0.26F + 0.1F * gust : 0.5F + 0.2F * speed + 0.25F * gust),
+                    1F);
+            hooks.bed(ROOF_BED, inside ? ROOF : null, inside ? RAIN_LEVEL * 0.6F : 0F, 1F);
         }
     }
 

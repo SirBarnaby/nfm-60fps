@@ -1229,12 +1229,14 @@ public final class WeatherCheck {
                 "from " + n(low) + " in the calm to " + n(high) + " in a squall over five minutes; its closed sum is"
                         + " within " + n(worst) + " ticks of the formula added up");
         check(F, "a squall brings more rain, slanted further and louder", squall[0] >= calm[0] * 1.2F
-                && squall[1] >= calm[1] * 2F && squall[2] > calm[2] + 0.1F && calm[3] == 0F && squall[3] > 0.1F,
+                && squall[1] >= calm[1] * 2F && squall[2] > calm[2] + 0.1F * WeatherSounds.RAIN_LEVEL && calm[3] == 0F
+                && squall[3] > 0.1F * WeatherSounds.WIND_LEVEL,
                 n(squall[0]) + " drops in the picture at a squall's peak, " + n(calm[0]) + " in the calm; slant "
                         + n(squall[1]) + " against " + n(calm[1]) + "; the rain's sound at " + n(squall[2])
                         + " against " + n(calm[2]) + ", the wind heard at " + n(squall[3]) + " against " + n(calm[3]));
         check(F, "a squall drives the snow nearly level", snowSquall[0] >= snowCalm[0] * 1.2F
-                && snowSquall[1] >= snowCalm[1] * 3F && snowSquall[1] > 1F && snowSquall[3] > snowCalm[3] + 0.2F,
+                && snowSquall[1] >= snowCalm[1] * 3F && snowSquall[1] > 1F
+                && snowSquall[3] > snowCalm[3] + 0.2F * WeatherSounds.WIND_LEVEL,
                 n(snowSquall[0]) + " flakes in the picture at the peak, " + n(snowCalm[0]) + " in the calm; they"
                         + " drift " + n(snowSquall[1]) + " for every unit they fall, against " + n(snowCalm[1])
                         + "; the wind at " + n(snowSquall[3]) + " against " + n(snowCalm[3]));
