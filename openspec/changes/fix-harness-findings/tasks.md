@@ -16,5 +16,5 @@
 ## 3. Gates
 
 - [x] 3.1 Cloud: races, looks against staging, extras, owner race 1, sound renders, rollback 50, spec check (each commit: races 20 matched, golden frames 95 same, rollback 50 matched, extras 233 passed, 234 with 2.5's check, spec check whole)
-- [ ] 3.2 On the owner's PC: build.ps1 -Quick, verify-races.ps1, perf.ps1, spec-check.ps1, live.ps1 (and -Split), and -Dnfm.projectiontest=40 for the new point kind (one player and split screen)
+- [ ] 3.2 On the owner's PC: build.ps1 -Quick, verify-races.ps1, perf.ps1, spec-check.ps1, live.ps1 (and -Split), and the projection test for the new point kind with PhysX debris on (-Dnfm.physx=on in snow, one player and split screen; its log lines now count the points by kind, so a run shows that kind 9 was compared)
 - [ ] 3.3 Last: test\blind-review.ps1 -Base 97e5cb3

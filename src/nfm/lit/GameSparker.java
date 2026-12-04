@@ -4590,8 +4590,8 @@ public class GameSparker extends Panel implements Runnable {
                 }
             }
             double share = 100D * differ / a.length;
-            HLogger.info(String.format("Projection test: %d of %d pixels differ (%.4f%%), at most by %d",
-                    differ, a.length, share, worst));
+            HLogger.info(String.format("Projection test: %d of %d pixels differ (%.4f%%), at most by %d; points by kind %s",
+                    differ, a.length, share, worst, pointKinds(k)));
             if (share > projectionWorst) {
                 projectionWorst = share;
                 try {
@@ -4606,6 +4606,24 @@ public class GameSparker extends Panel implements Runnable {
         }
 
         private double projectionWorst;
+
+        /**
+         * How many points of each kind the card placed for the frame, as
+         * kind:count pairs: a projection test proves a kind of point only if
+         * its frames had some.
+         */
+        private static String pointKinds(Kept k) {
+            java.util.TreeMap<Integer, Integer> counts = new java.util.TreeMap<>();
+            for (nfm.lit.gpu.ProjectedScene p : k.cardScenes()) {
+                nfm.lit.gpu.ScenePoints points = p.points();
+                for (int id = 0; id < points.pointCount; id++) {
+                    counts.merge(points.kinds[id], 1, Integer::sum);
+                }
+            }
+            StringBuilder s = new StringBuilder();
+            counts.forEach((kind, n) -> s.append(s.isEmpty() ? "" : " ").append(kind).append(':').append(n));
+            return s.toString();
+        }
 
         /** Waits until the next frame is due: the display's refresh, the frame limit or, with none, not at all. */
         private void pace(long now) {
