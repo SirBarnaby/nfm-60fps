@@ -18,6 +18,7 @@ scene drawn the whole way (seam-*.bin, the software picture) and the kept one
 the card places for every frame (seamkept-*.bin, the usual picture) are read.
 
 Usage: seams.py <dir> [--kept-only] [--top 12] [--json out.json]
+       seams.py --self-test   (split-screen panes are kept apart)
 """
 import argparse
 import glob
@@ -51,6 +52,7 @@ def read(path):
 
 
 CARS = {}  # a car polygon's tag (pass 0) -> (car, its polygon, 'wheel' or 'body'), from cars.txt
+PANES = {}  # split screen: a pane's ordinal in each scene -> (x, y, width, height) of the picture it is drawn in
 
 
 def owner(tag, names):
@@ -78,11 +80,14 @@ def group_of(own):
 
 
 def parse(data):
-    """The polygons of one scene: list of (key, owner tag, fill, xy (n,2) float array, cover, rgb)."""
+    """The polygons of one scene: list of (key, owner tag, fill, xy (n,2) float array, cover, rgb). The key is
+    (tag, fill, corners, pane, how many such before): a split-screen pane's polygons (after its PANE, -1 with no
+    panes) are placed in the picture where the pane is (PANES), so the two players' views never mix."""
     out = []
     i = 0
     tag = None
     pane = -1
+    at = (0.0, 0.0)
     cover = 255
     color = 0
     seen = defaultdict(int)
@@ -105,6 +110,8 @@ def parse(data):
             i += 5
         elif op == PANE:
             pane += 1
+            PANES[pane] = tuple(int(v) for v in d[i + 1:i + 5])
+            at = (float(d[i + 1]), float(d[i + 2]))
             i += 5
         elif op in (FILL, DRAW, FILL_X, DRAW_X):
             n = int(d[i + 1])
@@ -117,6 +124,8 @@ def parse(data):
                 xy = np.stack([np.asarray(d[i + 2:i + 2 + n], dtype=np.float64),
                                np.asarray(d[i + 2 + n:i + 2 + 2 * n], dtype=np.float64)], axis=1)
                 i += 2 + 2 * n
+            if pane >= 0:
+                xy = xy + at  # drawn in the pane's own coordinates
             fill = op in (FILL, FILL_X)
             base = (tag, fill, n, pane)
             seen[base] += 1
@@ -131,9 +140,17 @@ def area(xy):
     return 0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
 
 
-def on_screen(xy, margin=0):
+def pane_of(p):
+    """The split-screen pane a polygon of parse() is drawn in, -1 for the whole picture."""
+    return p[0][3]
+
+
+def on_screen(xy, margin=0, pane=-1):
+    """Whether a polygon's middle is in the picture, or for a split-screen pane's polygon in its pane (the rest is
+    clipped away)."""
+    x0, y0, w, h = PANES.get(pane, (0, 0, W, H))
     c = xy.mean(axis=0)
-    return -margin <= c[0] <= W + margin and -margin <= c[1] <= H + margin
+    return x0 - margin <= c[0] <= x0 + w + margin and y0 - margin <= c[1] <= y0 + h + margin
 
 
 def apart(p, q):
@@ -149,15 +166,15 @@ NEAR = 30.0  # px: farther than this from anything like it, a polygon is taken a
 
 
 def match(a_polys, b_polys, near=NEAR):
-    """Pairs (ia, ib, distance) of the same owner, kind and corners, nearest first, at most {@code near} px
-    apart at any corner; the rest unmatched."""
+    """Pairs (ia, ib, distance) of the same owner, kind and corners in the same split-screen pane, nearest first,
+    at most {@code near} px apart at any corner; the rest unmatched."""
     groups = defaultdict(lambda: ([], []))
     for i, p in enumerate(a_polys):
-        groups[(p[1], p[2], len(p[3]))][0].append(i)
+        groups[(p[1], p[2], len(p[3]), pane_of(p))][0].append(i)
     for i, p in enumerate(b_polys):
-        groups[(p[1], p[2], len(p[3]))][1].append(i)
+        groups[(p[1], p[2], len(p[3]), pane_of(p))][1].append(i)
     pairs = []
-    for (tag, fill, n), (ia, ib) in groups.items():
+    for (tag, fill, n, pane), (ia, ib) in groups.items():
         if not ia or not ib:
             continue
         if len(ia) == 1 and len(ib) == 1:
@@ -269,11 +286,11 @@ def analyse(d, kind, names, top):
             st = stats[group_of(own)]
             if len(chain) <= steps:
                 q = scenes[len(chain) - 1][chain[-1]][3]
-                if on_screen(q) and area(q) > 30:
+                if on_screen(q, pane=pane_of(p)) and area(q) > 30:
                     st.inner_pops += 1
                 continue
             a0, am, a1 = p[3], scenes[steps // 2][chain[steps // 2]][3], scenes[steps][chain[steps]][3]
-            if not (on_screen(a0) and on_screen(a1)):
+            if not (on_screen(a0, pane=pane_of(p)) and on_screen(a1, pane=pane_of(p))):
                 continue
             s0, s1, sm = area(a0) ** 0.5, area(a1) ** 0.5, area(am) ** 0.5
             if min(s0, s1) < 6 or abs(np.log(s1 / s0)) > 0.05:
@@ -291,20 +308,21 @@ def analyse(d, kind, names, top):
             a = pscenes[-1]   # t = 1 of the tick before
             b = scenes[0]     # t = 0 of this one: the same moment
             # first what is where it was left; then, of what is left, what lies near something like it: moved, if
-            # nothing of the same owner stayed put, else one shown in place of another (a box's faces turning)
+            # nothing of the same owner stayed put in its pane, else one shown in place of another (a box's faces
+            # turning)
             pairs = match(a, b, near=1.0)
             ia = [i for i in range(len(a)) if i not in {p[0] for p in pairs}]
             ib = [j for j in range(len(b)) if j not in {p[1] for p in pairs}]
-            stayed = {a[i][1] for i, _, _ in pairs}
+            stayed = {(a[i][1], pane_of(a[i])) for i, _, _ in pairs}
             moved = [(ia[x], ib[y], dd) for x, y, dd in match([a[i] for i in ia], [b[j] for j in ib])
-                     if a[ia[x]][1] not in stayed]
+                     if (a[ia[x]][1], pane_of(a[ia[x]])) not in stayed]
             pairs += moved
             got_a = {i for i, _, _ in pairs}
             got_b = {j for _, j, _ in pairs}
             for i, j, dist in pairs:
                 own = owner(a[i][1], names)
                 st = stats[group_of(own)]
-                if not (on_screen(a[i][3]) or on_screen(b[j][3])):
+                if not (on_screen(a[i][3], pane=pane_of(a[i])) or on_screen(b[j][3], pane=pane_of(b[j]))):
                     continue
                 st.gaps.append(dist)
                 if dist > 1.0:
@@ -336,7 +354,7 @@ def analyse(d, kind, names, top):
                                      f'{np.median(speed[moving]) * steps:.0f} px a tick'))
             for side, polys, got in (('vanish', a, got_a), ('appear', b, got_b)):
                 for i, p in enumerate(polys):
-                    if i in got or not on_screen(p[3]):
+                    if i in got or not on_screen(p[3], pane=pane_of(p)):
                         continue
                     st = stats[group_of(owner(p[1], names))]
                     ar = area(p[3])
@@ -358,13 +376,55 @@ def analyse(d, kind, names, top):
     return ticks, report
 
 
+def self_test():
+    """Two split-screen panes side by side, each showing the same polygon (one owner) moving evenly, each its own
+    way. In the left pane it jumps 20 px at the seam; in the right one it moves on evenly, and is in the pane's
+    own coordinates just where the left one's was before its jump. Matched only within its own pane, the jump is
+    found, once, and nothing else: no pop, no judder, the right one followed across the seam. True if so."""
+    import tempfile
+    steps, tag, side = 8, 1234, 40
+
+    def scene(tick, k):
+        g = (tick - 100) * steps + k  # steps since the first scene; the seam at 8
+        out = []
+        for x, middle in ((0, 200 + 10 * g + (20 if tick > 100 else 0)), (640, 360 - 10 * g)):
+            left = middle - side // 2
+            out += [PANE, x, 0, 640, 720, TAG, tag, FILL, 4, left, left + side, left + side, left,
+                    340, 340, 340 + side, 340 + side]
+        return out
+
+    with tempfile.TemporaryDirectory() as d:
+        for kind in ('seam', 'seamkept'):
+            for tick in (100, 101):
+                with open(os.path.join(d, f'{kind}-{tick}.bin'), 'wb') as f:
+                    for k in range(steps + 1):
+                        data = scene(tick, k)
+                        f.write(struct.pack('>i', len(data)) + struct.pack(f'>{len(data)}i', *data))
+        ok = True
+        for kind in ('seam', 'seamkept'):
+            s = analyse(d, kind, {}, 4)[1]['stage model']
+            good = (s['jumps >1px'] == 1 and s['seam gap px max'] == 20 and s['pops'] == 0
+                    and s['tracked across seams'] == 1 and s['jerky at seams'] == 0 and s['pops within a tick'] == 0)
+            print(f'self test, {kind}: {"ok" if good else "FAILED"} (' + ', '.join(
+                f'{k} {s[k]}' for k in ('jumps >1px', 'seam gap px max', 'pops', 'tracked across seams',
+                                        'jerky at seams', 'pops within a tick')) + ')')
+            ok = ok and good
+        return ok
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('dir')
+    ap.add_argument('dir', nargs='?')
     ap.add_argument('--kept-only', action='store_true')
     ap.add_argument('--top', type=int, default=8)
     ap.add_argument('--json')
+    ap.add_argument('--self-test', action='store_true',
+                    help='two split-screen panes with the same polygon moving each its own way')
     args = ap.parse_args()
+    if args.self_test:
+        sys.exit(0 if self_test() else 1)
+    if not args.dir:
+        ap.error('the recording\'s folder is needed')
     names = {}
     fp = os.path.join(args.dir, 'features.txt')
     if os.path.exists(fp):
