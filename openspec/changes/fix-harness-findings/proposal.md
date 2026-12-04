@@ -16,7 +16,11 @@ What the harness found, measured:
 
 - A drift or a bank thumps only when a car runs squarely into it faster than 150 units a tick, and a car is heard thumping at most once a second while it ploughs on.
 - The weather's sound beds and the tyres in rain and snow are quieter against the cars.
-- The other findings: fixed one commit each, as they are worked out; this proposal and the design grow with them.
+- Damage and heat's landing is quieter, and cars landing together are heard as one landing.
+- Wheels roll on between the ticks instead of jumping back.
+- A car's shadow on a road in snow or rain lies on what covers the road.
+- A PhysX piece shows the faces turned to the eye, each judged by its own side, and no face comes or goes at a tick.
+- The TV and orbit views turn evenly between the ticks; the chase view keeps the game's own stop after a crash (the owner's choice).
 
 ## Capabilities
 
