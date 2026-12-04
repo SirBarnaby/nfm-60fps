@@ -1,0 +1,104 @@
+﻿# Blind review of 97e5cb3..59cc2fe
+
+2026-12-04 20:43, Codex adversarial review against openspec\specs, run by test\blind-review.ps1.
+Commits after 97e5cb34d852c4e971b6da5ebe17032ebd19e43a up to 59cc2fea804c5c613a9a19f4ef0fdb04bc27fd27, read from a clean checkout of 59cc2fea804c5c613a9a19f4ef0fdb04bc27fd27.
+
+Live test evidence given to Codex:
+
+- `C:\Users\barna\AppData\Local\Temp\nfm-live\r4-02f6978-jfr`: one player, run 2026-12-01 11:50 (yours), in review-evidence\r4-02f6978-jfr
+  - yours is not matched to the build under review: madness.jar was built at 02f6978, and 93 of the files the build and the live test come from differ from 59cc2fe: src/nfm/lit/CameraCheck.java, src/nfm/lit/ChaseCamera.java, src/nfm/lit/ContO.java, src/nfm/lit/Control.java, src/nfm/lit/DevTool.java, ...; the run started at 02f6978, and 93 of the files the build and the live test come from differ from 59cc2fe: src/nfm/lit/CameraCheck.java, src/nfm/lit/ChaseCamera.java, src/nfm/lit/ContO.java, src/nfm/lit/Control.java, src/nfm/lit/DevTool.java, ...
+  - yours is incomplete: the game's test did not go the whole way (out.log has no "[autotest] done" line), so parts it should have played may be missing
+- `C:\Users\barna\AppData\Local\Temp\nfm-live\20261201-051714`: split screen, run 2026-12-01 05:17 (limit-unlimited, yours), in review-evidence\20261201-051714-split
+  - limit-unlimited is not matched to the build under review: madness.jar was built at 11ff0e8, and 100 of the files the build and the live test come from differ from 59cc2fe: src/nfm/lit/CameraCheck.java, src/nfm/lit/ChaseCamera.java, src/nfm/lit/ContO.java, src/nfm/lit/Control.java, src/nfm/lit/DevTool.java, ...; the run started at 11ff0e8, and 100 of the files the build and the live test come from differ from 59cc2fe: src/nfm/lit/CameraCheck.java, src/nfm/lit/ChaseCamera.java, src/nfm/lit/ContO.java, src/nfm/lit/Control.java, src/nfm/lit/DevTool.java, ...
+  - limit-unlimited is incomplete: the game's test did not go the whole way (out.log: split test ran out of time in INGAME), so parts it should have played may be missing
+  - yours is not matched to the build under review: madness.jar was built at 11ff0e8, and 100 of the files the build and the live test come from differ from 59cc2fe: src/nfm/lit/CameraCheck.java, src/nfm/lit/ChaseCamera.java, src/nfm/lit/ContO.java, src/nfm/lit/Control.java, src/nfm/lit/DevTool.java, ...; the run started at 11ff0e8, and 100 of the files the build and the live test come from differ from 59cc2fe: src/nfm/lit/CameraCheck.java, src/nfm/lit/ChaseCamera.java, src/nfm/lit/ContO.java, src/nfm/lit/Control.java, src/nfm/lit/DevTool.java, ...
+  - yours is incomplete: the game's test did not go the whole way (out.log: split test ran out of time in INGAME), so parts it should have played may be missing
+
+**Some of this evidence is not matched to the build under review** (above), so what it shows may not be 59cc2fe's. Build 59cc2fe with build.ps1, run test\live.ps1 and review again.
+
+**The newest live test attempt failed or is incomplete** (above), so it shows less than a whole run.
+
+**Verdict: needs-attention**
+
+Hold 59cc2fe. Broken lamps still illuminate precipitation, hard hits on snow heaps can be silent, and the change lowers the thresholds in an existing sound check. The supplied live runs all used older builds and ended incomplete. They cannot establish 250 fps, even motion, GPU drawing throughout, input latency, or the ownerâ€™s night-weather sign-off for this revision.
+
+## Findings (9)
+
+### high: Broken lamps and reversing cars can still light the weather
+
+`src/nfm/lit/features/weather/RainLight.java` lines 297-307, confidence 1.00
+
+RainLight creates both headlight beams for every unwrecked car at night and creates tail glow from its own braking calculation. RealismFeature darkens front and rear lamps independently after damage. A car can therefore lose its headlights and still illuminate snow ahead. By day, holding Down while reversing above 3 units per tick also lights the rain behind the car, although HeatEffects requires positive forward speed for the foot brake lamps.
+
+Recommendation: Use the same effective front and rear lamp states for the car and the precipitation. Check front damage, rear damage, repair, forward braking and reversing in both rain and snow.
+
+### high: The squall sound check now gets easier as production volume falls
+
+`src/nfm/lit/features/weather/WeatherCheck.java` lines 1231-1239, confidence 1.00
+
+The base check required a rain gain increase above 0.1, rain-stage wind above 0.1, and a snow wind increase above 0.2. Multiplying those thresholds by the new production gains reduces them to 0.032, 0.05 and 0.1. A future reduction toward silence would lower the acceptance threshold with it. This weakens an existing check in the same change it judges.
+
+Recommendation: Restore independent acceptance thresholds. If the quieter mix requires a different audibility criterion, obtain the ownerâ€™s decision and verify it against a fixed rendered-audio reference.
+
+### high: No complete live run or gate output establishes this buildâ€™s results
+
+`openspec/changes/fix-harness-findings/tasks.md` lines 16-18, confidence 1.00
+
+The task list claims 233 extras passed on each commit, while the snow and wheel commits themselves report 232. The supplied evidence contains no corresponding gate transcripts. The newest single-player attempt used dirty 02f6978, ran on battery at a 120 fps cap, and lacks the completion marker. Both split attempts used 11ff0e8 and timed out in INGAME. Its unlimited run recorded 136.8 fps and a 1,100 ms motion hitch in the first race. Those numbers belong to the older build. The GPU screenshots show those older races and provide no night rain or snow comparison for 59cc2fe.
+
+Recommendation: Attach build-matched output for the four gates, rollback and the claimed sound and motion measurements. Complete plugged-in solo and split live runs at unlimited and 120 fps, capture the night-weather views for owner sign-off, and correct the per-commit counts.
+
+### medium: Hard wheel hits on settled snow heaps produce no thump
+
+`src/nfm/lit/features/weather/Snow.java` lines 921-939, confidence 1.00
+
+The weather requirement covers heaps and drifts. SnowBed and SnowRoads call the new thump gate, but Snow.flatten handles actual heaps separately. When a wheel hits a settled heap, it throws powder and lumps, halves the heap height, and exits without requesting sound at any impact speed. The new check drives through procedural drifts only.
+
+Recommendation: Apply the hard-impact and per-car cooldown rule when a wheel hits a settled heap. Exercise a slow crossing, a hard hit and successive wheel contacts on the same heap.
+
+### medium: A late game-thread frame can still snap the wheel hub backward
+
+`src/nfm/lit/GameSparker.java` lines 3069-3073, confidence 0.99
+
+The continuous wheel angle is applied only inside the `alpha < 1F` block. The normal game-thread path clamps a late frame to exactly 1 and calls renderScene when retained drawing is unavailable. After a wheel wrap, that frame displays the raw game angle, then the next interpolated frame displays the accumulated angle again. A 45-degree difference is visible on the hexagonal hub.
+
+Recommendation: Use the continuous endpoint for displayed game-thread frames as well as retained frames. Keep the canonical whole-tick capture explicit and check a wrap with a late frame at exactly alpha 1.
+
+### medium: Tumbling debris still changes direction abruptly at tick boundaries
+
+`src/nfm/lit/features/physx/PhysxFeature.java` lines 490-500, confidence 0.98
+
+The face-table correction fixes which sides are visible. Each corner still travels on a straight line between its two tick positions through canvas.moving. A rotating corner changes direction where those lines meet. The completed task itself records a 38-degree p95 turn for snow lumps before and after the fix. The new face check uses a piece at rest and cannot detect this motion fault.
+
+Recommendation: Interpolate the pieceâ€™s orientation on the graphics card and place its corners from that pose. Verify a tumbling piece across adjacent ticks in the kept scene and GPU output.
+
+### medium: New camera history hard-codes two split-screen players
+
+`src/nfm/lit/GameSparker.java` lines 347-350, confidence 1.00
+
+The new tilt history has two player slots. Its update explicitly handles players 0 and 1, and tilted() maps every other index to player 0â€™s view. This fails the split-screen modularity check requiring state sized to the players at race start. A third or fourth independent TV or orbit view would require changing this code again.
+
+Recommendation: Store tilt history with each active playerâ€™s camera, size it from the raceâ€™s player list, and exercise independent camera modes in three- and four-player layouts.
+
+### medium: The seam probe can match polygons from different split panes
+
+`test/seams.py` lines 151-158, confidence 1.00
+
+SceneList.PANE defines a clipped rectangle with pane-local coordinates. The parser skips the rectangle and records only a pane ordinal. The matcher then groups polygons by tag, fill and corner count, dropping the pane ordinal too. Two cameras viewing the same car can match each otherâ€™s polygons at similar local coordinates, hiding or inventing a jump. The video renderer also draws both panes at the same origin.
+
+Recommendation: Carry the pane rectangle through parsing, match only within the same pane, and apply its translation and clip in the video. Verify with two views of the same car moving in different screen directions.
+
+### medium: The ownerâ€™s chase-camera decision is missing from the master specs
+
+`openspec/changes/fix-harness-findings/specs/settings/spec.md` lines 3-8, confidence 1.00
+
+The dated decision and its crash-heading Check exist only under openspec/changes/fix-harness-findings. The canonical settings spec still ends with the general chase-camera settings check. test/spec-check.ps1 scans openspec/specs, so it can report every requirement checked while omitting this decision.
+
+Recommendation: Merge the dated requirement and Check into openspec/specs/settings/spec.md, refresh the project copy, and run spec-check against the canonical tree.
+
+## Next steps
+
+- Source inspection supports the separation of Classic audio from the changed 3D mix, cosmetic-only PhysX drawing, weather tinting of road shadows, and preservation of the chase cameraâ€™s own stop. The weather-spec edit cites the ownerâ€™s dated lighting decision. Tick-for-tick race equivalence, golden-frame identity, final sound balance and runtime performance still need build-matched output.
+- After the fixes and matched runs, repeat the blind review against 97e5cb34d852c4e971b6da5ebe17032ebd19e43a so the lighting change and the new probes are included.
+
+Codex session: `codex resume 01a2425a-534a-7283-8b32-12911be29d92`

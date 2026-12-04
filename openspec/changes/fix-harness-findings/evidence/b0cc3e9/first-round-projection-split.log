@@ -1,0 +1,917 @@
+﻿cmd: java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu -Dnfm.autotest=out\pt2 -Dnfm.autotest.split=auto,3 -Dnfm.projectiontest=40 -jar madness.jar
+[+0.1s] [Info] [nfm.lit.RunApp] Need For Madness: LIT
+64BIT WINDOWS 10
+os.name: windows 10
+os.arch: amd64
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass.dll
+Re-Opening for reading: /bass.dll
+Re-Re-Opening for reading: /bass.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / bass.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / bass.dll
+NOT_FOUND=C:\Windows\system32 / bass.dll
+NOT_FOUND=C:\Windows / bass.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / bass.dll
+NOT_FOUND=C:\Python314\Scripts\ / bass.dll
+NOT_FOUND=C:\Python314\ / bass.dll
+NOT_FOUND=C:\Windows\system32 / bass.dll
+NOT_FOUND=C:\Windows / bass.dll
+NOT_FOUND=C:\Windows\System32\Wbem / bass.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / bass.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / bass.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / bass.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / bass.dll
+NOT_FOUND=C:\Program Files\dotnet\ / bass.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / bass.dll
+NOT_FOUND=C:\Program Files\Git\cmd / bass.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / bass.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / bass.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / bass.dll
+NOT_FOUND=C:\DevTools\nodejs\ / bass.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / bass.dll
+NOT_FOUND=C:\DevTools\stripe / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / bass.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / bass.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / bass.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / bass.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / bass.dll
+NOT_FOUND=C:\Program Files\WSL\ / bass.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / bass.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / bass.dll
+NOT_FOUND=C:\mingw64\bin / bass.dll
+NOT_FOUND=C:\Users\barna\.local\bin / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / bass.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / bass.dll
+NOT_FOUND=C:\DevTools\Nmap / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / bass.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / bass.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / bass.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / bass.dll
+NOT_FOUND=. / bass.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\bass.dll
+LOADED=bass.dll | FROM=.\lib\dlls\win64\
+bass successfully loaded
+loadWithSystem
+Opening for reading: /NativeBass64.dll
+Re-Opening for reading: /NativeBass64.dll
+Re-Re-Opening for reading: /NativeBass64.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / NativeBass64.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / NativeBass64.dll
+NOT_FOUND=C:\Windows\system32 / NativeBass64.dll
+NOT_FOUND=C:\Windows / NativeBass64.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / NativeBass64.dll
+NOT_FOUND=C:\Python314\Scripts\ / NativeBass64.dll
+NOT_FOUND=C:\Python314\ / NativeBass64.dll
+NOT_FOUND=C:\Windows\system32 / NativeBass64.dll
+NOT_FOUND=C:\Windows / NativeBass64.dll
+NOT_FOUND=C:\Windows\System32\Wbem / NativeBass64.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / NativeBass64.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / NativeBass64.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / NativeBass64.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / NativeBass64.dll
+NOT_FOUND=C:\Program Files\dotnet\ / NativeBass64.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / NativeBass64.dll
+NOT_FOUND=C:\Program Files\Git\cmd / NativeBass64.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / NativeBass64.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / NativeBass64.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / NativeBass64.dll
+NOT_FOUND=C:\DevTools\nodejs\ / NativeBass64.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / NativeBass64.dll
+NOT_FOUND=C:\DevTools\stripe / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / NativeBass64.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / NativeBass64.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / NativeBass64.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / NativeBass64.dll
+NOT_FOUND=C:\Program Files\WSL\ / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / NativeBass64.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / NativeBass64.dll
+NOT_FOUND=C:\mingw64\bin / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\.local\bin / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / NativeBass64.dll
+NOT_FOUND=C:\DevTools\Nmap / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / NativeBass64.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / NativeBass64.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / NativeBass64.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / NativeBass64.dll
+NOT_FOUND=. / NativeBass64.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\NativeBass64.dll
+LOADED=NativeBass64.dll | FROM=.\lib\dlls\win64\
+NativeBass successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_aac.dll
+Re-Opening for reading: /bass_aac.dll
+Re-Re-Opening for reading: /bass_aac.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / bass_aac.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / bass_aac.dll
+NOT_FOUND=C:\Windows\system32 / bass_aac.dll
+NOT_FOUND=C:\Windows / bass_aac.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / bass_aac.dll
+NOT_FOUND=C:\Python314\Scripts\ / bass_aac.dll
+NOT_FOUND=C:\Python314\ / bass_aac.dll
+NOT_FOUND=C:\Windows\system32 / bass_aac.dll
+NOT_FOUND=C:\Windows / bass_aac.dll
+NOT_FOUND=C:\Windows\System32\Wbem / bass_aac.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / bass_aac.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / bass_aac.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / bass_aac.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / bass_aac.dll
+NOT_FOUND=C:\Program Files\dotnet\ / bass_aac.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / bass_aac.dll
+NOT_FOUND=C:\Program Files\Git\cmd / bass_aac.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / bass_aac.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / bass_aac.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / bass_aac.dll
+NOT_FOUND=C:\DevTools\nodejs\ / bass_aac.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / bass_aac.dll
+NOT_FOUND=C:\DevTools\stripe / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / bass_aac.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / bass_aac.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / bass_aac.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / bass_aac.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / bass_aac.dll
+NOT_FOUND=C:\Program Files\WSL\ / bass_aac.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / bass_aac.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / bass_aac.dll
+NOT_FOUND=C:\mingw64\bin / bass_aac.dll
+NOT_FOUND=C:\Users\barna\.local\bin / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / bass_aac.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / bass_aac.dll
+NOT_FOUND=C:\DevTools\Nmap / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / bass_aac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / bass_aac.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / bass_aac.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / bass_aac.dll
+NOT_FOUND=. / bass_aac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\bass_aac.dll
+LOADED=bass_aac.dll | FROM=.\lib\dlls\win64\
+bass_aac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_ac3.dll
+Re-Opening for reading: /bass_ac3.dll
+Re-Re-Opening for reading: /bass_ac3.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / bass_ac3.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / bass_ac3.dll
+NOT_FOUND=C:\Windows\system32 / bass_ac3.dll
+NOT_FOUND=C:\Windows / bass_ac3.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / bass_ac3.dll
+NOT_FOUND=C:\Python314\Scripts\ / bass_ac3.dll
+NOT_FOUND=C:\Python314\ / bass_ac3.dll
+NOT_FOUND=C:\Windows\system32 / bass_ac3.dll
+NOT_FOUND=C:\Windows / bass_ac3.dll
+NOT_FOUND=C:\Windows\System32\Wbem / bass_ac3.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / bass_ac3.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / bass_ac3.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / bass_ac3.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / bass_ac3.dll
+NOT_FOUND=C:\Program Files\dotnet\ / bass_ac3.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / bass_ac3.dll
+NOT_FOUND=C:\Program Files\Git\cmd / bass_ac3.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / bass_ac3.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / bass_ac3.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / bass_ac3.dll
+NOT_FOUND=C:\DevTools\nodejs\ / bass_ac3.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / bass_ac3.dll
+NOT_FOUND=C:\DevTools\stripe / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / bass_ac3.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / bass_ac3.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / bass_ac3.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / bass_ac3.dll
+NOT_FOUND=C:\Program Files\WSL\ / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / bass_ac3.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / bass_ac3.dll
+NOT_FOUND=C:\mingw64\bin / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\.local\bin / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / bass_ac3.dll
+NOT_FOUND=C:\DevTools\Nmap / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / bass_ac3.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / bass_ac3.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / bass_ac3.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / bass_ac3.dll
+NOT_FOUND=. / bass_ac3.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\bass_ac3.dll
+LOADED=bass_ac3.dll | FROM=.\lib\dlls\win64\
+bass_ac3 successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_alac.dll
+Re-Opening for reading: /bass_alac.dll
+Re-Re-Opening for reading: /bass_alac.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / bass_alac.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / bass_alac.dll
+NOT_FOUND=C:\Windows\system32 / bass_alac.dll
+NOT_FOUND=C:\Windows / bass_alac.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / bass_alac.dll
+NOT_FOUND=C:\Python314\Scripts\ / bass_alac.dll
+NOT_FOUND=C:\Python314\ / bass_alac.dll
+NOT_FOUND=C:\Windows\system32 / bass_alac.dll
+NOT_FOUND=C:\Windows / bass_alac.dll
+NOT_FOUND=C:\Windows\System32\Wbem / bass_alac.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / bass_alac.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / bass_alac.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / bass_alac.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / bass_alac.dll
+NOT_FOUND=C:\Program Files\dotnet\ / bass_alac.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / bass_alac.dll
+NOT_FOUND=C:\Program Files\Git\cmd / bass_alac.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / bass_alac.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / bass_alac.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / bass_alac.dll
+NOT_FOUND=C:\DevTools\nodejs\ / bass_alac.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / bass_alac.dll
+NOT_FOUND=C:\DevTools\stripe / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / bass_alac.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / bass_alac.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / bass_alac.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / bass_alac.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / bass_alac.dll
+NOT_FOUND=C:\Program Files\WSL\ / bass_alac.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / bass_alac.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / bass_alac.dll
+NOT_FOUND=C:\mingw64\bin / bass_alac.dll
+NOT_FOUND=C:\Users\barna\.local\bin / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / bass_alac.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / bass_alac.dll
+NOT_FOUND=C:\DevTools\Nmap / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / bass_alac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / bass_alac.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / bass_alac.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / bass_alac.dll
+NOT_FOUND=. / bass_alac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\bass_alac.dll
+LOADED=bass_alac.dll | FROM=.\lib\dlls\win64\
+bass_alac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_fx.dll
+Re-Opening for reading: /bass_fx.dll
+Re-Re-Opening for reading: /bass_fx.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / bass_fx.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / bass_fx.dll
+NOT_FOUND=C:\Windows\system32 / bass_fx.dll
+NOT_FOUND=C:\Windows / bass_fx.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / bass_fx.dll
+NOT_FOUND=C:\Python314\Scripts\ / bass_fx.dll
+NOT_FOUND=C:\Python314\ / bass_fx.dll
+NOT_FOUND=C:\Windows\system32 / bass_fx.dll
+NOT_FOUND=C:\Windows / bass_fx.dll
+NOT_FOUND=C:\Windows\System32\Wbem / bass_fx.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / bass_fx.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / bass_fx.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / bass_fx.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / bass_fx.dll
+NOT_FOUND=C:\Program Files\dotnet\ / bass_fx.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / bass_fx.dll
+NOT_FOUND=C:\Program Files\Git\cmd / bass_fx.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / bass_fx.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / bass_fx.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / bass_fx.dll
+NOT_FOUND=C:\DevTools\nodejs\ / bass_fx.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / bass_fx.dll
+NOT_FOUND=C:\DevTools\stripe / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / bass_fx.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / bass_fx.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / bass_fx.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / bass_fx.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / bass_fx.dll
+NOT_FOUND=C:\Program Files\WSL\ / bass_fx.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / bass_fx.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / bass_fx.dll
+NOT_FOUND=C:\mingw64\bin / bass_fx.dll
+NOT_FOUND=C:\Users\barna\.local\bin / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / bass_fx.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / bass_fx.dll
+NOT_FOUND=C:\DevTools\Nmap / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / bass_fx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / bass_fx.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / bass_fx.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / bass_fx.dll
+NOT_FOUND=. / bass_fx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\bass_fx.dll
+LOADED=bass_fx.dll | FROM=.\lib\dlls\win64\
+bass_fx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_mpc.dll
+Re-Opening for reading: /bass_mpc.dll
+Re-Re-Opening for reading: /bass_mpc.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / bass_mpc.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / bass_mpc.dll
+NOT_FOUND=C:\Windows\system32 / bass_mpc.dll
+NOT_FOUND=C:\Windows / bass_mpc.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / bass_mpc.dll
+NOT_FOUND=C:\Python314\Scripts\ / bass_mpc.dll
+NOT_FOUND=C:\Python314\ / bass_mpc.dll
+NOT_FOUND=C:\Windows\system32 / bass_mpc.dll
+NOT_FOUND=C:\Windows / bass_mpc.dll
+NOT_FOUND=C:\Windows\System32\Wbem / bass_mpc.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / bass_mpc.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / bass_mpc.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / bass_mpc.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / bass_mpc.dll
+NOT_FOUND=C:\Program Files\dotnet\ / bass_mpc.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / bass_mpc.dll
+NOT_FOUND=C:\Program Files\Git\cmd / bass_mpc.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / bass_mpc.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / bass_mpc.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / bass_mpc.dll
+NOT_FOUND=C:\DevTools\nodejs\ / bass_mpc.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / bass_mpc.dll
+NOT_FOUND=C:\DevTools\stripe / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / bass_mpc.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / bass_mpc.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / bass_mpc.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / bass_mpc.dll
+NOT_FOUND=C:\Program Files\WSL\ / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / bass_mpc.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / bass_mpc.dll
+NOT_FOUND=C:\mingw64\bin / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\.local\bin / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / bass_mpc.dll
+NOT_FOUND=C:\DevTools\Nmap / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / bass_mpc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / bass_mpc.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / bass_mpc.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / bass_mpc.dll
+NOT_FOUND=. / bass_mpc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\bass_mpc.dll
+LOADED=bass_mpc.dll | FROM=.\lib\dlls\win64\
+bass_mpc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_spx.dll
+Re-Opening for reading: /bass_spx.dll
+Re-Re-Opening for reading: /bass_spx.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / bass_spx.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / bass_spx.dll
+NOT_FOUND=C:\Windows\system32 / bass_spx.dll
+NOT_FOUND=C:\Windows / bass_spx.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / bass_spx.dll
+NOT_FOUND=C:\Python314\Scripts\ / bass_spx.dll
+NOT_FOUND=C:\Python314\ / bass_spx.dll
+NOT_FOUND=C:\Windows\system32 / bass_spx.dll
+NOT_FOUND=C:\Windows / bass_spx.dll
+NOT_FOUND=C:\Windows\System32\Wbem / bass_spx.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / bass_spx.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / bass_spx.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / bass_spx.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / bass_spx.dll
+NOT_FOUND=C:\Program Files\dotnet\ / bass_spx.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / bass_spx.dll
+NOT_FOUND=C:\Program Files\Git\cmd / bass_spx.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / bass_spx.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / bass_spx.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / bass_spx.dll
+NOT_FOUND=C:\DevTools\nodejs\ / bass_spx.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / bass_spx.dll
+NOT_FOUND=C:\DevTools\stripe / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / bass_spx.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / bass_spx.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / bass_spx.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / bass_spx.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / bass_spx.dll
+NOT_FOUND=C:\Program Files\WSL\ / bass_spx.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / bass_spx.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / bass_spx.dll
+NOT_FOUND=C:\mingw64\bin / bass_spx.dll
+NOT_FOUND=C:\Users\barna\.local\bin / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / bass_spx.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / bass_spx.dll
+NOT_FOUND=C:\DevTools\Nmap / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / bass_spx.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / bass_spx.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / bass_spx.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / bass_spx.dll
+NOT_FOUND=. / bass_spx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\bass_spx.dll
+LOADED=bass_spx.dll | FROM=.\lib\dlls\win64\
+bass_spx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassenc.dll
+Re-Opening for reading: /bassenc.dll
+Re-Re-Opening for reading: /bassenc.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / bassenc.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / bassenc.dll
+NOT_FOUND=C:\Windows\system32 / bassenc.dll
+NOT_FOUND=C:\Windows / bassenc.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / bassenc.dll
+NOT_FOUND=C:\Python314\Scripts\ / bassenc.dll
+NOT_FOUND=C:\Python314\ / bassenc.dll
+NOT_FOUND=C:\Windows\system32 / bassenc.dll
+NOT_FOUND=C:\Windows / bassenc.dll
+NOT_FOUND=C:\Windows\System32\Wbem / bassenc.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / bassenc.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / bassenc.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / bassenc.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / bassenc.dll
+NOT_FOUND=C:\Program Files\dotnet\ / bassenc.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / bassenc.dll
+NOT_FOUND=C:\Program Files\Git\cmd / bassenc.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / bassenc.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / bassenc.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / bassenc.dll
+NOT_FOUND=C:\DevTools\nodejs\ / bassenc.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / bassenc.dll
+NOT_FOUND=C:\DevTools\stripe / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / bassenc.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / bassenc.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / bassenc.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / bassenc.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / bassenc.dll
+NOT_FOUND=C:\Program Files\WSL\ / bassenc.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / bassenc.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / bassenc.dll
+NOT_FOUND=C:\mingw64\bin / bassenc.dll
+NOT_FOUND=C:\Users\barna\.local\bin / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / bassenc.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / bassenc.dll
+NOT_FOUND=C:\DevTools\Nmap / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / bassenc.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / bassenc.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / bassenc.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / bassenc.dll
+NOT_FOUND=. / bassenc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\bassenc.dll
+LOADED=bassenc.dll | FROM=.\lib\dlls\win64\
+bassenc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassflac.dll
+Re-Opening for reading: /bassflac.dll
+Re-Re-Opening for reading: /bassflac.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / bassflac.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / bassflac.dll
+NOT_FOUND=C:\Windows\system32 / bassflac.dll
+NOT_FOUND=C:\Windows / bassflac.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / bassflac.dll
+NOT_FOUND=C:\Python314\Scripts\ / bassflac.dll
+NOT_FOUND=C:\Python314\ / bassflac.dll
+NOT_FOUND=C:\Windows\system32 / bassflac.dll
+NOT_FOUND=C:\Windows / bassflac.dll
+NOT_FOUND=C:\Windows\System32\Wbem / bassflac.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / bassflac.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / bassflac.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / bassflac.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / bassflac.dll
+NOT_FOUND=C:\Program Files\dotnet\ / bassflac.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / bassflac.dll
+NOT_FOUND=C:\Program Files\Git\cmd / bassflac.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / bassflac.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / bassflac.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / bassflac.dll
+NOT_FOUND=C:\DevTools\nodejs\ / bassflac.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / bassflac.dll
+NOT_FOUND=C:\DevTools\stripe / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / bassflac.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / bassflac.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / bassflac.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / bassflac.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / bassflac.dll
+NOT_FOUND=C:\Program Files\WSL\ / bassflac.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / bassflac.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / bassflac.dll
+NOT_FOUND=C:\mingw64\bin / bassflac.dll
+NOT_FOUND=C:\Users\barna\.local\bin / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / bassflac.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / bassflac.dll
+NOT_FOUND=C:\DevTools\Nmap / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / bassflac.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / bassflac.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / bassflac.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / bassflac.dll
+NOT_FOUND=. / bassflac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\bassflac.dll
+LOADED=bassflac.dll | FROM=.\lib\dlls\win64\
+bassflac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmidi.dll
+Re-Opening for reading: /bassmidi.dll
+Re-Re-Opening for reading: /bassmidi.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / bassmidi.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / bassmidi.dll
+NOT_FOUND=C:\Windows\system32 / bassmidi.dll
+NOT_FOUND=C:\Windows / bassmidi.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / bassmidi.dll
+NOT_FOUND=C:\Python314\Scripts\ / bassmidi.dll
+NOT_FOUND=C:\Python314\ / bassmidi.dll
+NOT_FOUND=C:\Windows\system32 / bassmidi.dll
+NOT_FOUND=C:\Windows / bassmidi.dll
+NOT_FOUND=C:\Windows\System32\Wbem / bassmidi.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / bassmidi.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / bassmidi.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / bassmidi.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / bassmidi.dll
+NOT_FOUND=C:\Program Files\dotnet\ / bassmidi.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / bassmidi.dll
+NOT_FOUND=C:\Program Files\Git\cmd / bassmidi.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / bassmidi.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / bassmidi.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / bassmidi.dll
+NOT_FOUND=C:\DevTools\nodejs\ / bassmidi.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / bassmidi.dll
+NOT_FOUND=C:\DevTools\stripe / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / bassmidi.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / bassmidi.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / bassmidi.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / bassmidi.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / bassmidi.dll
+NOT_FOUND=C:\Program Files\WSL\ / bassmidi.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / bassmidi.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / bassmidi.dll
+NOT_FOUND=C:\mingw64\bin / bassmidi.dll
+NOT_FOUND=C:\Users\barna\.local\bin / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / bassmidi.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / bassmidi.dll
+NOT_FOUND=C:\DevTools\Nmap / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / bassmidi.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / bassmidi.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / bassmidi.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / bassmidi.dll
+NOT_FOUND=. / bassmidi.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\bassmidi.dll
+LOADED=bassmidi.dll | FROM=.\lib\dlls\win64\
+bassmidi successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmix.dll
+Re-Opening for reading: /bassmix.dll
+Re-Re-Opening for reading: /bassmix.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / bassmix.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / bassmix.dll
+NOT_FOUND=C:\Windows\system32 / bassmix.dll
+NOT_FOUND=C:\Windows / bassmix.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / bassmix.dll
+NOT_FOUND=C:\Python314\Scripts\ / bassmix.dll
+NOT_FOUND=C:\Python314\ / bassmix.dll
+NOT_FOUND=C:\Windows\system32 / bassmix.dll
+NOT_FOUND=C:\Windows / bassmix.dll
+NOT_FOUND=C:\Windows\System32\Wbem / bassmix.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / bassmix.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / bassmix.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / bassmix.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / bassmix.dll
+NOT_FOUND=C:\Program Files\dotnet\ / bassmix.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / bassmix.dll
+NOT_FOUND=C:\Program Files\Git\cmd / bassmix.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / bassmix.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / bassmix.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / bassmix.dll
+NOT_FOUND=C:\DevTools\nodejs\ / bassmix.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / bassmix.dll
+NOT_FOUND=C:\DevTools\stripe / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / bassmix.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / bassmix.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / bassmix.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / bassmix.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / bassmix.dll
+NOT_FOUND=C:\Program Files\WSL\ / bassmix.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / bassmix.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / bassmix.dll
+NOT_FOUND=C:\mingw64\bin / bassmix.dll
+NOT_FOUND=C:\Users\barna\.local\bin / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / bassmix.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / bassmix.dll
+NOT_FOUND=C:\DevTools\Nmap / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / bassmix.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / bassmix.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / bassmix.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / bassmix.dll
+NOT_FOUND=. / bassmix.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\bassmix.dll
+LOADED=bassmix.dll | FROM=.\lib\dlls\win64\
+bassmix successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /basswv.dll
+Re-Opening for reading: /basswv.dll
+Re-Re-Opening for reading: /basswv.dll
+NOT_FOUND=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\runtime\bin / basswv.dll
+NOT_FOUND=C:\Windows\Sun\Java\bin / basswv.dll
+NOT_FOUND=C:\Windows\system32 / basswv.dll
+NOT_FOUND=C:\Windows / basswv.dll
+NOT_FOUND=C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin / basswv.dll
+NOT_FOUND=C:\Python314\Scripts\ / basswv.dll
+NOT_FOUND=C:\Python314\ / basswv.dll
+NOT_FOUND=C:\Windows\system32 / basswv.dll
+NOT_FOUND=C:\Windows / basswv.dll
+NOT_FOUND=C:\Windows\System32\Wbem / basswv.dll
+NOT_FOUND=C:\Windows\System32\WindowsPowerShell\v1.0\ / basswv.dll
+NOT_FOUND=C:\Windows\System32\OpenSSH\ / basswv.dll
+NOT_FOUND=C:\Program Files\Intel\WiFi\bin\ / basswv.dll
+NOT_FOUND=C:\Program Files\Common Files\Intel\WirelessCommon\ / basswv.dll
+NOT_FOUND=C:\Program Files\dotnet\ / basswv.dll
+NOT_FOUND=C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR / basswv.dll
+NOT_FOUND=C:\Program Files\Git\cmd / basswv.dll
+NOT_FOUND=C:\Program Files\Docker\Docker\resources\bin / basswv.dll
+NOT_FOUND=C:\DevTools\XAMPP\php / basswv.dll
+NOT_FOUND=C:\ProgramData\ComposerSetup\bin / basswv.dll
+NOT_FOUND=C:\DevTools\nodejs\ / basswv.dll
+NOT_FOUND=C:\ProgramData\chocolatey\bin / basswv.dll
+NOT_FOUND=C:\DevTools\stripe / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin / basswv.dll
+NOT_FOUND=C:\Users\barna\Desktop\ruffle\bin\ / basswv.dll
+NOT_FOUND=C:\Program Files\GitHub CLI\ / basswv.dll
+NOT_FOUND=C:\Program Files\usbipd-win\ / basswv.dll
+NOT_FOUND=C:\Program Files\PuTTY\ / basswv.dll
+NOT_FOUND=C:\Program Files\WSL\ / basswv.dll
+NOT_FOUND=C:\Users\barna\.cargo\bin / basswv.dll
+NOT_FOUND=C:\arm-gnu-toolchain\bin / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\Scripts\ / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312\ / basswv.dll
+NOT_FOUND=C:\mingw64\bin / basswv.dll
+NOT_FOUND=C:\Users\barna\.local\bin / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Launcher\ / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WindowsApps / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\JetBrains\Toolbox\scripts / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\Composer\vendor\bin / basswv.dll
+NOT_FOUND=C:\Users\barna\.dotnet\tools / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Roaming\npm / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\PowerToys\DSCModules\ / basswv.dll
+NOT_FOUND=C:\DevTools\Nmap / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\JernejSimoncic.Wget_Microsoft.Winget.Source_8wekyb3d8bbwe / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\xpack-openocd-0.12.0-7\bin / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Microsoft VS Code\bin / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Hashicorp.Terraform_Microsoft.Winget.Source_8wekyb3d8bbwe / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kubectl_Microsoft.Winget.Source_8wekyb3d8bbwe / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\Helm.Helm_Microsoft.Winget.Source_8wekyb3d8bbwe\windows-amd64 / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Microsoft\WinGet\Packages\jens-duttke.usage-monitor-for-claude_Microsoft.Winget.Source_8wekyb3d8bbwe / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\openspec / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python313 / basswv.dll
+NOT_FOUND=C:\Users\barna\AppData\Local\Programs\Python\Python312 / basswv.dll
+NOT_FOUND=C:\Program Files\Git\mingw64\bin / basswv.dll
+NOT_FOUND=C:\Program Files\GitHub CLI / basswv.dll
+NOT_FOUND=. / basswv.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\.\lib\dlls\win64\basswv.dll
+LOADED=basswv.dll | FROM=.\lib\dlls\win64\
+basswv successfully loaded
+[+2.5s] [Info] [nfm.lit.FontHandler] Done loading fonts!
+[+2.5s] [Info] [nfm.lit.Utility] Timer started!
+[+3.2s] [Info] [nfm.lit.GameSparker] Contos loaded: 86
+[+4.0s] [Info] [nfm.lit.GameUi] Images loaded: 74
+[+4.0s] [Info] [nfm.lit.Utility] Timer ended at 1529 ms
+[autotest] split screen (auto,3) -> C:\Users\barna\Desktop\nfm-lit-master\out\check-1204\out\pt2
+[autotest] phase null -> LOADING at 19:08:52.246049500
+[+4.2s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1280x720 shown 1x, race 1280x720 drawn at 1280x720
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 19:08:52.347573
+[+6.0s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1285 ms)
+[+10.0s] [Info] [nfm.lit.GameUi] Developer Console triggered
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 19:08:58.136440400
+[+11.1s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 6.8 s, half within 39.4 ms, 99% within 134.7 ms, longest 135 ms, 9 late, card 0.5 ms, 2 screenshot frames left out, picture 100%
+[autotest] split screen from the main menu
+[autotest] phase MAINMENU -> SPLITCARSELECT at 19:09:01.311025300
+[+13.5s] [Info] [nfm.lit.FrameLog] Frames in mainmenu: 23 a second over 2.4 s, half within 40.8 ms, 99% within 97.6 ms, longest 98 ms, 3 late, card 1.1 ms, 1 screenshot frames left out, picture 100%
+[autotest] phase SPLITCARSELECT -> SETTINGS at 19:09:05.377357100
+[autotest] phase SETTINGS -> SPLITCARSELECT at 19:09:08.683525800
+[+20.8s] [Info] [nfm.lit.FrameLog] Frames in settings: 9 a second over 3.1 s, half within 44.3 ms, 99% within 260.7 ms, longest 261 ms, 9 late, card 1.6 ms, 3 screenshot frames left out, picture 100%
+[+23.4s] [Info] [nfm.lit.GameSparker] Race seed 815468321732397558
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 19:09:11.504892100
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 19:09:11.605947300
+[+23.6s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1280x720 shown 1x, race 2560x1440 drawn at 1280x720
+[autotest] phase STAGESELECT -> PREGAME at 19:09:12.373081800
+[autotest] phase PREGAME -> INGAME at 19:09:13.097070200
+[+27.2s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 50 of 3686400 pixels differ (0.0014%), at most by 122
+[+28.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 98 of 3686400 pixels differ (0.0027%), at most by 205
+[+30.7s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 94 of 3686400 pixels differ (0.0025%), at most by 87
+[+31.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 172 of 3686400 pixels differ (0.0047%), at most by 55
+[+33.4s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 112 of 3686400 pixels differ (0.0030%), at most by 51
+[+33.8s] [Info] [nfm.lit.FrameLog] Frames in split countdown: 48 a second over 8.9 s, half within 17.4 ms, 99% within 76.1 ms, longest 78 ms, 28 late, card 10.9 ms, 25 screenshot frames left out, motion: 99% within 42.2 ms of even, 46 frames off by over 4 ms (worst 83.1 ms, longest 181 ms in a row), kept scene 97%, recorded scene 3%, ticks: handed over 45.9 ms after due (worst 186 ms, 118 of 118 over 15 ms; longest tick 27.9 ms, tick ahead 0.0 ms, kept scene 41.4 ms, for the card 62.7 ms)
+[+34.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 110 of 3686400 pixels differ (0.0030%), at most by 122
+[+35.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 39 of 3686400 pixels differ (0.0011%), at most by 74
+[+36.8s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 52 of 3686400 pixels differ (0.0014%), at most by 176
+[+37.8s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 61 of 3686400 pixels differ (0.0017%), at most by 179
+[+38.7s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 63 of 3686400 pixels differ (0.0017%), at most by 74
+[+39.8s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 59 of 3686400 pixels differ (0.0016%), at most by 74
+[+40.7s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 58 of 3686400 pixels differ (0.0016%), at most by 173
+[+41.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 41 of 3686400 pixels differ (0.0011%), at most by 57
+[+42.5s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 45 of 3686400 pixels differ (0.0012%), at most by 57
+[+43.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 41 of 3686400 pixels differ (0.0011%), at most by 179
+[+44.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 38 of 3686400 pixels differ (0.0010%), at most by 57
+[+45.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 45 of 3686400 pixels differ (0.0012%), at most by 114
+[+47.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 91 of 3686400 pixels differ (0.0025%), at most by 44
+[+48.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 67 of 3686400 pixels differ (0.0018%), at most by 179
+[+49.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 57 of 3686400 pixels differ (0.0015%), at most by 40
+[+50.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 58 of 3686400 pixels differ (0.0016%), at most by 179
+[+50.8s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 60 of 3686400 pixels differ (0.0016%), at most by 83
+[+51.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 85 of 3686400 pixels differ (0.0023%), at most by 48
+[+52.7s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 117 of 3686400 pixels differ (0.0032%), at most by 173
+[+53.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 113 of 3686400 pixels differ (0.0031%), at most by 31
+[+54.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 113 of 3686400 pixels differ (0.0031%), at most by 122
+[+55.4s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 109 of 3686400 pixels differ (0.0030%), at most by 31
+[+56.3s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 109 of 3686400 pixels differ (0.0030%), at most by 31
+[+57.2s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 32 of 3686400 pixels differ (0.0009%), at most by 83
+[+58.2s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 47 of 3686400 pixels differ (0.0013%), at most by 122
+[+59.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 45 of 3686400 pixels differ (0.0012%), at most by 176
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 38 of 3686400 pixels differ (0.0010%), at most by 173
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 87 of 3686400 pixels differ (0.0024%), at most by 82
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 72 of 3686400 pixels differ (0.0020%), at most by 77
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 72 of 3686400 pixels differ (0.0020%), at most by 77
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 72 of 3686400 pixels differ (0.0020%), at most by 77
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 78 of 3686400 pixels differ (0.0021%), at most by 179
+[+1.0min] [Info] [nfm.lit.FrameLog] Frames in split race: 52 a second over 31.1 s, half within 17.3 ms, 99% within 42.1 ms, longest 56 ms, 124 late, card 9.2 ms, 126 screenshot frames left out, motion: 99% within 26.0 ms of even, 174 frames off by over 4 ms (worst 37.7 ms, longest 167 ms in a row), kept scene 99%, recorded scene 1%, ticks: handed over 26.3 ms after due (worst 153 ms, 557 of 565 over 15 ms; longest tick 13.5 ms, tick ahead 0.0 ms, kept scene 27.8 ms, for the card 27.5 ms)
+[autotest] phase INGAME -> PAUSEMENU at 19:09:53.003544100
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 19:09:53.988630700
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 48 of 3686400 pixels differ (0.0013%), at most by 122
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 63 of 3686400 pixels differ (0.0017%), at most by 40
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test: 33 of 3686400 pixels differ (0.0009%), at most by 154
+[+1.3min] [Info] [nfm.lit.FrameLog] Frames in instantreplay: 59 a second over 15.9 s, half within 17.1 ms, 99% within 32.1 ms, longest 51 ms, 13 late, card 6.5 ms, 43 screenshot frames left out, motion: 99% within 14.9 ms of even, 28 frames off by over 4 ms (worst 32.5 ms, longest 99 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 16.9 ms after due (worst 66 ms, 152 of 289 over 15 ms; longest tick 7.9 ms, tick ahead 0.0 ms, kept scene 10.8 ms, for the card 14.5 ms)
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 19:10:10.053428200
+[autotest] phase PAUSEMENU -> INGAME at 19:10:11.017613900
+[autotest] ending the race
+[+1.8min] [Info] [nfm.lit.FrameLog] Frames in split race: 60 a second over 28.0 s, half within 17.1 ms, 99% within 18.8 ms, longest 35 ms, 1 late, card 6.2 ms, 30 screenshot frames left out, motion: 99% within 3.4 ms of even, 11 frames off by over 4 ms (worst 16.9 ms, longest 35 ms in a row), kept scene 99%, recorded scene under 1%, ticks: handed over 17.5 ms after due (worst 70 ms, 363 of 520 over 15 ms; longest tick 14.4 ms, tick ahead 0.0 ms, kept scene 24.7 ms, for the card 29.6 ms)
+[autotest] phase INGAME -> SPLITRESULTS at 19:10:38.958867200
+[+1.8min] [Info] [nfm.lit.GameSparker] Pictures now: menus 1280x720 shown 1x, race 1280x720 drawn at 1280x720
+[+1.8min] [Info] [nfm.lit.FrameLog] Frames in splitresults: 25 a second over 2.7 s, half within 40.0 ms, 99% within 64.4 ms, longest 64 ms, 1 late, card 0.8 ms, 2 screenshot frames left out, motion: 99% within 0.0 ms of even, 0 frames off by over 4 ms (worst 0.0 ms, longest 0 ms in a row), kept scene 1%, picture 99%
+[autotest] phase SPLITRESULTS -> MAINMENU at 19:10:41.639733900
+[autotest] split test done
+
+[exit code 0, 115 s]
