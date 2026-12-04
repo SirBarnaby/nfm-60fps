@@ -1448,8 +1448,8 @@ public class GameSparker extends Panel implements Runnable {
             shakeY = (int) ((double) (this.shaka * 2) * Math.random() - (double) this.shaka);
             this.shaka -= 5;
         }
-        int canvasW = GameFacts.screenWidth;
-        int canvasH = GameFacts.screenHeight;
+        int canvasW = canvasWidthNow; // not GameFacts.screenWidth, which a split-screen pane's HUD sets as it draws
+        int canvasH = canvasHeightNow;
         int sceneW = GameFacts.sceneWidth;
         int sceneH = GameFacts.sceneHeight;
         if (width <= 0 || height <= 0) {
@@ -1555,6 +1555,15 @@ public class GameSparker extends Panel implements Runnable {
     /** The size the game draws at: the window's, or a fullscreen resolution (written under presentLock). */
     private static volatile int drawWidthNow = GameFacts.GAME_WIDTH;
     private static volatile int drawHeightNow = GameFacts.GAME_HEIGHT;
+    /**
+     * The menus' picture's size as the window shows it (written under
+     * presentLock): GameFacts.screenWidth x screenHeight, except while the
+     * game thread draws into a picture of another size, such as each
+     * split-screen pane's HUD, which another thread placing a frame must
+     * not take for the window's.
+     */
+    private static volatile int canvasWidthNow = GameFacts.GAME_WIDTH;
+    private static volatile int canvasHeightNow = GameFacts.GAME_HEIGHT;
     /* the sizes the pictures should take, and since when (a window being dragged changes them often) */
     private PictureSize pictureWanted;
     private long pictureWantedSince;
@@ -1688,6 +1697,8 @@ public class GameSparker extends Panel implements Runnable {
             if (!same) {
                 GameFacts.screenWidth = want.canvasWidth();
                 GameFacts.screenHeight = want.canvasHeight();
+                canvasWidthNow = want.canvasWidth();
+                canvasHeightNow = want.canvasHeight();
                 GameFacts.sceneWidth = want.sceneWidth();
                 GameFacts.sceneHeight = want.sceneHeight();
                 uiZoomNow = want.zoom();
