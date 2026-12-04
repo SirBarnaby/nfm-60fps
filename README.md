@@ -365,7 +365,7 @@ The extras' sounds are real recordings, not synthesized: each was found under a 
 | `-Dnfm.wingtrail=<on or off>` | The Radical One's wing trail for this run, see Extras (hidden test runs: off unless asked). |
 | `-Dnfm.realism=<on or off>` | Damage and heat for this run, see Extras (hidden test runs: off unless asked). |
 | `-Dnfm.helmetcam=<on or off>` | The helmet cam for this run, see Extras (hidden test runs: off unless asked). |
-| `-Dnfm.startview=<around or watch>` | Every race starts in that view instead of the chase view, for a test run's screenshots of the cars from the side (the view key still changes it). |
+| `-Dnfm.startview=<around or watch>` | Every race starts in that view instead of the chase view, for a test run's screenshots of the cars from the side (the view key still changes it). One for each split-screen player, Player 1's first, with commas: `watch,chase` starts Player 1 in the TV view and Player 2 in the chase view. |
 | `-Dnfm.helmetview=on` | With the helmet cam on: every race starts in it, for a test run (otherwise a race starts in the chase view and the view key chooses it). |
 | `-Dnfm.enginesound=<on or off>` | The rebuilt engine sound for this run, with the 3D sound, see Extras (hidden test runs: off unless asked). |
 | `-Dnfm.powerups=<on or off>` | Powerups for this run, see Extras (hidden test runs: off unless asked; a recorded race plays with the powerups it was recorded with). |

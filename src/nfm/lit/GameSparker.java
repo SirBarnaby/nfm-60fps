@@ -349,9 +349,10 @@ public class GameSparker extends Panel implements Runnable {
      * tick's angles and the tick before's, so a whole degree is spread over
      * two ticks; a picture of a whole tick drawn by the game thread (the
      * golden frames) still shows the game's own. The chase view is drawn as
-     * the game has it, its smoothing the player's to set (ChaseCamera).
+     * the game has it, its smoothing the player's to set (ChaseCamera). One
+     * for each player in the race, sized as the race is set up.
      */
-    private final float[][] prevTilt = new float[2][2];
+    private float[][] prevTilt = new float[1][2];
     private final float[] tiltBefore = new float[2];
     private final float[] tiltTo = new float[2];
     private final int[] tiltCamera = new int[5];
@@ -1090,20 +1091,38 @@ public class GameSparker extends Panel implements Runnable {
         }
     }
 
-    /** The view a race starts in: 0 the chase view, or a test run's {@code -Dnfm.startview=around} (1) or {@code watch} (2). */
-    private static final int START_VIEW = switch (System.getProperty("nfm.startview", "").toLowerCase(java.util.Locale.ROOT)) {
-        case "around" -> 1;
-        case "watch" -> 2;
-        default -> 0;
-    };
+    /**
+     * The view each player's race starts in: 0 the chase view, or a test
+     * run's {@code -Dnfm.startview=around} (1) or {@code watch} (2), for
+     * every player, or one for each, Player 1's first ({@code watch,chase}).
+     */
+    private static final int[] START_VIEWS = startViews(System.getProperty("nfm.startview", ""));
+
+    private static int[] startViews(String views) {
+        String[] each = views.split(",");
+        int[] out = new int[each.length];
+        for (int p = 0; p < each.length; p++) {
+            out[p] = switch (each[p].trim().toLowerCase(java.util.Locale.ROOT)) {
+                case "around" -> 1;
+                case "watch" -> 2;
+                default -> 0;
+            };
+        }
+        return out;
+    }
+
+    /** The view player {@code player}'s race starts in ({@link #START_VIEWS}; the last one given for those after it). */
+    private static int startView(int player) {
+        return START_VIEWS[Math.min(player, START_VIEWS.length - 1)];
+    }
 
     private void resetView() {
         synchronized (inputLock) {
-            int start = START_VIEW; // the chase view, unless a test run asks for another
-            live[0].view = start;
-            live[1].view = start;
-            view = start;
-            view2 = start;
+            for (int p = 0; p < live.length; p++) {
+                live[p].view = startView(p); // the chase view, unless a test run asks for another
+            }
+            view = live[0].view;
+            view2 = live[1].view;
             boolean helmet = FeatureBridge.helmetAtStart(); // a test run may start in it
             live[0].helmet = live[1].helmet = helmet;
             helmetView[0] = helmetView[1] = helmet;
@@ -2352,6 +2371,7 @@ public class GameSparker extends Panel implements Runnable {
             SplitRace.active.cam2.copyFromStatics(RaceRandom.derive(seed, RaceRandom.STREAM_CAMERA2));
             nfm.lit.audio.Sound3D.setSplitSound(SplitRace.sound);
         }
+        prevTilt = new float[Math.max(1, GameFacts.humans)][2]; // each player's camera eased, for the race's players
         record.reset(scene);
         sendSoundStage(scene);
         FeatureBridge.stageLoaded(seed, checkpoints, !HIDDEN_RUN && (session == null || !session.keepsCookies()),
@@ -2405,11 +2425,10 @@ public class GameSparker extends Panel implements Runnable {
             prevCarWZY[i] = conto.wzy;
             prevCarRef[i] = conto;
         }
-        tiltNow(0, prevTilt[0]); // from the camera before, so first
-        SplitRace split = SplitRace.active;
-        if (split != null) {
-            tiltNow(1, prevTilt[1]);
+        for (int p = 0; p < prevTilt.length; p++) {
+            tiltNow(p, prevTilt[p]); // from each camera before, so first
         }
+        SplitRace split = SplitRace.active;
         prevCamX = Medium.x;
         prevCamY = Medium.y;
         prevCamZ = Medium.z;
@@ -2624,8 +2643,13 @@ public class GameSparker extends Panel implements Runnable {
 
     /** True if player {@code player}'s camera is drawn eased ({@link #prevTilt}): the TV or orbit view in a race. */
     private boolean tilted(int player) {
-        int v = player == 1 ? view2 : view;
+        int v = viewOf(player);
         return (v == 1 || v == 2) && ui.fase == Phase.INGAME && !helmetShown(player);
+    }
+
+    /** Player {@code player}'s view: 0 the chase view, 1 around the car, 2 the TV view ({@link #view}, {@link #view2}). */
+    private int viewOf(int player) {
+        return player == 0 ? view : view2;
     }
 
     /**
@@ -2646,16 +2670,7 @@ public class GameSparker extends Panel implements Runnable {
     /** {@link #tilt} of player {@code player}'s camera now (in Medium, or Player 2's out of it), from the tick before. */
     private void tiltNow(int player, float[] out) {
         lastCamera(player, cameraFrom);
-        SplitRace split = SplitRace.active;
-        if (player == 1 && split != null) {
-            tiltCamera[0] = split.cam2.x();
-            tiltCamera[1] = split.cam2.y();
-            tiltCamera[2] = split.cam2.z();
-            tiltCamera[3] = split.cam2.xz();
-            tiltCamera[4] = split.cam2.zy();
-        } else {
-            currentCamera(tiltCamera);
-        }
+        cameraNow(player, tiltCamera);
         tilt(player, cameraFrom, tiltCamera, out);
     }
 
@@ -2871,7 +2886,7 @@ public class GameSparker extends Panel implements Runnable {
                 System.arraycopy(p == 0 ? split.onscreen1 : split.onscreen2, 0, raceCheckpoints.onscreen, 0, cars);
                 ui.setTarget(g);
                 int me = p;
-                boolean chase = (p == 0 ? view : view2) == 0;
+                boolean chase = viewOf(p) == 0;
                 if (p == 1) {
                     Medium.swap(split.cam2);
                 }
@@ -3944,7 +3959,7 @@ public class GameSparker extends Panel implements Runnable {
      */
     private boolean chaseShown(int player) {
         return !ChaseCamera.classic() && ui.fase == Phase.INGAME && ui.starcnt < 38
-                && (player == 0 ? view : view2) == 0 && (player == 0 || SplitRace.active != null);
+                && viewOf(player) == 0 && (player == 0 || SplitRace.active != null);
     }
 
     /** The car player {@code player}'s chase view follows: their own, or the one watched after the end. */
@@ -4011,6 +4026,24 @@ public class GameSparker extends Panel implements Runnable {
         into[2] = second ? prevCam2Z : prevCamZ;
         into[3] = second ? prevCam2XZ : prevCamXZ;
         into[4] = second ? prevCam2ZY : prevCamZY;
+    }
+
+    /**
+     * Where player {@code player}'s camera is now, between the frames: in
+     * Medium, or in split screen Player 2's out of it (SplitRace.cam2), as
+     * {@link #lastCamera} has it a tick before. x, y, z, xz, zy.
+     */
+    private static void cameraNow(int player, int[] into) {
+        SplitRace split = SplitRace.active;
+        if (player == 1 && split != null) {
+            into[0] = split.cam2.x();
+            into[1] = split.cam2.y();
+            into[2] = split.cam2.z();
+            into[3] = split.cam2.xz();
+            into[4] = split.cam2.zy();
+        } else {
+            currentCamera(into);
+        }
     }
 
     /** Where the camera in Medium is now: x, y, z, xz, zy. */
