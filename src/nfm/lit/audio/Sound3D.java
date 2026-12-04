@@ -2468,6 +2468,7 @@ public final class Sound3D implements Runnable {
         RebuiltVoices rebuilt = engines.get(car).rebuilt;
         if (rebuilt != null && rebuilt.level > 0F) {
             rebuilt.tone.pop(clip, gain);
+            cue(big ? "pop-big" : "pop", car, gain, 1F);
         } else {
             playAt(car, big ? EngineLayers.BACKFIRE_CLIP : EngineLayers.POP_CLIPS[random.nextInt(pops.length)], gain,
                     variation());
@@ -2579,6 +2580,7 @@ public final class Sound3D implements Runnable {
         echoSend(voice.source, car); // a crash between walls comes back from them
         placeAtCar(voice.source, car);
         alSourcePlay(voice.source);
+        cue(name, car, gain, pitch);
     }
 
     /** A free effect voice, or the one heard least. */
@@ -2626,6 +2628,7 @@ public final class Sound3D implements Runnable {
         voice.pz = z;
         placeAtPoint(voice);
         alSourcePlay(voice.source);
+        cue(name, -1, gain, pitch);
     }
 
     /** Places a voice held at a place in the world, from where the camera is now. */
@@ -4093,6 +4096,13 @@ public final class Sound3D implements Runnable {
         wav.render(device, now);
     }
 
+    /** Writes down a clip started now in the test file's cue sheet, so test/sound.py names what made a fault. */
+    private void cue(String name, int car, float gain, float pitch) {
+        if (wav != null) {
+            wav.cue(clock, name, car, gain, pitch);
+        }
+    }
+
     private void closeRenderFile() {
         if (wav != null) {
             wav.close();
@@ -4109,12 +4119,20 @@ public final class Sound3D implements Runnable {
         private long samples;
         private byte[] bytes;
 
+        /** The clips started, one a line: seconds into the file, clip, car (-1: a place), gain, pitch. */
+        private final java.io.PrintWriter cues;
+
         WavOut(String path, long start) throws IOException {
             this.path = path;
             this.start = start;
             file = new RandomAccessFile(path, "rw");
             file.setLength(0L);
             file.write(new byte[44]); // the header is written when the file is closed
+            cues = new java.io.PrintWriter(new java.io.FileWriter(path + ".cues.txt"));
+        }
+
+        void cue(long now, String name, int car, float gain, float pitch) {
+            cues.printf(Locale.ROOT, "%.4f %s %d %.3f %.3f%n", (now - start) / 1e9, name, car, gain, pitch);
         }
 
         /** Mixes the device's sound up to now into the file. */
@@ -4135,6 +4153,7 @@ public final class Sound3D implements Runnable {
         }
 
         void close() {
+            cues.close();
             try {
                 long data = samples * 4L;
                 ByteArrayOutputStream header = new ByteArrayOutputStream();

@@ -283,10 +283,25 @@ final class SceneRecorder extends NullGraphics {
     /** Set by tests that follow each polygon from frame to frame, see {@link #tag}. */
     static boolean tagging;
 
-    /** When {@link #tagging}, marks the next polygons as drawn by {@code owner} in pass {@code kind}. */
+    /** When {@link #tagging}, marks the next polygons as drawn by {@code owner} in pass {@code kind} (never negative). */
     void tag(Object owner, int kind) {
         if (tagging) {
-            list.tag(System.identityHashCode(owner) * 4 + kind);
+            list.tag((System.identityHashCode(owner) & 0x0fffffff) * 4 + kind);
+        }
+    }
+
+    /** A tag no polygon is given: what follows an extra's item until something tags its own. */
+    static final int UNTAGGED = Integer.MAX_VALUE;
+
+    /**
+     * When {@link #tagging}, marks the next polygons as item {@code item} of
+     * extra {@code feature} (its place in the extras' list), or with
+     * {@code feature} -1 as {@link #UNTAGGED}: tags below -2^30, apart from
+     * the scenery's (just below 0) and the cars' (0 and up).
+     */
+    void tagItem(int feature, int item) {
+        if (tagging) {
+            list.tag(feature < 0 ? UNTAGGED : Integer.MIN_VALUE + (feature << 22) + (item & 0x3fffff));
         }
     }
 

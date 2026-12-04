@@ -48,8 +48,18 @@ final class FeatureCanvas implements Canvas {
         coverage = 255;
     }
 
+    /** For tests that follow each polygon from frame to frame: the next polygons are item {@code item} of extra {@code feature}. */
+    void tag(int feature, int item) {
+        if (recorder != null) {
+            recorder.tagItem(feature, item);
+        }
+    }
+
     /** After each item: back to what the game's own drawing expects. */
     void endItem() {
+        if (recorder != null) {
+            recorder.tagItem(-1, 0); // what the game draws next is not the item's
+        }
         if (coverage != 255 && recorder != null) {
             recorder.dither(255);
         }

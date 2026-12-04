@@ -659,6 +659,16 @@ public final class Features {
         }
     }
 
+    /** How many extras there are, and the id of the one at {@code feature} in the list (for tests that name them). */
+    public static int count() {
+        return ALL.length;
+    }
+
+    /** See {@link #count()}. */
+    public static String idAt(int feature) {
+        return ALL[feature].id();
+    }
+
     /** Draws item {@code item} of feature {@code feature}. */
     public static void draw(int feature, int item, Canvas canvas) {
         if (!active[feature]) {

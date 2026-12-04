@@ -930,6 +930,7 @@ final class FeatureBridge {
 
     private static void drawItem(int feature, int item) {
         canvas.startItem();
+        canvas.tag(feature, item);
         Features.draw(feature, item, canvas);
         canvas.endItem();
     }

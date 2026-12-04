@@ -539,6 +539,27 @@ public class GameSparker extends Panel implements Runnable {
     /** -Dnfm.motiontest=<dir>: write the scene at many points between two ticks, for checking smoothness. */
     private static final String MOTION_TEST = System.getProperty("nfm.motiontest");
     /**
+     * -Dnfm.motiontest.seams=<first>-<last> with -Dnfm.motiontest: after
+     * every race tick from the first to the last, the scene at
+     * -Dnfm.motiontest.steps points (8) between the last two ticks into
+     * seam-<tick>.bin, and as the card places it into seamkept-<tick>.bin, so
+     * test/seams.py can follow each polygon across the ticks: what jumps,
+     * turns sharply, swells and shrinks, or pops where one tick's motion
+     * hands over to the next. Done in the tick, so a hidden run and a
+     * recorded race (-Dnfm.verify) get every tick however slow it is.
+     */
+    private static final int[] SEAM_TICKS = seamTicks(System.getProperty("nfm.motiontest.seams"));
+    private static final int SEAM_STEPS = Math.max(2, Integer.getInteger("nfm.motiontest.steps", 8));
+
+    private static int[] seamTicks(String range) {
+        if (range == null || range.isBlank()) {
+            return null;
+        }
+        String[] ends = range.trim().split("-", 2);
+        int first = Integer.parseInt(ends[0].trim());
+        return new int[] {first, ends.length > 1 ? Integer.parseInt(ends[1].trim()) : first};
+    }
+    /**
      * -Dnfm.keptbench=true (developer, software picture only): after each race
      * tick, records the kept scene and makes it ready for the card as the
      * presenter's hand-over does, though nothing shows it, and logs how long
@@ -2402,7 +2423,7 @@ public class GameSparker extends Panel implements Runnable {
             }
             HLogger.info("[motiontest] wrote " + file);
             if (RETAINED) {
-                writeKeptMotion(steps, split);
+                writeKeptMotion(steps, split, "kept-");
             }
         } catch (java.io.IOException ex) {
             HLogger.warn("[motiontest] " + ex);
@@ -2419,8 +2440,8 @@ public class GameSparker extends Panel implements Runnable {
      * the whole way, into {@code kept-<tick>.bin}; with {@code split}, its
      * two panes kept for the tick.
      */
-    private void writeKeptMotion(int steps, SplitRace split) throws java.io.IOException {
-        java.io.File file = new java.io.File(MOTION_TEST, "kept-" + raceTicks + ".bin");
+    private void writeKeptMotion(int steps, SplitRace split, String name) throws java.io.IOException {
+        java.io.File file = new java.io.File(MOTION_TEST, name + raceTicks + ".bin");
         boolean recorded = recordRetained(split, false);
         retainedValid = false; // the frames record their own
         if (!recorded) {
@@ -2442,6 +2463,61 @@ public class GameSparker extends Panel implements Runnable {
             }
         }
         HLogger.info("[motiontest] wrote " + file);
+    }
+
+    /**
+     * For -Dnfm.motiontest.seams, after a race tick in the range: the scene
+     * drawn the whole way and as the card places it, at {@link #SEAM_STEPS}
+     * points between the last two ticks (see {@link #SEAM_TICKS}); the
+     * extras' names into {@code features.txt} once.
+     */
+    private void seamTest() {
+        if (raceTicks < SEAM_TICKS[0] || raceTicks > SEAM_TICKS[1] || ui.fase != Phase.INGAME || !prevFrameValid) {
+            return;
+        }
+        boolean wasScene = gpuSceneFrame;
+        SplitRace split = SplitRace.inPicture();
+        java.io.File file = new java.io.File(MOTION_TEST, "seam-" + raceTicks + ".bin");
+        file.getParentFile().mkdirs();
+        java.io.File names = new java.io.File(MOTION_TEST, "features.txt");
+        try (java.io.DataOutputStream out = new java.io.DataOutputStream(
+                new java.io.BufferedOutputStream(new java.io.FileOutputStream(file)))) {
+            if (!names.exists()) {
+                StringBuilder ids = new StringBuilder();
+                for (int f = 0; f < nfm.lit.features.Features.count(); f++) {
+                    ids.append(f).append(' ').append(nfm.lit.features.Features.idAt(f)).append('\n');
+                }
+                java.nio.file.Files.writeString(names.toPath(), ids);
+                // the cars' polygons by their tags (see SceneRecorder.tag), so they can be told from the stage's
+                StringBuilder cars = new StringBuilder();
+                for (int c = 0; c < Math.min(GameFacts.numberOfPlayers, sceneObjects.length); c++) {
+                    ContO car = sceneObjects[c];
+                    for (int k = 0; car != null && k < car.npl; k++) {
+                        cars.append((System.identityHashCode(car.p[k]) & 0x0fffffff) * 4).append(' ').append(c)
+                                .append(' ').append(k).append(car.p[k].wz != 0 ? " wheel" : " body").append('\n');
+                    }
+                }
+                java.nio.file.Files.writeString(new java.io.File(MOTION_TEST, "cars.txt").toPath(), cars);
+            }
+            gpuSceneFrame = true;
+            SceneRecorder.tagging = true;
+            for (int k = 0; k <= SEAM_STEPS; k++) {
+                if (split != null) {
+                    renderSplitScene(split, k / (float) SEAM_STEPS);
+                } else {
+                    renderIngameScene(k / (float) SEAM_STEPS);
+                }
+                writeList(out, sceneRecorder.list());
+            }
+            if (RETAINED) {
+                writeKeptMotion(SEAM_STEPS, split, "seamkept-");
+            }
+        } catch (java.io.IOException ex) {
+            HLogger.warn("[motiontest] " + ex);
+        } finally {
+            gpuSceneFrame = wasScene;
+            SceneRecorder.tagging = false;
+        }
     }
 
     /** For the motion test: {@code list}'s length, then its commands. */
@@ -8775,6 +8851,9 @@ public class GameSparker extends Panel implements Runnable {
 
                 if (session != null) {
                     session.ingameTickEnded();
+                }
+                if (SEAM_TICKS != null && MOTION_TEST != null) {
+                    seamTest();
                 }
             }
             if (gameUi.fase == Phase.INSTANTREPLAY) {
