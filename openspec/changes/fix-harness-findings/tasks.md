@@ -15,6 +15,23 @@
 
 ## 3. Gates
 
-- [x] 3.1 Cloud: races, looks against staging, extras, owner race 1, sound renders, rollback 50, spec check (each commit: races 20 matched, golden frames 95 same, rollback 50 matched, extras 233 passed, 234 with 2.5's check, spec check whole)
-- [ ] 3.2 On the owner's PC: build.ps1 -Quick, verify-races.ps1, perf.ps1, spec-check.ps1, live.ps1 (and -Split), and the projection test for the new point kind with PhysX debris on (-Dnfm.physx=on in snow, one player and split screen; its log lines now count the points by kind, so a run shows that kind 9 was compared)
+- [x] 3.1 Cloud, on each commit: races, looks against staging, extras, owner race 1, sound renders, rollback 50, spec check. Races 20 matched, golden frames 95 same, rollback 50 matched and spec check whole on every one; extras 232 passed from 1.1 to 2.2, 233 with 2.3's check (2.3, 2.4), 234 with 2.5's, 236 with the review's fixes (section 4)
+- [ ] 3.2 On the owner's PC, what works (the owner, 2026-12-04: "Dont test speed atm. Just test functionality."): build.ps1 -Quick, verify-races.ps1, spec-check.ps1, the split autotest with and without the card, and the projection test for the new point kind with PhysX debris on (-Dnfm.physx=on in snow, one player and split screen; its log lines count the points by kind, so a run shows that kind 9 was compared). perf.ps1 and live.ps1 (and -Split), at no frame limit and at 120 fps, are owed for every commit from 4a6480e on, each against the build it reports, once speed is tested again
 - [ ] 3.3 Last: test\blind-review.ps1 -Base 97e5cb3
+
+## 4. The first blind review's findings (59cc2fe, needs-attention, 9)
+
+- [x] 4.1 Broken lamps and reversing cars lit the weather: the rain and snow are lit only by lamps that light, as the car draws them (RealismFeature.lampsWork: a broken headlight or tail light lights nothing, a repair hoop makes them whole), and the brake lamps light by the rule the car's own brake lamps follow (RaceView.braking: not while the brake key reverses the car). New WeatherCheck "only lamps that light light the fall": headlights broken 0 drops and 0 flakes lit by them (the tails 68), tail lights broken 0 (the heads 301), by day reversing 0 (braking 125); RealismCheck's repair check sees the lamps out before the hoop and whole after it. Looks against staging: 13 of 95 frames changed, each a car reversing or with broken lamps in the snow
+- [x] 4.2 The squall check's thresholds scaled with the mix: now fixed measures, the rain plain in the calm (0.1 or more) and at least 2 dB up at the peak, the wind silent in the calm and above 0.1 in the squall, the snow's wind at least 4 dB up (rain 0.240 against 0.160, wind 0.245 against 0, snow wind 0.350 against 0.150)
+- [x] 4.3 The counts in 3.1 corrected commit by commit; the speed runs left owed in 3.2 while speed is not tested
+- [x] 4.4 A heap hit hard thumps as a drift or a bank does (Snow.flatten, heaps above 5 high); WeatherCheck's heap passes thump [0, 1, 0, 1]
+- [x] 4.5 A frame drawn at the tick itself (a late frame of the game thread) rolls the wheels on as the frames before it did; only a picture of the whole tick (golden frames) keeps the game's own roll
+- [x] 4.6 Tumbling debris turned sharply at the ticks: fixed by 2.5
+- [x] 4.7 The camera easing (2.4) is kept for each player in the race, sized as the race is set up, not in two fixed slots; -Dnfm.startview takes a view for each player. One player's race in the orbit and TV views draws the same as before (every polygon of 128 scenes); split screen plays with the players in views of their own
+- [x] 4.8 The seam probe keeps split-screen panes apart (each polygon keyed by its pane, placed where the pane is) and checks itself (seams.py --self-test)
+- [ ] 4.9 The owner's chase-camera decision goes into the master specs when the change is archived
+
+## 5. Found while checking the fixes
+
+- [x] 5.1 The hidden test runs never drove the player's car: each race tick latches the keys into the controls the test had set, so in one-player and split-screen test runs the players' cars stood on the start line. They now drive, through the keys (one-player, split-screen and custom game test runs all end as before); perf.ps1 and live.ps1 measure a car that drives from now on
+- [x] 5.2 The projection test numbers every comparison, says where its pixels differ (the box, each split-screen pane, the stencil bands, how far between the ticks) and keeps the pictures of each that differs by more than 0.1%, for the split-screen gap in 3.2
