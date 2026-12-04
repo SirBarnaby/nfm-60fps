@@ -8061,9 +8061,8 @@ public class GameSparker extends Panel implements Runnable {
                     inGameMillis += 100L;
                     long cycle = inGameMillis % 4000L;
                     for (int p = 0; p < 2; p++) {
-                        u[p].up = true;
-                        u[p].right = cycle > 2200L + p * 300L && cycle < 2500L + p * 300L;
-                        u[p].left = cycle > 3400L - p * 300L && cycle < 3700L - p * 300L;
+                        holdTestKeys(p, true, cycle > 3400L - p * 300L && cycle < 3700L - p * 300L,
+                                cycle > 2200L + p * 300L && cycle < 2500L + p * 300L);
                     }
                     if (now - lastShot >= (LIVE ? LIVE_SHOT_MILLIS : 2000L)) {
                         saveFrame(directory, String.format("%02d-race%d-%05dms.png", shots++, races, inGameMillis));
@@ -8073,9 +8072,7 @@ public class GameSparker extends Panel implements Runnable {
                     if (races == 1 && step < 40 && inGameMillis >= 26_000L) {
                         // pause, for the instant replay
                         for (int p = 0; p < 2; p++) {
-                            u[p].up = false;
-                            u[p].left = false;
-                            u[p].right = false;
+                            holdTestKeys(p, false, false, false);
                         }
                         pressEnter();
                         step = 40;
@@ -8106,9 +8103,7 @@ public class GameSparker extends Panel implements Runnable {
                 }
                 case SPLITRESULTS -> {
                     for (int p = 0; p < 2; p++) {
-                        u[p].up = false;
-                        u[p].left = false;
-                        u[p].right = false;
+                        holdTestKeys(p, false, false, false);
                     }
                     if (races > 1 && step != 30 && held >= 1500L) { // the first race's pause and replay left step at 43
                         SettingsScreen.noteEscape(); // goes to Main Menu, which Enter takes
@@ -8143,7 +8138,7 @@ public class GameSparker extends Panel implements Runnable {
             @Override public void shot(String name) { saveFrame(directory, name); }
             @Override public void clickPastLoading(Phase phase, long held) { GameSparker.this.clickPastLoading(phase, held); }
             @Override public void pressEnter() { GameSparker.this.pressEnter(); }
-            @Override public void holdKeys(boolean up, boolean left, boolean right) { holdTestKeys(up, left, right); }
+            @Override public void holdKeys(boolean up, boolean left, boolean right) { holdTestKeys(0, up, left, right); }
             @Override public void chooseCustomGame() { ui.opselect = GameUi.MENU_CUSTOM; }
             @Override public void selectRow(String label) { ui.selectCustomGameRow(label); }
             @Override public void leavePage() { SettingsScreen.noteEscape(); }
@@ -8169,12 +8164,16 @@ public class GameSparker extends Panel implements Runnable {
         }).run();
     }
 
-    /** The arrows a test run holds down, as the keyboard holds them: the next race tick latches them. */
-    private void holdTestKeys(boolean up, boolean left, boolean right) {
+    /**
+     * The arrows a test run holds down for player {@code player}, as the
+     * keyboard holds them: the next race tick latches them (a control set
+     * directly would be latched over at the start of the tick).
+     */
+    private void holdTestKeys(int player, boolean up, boolean left, boolean right) {
         synchronized (inputLock) {
-            live[0].up = up;
-            live[0].left = left;
-            live[0].right = right;
+            live[player].up = up;
+            live[player].left = left;
+            live[player].right = right;
             if (!latching) {
                 applyLiveKeys();
             }
@@ -8313,11 +8312,9 @@ public class GameSparker extends Panel implements Runnable {
                 if (!pauseRequested) {
                     long cycle = inGameMillis % 4000L;
                     if (TEST_KEYS == null) { // -Dnfm.autotest.keys drives by race tick instead
-                        u[0].up = true;
                         // Small steering nudges exercise rotation interpolation without
                         // driving the car off the track or into the sea.
-                        u[0].right = cycle > 2200L && cycle < 2500L;
-                        u[0].left = cycle > 3400L && cycle < 3700L;
+                        holdTestKeys(0, true, cycle > 3400L && cycle < 3700L, cycle > 2200L && cycle < 2500L);
                     }
                     if (now - lastShot >= (LIVE ? LIVE_SHOT_MILLIS : 1000L)) {
                         saveFrame(directory, String.format("%02d-ingame-%04dms.png", shots++, inGameMillis));
@@ -8330,9 +8327,7 @@ public class GameSparker extends Panel implements Runnable {
                      * than the intro before pausing.
                      */
                     if (inGameMillis >= 26_000L) {
-                        u[0].up = false;
-                        u[0].right = false;
-                        u[0].left = false;
+                        holdTestKeys(0, false, false, false);
                         pressEnter();
                         pauseRequested = true;
                         System.out.println("[autotest] requesting pause");
