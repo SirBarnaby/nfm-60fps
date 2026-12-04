@@ -3180,6 +3180,19 @@ public class GameSparker extends Panel implements Runnable {
             for (int i = 0; i < np; i++) {
                 sceneObjects[i].wzy = savedCarWZY[i] + 45 * wheelTurnsNow(i);
             }
+            // and the TV and orbit views eased as the frames before drew them, at their tilt now (as a kept
+            // scene places alpha 1), not at the game's whole degree, which the next tick's frames ease back from
+            if (Precise.on && tilted(player)) {
+                lastCamera(player, cameraFrom);
+                tiltCamera[0] = toX;
+                tiltCamera[1] = toY;
+                tiltCamera[2] = toZ;
+                tiltCamera[3] = toXZ;
+                tiltCamera[4] = toZY;
+                tilt(player, cameraFrom, tiltCamera, tiltTo);
+                Precise.camXZ = tiltTo[0];
+                Precise.camZY = tiltTo[1];
+            }
         }
 
         saveSceneDrawState();
