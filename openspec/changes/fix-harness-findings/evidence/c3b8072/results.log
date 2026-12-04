@@ -1,0 +1,42 @@
+﻿PC checks of c3b8072 (staging), functionality only, 2026-12-05 00:33-01:26 local. No speed test (no perf.ps1, no live.ps1), no baseline updated.
+Worktree: C:\Users\barna\Desktop\nfm-lit-master\out\turn-1204c (detached at origin/staging c3b8072). Logs in this folder; the out\pt* folders are kept, not committed.
+
+GAP FIRST: nothing on the PC failed. The projection test has no comparison over 0.1%: 0 of 445, against 12 of 495 at 8819c81. Neither kind A (both HUDs squashed to half height) nor kind B (thin wedges of ground near the camera shaded differently) is left; the worst comparison in all five runs is 0.0469%. The blind review ran this time and says needs-attention, 9 findings (step 8). Some game runs overlapped the start or end of a Contract Wars run (see "Contract Wars" below); all of them passed.
+
+0. No java or javaw process ran from out\turn-1204b (none ran at all). PASS, nothing stopped.
+1. git fetch origin staging (a4ddb4a..c3b8072); git worktree add --detach out\turn-1204c origin/staging; HEAD c3b8072. build.ps1 -Quick: "Done.", exit 0, 95 s. PASS
+2. test\verify-races.ps1: "20 matched, 0 differed, 0 could not be run", "golden frames: 95 same, 0 changed, 0 saved", exit 0, 70 s. PASS
+3. test\spec-check.ps1: "spec check: 21 areas, 182 requirements, every one checked", exit 0. PASS
+4. test\geometry-check.ps1: "Band check: passed", exit 0, 136 s. PASS. The three near-the-camera lines:
+   near the camera, moved 0.50, probe true: 2000 scenes, 11030 polygons, 385 of them cross themselves at end 1, 996 stencil draws; wrong at end 0 0.0 px^2, at end 1 0.0 px^2, for another span 0.0 px^2, of 20000000 px^2 each
+   near the camera, moved 2.00, probe true: 2000 scenes, 11030 polygons, 1074 of them cross themselves at end 1, 2979 stencil draws; wrong at end 0 0.0 px^2, at end 1 0.0 px^2, for another span 0.0 px^2, of 20000000 px^2 each
+   near the camera, moved 5.00, probe true: 2000 scenes, 11030 polygons, 2639 of them cross themselves at end 1, 5328 stencil draws; wrong at end 0 0.0 px^2, at end 1 0.5 px^2, for another span 0.0 px^2, of 20000000 px^2 each
+5. Projection tests, each finished with exit 0. PASS, every comparison under 0.1%:
+   pt6 (card, PhysX, snow, one player; "[autotest] done", 99 s): 112 comparisons, worst 0.0081%; kinds 0 1 2 3 4 7 9; kind 9 in 61, 9:C 12-1504, their worst 0.0069%. Over 0.1%: none (8819c81: 1, 0.2499%).
+      worst: Projection test 5: 75 of 921600 pixels differ (0.0081%), at most by 83, within x 147-724, y 205-565; bands stencilled, alpha 0.612
+   pt7 (split, PhysX, snow; "split test done", 102 s): 82 comparisons, worst 0.0180%; kind 9 in 77, 9:C 76-2084, their worst 0.0059%. Over 0.1%: none (8819c81: 2).
+      worst: Projection test 3: 664 of 3686400 pixels differ (0.0180%), at most by 152, within x 138-2320, y 0-1438, by pane [322, 342]; bands stencilled, alpha 1.293
+   pt7b (split, PhysX, snow; "split test done", 110 s): 83 comparisons, worst 0.0055%; kind 9 in 77, 9:C 24-1364, their worst 0.0052%. Over 0.1%: none (8819c81: 2).
+   pt7c (split, PhysX, snow; "split test done", 102 s): 81 comparisons, worst 0.0053%; kind 9 in 76, 9:C 48-1560, their worst 0.0042%. Over 0.1%: none (8819c81: 3).
+   pt8 (split, card, no PhysX, no snow; "split test done", 97 s): 87 comparisons, worst 0.0469%; kinds 0 1 2 3 4, no kind 9. Over 0.1%: none (8819c81: 4, worst 1.9684%).
+      worst: Projection test 29: 1729 of 3686400 pixels differ (0.0469%), at most by 37, within x 276-1975, y 242-1439, by pane [12, 1717]; bands plain, alpha 0.981
+   In all: 0 of 445 over 0.1% (8819c81: 12 of 495). No projection-NNN pictures were saved, as none went over 0.1%, so there are no pictures for this round.
+6. pt9, split without the card (software), PhysX, snow: "split test done", exit 0, 83 s, no Exception, [Error], SEVERE or [Warn line. PASS
+   pt10, split with the card, no projection test: "split test done", exit 0, 95 s, no Exception, [Error], SEVERE or [Warn line. PASS
+7. Evidence: this folder, committed on staging (see the commit "PC checks of c3b8072: ...").
+8. test\blind-review.ps1 -Base 97e5cb3, one try: it ran (376 s, exit 1): needs-attention, 9 findings, saved in the worktree as docs\reviews\2026-12-05-0046-c3b8072.md (not committed, as asked; the whole review is in blind-review.log):
+   high: Golden frames skip the wheel pose shown to players
+   high: A near-camera polygon can fold between two passing endpoint checks
+   high: The squall sound test accepts a mix rejected by the base revision
+   high: Daytime braking lights precipitation even when the rendered brake lamps stay dark
+   medium: A late game-thread frame drops the TV and orbit camera easing
+   high: The final GPU preparation change adds two full CPU projections per pane without a matching performance run
+   high: The last two rendering fixes are marked complete without corresponding GPU output
+   medium: The new per-player camera history still selects from only two cameras
+   medium: The owner's chase-camera decision is absent from the master settings spec
+9. Play copy C:\Users\barna\Desktop\nfm-lit-latest: UPDATED. No process ran from it; it was at 8819c81, clean. git fetch origin staging; git checkout --detach c3b8072; full build.ps1 "Done." with "AOT cache: madness.aot, 40 MB", exit 0, 158 s. build-info.json: commit c3b8072b3cf35867ee019f2f1ca57deddd079d91, dirty false, jarSha256 b038b8ad9822a827250b1846f85529bb68cb4b29f9a29d59a290a368f8602a37. data\cookies.radq unchanged (10100 bytes, 2026-12-04 17:23:06); cache and replays not touched.
+10. The out\pt* folders and the worktrees out\turn-1204b and out\turn-1204c are left in place.
+
+Contract Wars (queue log): run 115 (live, on the screen) went from 00:31:01 to 00:53:24. My verify-races, spec-check and geometry-check (00:35-00:39) ran during it, because I checked the queue only before game test runs. Before each game test run my script waited while the queue's last line was a run: 840 s before pt6, 960 s before pt7c (runs 117 and 118), 60 s before pt10. Overlaps anyway, as the check looks only at the start: pt7b (00:57:06-00:58:56) with the start of run 116 at 00:58:00; pt9 (01:18:20-01:19:43) with the start of run 119 at 01:19:34; pt10 (01:20:44-01:22:19) with the end of run 119 (it "ended early" at 01:20:42, "finished 119" at 01:22:12). Then "request 120 waits until nobody has used the PC for two minutes". I started and stopped nothing of Contract Wars.
+
+Commit message: the brief asked for a "Co-Authored-By" line that names an AI model; I left that line out, because this session's rules forbid a model name in a commit (a commit with that line was refused on 2026-12-04). The Claude-Session line is in.

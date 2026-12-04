@@ -1,0 +1,109 @@
+﻿Codex is reviewing 97e5cb3..c3b8072 (a few minutes)...
+# Blind review of 97e5cb3..c3b8072
+
+2026-12-05 00:46, Codex adversarial review against openspec\specs, run by test\blind-review.ps1.
+Commits after 97e5cb34d852c4e971b6da5ebe17032ebd19e43a up to c3b8072b3cf35867ee019f2f1ca57deddd079d91, read from a clean checkout of c3b8072b3cf35867ee019f2f1ca57deddd079d91.
+
+Live test evidence given to Codex:
+
+- `C:\Users\barna\AppData\Local\Temp\nfm-live\r4-02f6978-jfr`: one player, run 2026-12-01 11:50 (yours), in review-evidence\r4-02f6978-jfr
+  - yours is not matched to the build under review: madness.jar was built at 02f6978, and 98 of the files the build and the live test come from differ from c3b8072: src/nfm/lit/CameraCheck.java, src/nfm/lit/ChaseCamera.java, src/nfm/lit/ContO.java, src/nfm/lit/Control.java, src/nfm/lit/DevTool.java, ...; the run started at 02f6978, and 98 of the files the build and the live test come from differ from c3b8072: src/nfm/lit/CameraCheck.java, src/nfm/lit/ChaseCamera.java, src/nfm/lit/ContO.java, src/nfm/lit/Control.java, src/nfm/lit/DevTool.java, ...
+  - yours is incomplete: the game's test did not go the whole way (out.log has no "[autotest] done" line), so parts it should have played may be missing
+- `C:\Users\barna\AppData\Local\Temp\nfm-live\20261201-051714`: split screen, run 2026-12-01 05:17 (limit-unlimited, yours), in review-evidence\20261201-051714-split
+  - limit-unlimited is not matched to the build under review: madness.jar was built at 11ff0e8, and 105 of the files the build and the live test come from differ from c3b8072: src/nfm/lit/CameraCheck.java, src/nfm/lit/ChaseCamera.java, src/nfm/lit/ContO.java, src/nfm/lit/Control.java, src/nfm/lit/DevTool.java, ...; the run started at 11ff0e8, and 105 of the files the build and the live test come from differ from c3b8072: src/nfm/lit/CameraCheck.java, src/nfm/lit/ChaseCamera.java, src/nfm/lit/ContO.java, src/nfm/lit/Control.java, src/nfm/lit/DevTool.java, ...
+  - limit-unlimited is incomplete: the game's test did not go the whole way (out.log: split test ran out of time in INGAME), so parts it should have played may be missing
+  - yours is not matched to the build under review: madness.jar was built at 11ff0e8, and 105 of the files the build and the live test come from differ from c3b8072: src/nfm/lit/CameraCheck.java, src/nfm/lit/ChaseCamera.java, src/nfm/lit/ContO.java, src/nfm/lit/Control.java, src/nfm/lit/DevTool.java, ...; the run started at 11ff0e8, and 105 of the files the build and the live test come from differ from c3b8072: src/nfm/lit/CameraCheck.java, src/nfm/lit/ChaseCamera.java, src/nfm/lit/ContO.java, src/nfm/lit/Control.java, src/nfm/lit/DevTool.java, ...
+  - yours is incomplete: the game's test did not go the whole way (out.log: split test ran out of time in INGAME), so parts it should have played may be missing
+
+**Some of this evidence is not matched to the build under review** (above), so what it shows may not be c3b8072's. Build c3b8072 with build.ps1, run test\live.ps1 and review again.
+
+**The newest live test attempt failed or is incomplete** (above), so it shows less than a whole run.
+
+**Verdict: needs-attention**
+
+Do not ship c3b8072. Golden-frame capture bypasses a wheel pose that players see, the new projection check misses folds between its samples, and the revised squall check passes a mix that fails the original threshold. The weather spec edit has a dated owner decision, and the new weather, damage, and PhysX effects remain outside race physics on inspection. Exact replay, Classic sound, GPU picture agreement, 250 fps, pacing, input latency, and the owner's night-weather sign-off cannot be confirmed for this build from the supplied evidence.
+
+## Findings (9)
+
+### high: Golden frames skip the wheel pose shown to players
+
+`src/nfm/lit/GameSparker.java` lines 9913-9920, confidence 1.00
+
+RaceSession.frame() sets tickPicture before rendering at alpha 1. The normal display path at the same alpha adds 45 degrees per accumulated wheel wrap at lines 3177–3182. A hexagonal hub visibly changes orientation after one wrap, so a report of 95 unchanged golden frames can coexist with a changed whole-tick picture on screen. This weakens the pre-1.0 appearance check.
+
+Recommendation: Render golden captures and displayed frames through the same wheel-pose path. Compare both at a tick after a wrap. If the displayed change is intentional, use the owner's visual approval procedure.
+
+### high: A near-camera polygon can fold between two passing endpoint checks
+
+`src/nfm/lit/gpu/SceneGeometry.java` lines 378-403, confidence 0.99
+
+cutHolds checks only the start and end of the presentation span, then reuses the triangles throughout it. Applying the renderer's depth clamp to a planar quad under camera motion gave a fan triangle signed double-areas of −3812 at the start, −2347 at the recorded cut, and −1263 at the end. At 80% of the span it was +311 while the other triangle stayed negative. The card can therefore paint a wedge outside the polygon. BandCheck.near samples both ends and another span, missing precisely this case.
+
+Recommendation: Use the GPU stencil for near-camera polygons whose cut cannot be guaranteed throughout the span. Add a moving-camera regression that compares interior frames against even-odd fill.
+
+### high: The squall sound test accepts a mix rejected by the base revision
+
+`src/nfm/lit/features/weather/WeatherCheck.java` lines 1234-1244, confidence 1.00
+
+The base check required peak rain gain to exceed calm gain by 0.1. The replacement accepts a 1.26× increase from a calm gain of at least 0.1. The branch's own figures, 0.160 calm and 0.240 peak, demonstrate the difference: the increase is 0.080. The snow-wind check likewise replaces an absolute increase with a ratio. The reported extras pass therefore does not preserve the old sound check.
+
+Recommendation: Keep the original gain-increase assertions alongside the new audibility checks and tune the mix to pass both, or obtain the owner's explicit decision to replace the old thresholds.
+
+### high: Daytime braking lights precipitation even when the rendered brake lamps stay dark
+
+`src/nfm/lit/features/weather/RainLight.java` lines 319-325, confidence 0.98
+
+With weather enabled and Damage and heat disabled, lampsWork() returns true. Braking then creates a red precipitation region here. In that configuration RealismFeature supplies no brake-lamp override, and Plane.java:1223 leaves the model lamp unlit on a day stage. A player can see red rain or snow behind a dark lamp. WeatherCheck counts lit particles without comparing them to the drawn car.
+
+Recommendation: Use the same effective lamp state for the car and its precipitation. Check a daytime braking car with Damage and heat both enabled and disabled, including the lamp and nearby precipitation in the same picture.
+
+### medium: A late game-thread frame drops the TV and orbit camera easing
+
+`src/nfm/lit/GameSparker.java` lines 3171-3182, confidence 0.98
+
+renderScene applies the camera correction only inside the alpha < 1 branch. At alpha 1 it rolls the wheels forward but omits the camera correction. When an angle advances one degree, an immediately preceding frame approaches the half-degree eased pose, the late frame shows the whole degree, and the next span starts at the eased pose again. The retained path carries the camera fraction through alpha 1. The direct GPU recording path can therefore reintroduce a visible hitch at exactly the late frame.
+
+Recommendation: Apply the same endpoint camera fraction in direct and retained rendering. Compare TV and orbit frames just before alpha 1, at alpha 1, and at the start of the next span.
+
+### high: The final GPU preparation change adds two full CPU projections per pane without a matching performance run
+
+`src/nfm/lit/RetainedScene.java` lines 457-466, confidence 0.99
+
+Probe.reset now calls placeOne for every scene point twice and copies six coordinate arrays per retained scene. The base placed individual points when a band check requested them. This adds work to every GPU scene preparation, including both split panes, and the game can wait for that job. Current frame rate and lag cannot be judged. The unmatched 11ff0e8 unlimited split run recorded 136.8 fps and a 1,100 ms motion hitch before timing out in INGAME. Its capped run also timed out. The newest attempt, at 02f6978, lacks the autotest completion marker and recorded a 690 ms race hitch at the 120 fps cap. None measures c3b8072.
+
+Recommendation: Measure scene preparation, tick handoff, and key-to-screen time on the reviewed build. When owner-PC speed testing resumes, collect complete one-player and split runs at 1080p, unlimited and capped. If preparation misses its budget, restrict CPU work to polygons that need it.
+
+### high: The last two rendering fixes are marked complete without corresponding GPU output
+
+`openspec/changes/fix-harness-findings/tasks.md` lines 39-42, confidence 1.00
+
+Tasks 6.1 and 6.2 mark the HUD and ground fixes complete and give final race, extras, and image-comparison counts. The newest committed PC projection output is for 8819c81, before both fixes: 12 of 495 comparisons exceeded 0.1%, including seven HUD failures up to 4.29%. Its paired screenshots show the displaced HUD and ground differences. The live screenshots show single- and two-pane play on older, incomplete runs. There is no matching output here for the final counts, corrected GPU pictures, or owner sign-off on night rain and snow. The earlier 3D sound comparison also failed on all three renders on both base and branch, so it establishes no new sound regression and supplies no passing sound gate.
+
+Recommendation: Attach build-identified raw gate output for c3b8072, repeat the one-player and split hardware projection comparisons with kind 9 present, and retain the paired images. Keep the final claims open until their outputs and the owner's weather check are recorded.
+
+### medium: The new per-player camera history still selects from only two cameras
+
+`src/nfm/lit/GameSparker.java` lines 2661-2664, confidence 1.00
+
+prevTilt is sized by the number of humans, but viewOf maps every player after the first to view2. cameraNow separately maps only index 1 to cam2 and reads the primary camera for higher indices. A third player would therefore have Player 2's view mode and Player 1's camera history. This fails the split-screen modularity check and prevents the new smoothing path from serving independent three- and four-player views.
+
+Recommendation: Read the view mode and previous and current camera poses from the same race-sized player collection. Exercise three and four panes with distinct camera modes.
+
+### medium: The owner's chase-camera decision is absent from the master settings spec
+
+`openspec/changes/fix-harness-findings/tasks.md` lines 32-32, confidence 1.00
+
+The dated requirement and its after-crash Check exist only under openspec/changes/fix-harness-findings. Task 4.9 explicitly leaves the master update pending. The implementation preserves the chase exception, but a future change can remove it while the master spec check still passes.
+
+Recommendation: Sync the existing owner-approved requirement and Check into openspec/specs/settings/spec.md, refresh the project copy, and verify that spec-check includes it.
+
+## Next steps
+
+- Restore the golden-frame and squall checks before using their pass counts as release evidence.
+- Verify the geometry, camera, and lamp fixes through the normal rendering paths, then collect evidence from the exact candidate build. Keep deferred performance checks and owner visual sign-off open.
+
+Codex session: `codex resume 01a24337-056e-7e52-8c52-a9494437d3e8`
+
+blind review: needs-attention, 9 findings (docs\reviews\2026-12-05-0046-c3b8072.md)
+
+[exit code 1, 376 s, 2026-12-05 00:40]
