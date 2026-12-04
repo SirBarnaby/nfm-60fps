@@ -69,9 +69,9 @@ final class HeatEffects {
         float ground = race.groundSpeed(c);
         boolean alive = !race.wasted[c];
         boolean footBrake = alive && race.down[c] && race.speed[c] > 2F;
-        // (the brake lamps follow the keys, as before)
         boolean handbrake = alive && race.handbrake[c] && ground > 2F;
-        s.braking = footBrake || handbrake;
+        // the brake lamps follow the keys, as the weather's lit rain and snow do (RaceView.braking)
+        s.braking = race.braking(c);
         for (int w = 0; w < RaceView.WHEELS; w++) {
             // a disc only works against the road: in the air a brake stops the wheel and takes no heat
             boolean onRoad = race.contact[c * RaceView.WHEELS + w];

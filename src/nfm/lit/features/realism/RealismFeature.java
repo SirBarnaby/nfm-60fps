@@ -327,6 +327,20 @@ public final class RealismFeature implements Feature, CarLook {
         return lamp;
     }
 
+    /**
+     * Whether car {@code car}'s headlights, or with {@code rear} its tail
+     * and brake lights, still light: a hard hit on that end breaks them for
+     * the rest of the race, and they are drawn dark. Always while this extra
+     * is off, whose cars break no lamps. The game thread's, after a tick.
+     */
+    public boolean lampsWork(int car, boolean rear) {
+        if (!racing || car < 0 || car >= cars) {
+            return true;
+        }
+        CarState s = states[car];
+        return !(rear ? s.rearBroken : s.frontBroken);
+    }
+
     @Override
     public boolean bend(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY, int[] outZ) {
         if (car < 0 || car >= cars) {

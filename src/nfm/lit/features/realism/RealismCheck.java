@@ -910,6 +910,8 @@ public final class RealismCheck {
             drive(60F, true, false);
         }
         String before = damaged();
+        // the weather's lit rain and snow see the broken lamps, and see them whole again after the hoop
+        boolean lampsOut = !real.lampsWork(0, false) && !real.lampsWork(0, true);
         v.damage[0] = 0F;
         v.repaired[0] = true;
         drive(60F, true, false);
@@ -920,10 +922,12 @@ public final class RealismCheck {
         }
         String after = damaged();
         int smoke = particles(0xbdbdbd) + particles(0x7b8696) + particles(0x2c2c2e) + particles(0xe9edf0);
+        boolean lampsBack = real.lampsWork(0, false) && real.lampsWork(0, true);
         boolean ok = !before.equals("nothing") && after.equals("nothing") && smoke == 0
-                && CarLooks.bent(0, 0) == 0F;
+                && CarLooks.bent(0, 0) == 0F && lampsOut && lampsBack;
         check(F, "repair hoops fix all damage", ok, "before the hoop: " + before + "; after it: " + after + ", "
-                + smoke + " puffs of smoke or steam in the next 3 s");
+                + smoke + " puffs of smoke or steam in the next 3 s; the lamps the weather sees out before it "
+                + lampsOut + ", whole after it " + lampsBack);
     }
 
     /** A car with spikes glints and sparks whenever it rams another car; a car without them never does. */
@@ -1269,25 +1273,31 @@ public final class RealismCheck {
         drive(50F, true, false);
         int off = real.color(0, REAR_LIGHT, REAR_LIGHT_RGB);
         int gameLit = real.lamp();
+        boolean whole = real.lampsWork(0, false) && real.lampsWork(0, true);
         hit(2, 2, 120F);
         drive(50F, false, true);
         int broken = real.color(0, REAR_LIGHT, REAR_LIGHT_RGB);
         int dark = real.lamp();
+        // the weather's lit rain and snow see the same lamps: the rear ones broken, the headlights still whole
+        boolean rearOut = !real.lampsWork(0, true) && real.lampsWork(0, false);
         hit(0, 2, -120F);
         drive(50F, true, false);
         real.color(0, FRONT_LIGHT, FRONT_LIGHT_RGB);
         int headlight = real.lamp();
+        boolean frontOut = !real.lampsWork(0, false);
         start(CarSheet.DEFAULT, false);
         drive(50F, false, true);
         real.particles.clear();
         frame(0F, GROUND - 20F, carZ - 400F);
         int drawnLamps = canvas.drawn(0xff2a18);
         boolean ok = lit == 1 && light(braking) > light(REAR_LIGHT_RGB) && off == REAR_LIGHT_RGB && gameLit == -1
-                && dark == 0 && light(broken) < light(REAR_LIGHT_RGB) && headlight == 0 && drawnLamps == 2;
+                && dark == 0 && light(broken) < light(REAR_LIGHT_RGB) && headlight == 0 && drawnLamps == 2 && whole
+                && rearOut && frontOut;
         check(F, "lights work and break", ok, "braking: lit " + (lit == 1) + " " + hex(braking) + "; not braking "
                 + hex(off) + "; after a rear hit dark " + (dark == 0) + " " + hex(broken) + "; headlights dark after a "
                 + "front hit " + (headlight == 0) + "; a car with no rear lights of its own gets " + drawnLamps
-                + " drawn lamps");
+                + " drawn lamps; the weather sees them whole " + whole + ", the rear ones out " + rearOut
+                + ", the headlights out " + frontOut);
     }
 
     /** Heat haze: a car driven hard shimmers over its engine and behind its exhausts. */

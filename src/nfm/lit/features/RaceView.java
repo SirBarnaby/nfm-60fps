@@ -268,4 +268,14 @@ public final class RaceView {
     public float groundSpeed(int car) {
         return (float) Math.sqrt(vx[car] * vx[car] + vz[car] * vz[car]);
     }
+
+    /**
+     * Whether the car brakes, as its brake lamps show it: not wasted, and the
+     * brake key held while it goes forward faster than 2 (held while it goes
+     * backwards it drives it backwards) or the handbrake held while it moves
+     * faster than 2 over the ground.
+     */
+    public boolean braking(int car) {
+        return !wasted[car] && (down[car] && speed[car] > 2F || handbrake[car] && groundSpeed(car) > 2F);
+    }
 }

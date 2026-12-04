@@ -5,6 +5,7 @@ import nfm.lit.features.Canvas;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.DrawQueue;
 import nfm.lit.features.RaceView;
+import nfm.lit.features.realism.RealismFeature;
 
 /**
  * Where the rain or the snow catches the cars' light (weather, "Rain shows
@@ -17,9 +18,11 @@ import nfm.lit.features.RaceView;
  * stage) a drop or flake in a headlight's beam glitters warm white and one
  * by a tail light glows red, brighter and farther while the car brakes; by
  * day the headlights light nothing and the tail lights only a braking car's
- * rain ({@link #glitter}). The fall draws more of what falls in the light
- * than the pattern alone holds ({@link #regions}), so a beam is full of
- * streaks;
+ * rain ({@link #glitter}). Only lamps that light do: a wrecked car's, and
+ * those a hard hit broke ({@link #lamps}), light nothing, and a car that
+ * reverses with the brake key held is not braking. The fall draws more of
+ * what falls in the light than the pattern alone holds ({@link #regions}),
+ * so a beam is full of streaks;
  * <li>tiny splash crowns bouncing off each car's roof, bonnet and boot in
  * the rain, the faces of its body that look up ({@link #drawCar}).
  * </ul>
@@ -65,9 +68,20 @@ final class RainLight {
     private float[] carVZ = new float[0];
     private boolean[] lit = new boolean[0];
     private boolean[] braking = new boolean[0];
+    /* whether each car's headlights and its tail lights still light */
+    private boolean[] heads = new boolean[0];
+    private boolean[] tails = new boolean[0];
     private int tick;
     /** Whether the cars' lamps are lit (a night stage). */
     private boolean lampsOn;
+
+    /** Whether car {@code car}'s headlights, or with {@code rear} its tail and brake lights, still light. */
+    interface Lamps {
+        boolean work(int car, boolean rear);
+    }
+
+    /** The cars' lamps as they are drawn: realism's, whose hard hits break them; a check may give its own. */
+    Lamps lamps = RealismFeature.FEATURE::lampsWork;
 
     /* the cars near enough to light the frame being drawn */
     private int[] near = new int[0];
@@ -125,6 +139,8 @@ final class RainLight {
             carVZ = new float[cars];
             lit = new boolean[cars];
             braking = new boolean[cars];
+            heads = new boolean[cars];
+            tails = new boolean[cars];
             near = new int[cars];
             regionX = new float[cars * 2];
             regionY = new float[cars * 2];
@@ -258,7 +274,9 @@ final class RainLight {
             if (!lit[c]) {
                 continue;
             }
-            braking[c] = (r.down[c] || r.handbrake[c]) && r.groundSpeed(c) > 3F;
+            braking[c] = r.braking(c);
+            heads[c] = lamps.work(c, false);
+            tails[c] = lamps.work(c, true);
             carVX[c] = r.vx[c];
             carVY[c] = r.vy[c];
             carVZ[c] = r.vz[c];
@@ -299,10 +317,10 @@ final class RainLight {
                 continue;
             }
             near[nearCount++] = c;
-            if (lampsOn) {
+            if (lampsOn && heads[c]) {
                 beams(c);
             }
-            if (lampsOn || braking[c]) {
+            if (tails[c] && (lampsOn || braking[c])) {
                 glow(c, braking[c] ? BRAKE_GLOW : TAIL_GLOW);
             }
         }

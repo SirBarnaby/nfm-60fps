@@ -180,6 +180,8 @@ final class Fall {
     RainLight lights;
     /** For the checks, in the last frame drawn: drops or flakes lit by a car's light, and raindrops against the sky. */
     int glittering;
+    /** For the checks: of those lit, how many by a tail light (the rest by a headlight). */
+    int glitteringRed;
     int skyBacked;
     /** For the checks: of the drops drawn in the last frame, how many come from the pattern only seen in the light. */
     int litOnly;
@@ -259,6 +261,7 @@ final class Fall {
         frameTick = tick;
         shown = 0;
         glittering = 0;
+        glitteringRed = 0;
         skyBacked = 0;
         litOnly = 0;
         longest = 0F;
@@ -630,6 +633,9 @@ final class Fall {
                 canvas.dither(Math.min(1F, cover + LIT_COVERS * s));
                 litLast = true;
                 glittering++;
+                if (shineRgb[i] == RainLight.TAIL_RGB) {
+                    glitteringRed++;
+                }
             } else {
                 if (litLast) {
                     canvas.color(colour);

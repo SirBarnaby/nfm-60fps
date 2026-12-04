@@ -120,6 +120,7 @@ public final class WeatherCheck {
             c.storm();
             c.wetRoad();
             c.litFall();
+            c.lampsThatLight();
             c.bedAnywhere();
             c.snowField();
             c.trench();
@@ -144,6 +145,8 @@ public final class WeatherCheck {
         asked = new Asked();
         Features.setHooks(asked);
         weather = WeatherFeature.forCheck();
+        // every lamp whole unless a check breaks some (not realism's, whatever its last race left)
+        weather.rainLight.lamps = (car, rear) -> true;
         load(weather, 0, 0, 0);
         v = new RaceView();
         v.fit(2);
@@ -1368,10 +1371,12 @@ public final class WeatherCheck {
         frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
         int dayBehind = weather.fall.glittering;
         v.down[0] = true;
+        v.speed[0] = 8F;
         drive(8F, 0F, true);
         frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
         int braking = weather.fall.glittering;
         v.down[0] = false;
+        v.speed[0] = 0F;
         start(Weather.SNOW);
         drive(8F, 0F, true);
         frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
@@ -1400,6 +1405,72 @@ public final class WeatherCheck {
                 && groundSky < down / 2,
                 crowns + " crowns on the cars; looking up " + sky + " of " + up + " drops against the sky, looking"
                         + " down " + groundSky + " of " + down);
+    }
+
+    /**
+     * Only lamps that light light what falls (weather, "Lights that are off
+     * light no rain or snow"): at night a car whose headlights a hard hit
+     * broke lights no rain or snow with them while its tail lights still
+     * glow behind it, one whose tail lights broke lights nothing with those,
+     * and by day a car that reverses with the brake key held lights nothing,
+     * its brake lamps staying dark, while braking going forward lights the
+     * rain.
+     */
+    private void lampsThatLight() {
+        night = true;
+        // the headlights broken, in the rain and in the snow
+        start(Weather.RAIN);
+        weather.rainLight.lamps = (car, rear) -> rear;
+        int[] noHeads = litByLamps();
+        start(Weather.SNOW);
+        weather.rainLight.lamps = (car, rear) -> rear;
+        int[] noHeadsSnow = litByLamps();
+        // the tail lights broken
+        start(Weather.RAIN);
+        weather.rainLight.lamps = (car, rear) -> !rear;
+        int[] noTails = litByLamps();
+        // by day: reversing with the brake key held, then braking going forward
+        night = false;
+        start(Weather.RAIN);
+        v.down[0] = true;
+        v.speed[0] = -8F;
+        for (int t = 0; t < 5; t++) {
+            drive(-8F, 0F, true);
+        }
+        frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+        int reversing = weather.fall.glittering;
+        v.speed[0] = 8F;
+        drive(8F, 0F, true);
+        frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+        int braking = weather.fall.glittering;
+        v.down[0] = false;
+        v.speed[0] = 0F;
+        check(F, "only lamps that light light the rain and snow: broken ones and a reversing car's do not",
+                noHeads[0] == 0 && noHeadsSnow[0] == 0 && noHeads[1] >= 10 && noTails[1] == 0 && noTails[0] >= 30
+                        && reversing == 0 && braking >= 10,
+                "headlights broken: " + noHeads[0] + " drops and " + noHeadsSnow[0] + " flakes lit by them, "
+                        + noHeads[1] + " drops by the tail lights; tail lights broken: " + noTails[1]
+                        + " drops lit by them, " + noTails[0] + " by the headlights; by day " + reversing
+                        + " lit while reversing with the brake key held, " + braking + " while braking");
+    }
+
+    /**
+     * The car rolls on for five ticks; then, seen from ahead of it and from
+     * behind it, how many drops or flakes its headlights light ({@code [0]})
+     * and its tail lights ({@code [1]}), both views added up.
+     */
+    private int[] litByLamps() {
+        for (int t = 0; t < 5; t++) {
+            drive(8F, 0F, true);
+        }
+        int[] out = new int[2];
+        frame(v.x[0], 140F, v.z[0] + 700F, 180F, 6F);
+        out[0] += weather.fall.glittering - weather.fall.glitteringRed;
+        out[1] += weather.fall.glitteringRed;
+        frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+        out[0] += weather.fall.glittering - weather.fall.glitteringRed;
+        out[1] += weather.fall.glitteringRed;
+        return out;
     }
 
     /**
