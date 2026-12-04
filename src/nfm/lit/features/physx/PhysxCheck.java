@@ -42,6 +42,7 @@ public final class PhysxCheck {
         c.stagePieces();
         c.wrecksBlastsAndSnow();
         c.drawn();
+        c.facesTurnedToTheEye();
         c.onlyALook();
         c.physx.raceEnded(c.v);
     }
@@ -237,6 +238,63 @@ public final class PhysxCheck {
         ExtrasCheck.check(F, "a piece is drawn as a box", near >= 1 && near <= 3 && nearFaces == near && far == 0,
                 "one piece 600 ahead: " + near + " of its 6 faces drawn (those turned to the eye); from "
                         + (int) (PhysxFeature.SEEN + 1100F) + " away: " + far);
+    }
+
+    /**
+     * The faces drawn are those turned to the eye, judged by each face's own corners: a piece lying still,
+     * seen from eyes all round it (each looking along a way that is in the piece's own frame never along a
+     * face, so three faces are turned to it), shows three faces, each turned to the eye, and from two eyes on
+     * opposite sides all six ("PhysX debris flipping each tick": four faces were judged by another face's
+     * side, the seam probe, 2026-12-04).
+     */
+    private void facesTurnedToTheEye() {
+        start(true);
+        physx.piece(0F, 200F, 600F, 12F, 6F, 9F, 0F, 0F, 0F, 0xc02020, 19 * 60, false);
+        ticks(19 * 4);
+        physx.pieceAt(0, at);
+        float[][] ways = {{1F, 0.6F, 0.3F}, {-0.4F, 1F, 0.7F}, {0.5F, -0.3F, 1F}, {0.8F, 0.9F, -0.6F}};
+        float[] way = new float[3];
+        CheckCanvas canvas = new CheckCanvas();
+        canvas.keeping = true;
+        int three = 0;
+        int whole = 0;
+        int away = 0;
+        StringBuilder drawn = new StringBuilder();
+        for (float[] w : ways) {
+            physx.turned(0, w[0], w[1], w[2], way);
+            int faces = 0;
+            for (int side = -1; side <= 1; side += 2) {
+                float ex = at[0] + side * way[0] * 1500F;
+                float ey = at[1] + side * way[1] * 1500F;
+                float ez = at[2] + side * way[2] * 1500F;
+                frame(canvas, ex, ey, ez);
+                for (float[] c : canvas.kept) {
+                    // the face's side by its winding (FACES are wound so that it points out of the box)
+                    float ax = c[3] - c[0];
+                    float ay = c[4] - c[1];
+                    float az = c[5] - c[2];
+                    float bx = c[6] - c[0];
+                    float by = c[7] - c[1];
+                    float bz = c[8] - c[2];
+                    float nx = ay * bz - az * by;
+                    float ny = az * bx - ax * bz;
+                    float nz = ax * by - ay * bx;
+                    if (nx * (ex - c[0]) + ny * (ey - c[1]) + nz * (ez - c[2]) <= 0F) {
+                        away++;
+                    }
+                }
+                int shown = canvas.kept.size();
+                three += shown == 3 ? 1 : 0;
+                faces += shown;
+                drawn.append(side < 0 ? (drawn.isEmpty() ? "" : ", ") : " and ").append(shown);
+            }
+            whole += faces == 6 ? 1 : 0;
+        }
+        ExtrasCheck.check(F, "a piece shows the faces turned to the eye, and only those",
+                away == 0 && three == 2 * ways.length && whole == ways.length,
+                "a piece lying still seen from " + ways.length + " pairs of eyes on opposite sides: " + drawn
+                        + " faces drawn; " + whole + " of " + ways.length + " pairs drew all six, " + away
+                        + " faces drawn turned away from their eye");
     }
 
     private int frame(CheckCanvas canvas, float x, float y, float z) {

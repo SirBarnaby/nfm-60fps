@@ -98,6 +98,9 @@ public final class PhysxFeature implements Feature {
     private final float[] mz = new float[4];
     /** Faces drawn in the last frame. */
     int drawnFaces;
+    /* the faces of the piece being drawn, in the order they are drawn, and how far each is turned to the eye */
+    private final int[] order = new int[6];
+    private final float[] facing = new float[6];
 
     private PhysxFeature() {
     }
@@ -387,6 +390,16 @@ public final class PhysxFeature implements Feature {
         return null;
     }
 
+    /** For checks: {@code (x, y, z)} in the {@code n}th loose piece's own frame, turned as the piece lies now. */
+    void turned(int n, float x, float y, float z, float[] out) {
+        for (int i = 0; i < BODIES; i++) {
+            if (live[i] && n-- == 0) {
+                turn(now, i * 7, x, y, z, out);
+                return;
+            }
+        }
+    }
+
     @Override
     public void raceEnded(RaceView race) {
         close();
@@ -429,12 +442,22 @@ public final class PhysxFeature implements Feature {
         }
     }
 
+    /**
+     * The six faces by their corners, each wound the same way round as seen from outside. A corner's number
+     * holds its side along x in bit 2, along y in bit 1 and along z in bit 0 (see {@link #corners}), so the
+     * faces are the box's -x, +x, -y, +y, -z and +z sides, in that order.
+     */
     private static final int[][] FACES = {
         {0, 1, 3, 2}, {4, 6, 7, 5}, {0, 4, 5, 1}, {2, 3, 7, 6}, {0, 2, 6, 4}, {1, 5, 7, 3},
     };
-    /** Each face's outward side, in the box's own numbers. */
+    /**
+     * Each face's outward side, in the box's own numbers, in the order of {@link #FACES}. The x and z sides
+     * were once swapped here, so four faces of every piece were shown or hidden by another face's side: a
+     * tumbling piece showed faces turned away and hid faces turned to the eye, and flipped as it turned
+     * (the seam probe, 2026-12-04: 20-38% of a piece's outline drawn wrong, 0.3% once put right).
+     */
     private static final float[][] OUT = {
-        {0, 0, -1}, {0, 0, 1}, {0, -1, 0}, {0, 1, 0}, {-1, 0, 0}, {1, 0, 0},
+        {-1, 0, 0}, {1, 0, 0}, {0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1},
     };
 
     @Override
@@ -447,6 +470,9 @@ public final class PhysxFeature implements Feature {
         // seemingly framerate capped to 25", owner, 2026-12-01)
         corners(i, behind ? was : now, cornerX, cornerY, cornerZ);
         corners(i, behind ? now : was, moveX, moveY, moveZ);
+        int at = i * 7;
+        int faces = facesShown(at, behind ? moveX : cornerX, behind ? moveY : cornerY, behind ? moveZ : cornerZ,
+                behind ? cornerX : moveX, behind ? cornerY : moveY, behind ? cornerZ : moveZ);
         float sign = behind ? -1F : 1F;
         for (int k = 0; k < 8; k++) {
             moveX[k] = (cornerX[k] - moveX[k]) * sign;
@@ -455,16 +481,10 @@ public final class PhysxFeature implements Feature {
         }
         int left = lasts[i] - (tick - born[i]);
         canvas.dither(left >= FADES ? 1F : Math.max(0.05F, left / (float) FADES));
-        int at = i * 7;
-        for (int f = 0; f < 6; f++) {
-            // the face's outward side in the world, and whether it is turned to the eye
-            turn(now, at, OUT[f][0], OUT[f][1], OUT[f][2], p);
-            int first = FACES[f][0];
-            if ((eyeX - cornerX[first]) * p[0] + (eyeY - cornerY[first]) * p[1] + (eyeZ - cornerZ[first]) * p[2]
-                    <= 0F) {
-                continue;
-            }
+        for (int n = 0; n < faces; n++) {
+            int f = order[n];
             // lit from above and from one side, as the snow's heaps are
+            turn(now, at, OUT[f][0], OUT[f][1], OUT[f][2], p);
             float lit = Math.max(0F, Math.min(1F, 0.55F - 0.35F * p[1] + 0.25F * (p[0] * 0.6F - p[2] * 0.8F)));
             canvas.color(canvas.fog(Rgb.times(rgb[i], 0.5F + 0.5F * lit), now[at], now[at + 1], now[at + 2]));
             for (int k = 0; k < 4; k++) {
@@ -480,6 +500,37 @@ public final class PhysxFeature implements Feature {
             drawnFaces++;
         }
         canvas.dither(1F);
+    }
+
+    /**
+     * Which faces of the piece at {@code at} are drawn, into {@link #order}, and how many: each face turned
+     * to the eye at either end of the tick drawn (corners {@code n*} at its end, {@code w*} at its start),
+     * those turned away the most drawn first. A face of a tumbling piece then neither comes nor goes at a
+     * tick: while it is turned away it lies behind the faces turned to the eye, drawn over it ("PhysX debris
+     * flipping each tick", the seam probe, 2026-12-04).
+     */
+    private int facesShown(int at, float[] nx, float[] ny, float[] nz, float[] wx, float[] wy, float[] wz) {
+        int faces = 0;
+        for (int f = 0; f < 6; f++) {
+            int first = FACES[f][0];
+            turn(now, at, OUT[f][0], OUT[f][1], OUT[f][2], p);
+            float end = (eyeX - nx[first]) * p[0] + (eyeY - ny[first]) * p[1] + (eyeZ - nz[first]) * p[2];
+            turn(was, at, OUT[f][0], OUT[f][1], OUT[f][2], p);
+            float start = (eyeX - wx[first]) * p[0] + (eyeY - wy[first]) * p[1] + (eyeZ - wz[first]) * p[2];
+            if (end <= 0F && start <= 0F) {
+                continue;
+            }
+            float turned = end + start;
+            int n = faces++;
+            while (n > 0 && facing[n - 1] > turned) {
+                facing[n] = facing[n - 1];
+                order[n] = order[n - 1];
+                n--;
+            }
+            facing[n] = turned;
+            order[n] = f;
+        }
+        return faces;
     }
 
     /** Piece {@code i}'s eight corners in the world, by the poses in {@code poses}. */
