@@ -252,11 +252,18 @@ public class GameSparker extends Panel implements Runnable {
      * octagon, as it was but turns the hub, a hexagon, back 15 degrees: a
      * wheel drawn rolling between the ticks jumped at the end of every tick
      * the roll came round (the seam probe, 2026-12-04). Between the ticks the
-     * wheels roll on instead; a picture of a whole tick (the golden frames)
-     * still shows the game's own roll. 0 for a car that was replaced or jumped.
+     * wheels roll on instead, and so does a frame shown at the tick itself
+     * (one that came late); only {@link #tickPicture} shows the game's own
+     * roll. 0 for a car that was replaced or jumped.
      */
     private final int[] prevWheelTurns = new int[51];
     private final int[] wheelTurnsBefore = new int[51];
+    /**
+     * True while the race is drawn as it is at the tick for a picture of the
+     * tick itself (the golden frames, {@code RaceSession.Host.frame}): the
+     * wheels at the game's own roll. Every frame shown rolls them on.
+     */
+    private boolean tickPicture;
     /**
      * The object each car slot held when the snapshot was taken. Replays,
      * highlights and car repairs swap in a fresh ContO, which must not be blended
@@ -3140,6 +3147,12 @@ public class GameSparker extends Panel implements Runnable {
                     Precise.camZY = periodicFraction(fromZY, toZY, alpha, 360) + helmetShare(helmet, 4, alpha)
                             + tiltZY;
                 }
+            }
+        } else if (prevFrameValid && !tickPicture) {
+            // a frame at the tick itself (one that came late): the wheels rolled on as the frames before drew
+            // them, not at the game's own roll, which turns the hub back 15 degrees when it comes round
+            for (int i = 0; i < np; i++) {
+                sceneObjects[i].wzy = savedCarWZY[i] + 45 * wheelTurnsNow(i);
             }
         }
 
@@ -9811,7 +9824,12 @@ public class GameSparker extends Panel implements Runnable {
         @Override
         public BufferedImage frame() {
             clearVignette(frameVignette);
-            renderIngameScene(1F);
+            tickPicture = true; // the race as it is at the tick: the wheels at the game's own roll
+            try {
+                renderIngameScene(1F);
+            } finally {
+                tickPicture = false;
+            }
             drawVignette(frameVignette);
             if (hudImage != null) {
                 rd.drawImage(hudImage, 0, 0, GameFacts.screenWidth, GameFacts.screenHeight, null);
