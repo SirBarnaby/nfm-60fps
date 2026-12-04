@@ -1233,20 +1233,29 @@ public final class WeatherCheck {
                 && high <= 1F,
                 "from " + n(low) + " in the calm to " + n(high) + " in a squall over five minutes; its closed sum is"
                         + " within " + n(worst) + " ticks of the formula added up");
-        // louder by fixed measures that do not shrink with the mix: the rain, still plain in the calm (0.1 or more),
-        // at least 2 dB up (x1.26) at the peak; the wind, silent in the calm, heard at more than 0.1
+        // the squall's rise as it always was, on each bed before its level in the mix (WeatherSounds.RAIN_LEVEL and
+        // WIND_LEVEL, which lay the beds under the cars): the rain more than 0.1 up, the snow's wind more than 0.2;
+        // and heard in the mix: the rain still plain in the calm (0.1 or more) and at least 2 dB up (x1.26) at the
+        // peak, the wind silent in the calm and heard at more than 0.1, the snow's wind at least 4.4 dB up (x1.67,
+        // as the old rise was from its calm)
+        float rainBed = WeatherSounds.RAIN_LEVEL;
+        float windBed = WeatherSounds.WIND_LEVEL;
         check(F, "a squall brings more rain, slanted further and louder", squall[0] >= calm[0] * 1.2F
-                && squall[1] >= calm[1] * 2F && calm[2] >= 0.1F && squall[2] >= calm[2] * 1.26F && calm[3] == 0F
-                && squall[3] > 0.1F,
+                && squall[1] >= calm[1] * 2F && squall[2] / rainBed > calm[2] / rainBed + 0.1F && calm[2] >= 0.1F
+                && squall[2] >= calm[2] * 1.26F && calm[3] == 0F && squall[3] > 0.1F,
                 n(squall[0]) + " drops in the picture at a squall's peak, " + n(calm[0]) + " in the calm; slant "
                         + n(squall[1]) + " against " + n(calm[1]) + "; the rain's sound at " + n(squall[2])
-                        + " against " + n(calm[2]) + ", the wind heard at " + n(squall[3]) + " against " + n(calm[3]));
+                        + " against " + n(calm[2]) + " (the bed before its level " + n(squall[2] / rainBed)
+                        + " against " + n(calm[2] / rainBed) + "), the wind heard at " + n(squall[3]) + " against "
+                        + n(calm[3]));
         check(F, "a squall drives the snow nearly level", snowSquall[0] >= snowCalm[0] * 1.2F
                 && snowSquall[1] >= snowCalm[1] * 3F && snowSquall[1] > 1F
-                && snowCalm[3] >= 0.1F && snowSquall[3] >= snowCalm[3] * 1.58F, // the wind at least 4 dB up
+                && snowSquall[3] / windBed > snowCalm[3] / windBed + 0.2F && snowCalm[3] >= 0.1F
+                && snowSquall[3] >= snowCalm[3] * 1.67F,
                 n(snowSquall[0]) + " flakes in the picture at the peak, " + n(snowCalm[0]) + " in the calm; they"
                         + " drift " + n(snowSquall[1]) + " for every unit they fall, against " + n(snowCalm[1])
-                        + "; the wind at " + n(snowSquall[3]) + " against " + n(snowCalm[3]));
+                        + "; the wind at " + n(snowSquall[3]) + " against " + n(snowCalm[3]) + " (the bed before its"
+                        + " level " + n(snowSquall[3] / windBed) + " against " + n(snowCalm[3] / windBed) + ")");
         ExtrasCheck.waiting(F, "the owner signs off the stronger rain and snow", "the owner drives a race in rain and"
                 + " one in snow and says whether they have the oomph asked for: squalls, lightning and thunder,"
                 + " rooster tails and the wet road's reflections in rain; the bed, drifts, plumes and spindrift in"
