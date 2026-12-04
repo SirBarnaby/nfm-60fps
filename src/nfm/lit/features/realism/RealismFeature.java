@@ -341,6 +341,21 @@ public final class RealismFeature implements Feature, CarLook {
         return !(rear ? s.rearBroken : s.frontBroken);
     }
 
+    /**
+     * Whether car {@code car}'s brake lamps are drawn lit now: this extra
+     * lights them while the car brakes ({@link RaceView#braking}) and its
+     * tail lights are whole. Never while it is off: the game's own cars have
+     * no brake lamps, their lamps light only on a night stage, braking or
+     * not. The game thread's, after a tick.
+     */
+    public boolean brakeLampsLit(int car) {
+        if (!racing || car < 0 || car >= cars) {
+            return false;
+        }
+        CarState s = states[car];
+        return s.braking && !s.rearBroken;
+    }
+
     @Override
     public boolean bend(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY, int[] outZ) {
         if (car < 0 || car >= cars) {

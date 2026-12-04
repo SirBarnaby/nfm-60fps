@@ -145,8 +145,10 @@ public final class WeatherCheck {
         asked = new Asked();
         Features.setHooks(asked);
         weather = WeatherFeature.forCheck();
-        // every lamp whole unless a check breaks some (not realism's, whatever its last race left)
+        // every lamp whole unless a check breaks some (not realism's, whatever its last race left), and the
+        // brake lamps lit while the car brakes, as Damage and heat draws them
         weather.rainLight.lamps = (car, rear) -> true;
+        weather.rainLight.brakeLamps = car -> v.braking(car);
         load(weather, 0, 0, 0);
         v = new RaceView();
         v.fit(2);
@@ -1416,7 +1418,9 @@ public final class WeatherCheck {
      * glow behind it, one whose tail lights broke lights nothing with those,
      * and by day a car that reverses with the brake key held lights nothing,
      * its brake lamps staying dark, while braking going forward lights the
-     * rain.
+     * rain. With Damage and heat off the car is drawn with no brake lamps:
+     * by day braking lights nothing, and at night the tail lights glow as
+     * they do rolling.
      */
     private void lampsThatLight() {
         night = true;
@@ -1447,13 +1451,44 @@ public final class WeatherCheck {
         int braking = weather.fall.glittering;
         v.down[0] = false;
         v.speed[0] = 0F;
-        check(F, "only lamps that light light the rain and snow: broken ones and a reversing car's do not",
+        // the same braking with Damage and heat off: the car is drawn with no brake lamps, so nothing is lit
+        int noBrakeLamps = withoutBrakeLamps(Weather.RAIN, true)[0];
+        int noBrakeLampsSnow = withoutBrakeLamps(Weather.SNOW, true)[0];
+        // and at night: the tail lights glow as they do rolling, not as brake lamps
+        night = true;
+        int nightBraking = withoutBrakeLamps(Weather.RAIN, true)[1];
+        int nightRolling = withoutBrakeLamps(Weather.RAIN, false)[1];
+        night = false;
+        check(F, "only lamps that light light the rain and snow: broken ones, a reversing car's and brake lamps"
+                + " not drawn do not",
                 noHeads[0] == 0 && noHeadsSnow[0] == 0 && noHeads[1] >= 10 && noTails[1] == 0 && noTails[0] >= 30
-                        && reversing == 0 && braking >= 10,
+                        && reversing == 0 && braking >= 10 && noBrakeLamps == 0 && noBrakeLampsSnow == 0
+                        && nightRolling >= 10 && nightBraking == nightRolling,
                 "headlights broken: " + noHeads[0] + " drops and " + noHeadsSnow[0] + " flakes lit by them, "
                         + noHeads[1] + " drops by the tail lights; tail lights broken: " + noTails[1]
                         + " drops lit by them, " + noTails[0] + " by the headlights; by day " + reversing
-                        + " lit while reversing with the brake key held, " + braking + " while braking");
+                        + " lit while reversing with the brake key held, " + braking + " while braking; with no"
+                        + " brake lamps drawn (Damage and heat off) " + noBrakeLamps + " drops and "
+                        + noBrakeLampsSnow + " flakes lit by day while braking, at night " + nightBraking
+                        + " red while braking and " + nightRolling + " rolling");
+    }
+
+    /**
+     * A car drawn with no brake lamps (Damage and heat off) going forward in
+     * weather {@code kind}, braking or not, seen from behind: how many drops
+     * or flakes are lit ({@code [0]}) and how many of them red ({@code [1]}).
+     */
+    private int[] withoutBrakeLamps(int kind, boolean brake) {
+        start(kind);
+        weather.rainLight.brakeLamps = car -> false;
+        v.down[0] = brake;
+        v.speed[0] = 8F;
+        drive(8F, 0F, true);
+        frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+        int[] out = {weather.fall.glittering, weather.fall.glitteringRed};
+        v.down[0] = false;
+        v.speed[0] = 0F;
+        return out;
     }
 
     /**

@@ -1270,14 +1270,18 @@ public final class RealismCheck {
         drive(50F, false, true);
         int braking = real.color(0, REAR_LIGHT, REAR_LIGHT_RGB);
         int lit = real.lamp();
+        // the weather's lit rain and snow see the brake lamps as they are drawn: lit only while lit here
+        boolean brakesSeen = real.brakeLampsLit(0) == (lit == 1);
         drive(50F, true, false);
         int off = real.color(0, REAR_LIGHT, REAR_LIGHT_RGB);
         int gameLit = real.lamp();
+        brakesSeen &= real.brakeLampsLit(0) == (gameLit == 1);
         boolean whole = real.lampsWork(0, false) && real.lampsWork(0, true);
         hit(2, 2, 120F);
         drive(50F, false, true);
         int broken = real.color(0, REAR_LIGHT, REAR_LIGHT_RGB);
         int dark = real.lamp();
+        brakesSeen &= real.brakeLampsLit(0) == (dark == 1);
         // the weather's lit rain and snow see the same lamps: the rear ones broken, the headlights still whole
         boolean rearOut = !real.lampsWork(0, true) && real.lampsWork(0, false);
         hit(0, 2, -120F);
@@ -1290,14 +1294,19 @@ public final class RealismCheck {
         real.particles.clear();
         frame(0F, GROUND - 20F, carZ - 400F);
         int drawnLamps = canvas.drawn(0xff2a18);
+        brakesSeen &= (drawnLamps > 0) == real.brakeLampsLit(0);
+        // with this extra off the game's own cars have no brake lamps: braking lights none, so the weather sees none
+        real.raceEnded(v);
+        boolean offUnlit = !real.brakeLampsLit(0);
         boolean ok = lit == 1 && light(braking) > light(REAR_LIGHT_RGB) && off == REAR_LIGHT_RGB && gameLit == -1
                 && dark == 0 && light(broken) < light(REAR_LIGHT_RGB) && headlight == 0 && drawnLamps == 2 && whole
-                && rearOut && frontOut;
+                && rearOut && frontOut && brakesSeen && offUnlit;
         check(F, "lights work and break", ok, "braking: lit " + (lit == 1) + " " + hex(braking) + "; not braking "
                 + hex(off) + "; after a rear hit dark " + (dark == 0) + " " + hex(broken) + "; headlights dark after a "
                 + "front hit " + (headlight == 0) + "; a car with no rear lights of its own gets " + drawnLamps
                 + " drawn lamps; the weather sees them whole " + whole + ", the rear ones out " + rearOut
-                + ", the headlights out " + frontOut);
+                + ", the headlights out " + frontOut + ", the brake lamps as drawn " + brakesSeen
+                + " and none with the extra off " + offUnlit);
     }
 
     /** Heat haze: a car driven hard shimmers over its engine and behind its exhausts. */

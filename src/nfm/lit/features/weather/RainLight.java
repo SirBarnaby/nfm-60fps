@@ -16,11 +16,13 @@ import nfm.lit.features.realism.RealismFeature;
  * <li>each car's lamps, worked out from its own model (the polygons it
  * marks as front and rear lights): on a stage whose lamps are lit (a night
  * stage) a drop or flake in a headlight's beam glitters warm white and one
- * by a tail light glows red, brighter and farther while the car brakes; by
- * day the headlights light nothing and the tail lights only a braking car's
- * rain ({@link #glitter}). Only lamps that light do: a wrecked car's, and
- * those a hard hit broke ({@link #lamps}), light nothing, and a car that
- * reverses with the brake key held is not braking. The fall draws more of
+ * by a tail light glows red, brighter and farther while its brake lamps
+ * light; by day the headlights light nothing and the tail lights only the
+ * rain of a car whose brake lamps light ({@link #glitter}). Only lamps that
+ * light do: a wrecked car's, and those a hard hit broke ({@link #lamps}),
+ * light nothing, and the brake lamps light only as the car is drawn with
+ * them ({@link #brakeLamps}: while Damage and heat is on and the car brakes,
+ * not while it reverses with the brake key held). The fall draws more of
  * what falls in the light than the pattern alone holds ({@link #regions}),
  * so a beam is full of streaks;
  * <li>tiny splash crowns bouncing off each car's roof, bonnet and boot in
@@ -82,6 +84,18 @@ final class RainLight {
 
     /** The cars' lamps as they are drawn: realism's, whose hard hits break them; a check may give its own. */
     Lamps lamps = RealismFeature.FEATURE::lampsWork;
+
+    /** Whether car {@code car}'s brake lamps are drawn lit now. */
+    interface BrakeLamps {
+        boolean lit(int car);
+    }
+
+    /**
+     * The cars' brake lamps as they are drawn: realism's, lit while a car
+     * brakes; the game's own cars have none (their tail lights light only at
+     * night). A check may give its own.
+     */
+    BrakeLamps brakeLamps = RealismFeature.FEATURE::brakeLampsLit;
 
     /* the cars near enough to light the frame being drawn */
     private int[] near = new int[0];
@@ -274,7 +288,8 @@ final class RainLight {
             if (!lit[c]) {
                 continue;
             }
-            braking[c] = r.braking(c);
+            // the brake lamps as the car is drawn with them: none by day while Damage and heat is off
+            braking[c] = brakeLamps.lit(c);
             heads[c] = lamps.work(c, false);
             tails[c] = lamps.work(c, true);
             carVX[c] = r.vx[c];
