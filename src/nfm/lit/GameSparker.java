@@ -246,6 +246,18 @@ public class GameSparker extends Panel implements Runnable {
     private final int[] savedCarWXZ = new int[51];
     private final int[] savedCarWZY = new int[51];
     /**
+     * How many times 45 degrees each car's wheels are drawn on from the
+     * game's own wheel roll at the pose before. The game turns its roll back
+     * 45 degrees whenever it passes 45 (Madness), which leaves the tyre, an
+     * octagon, as it was but turns the hub, a hexagon, back 15 degrees: a
+     * wheel drawn rolling between the ticks jumped at the end of every tick
+     * the roll came round (the seam probe, 2026-12-04). Between the ticks the
+     * wheels roll on instead; a picture of a whole tick (the golden frames)
+     * still shows the game's own roll. 0 for a car that was replaced or jumped.
+     */
+    private final int[] prevWheelTurns = new int[51];
+    private final int[] wheelTurnsBefore = new int[51];
+    /**
      * The object each car slot held when the snapshot was taken. Replays,
      * highlights and car repairs swap in a fresh ContO, which must not be blended
      * with the transform of the object it replaced.
@@ -2360,6 +2372,7 @@ public class GameSparker extends Panel implements Runnable {
         }
         for (int i = 0; i < np; i++) {
             ContO conto = sceneObjects[i];
+            prevWheelTurns[i] = wheelTurnsNow(i); // from the pose before, so first
             prevCarX[i] = conto.x;
             prevCarY[i] = conto.y;
             prevCarZ[i] = conto.z;
@@ -2563,6 +2576,24 @@ public class GameSparker extends Panel implements Runnable {
 
     private static boolean teleported(int dx, int dy, int dz) {
         return Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > TELEPORT_DISTANCE;
+    }
+
+    /** The wheel roll drawn at {@code drawn}, for the game's {@code from}, rolled on as the game rolls to {@code to}. */
+    private static int rolledOn(int drawn, int from, int to) {
+        return drawn + mixPeriodic(from, to, 1F, 45) - from;
+    }
+
+    /**
+     * Car {@code i}'s {@link #prevWheelTurns} at its pose now: rolled on from
+     * the pose before, 0 if it was replaced or jumped, or nothing moves yet.
+     */
+    private int wheelTurnsNow(int i) {
+        ContO c = sceneObjects[i];
+        if (!prevFrameValid || c != prevCarRef[i]
+                || teleported(c.x - prevCarX[i], c.y - prevCarY[i], c.z - prevCarZ[i])) {
+            return 0;
+        }
+        return prevWheelTurns[i] + (mixPeriodic(prevCarWZY[i], c.wzy, 1F, 45) - c.wzy) / 45;
     }
 
     /**
@@ -2958,7 +2989,7 @@ public class GameSparker extends Panel implements Runnable {
                 conto.xy = mixAngle(prevCarXY[i], savedCarXY[i], alpha);
                 conto.zy = mixAngle(prevCarZY[i], savedCarZY[i], alpha);
                 conto.wxz = mix(prevCarWXZ[i], savedCarWXZ[i], alpha);
-                conto.wzy = mixPeriodic(prevCarWZY[i], savedCarWZY[i], alpha, 45);
+                conto.wzy = mixPeriodic(prevCarWZY[i], savedCarWZY[i], alpha, 45) + 45 * prevWheelTurns[i];
                 if (Precise.on) {
                     Precise.car(i, conto,
                             fraction(prevCarX[i], savedCarX[i], alpha),
@@ -3700,21 +3731,26 @@ public class GameSparker extends Panel implements Runnable {
             ContO c = sceneObjects[i];
             if (ahead) {
                 Poses b = aheadPoses;
+                // the wheels drawn rolled on, as renderAheadScene draws them
+                int roll = c.wzy + 45 * wheelTurnsNow(i);
                 if (b.ref[i] != c) {
-                    out.setCar(i, PoseSpan.AT_START, c.x, c.y, c.z, c.xz, c.xy, c.zy, c.wxz, c.wzy); // replaced ahead
+                    out.setCar(i, PoseSpan.AT_START, c.x, c.y, c.z, c.xz, c.xy, c.zy, c.wxz, roll); // replaced ahead
                 } else if (teleported(b.x[i] - c.x, b.y[i] - c.y, b.z[i] - c.z)) {
                     out.setCar(i, PoseSpan.AT_END, b.x[i], b.y[i], b.z[i], b.xz[i], b.xy[i], b.zy[i], b.wxz[i], b.wzy[i]);
                 } else {
-                    out.setCarStart(i, c.x, c.y, c.z, c.xz, c.xy, c.zy, c.wxz, c.wzy);
+                    out.setCarStart(i, c.x, c.y, c.z, c.xz, c.xy, c.zy, c.wxz, roll);
                     out.setCar(i, PoseSpan.MOVING, b.x[i], b.y[i], b.z[i], b.xz[i], b.xy[i], b.zy[i], b.wxz[i],
-                            b.wzy[i]);
+                            prevFrameValid ? rolledOn(roll, c.wzy, b.wzy[i]) : b.wzy[i]);
                 }
             } else if (c != prevCarRef[i] || teleported(c.x - prevCarX[i], c.y - prevCarY[i], c.z - prevCarZ[i])) {
                 out.setCar(i, PoseSpan.AT_END, c.x, c.y, c.z, c.xz, c.xy, c.zy, c.wxz, c.wzy);
             } else {
+                // the wheels drawn rolled on, as renderScene draws them; with nothing moving yet, the game's own
+                int roll = prevCarWZY[i] + 45 * prevWheelTurns[i];
                 out.setCarStart(i, prevCarX[i], prevCarY[i], prevCarZ[i], prevCarXZ[i], prevCarXY[i], prevCarZY[i],
-                        prevCarWXZ[i], prevCarWZY[i]);
-                out.setCar(i, PoseSpan.MOVING, c.x, c.y, c.z, c.xz, c.xy, c.zy, c.wxz, c.wzy);
+                        prevCarWXZ[i], roll);
+                out.setCar(i, PoseSpan.MOVING, c.x, c.y, c.z, c.xz, c.xy, c.zy, c.wxz,
+                        prevFrameValid ? rolledOn(roll, prevCarWZY[i], c.wzy) : c.wzy);
             }
             FeatureBridge.bodyPose(i, i, out);
         }
@@ -4932,6 +4968,10 @@ public class GameSparker extends Panel implements Runnable {
      */
     private void renderAheadScene(float alpha) {
         int np = Math.min(GameFacts.numberOfPlayers, prevCarX.length);
+        for (int i = 0; i < np; i++) {
+            wheelTurnsBefore[i] = prevWheelTurns[i];
+            prevWheelTurns[i] = wheelTurnsNow(i); // the pose now is the one before here
+        }
         nowPoses.takeLive(np);
         prevPoses.takePrev(np);
         nowPoses.putPrev(np);
@@ -4943,6 +4983,7 @@ public class GameSparker extends Panel implements Runnable {
             FeatureBridge.ahead = false;
             nowPoses.putLive(np);
             prevPoses.putPrev(np);
+            System.arraycopy(wheelTurnsBefore, 0, prevWheelTurns, 0, np);
         }
     }
 
