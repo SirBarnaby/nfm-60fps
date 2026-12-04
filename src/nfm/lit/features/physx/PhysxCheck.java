@@ -43,6 +43,7 @@ public final class PhysxCheck {
         c.wrecksBlastsAndSnow();
         c.drawn();
         c.facesTurnedToTheEye();
+        c.turnsBetweenTicks();
         c.onlyALook();
         c.physx.raceEnded(c.v);
     }
@@ -297,9 +298,179 @@ public final class PhysxCheck {
                         + " faces drawn turned away from their eye");
     }
 
+    /**
+     * Between the ticks a tumbling piece moves on and turns on about its middle: every face it shows is handed
+     * over turning, and the move and turn it is given take each of its corners to where the piece lies at the
+     * drawn tick's other end, in frames drawn from the last real tick and drawn on towards the tick ahead
+     * (run-ahead), through its flight and the bounces that change how it turns. Its corners' paths then run on
+     * through each tick's end, where straight across from one tick's pose to the next they bent by about the
+     * piece's turn in a tick, and a piece turning fast shrank halfway through one ("PhysX debris ... kinks",
+     * the seam probe, 2026-12-04).
+     */
+    private void turnsBetweenTicks() {
+        start(true);
+        physx.piece(0F, 150F, 600F, 12F, 6F, 9F, 2F, -6F, 1F, 0xc02020, 19 * 60, false);
+        CheckCanvas canvas = new CheckCanvas();
+        canvas.keeping = true;
+        float[] there = new float[3];
+        float[] goes = new float[3];
+        float[] last = null;
+        float[][] lastCorners = new float[8][3];
+        float[][] lastBefore = new float[8][3];
+        java.util.List<Float> round = new java.util.ArrayList<>();
+        java.util.List<Float> straight = new java.util.ArrayList<>();
+        float worst = 0F;
+        float fastest = 0F;
+        int faces = 0;
+        int turning = 0;
+        int bounced = 0;
+        for (int tick = 0; tick < 40; tick++) {
+            ticks(1);
+            float[] turn = null;
+            for (int run = 0; run < 2; run++) {
+                boolean ahead = run == 1;
+                faces += frame(canvas, 0F, 50F, 0F, ahead);
+                turning += canvas.turning;
+                for (int p = 0; p < canvas.kept.size(); p++) {
+                    float[] t = canvas.keptTurn.get(p);
+                    if (t == null) {
+                        continue;
+                    }
+                    turn = ahead ? turn : t;
+                    float[] c = canvas.kept.get(p);
+                    for (int k = 0; k < c.length; k += 3) {
+                        // a tick on from where it is given with run-ahead, else a tick back
+                        movedAndTurned(c[k], c[k + 1], c[k + 2], t, ahead ? 1F : -1F, goes);
+                        worst = Math.max(worst, nearestCorner(goes, !ahead, there));
+                    }
+                }
+            }
+            if (turn == null) {
+                last = null;
+                continue;
+            }
+            float angle = (float) Math.sqrt(turn[6] * turn[6] + turn[7] * turn[7] + turn[8] * turn[8]);
+            fastest = Math.max(fastest, angle);
+            // while it tumbles: turning at least 3 degrees a tick in both ticks
+            boolean tumbling = last != null && angle > 0.05F
+                    && last[6] * last[6] + last[7] * last[7] + last[8] * last[8] > 0.05F * 0.05F;
+            for (int k = 0; k < 8; k++) {
+                float[] now = new float[3];
+                float[] before = new float[3];
+                corner(k, false, now);
+                corner(k, true, before);
+                if (tumbling && before[0] == lastCorners[k][0] && before[1] == lastCorners[k][1]
+                        && before[2] == lastCorners[k][2]) {
+                    // how each corner's path about the middle bends where the tick before hands over to this one:
+                    // going round (as drawn), and straight across from pose to pose (the middle's own path, the
+                    // same either way, bends with gravity as everything moving does)
+                    float[] r = minus(before, last);
+                    round.add(bend(spun(last, r), spun(turn, r)));
+                    float[] lastFrom = minus(lastBefore[k], minus(last, new float[] {last[3], last[4], last[5]}));
+                    straight.add(bend(minus(r, lastFrom), minus(minus(now, turn), r)));
+                }
+                lastCorners[k] = now;
+                lastBefore[k] = before;
+            }
+            if (last != null) {
+                float lastAngle = (float) Math.sqrt(last[6] * last[6] + last[7] * last[7] + last[8] * last[8]);
+                float same = (last[6] * turn[6] + last[7] * turn[7] + last[8] * turn[8])
+                        / Math.max(1.0E-9F, lastAngle * angle);
+                bounced += angle > 0.02F && same < 0.98F ? 1 : 0;
+            }
+            last = turn;
+        }
+        float roundBend = median(round);
+        float straightBend = median(straight);
+        ExtrasCheck.check(F, "a tumbling piece turns on between the ticks, its corners going round",
+                faces > 0 && turning == faces && bounced > 0 && worst < 0.05F && straightBend > 5F
+                        && roundBend < straightBend / 2F,
+                "a piece thrown up and bouncing for 40 ticks (up to " + Math.round(Math.toDegrees(fastest))
+                        + " degrees a tick, " + bounced + " ticks turning another way than the tick before): "
+                        + turning + " of the " + faces + " faces drawn, with and without run-ahead, handed over "
+                        + "turning; moved and turned by a tick, their corners end at most "
+                        + String.format("%.4f", worst) + " from the piece's own at the tick's other end; about its "
+                        + "middle, the corners' paths bend at a tick by " + String.format("%.1f", roundBend)
+                        + " degrees (median of " + round.size() + "), straight across from pose to pose "
+                        + String.format("%.1f", straightBend));
+    }
+
+    /** Corner {@code k} of the check's piece as it lies now, or a tick ago if {@code before}, into {@code out}. */
+    private void corner(int k, boolean before, float[] out) {
+        physx.placed(0, before, (k & 4) == 0 ? -12F : 12F, (k & 2) == 0 ? -6F : 6F, (k & 1) == 0 ? -9F : 9F, out);
+    }
+
+    /** How a point {@code r} from the middle of a piece handed over turning with {@code t} goes round it: w x r. */
+    private static float[] spun(float[] t, float[] r) {
+        return new float[] {t[7] * r[2] - t[8] * r[1], t[8] * r[0] - t[6] * r[2], t[6] * r[1] - t[7] * r[0]};
+    }
+
+    /** {@code a} less {@code b}, of their first three values. */
+    private static float[] minus(float[] a, float[] b) {
+        return new float[] {a[0] - b[0], a[1] - b[1], a[2] - b[2]};
+    }
+
+    /** The angle between two ways, in degrees. */
+    private static float bend(float[] a, float[] b) {
+        double dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        double la = Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+        double lb = Math.sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]);
+        return la * lb == 0D ? 0F : (float) Math.toDegrees(Math.acos(Math.max(-1D, Math.min(1D, dot / (la * lb)))));
+    }
+
+    private static float median(java.util.List<Float> values) {
+        if (values.isEmpty()) {
+            return 0F;
+        }
+        java.util.List<Float> sorted = new java.util.ArrayList<>(values);
+        java.util.Collections.sort(sorted);
+        return sorted.get(sorted.size() / 2);
+    }
+
+    /** How far {@code at} is from the nearest corner of the check's piece as it lies now, or a tick ago if {@code before}. */
+    private float nearestCorner(float[] at, boolean before, float[] corner) {
+        float nearest = Float.MAX_VALUE;
+        for (int k = 0; k < 8; k++) {
+            corner(k, before, corner);
+            float dx = at[0] - corner[0];
+            float dy = at[1] - corner[1];
+            float dz = at[2] - corner[2];
+            nearest = Math.min(nearest, (float) Math.sqrt(dx * dx + dy * dy + dz * dz));
+        }
+        return nearest;
+    }
+
+    /**
+     * Corner {@code (x, y, z)} of a polygon handed over turning with {@code t} (middle, move a tick, turn a tick),
+     * moved and turned by {@code share} of a tick, into {@code out}: Rodrigues' turn about the middle.
+     */
+    private static void movedAndTurned(float x, float y, float z, float[] t, float share, float[] out) {
+        double rx = x - t[0];
+        double ry = y - t[1];
+        double rz = z - t[2];
+        double wx = t[6] * share;
+        double wy = t[7] * share;
+        double wz = t[8] * share;
+        double a = Math.sqrt(wx * wx + wy * wy + wz * wz);
+        double kx = a == 0D ? 0D : wx / a;
+        double ky = a == 0D ? 0D : wy / a;
+        double kz = a == 0D ? 0D : wz / a;
+        double cos = Math.cos(a);
+        double sin = Math.sin(a);
+        double along = (kx * rx + ky * ry + kz * rz) * (1D - cos);
+        out[0] = (float) (t[0] + t[3] * share + rx * cos + (ky * rz - kz * ry) * sin + kx * along);
+        out[1] = (float) (t[1] + t[4] * share + ry * cos + (kz * rx - kx * rz) * sin + ky * along);
+        out[2] = (float) (t[2] + t[5] * share + rz * cos + (kx * ry - ky * rx) * sin + kz * along);
+    }
+
     private int frame(CheckCanvas canvas, float x, float y, float z) {
+        return frame(canvas, x, y, z, false);
+    }
+
+    private int frame(CheckCanvas canvas, float x, float y, float z, boolean ahead) {
         DrawQueue queue = new DrawQueue();
         queue.begin(x, y, z, v.tick);
+        queue.ahead(ahead);
         queue.view(0, 0F, 0F, 16F / 9F);
         queue.owner(0);
         physx.queue(queue);

@@ -33,8 +33,12 @@ car that drives into them shoves them away: each car stands in PhysX's
 scene as a box moved to where the game has it, reaching down to where its
 wheels stand. A piece lies for 28 seconds (snow 14) and thins out over its
 last second and a half; 160 at most, the oldest making way. Pieces within
-7000 units of the eye are drawn as boxes, lit from above, their faces
-moving through `Canvas.moving` so they are smooth between ticks.
+7000 units of the eye are drawn as boxes, lit from above, showing each face
+turned to the eye (judged by the face's own side) at either end of the tick
+drawn. Between the ticks a piece moves on and turns on about its middle
+(`Canvas.turning`, kept on the card as points that turn about a moving
+middle, `RetainedScene.TURNING`), so a tumbling piece's corners go round
+instead of straight across from one tick's pose to the next.
 
 ## Only a look
 
@@ -63,8 +67,12 @@ piece lying still shoves it away; a piece comes to rest on a raised floor,
 one meets a ramp above the ground, a wall stops one; a wasted car, an
 explosion and two lumps of snow throw 9, 12 and 2 pieces; they go after
 14 and 28 seconds; never more than 160; a piece is drawn as the faces of a
-box turned to the eye and not from too far; and with pieces flying about
-the cars for 60 ticks the race's copy is as it was.
+box turned to the eye and not from too far; seen from four pairs of eyes on
+opposite sides, a piece shows three faces to each eye, all six to each
+pair, and never a face turned away; a piece thrown up and bouncing for 40
+ticks is handed over turning, its corners turned a tick back landing on its
+pose then, their paths about its middle not bending at a tick; and with
+pieces flying about the cars for 60 ticks the race's copy is as it was.
 
 Seen so far only in the software renderer's hidden screenshots in the
 cloud (Linux); not yet on Windows, on the graphics card, or driven.

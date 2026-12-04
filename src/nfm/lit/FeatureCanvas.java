@@ -156,6 +156,15 @@ final class FeatureCanvas implements Canvas {
         }
     }
 
+    @Override
+    public void turning(float[] x, float[] y, float[] z, float midX, float midY, float midZ, float vx, float vy,
+            float vz, float tx, float ty, float tz, int n) {
+        if (n >= 3 && n <= MAX_CORNERS && Precise.featureTurning(x, y, z, midX, midY, midZ, vx, vy, vz, tx, ty, tz, n,
+                share, base, sx, sy)) {
+            g.fillPolygon(sx, sy, n);
+        }
+    }
+
     private final int[] fixedX = new int[MAX_CORNERS];
     private final int[] fixedY = new int[MAX_CORNERS];
 

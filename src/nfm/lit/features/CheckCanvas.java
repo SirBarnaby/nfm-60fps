@@ -12,6 +12,8 @@ public final class CheckCanvas implements Canvas {
     public float lastCoverage = 1F;
     public float maxGlow;
     public int moving;
+    /** Polygons drawn tumbling (turning), also counted as {@link #moving}. */
+    public int turning;
     public int onCar;
     /** Polygons drawn following a car upright (atCar). */
     public int atCar;
@@ -29,6 +31,11 @@ public final class CheckCanvas implements Canvas {
     /** How much of each pixel each kept polygon covers ({@link #dither}), and whether it was drawn moving. */
     public final java.util.List<Float> keptCoverage = new java.util.ArrayList<>();
     public final java.util.List<Boolean> keptMoving = new java.util.ArrayList<>();
+    /**
+     * For each kept polygon drawn tumbling, how it moves: its middle, how far that moves in a tick and its turn
+     * in a tick ({@link Canvas#turning}); null for any other polygon.
+     */
+    public final java.util.List<float[]> keptTurn = new java.util.ArrayList<>();
     private float glowNow;
 
     public void reset() {
@@ -37,10 +44,12 @@ public final class CheckCanvas implements Canvas {
         keptGlow.clear();
         keptCoverage.clear();
         keptMoving.clear();
+        keptTurn.clear();
         glowNow = 0F;
         polygons = 0;
         corners = 0;
         moving = 0;
+        turning = 0;
         onCar = 0;
         atCar = 0;
         onWheel = 0;
@@ -99,6 +108,17 @@ public final class CheckCanvas implements Canvas {
         moving++;
     }
 
+    @Override
+    public void turning(float[] x, float[] y, float[] z, float midX, float midY, float midZ, float vx, float vy,
+            float vz, float tx, float ty, float tz, int n) {
+        count(x, y, z, n, true);
+        if (keeping) {
+            keptTurn.set(keptTurn.size() - 1, new float[] {midX, midY, midZ, vx, vy, vz, tx, ty, tz});
+        }
+        moving++;
+        turning++;
+    }
+
     /** Polygons fixed on the picture since the last reset, and how much of the picture they cover together (overlaps counted twice). */
     public int onScreen;
     public float screenArea;
@@ -154,6 +174,7 @@ public final class CheckCanvas implements Canvas {
             keptGlow.add(glowNow);
             keptCoverage.add(lastCoverage);
             keptMoving.add(moves);
+            keptTurn.add(null);
         }
         colors.merge(lastColor, 1, Integer::sum);
         float widest = 0F;

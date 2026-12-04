@@ -87,15 +87,15 @@ public final class PhysxFeature implements Feature {
     private final float[] cornerX = new float[8];
     private final float[] cornerY = new float[8];
     private final float[] cornerZ = new float[8];
-    private final float[] moveX = new float[8];
-    private final float[] moveY = new float[8];
-    private final float[] moveZ = new float[8];
+    /* the corners at the drawn tick's other end */
+    private final float[] otherX = new float[8];
+    private final float[] otherY = new float[8];
+    private final float[] otherZ = new float[8];
     private final float[] cx = new float[4];
     private final float[] cy = new float[4];
     private final float[] cz = new float[4];
-    private final float[] mx = new float[4];
-    private final float[] my = new float[4];
-    private final float[] mz = new float[4];
+    /* the piece's turn over the drawn tick: about this axis, by its length in radians */
+    private final float[] spin = new float[3];
     /** Faces drawn in the last frame. */
     int drawnFaces;
     /* the faces of the piece being drawn, in the order they are drawn, and how far each is turned to the eye */
@@ -400,6 +400,23 @@ public final class PhysxFeature implements Feature {
         }
     }
 
+    /**
+     * For checks: {@code (x, y, z)} in the {@code n}th loose piece's own frame, in the world where the piece lies
+     * now, or a tick ago if {@code before}, into {@code out}.
+     */
+    void placed(int n, boolean before, float x, float y, float z, float[] out) {
+        float[] poses = before ? was : now;
+        for (int i = 0; i < BODIES; i++) {
+            if (live[i] && n-- == 0) {
+                turn(poses, i * 7, x, y, z, out);
+                out[0] += poses[i * 7];
+                out[1] += poses[i * 7 + 1];
+                out[2] += poses[i * 7 + 2];
+                return;
+            }
+        }
+    }
+
     @Override
     public void raceEnded(RaceView race) {
         close();
@@ -468,17 +485,19 @@ public final class PhysxFeature implements Feature {
         // with run-ahead the frames move on from what is given: from where it was a tick ago to where it is,
         // never guessed past it (a tumbling piece guessed on was set right once a tick: "PhysX particles ...
         // seemingly framerate capped to 25", owner, 2026-12-01)
-        corners(i, behind ? was : now, cornerX, cornerY, cornerZ);
-        corners(i, behind ? now : was, moveX, moveY, moveZ);
+        float[] given = behind ? was : now;
+        corners(i, given, cornerX, cornerY, cornerZ);
+        corners(i, behind ? now : was, otherX, otherY, otherZ);
         int at = i * 7;
-        int faces = facesShown(at, behind ? moveX : cornerX, behind ? moveY : cornerY, behind ? moveZ : cornerZ,
-                behind ? cornerX : moveX, behind ? cornerY : moveY, behind ? cornerZ : moveZ);
-        float sign = behind ? -1F : 1F;
-        for (int k = 0; k < 8; k++) {
-            moveX[k] = (cornerX[k] - moveX[k]) * sign;
-            moveY[k] = (cornerY[k] - moveY[k]) * sign;
-            moveZ[k] = (cornerZ[k] - moveZ[k]) * sign;
-        }
+        int faces = facesShown(at, behind ? otherX : cornerX, behind ? otherY : cornerY, behind ? otherZ : cornerZ,
+                behind ? cornerX : otherX, behind ? cornerY : otherY, behind ? cornerZ : otherZ);
+        // between the ticks the piece moves on and turns on: its corners go round its middle, not straight
+        // across from one tick's pose to the next (which bent their paths at every tick and shrank a fast
+        // tumbling piece halfway through a tick: the seam probe, 2026-12-04)
+        spinBetween(was, now, at, spin);
+        float vx = now[at] - was[at];
+        float vy = now[at + 1] - was[at + 1];
+        float vz = now[at + 2] - was[at + 2];
         int left = lasts[i] - (tick - born[i]);
         canvas.dither(left >= FADES ? 1F : Math.max(0.05F, left / (float) FADES));
         for (int n = 0; n < faces; n++) {
@@ -492,11 +511,9 @@ public final class PhysxFeature implements Feature {
                 cx[k] = cornerX[c];
                 cy[k] = cornerY[c];
                 cz[k] = cornerZ[c];
-                mx[k] = moveX[c];
-                my[k] = moveY[c];
-                mz[k] = moveZ[c];
             }
-            canvas.moving(cx, cy, cz, mx, my, mz, 4);
+            canvas.turning(cx, cy, cz, given[at], given[at + 1], given[at + 2], vx, vy, vz, spin[0], spin[1], spin[2],
+                    4);
             drawnFaces++;
         }
         canvas.dither(1F);
@@ -543,6 +560,44 @@ public final class PhysxFeature implements Feature {
             y[k] = poses[at + 1] + p[1];
             z[k] = poses[at + 2] + p[2];
         }
+    }
+
+    /**
+     * The turn from the pose at {@code from[at + 3..at + 6]} to the one at {@code to[at + 3..at + 6]}, the short
+     * way round (PhysX turns a piece less than half a turn a tick), as an axis whose length is the angle in
+     * radians, into {@code out}: zero if it did not turn.
+     */
+    static void spinBetween(float[] from, float[] to, int at, float[] out) {
+        // the turn q with to = q from: to times from's inverse
+        float ax = to[at + 3];
+        float ay = to[at + 4];
+        float az = to[at + 5];
+        float aw = to[at + 6];
+        float bx = -from[at + 3];
+        float by = -from[at + 4];
+        float bz = -from[at + 5];
+        float bw = from[at + 6];
+        float qw = aw * bw - ax * bx - ay * by - az * bz;
+        float qx = aw * bx + ax * bw + ay * bz - az * by;
+        float qy = aw * by - ax * bz + ay * bw + az * bx;
+        float qz = aw * bz + ax * by - ay * bx + az * bw;
+        if (qw < 0F) {
+            qw = -qw;
+            qx = -qx;
+            qy = -qy;
+            qz = -qz;
+        }
+        float sin = (float) Math.sqrt(qx * qx + qy * qy + qz * qz);
+        if (sin < 1.0E-7F) {
+            out[0] = 0F;
+            out[1] = 0F;
+            out[2] = 0F;
+            return;
+        }
+        float angle = 2F * (float) Math.atan2(sin, qw) / sin;
+        out[0] = qx * angle;
+        out[1] = qy * angle;
+        out[2] = qz * angle;
     }
 
     /** {@code (x, y, z)} turned by the turn at {@code poses[at + 3..at + 6]}, into {@code out}. */

@@ -23,6 +23,8 @@ public final class ScenePoints {
     public static final int MOVING = 7;
     /** An offset from a car's middle along the world's axes (RetainedScene.CAR_AT). */
     public static final int CAR_AT = 8;
+    /** A corner of a tumbling piece, turned about its middle, a MOVING point (RetainedScene.TURNING). */
+    public static final int TURNING = 9;
     /** Floats per point in {@link #points}. */
     public static final int STRIDE = 8;
     /** Car slots the shader has constants for: as many as a race can have. */

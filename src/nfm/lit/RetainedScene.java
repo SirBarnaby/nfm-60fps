@@ -30,7 +30,10 @@ import java.util.Arrays;
  * <li>{@link #MOVING}: a point moving through the world (an extra's
  * particle), placed where it is at the frame's moment;
  * <li>{@link #CAR_AT}: an offset from a car's middle that does not turn with
- * it (a marker over the car).
+ * it (a marker over the car);
+ * <li>{@link #TURNING}: a corner of a piece tumbling through the world,
+ * moved with the piece's middle (a {@link #MOVING} point) and turned about
+ * it by the frame's share of the piece's turn in a tick.
  * </ul>
  * Points are named in the recorded corners by {@link #handle} values, which
  * no real corner can have. Built on the game thread; once built, read by
@@ -49,6 +52,8 @@ final class RetainedScene {
     static final int MOVING = 7;
     /** An offset from a car's middle along the world's axes: follows the car, never turns with it (see {@link #carAt}). */
     static final int CAR_AT = 8;
+    /** A corner of a tumbling piece, turned about its middle as it moves (see {@link #turning}). */
+    static final int TURNING = 9;
 
     /** A CAR point's wheel height standing for "a body corner on springs" (it has no wheel): see carBody. */
     static final float BODY = 1.0e9F;
@@ -107,6 +112,8 @@ final class RetainedScene {
     private final float[] bodyPitch = new float[FramePose.SLOTS];
     private final float[] bodyRoll = new float[FramePose.SLOTS];
     private final float[] bodyLow = new float[FramePose.SLOTS];
+    /* how far a turning point's turn moves it, worked out for the point being placed */
+    private final float[] turned = new float[3];
 
     /** The value standing for point {@code id} in a recorded corner. */
     static float handle(int id) {
@@ -223,6 +230,50 @@ final class RetainedScene {
      */
     int moving(float x, float y, float z, float vx, float vy, float vz, float base) {
         return add(MOVING, x, y, z, vx, vy, vz, base);
+    }
+
+    /**
+     * A corner of a tumbling piece, at {@code (x, y, z)} from the camera as
+     * recorded where it is after the last real tick, turning about the
+     * piece's middle {@code middle} (a {@link #moving} point, which also
+     * gives how far the piece moves in a tick and where the last real tick
+     * is) by {@code (tx, ty, tz)} a tick: about that axis, by its length in
+     * radians. Each frame moves it with the middle and turns it about the
+     * middle by that moment's share of the turn, so it goes round, not
+     * straight across; at the last real tick it is exactly where it was
+     * recorded.
+     */
+    int turning(int middle, float x, float y, float z, float tx, float ty, float tz) {
+        return add(TURNING, middle, x, y, z, tx, ty, tz);
+    }
+
+    /**
+     * How far turning {@code (rx, ry, rz)} by {@code share} of the turn
+     * {@code (tx, ty, tz)} (about that axis, by its length in radians) moves
+     * it, into {@code out}: exactly zero at no share or no turn. The card
+     * works it out the same way (the projected vertex shader, kind 9).
+     */
+    static void turnedBy(float rx, float ry, float rz, float tx, float ty, float tz, float share, float[] out) {
+        float wx = tx * share;
+        float wy = ty * share;
+        float wz = tz * share;
+        float angle = (float) Math.sqrt(wx * wx + wy * wy + wz * wz);
+        if (angle == 0F) {
+            out[0] = 0F;
+            out[1] = 0F;
+            out[2] = 0F;
+            return;
+        }
+        float kx = wx / angle;
+        float ky = wy / angle;
+        float kz = wz / angle;
+        float sin = (float) Math.sin(angle);
+        float less = 1F - (float) Math.cos(angle);
+        float along = kx * rx + ky * ry + kz * rz;
+        // Rodrigues' turn, less the point itself: sin (k x r) + (1 - cos) (k (k . r) - r)
+        out[0] = sin * (ky * rz - kz * ry) + less * (kx * along - rx);
+        out[1] = sin * (kz * rx - kx * rz) + less * (ky * along - ry);
+        out[2] = sin * (kx * ry - ky * rx) + less * (kz * along - rz);
     }
 
     /**
@@ -595,6 +646,21 @@ final class RetainedScene {
                 float s = trailShare - p[at + 6];
                 project(id, p[at] + p[at + 3] * s + moveX, p[at + 1] + p[at + 4] * s + moveY,
                         p[at + 2] + p[at + 5] * s + moveZ, cz);
+            }
+            case TURNING -> {
+                int middle = (int) p[at] * STRIDE;
+                float s = trailShare - p[middle + 6];
+                float x = p[at + 1] + p[middle + 3] * s + moveX;
+                float y = p[at + 2] + p[middle + 4] * s + moveY;
+                float z = p[at + 3] + p[middle + 5] * s + moveZ;
+                if (s != 0F) {
+                    turnedBy(p[at + 1] - p[middle], p[at + 2] - p[middle + 1], p[at + 3] - p[middle + 2], p[at + 4],
+                            p[at + 5], p[at + 6], s, turned);
+                    x += turned[0];
+                    y += turned[1];
+                    z += turned[2];
+                }
+                project(id, x, y, z, cz);
             }
             case SCREEN, SCREEN_TRAIL -> {
                 int anchor = (int) p[at];

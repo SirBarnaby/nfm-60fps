@@ -31,7 +31,11 @@ A car's shadow on a road is the road's colour at two thirds (`Plane.s`). The roa
 
 The face table (`FACES`, corners numbered x in bit 2, y in bit 1, z in bit 0) and the table of outward sides (`OUT`) disagreed on x and z, so four of the six faces were culled and lit by another face's side. With the sides put right, the faces are still picked once a tick, so each face turned to the eye at either end of the tick is drawn, those turned away the most first: a face turning away stays until the tick ends, behind the faces turned to the eye. Measured by painting the kept scene in its drawn order against each piece's outline (the hull of its corners), because counting polygons hides a face drawn behind others.
 
-Left as it is: a piece's corners still move in straight lines through a tick, so a tumbling piece's path bends at each tick. Turning it smoothly between the ticks needs a point kind that turns about the piece's middle, placed both by `RetainedScene` and by the card's vertex shader (`ProjectedScene`), proved with `-Dnfm.projectiontest`.
+### PhysX debris: turning between the ticks
+
+Between the ticks each corner used to move in a straight line from one tick's pose to the next (`Canvas.moving`), so a tumbling piece shrank halfway through a tick (by 1 - cos of half its turn) and each corner's path bent at every tick by about the piece's turn in a tick. A face is now handed over turning (`Canvas.turning`): its corners after the tick, the piece's middle and how far that moves in a tick, and the turn from the tick before's pose to this one's (the short way round; PhysX turns a piece at most 1.5 radians a tick). The kept scene keeps the middle as a moving point and each corner as a new kind of point, `RetainedScene.TURNING` (kind 9): moved with the middle and turned about it by the frame's share of the turn (Rodrigues' turn, `RetainedScene.turnedBy`). The card's vertex shader places kind 9 with the same arithmetic, reading the middle's point; software draws it through `Precise.featureTurning`. At a whole tick the turn is skipped, so the corner is placed exactly as before and whole-tick pictures do not change. With run-ahead the corners are given at the tick before's pose and turned on towards this one, as the moving points were.
+
+Measured: in PhysxCheck's thrown piece, a corner's path about the middle bends at a tick by a median of 0 degrees (straight across: 22), and every corner turned back a tick lands within 0.0001 of the piece's pose then. On the seam probe, the stage 1 crash's debris no longer shrinks mid-tick (polygons shrinking more than 3%: 6 to 0, smallest mid-tick size 0.93 to 0.99). The probe's direction change at the seams (turn p95) stays as it was there and in the owner's snow race: it is the camera's own motion, which the ground and the stage's models show just the same (stage 1: 172 and 177 degrees against PhysX's 166).
 
 ### Camera: the TV and orbit views
 
@@ -39,7 +43,7 @@ These views turn and tilt in whole degrees, often only every second or third tic
 
 ## Speed and drawing
 
-No new kind of drawing. The thump check is a few multiplies per broken drift or bank piece; the wheels and the camera add a few sums a frame; a PhysX piece draws up to two faces more in a tick in which it turns, and only while it tumbles. The card draws everything as before (no new shader work).
+One new kind of point, for PhysX debris only. The thump check is a few multiplies per broken drift or bank piece; the wheels and the camera add a few sums a frame; a PhysX piece draws up to two faces more in a tick in which it turns, and only while it tumbles; each of its faces keeps one point more (its middle), and the card works out a sine and a cosine for each of its corners in a frame. Everything else is placed as before. `-Dnfm.projectiontest=40` (one player and split screen) proves the card and the processor still place the scene alike.
 
 ## Races stay identical
 

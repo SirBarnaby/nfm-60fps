@@ -524,6 +524,49 @@ final class Precise {
     }
 
     /**
+     * An extra's polygon on a piece tumbling through the world: at
+     * {@code x/y/z} after the last real tick, about the piece's middle
+     * {@code (mx, my, mz)} then, which moves {@code (vx, vy, vz)} a tick, the
+     * piece turning {@code (tx, ty, tz)} a tick (about that axis, by its
+     * length in radians). Drawn as it is at {@code share} of the way between
+     * the ticks shown, the last real tick at {@code base}: moved with the
+     * middle and turned about it by that share of the turn. A kept scene
+     * keeps the middle as a moving point and the corners as points turning
+     * about it, which the card places again for every frame.
+     */
+    static boolean featureTurning(float[] x, float[] y, float[] z, float mx, float my, float mz, float vx, float vy,
+            float vz, float tx, float ty, float tz, int n, float share, float base, int[] sx, int[] sy) {
+        fit(n);
+        float s = share - base;
+        float baseX = -Medium.x - camX;
+        float baseY = -Medium.y - camY;
+        float baseZ = -Medium.z - camZ;
+        for (int v = 0; v < n; v++) {
+            RetainedScene.turnedBy(x[v] - mx, y[v] - my, z[v] - mz, tx, ty, tz, s, turned);
+            xs[v] = x[v] + baseX + vx * s + turned[0];
+            ys[v] = y[v] + baseY + vy * s + turned[1];
+            zs[v] = z[v] + baseZ + vz * s + turned[2];
+        }
+        if (!featurePixels(n, sx, sy)) {
+            return false;
+        }
+        if (on) {
+            if (retained != null) {
+                int middle = retained.moving(mx + baseX, my + baseY, mz + baseZ, vx, vy, vz, base);
+                for (int v = 0; v < n; v++) {
+                    int point = retained.turning(middle, x[v] + baseX, y[v] + baseY, z[v] + baseZ, tx, ty, tz);
+                    outX[v] = outY[v] = RetainedScene.handle(point);
+                }
+            }
+            recorder.bind(sx, sy, outX, outY, n);
+        }
+        return true;
+    }
+
+    /* how far a corner of a tumbling piece is turned at the moment drawn, for the call above */
+    private static final float[] turned = new float[3];
+
+    /**
      * An extra's polygon on car {@code car}, in the car's own frame at
      * {@code x/y/z}: turned and placed as the car is in this frame, and in a
      * kept scene kept as the car's own points, which follow it.

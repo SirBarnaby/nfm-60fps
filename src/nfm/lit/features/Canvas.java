@@ -53,6 +53,18 @@ public interface Canvas {
     void moving(float[] x, float[] y, float[] z, float[] vx, float[] vy, float[] vz, int n);
 
     /**
+     * A polygon on a piece tumbling through the world: its corners after the
+     * last real tick, the middle the piece turns about then
+     * ({@code midX/midY/midZ}) and how far that moves in a tick
+     * ({@code vx/vy/vz}), and the piece's turn in a tick: about the axis
+     * {@code (tx, ty, tz)}, by the axis's length in radians. Each frame shows
+     * it moved and turned by that moment's share of the tick, so its corners
+     * go round as the piece turns instead of straight across.
+     */
+    void turning(float[] x, float[] y, float[] z, float midX, float midY, float midZ, float vx, float vy, float vz,
+            float tx, float ty, float tz, int n);
+
+    /**
      * A polygon fixed on the picture (a drop on the lens): its corners as
      * shares of the picture's width and height, (0, 0) its top left corner
      * and (1, 1) its bottom right. It covers whatever was drawn before it.

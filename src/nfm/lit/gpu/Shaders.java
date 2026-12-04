@@ -273,6 +273,26 @@ final class Shaders {
                     precise float s = u_cam[2].w - b.w;
                     return project(a.yzw + b.xyz * s + u_cam[2].xyz, cz);
                 }
+                if (kind == 9) {
+                    // a corner of a tumbling piece (RetainedScene.TURNING): moved with the piece's middle, a point
+                    // of kind 7, and turned about it by the frame's share of the piece's turn in a tick
+                    uint m = (uint) a.y;
+                    float4 ma = texel(m, 0u);
+                    float4 mb = texel(m, 1u);
+                    precise float s = u_cam[2].w - mb.w;
+                    precise float3 p = float3(a.z, a.w, b.x) + mb.xyz * s + u_cam[2].xyz;
+                    precise float3 w = b.yzw * s;
+                    precise float angle = sqrt(w.x * w.x + w.y * w.y + w.z * w.z);
+                    if (s != 0.0 && angle != 0.0) {
+                        precise float3 k = w / angle;
+                        precise float3 r = float3(a.z, a.w, b.x) - ma.yzw;
+                        float sn, cs;
+                        sincos(angle, sn, cs);
+                        precise float along = k.x * r.x + k.y * r.y + k.z * r.z;
+                        p += sn * cross(k, r) + (1.0 - cs) * (k * along - r);
+                    }
+                    return project(p, cz);
+                }
                 return float3(a.y, a.z, 0.0); // a value the game worked out itself
             }
 
