@@ -191,8 +191,13 @@ final class Snow {
     static final float BLAST_THROWS = 300F;
     /** How many heaps a blast leaves round it. */
     static final int BLAST_HEAPS = 9;
-    /** A drift or heap is heard (a soft thump) only when a car hits it faster than this, units a tick. */
-    static final float THUMP_SPEED = 45F;
+    /**
+     * A drift or a bank is heard (a soft thump) only when a car runs squarely into it faster than this, units a
+     * tick: hit hard (the owner, 2026-12-02). A car at racing speed along a bank or a drift's length only grazes it.
+     */
+    static final float THUMP_INTO = 150F;
+    /** A car is heard thumping into the snow at most once in this many ticks (a second): ploughing on through piece after piece is one hit. */
+    static final int THUMP_EVERY = 19;
     private static final int ROUND = 10;
     private static final float GROUND = 250F;
 
@@ -242,6 +247,8 @@ final class Snow {
     /* per car */
     private int cars;
     private float[] drift = new float[0];
+    /** The tick each car last thumped into a drift or a bank. */
+    private int[] thumpedAt = new int[0];
     /** How much snow a car on its side or roof has pushed up ahead of it, 0 to 1. */
     float[] pushed = new float[0];
     float[] arch = new float[0];
@@ -348,6 +355,7 @@ final class Snow {
             trunkLong = new float[cars];
             trunkWall = new float[cars];
             lastAir = new int[cars];
+            thumpedAt = new int[cars];
             pose = new float[cars * 12];
             carV = new float[cars * 3];
             halfWide = new float[cars];
@@ -369,6 +377,7 @@ final class Snow {
             pushed[c] = 0F;
             arch[c] = 0F;
             lastAir[c] = 0;
+            thumpedAt[c] = tick - THUMP_EVERY;
             CarShape s = r.shape[c];
             halfWide[c] = s != null && s.maxX > s.minX ? (s.maxX - s.minX) / 2F : 40F;
             tyre[c] = s != null && s.wheelHalfWidth[2] > 0F ? Math.max(8F, s.wheelHalfWidth[2] * 2F) : 14F;
@@ -989,6 +998,17 @@ final class Snow {
                 false);
         puffs.water(i); // not smoke: the weather does not beat it down
         thrown++;
+    }
+
+    /**
+     * Car {@code c} broke a drift or a bank running into it at {@code into} units a tick: a soft thump at
+     * {@code gain} if it hit it hard, and not again while it ploughs on.
+     */
+    void thump(RaceView r, int c, float into, float gain) {
+        if (into > THUMP_INTO && tick - thumpedAt[c] >= THUMP_EVERY) {
+            thumpedAt[c] = tick;
+            sound(r.x[c], r.y[c], r.z[c], gain);
+        }
     }
 
     void sound(float x, float y, float z, float gain) {

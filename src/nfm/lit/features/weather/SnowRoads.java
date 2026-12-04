@@ -357,10 +357,8 @@ final class SnowRoads {
                             -dice.between(4F, 10F), r.vz[c] * 0.6F + dice.between(-6F, 6F), dice.between(9F, 16F));
                 }
             }
-            float speed = (float) Math.sqrt(r.vx[c] * r.vx[c] + r.vz[c] * r.vz[c]);
-            if (speed > Snow.THUMP_SPEED) {
-                snow.sound(r.x[c], r.y[c], r.z[c], 0.3F + 0.01F * high);
-            }
+            // heard only when it is hit hard: run into squarely, not grazed along the road's edge
+            snow.thump(r, c, Math.abs(r.vx[c] * bankNX[i] + r.vz[c] * bankNZ[i]), 0.3F + 0.01F * high);
         }
     }
 

@@ -128,6 +128,7 @@ public final class WeatherCheck {
             c.carShapes();
             c.bedDeepens();
             c.drifts();
+            c.thumps();
             c.snowAboutTheCars();
             c.onlyALook();
         } finally {
@@ -2050,6 +2051,63 @@ public final class WeatherCheck {
                         + " faces turned to the eye), " + atStart + " at the start; a car through one flattens it ("
                         + flattened + ", " + after + " left in the picture, " + thrown + " lumps thrown); "
                         + regrown + " again after " + SnowBed.REGROWS / 19 + " s of snowfall");
+    }
+
+    /**
+     * Drifts make a soft thump only when they are hit hard (the owner, 2026-12-02): a car through a drift slowly,
+     * or fast along its length, is not heard; one fast squarely across it is, once while it ploughs on through
+     * the next, and again a second later.
+     */
+    private void thumps() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        SnowBed bed = snow.bed;
+        float deep = SnowBed.deep(weather.depth);
+        float[] d = new float[6];
+        float fast = Snow.THUMP_INTO + 60F;
+        // each pass: across (1) or along (0) a fresh drift, how fast, and the ticks before it
+        float[][] passes = {{1F, 40F, 1F}, {0F, fast, 1F}, {1F, fast, 1F}, {1F, fast, 1F},
+                {1F, fast, Snow.THUMP_EVERY}};
+        int[] heard = new int[passes.length];
+        int[] flat = new int[passes.length];
+        int ix = 70;
+        for (int k = 0; k < passes.length; k++) {
+            do {
+                ix++;
+            } while (!SnowBed.drift(ix, -52, d) || SnowBed.driftHigh(d[4], deep) < 6F);
+            for (int t = 1; t < passes[k][2]; t++) {
+                atDrift(d, 0F, 0F, false); // in the air meanwhile
+            }
+            float turn = bed.lying(d) + (passes[k][0] > 0F ? (float) Math.PI / 2F : 0F);
+            int wasHeard = snow.heard;
+            int wasFlat = bed.flattened;
+            atDrift(d, passes[k][1] * (float) Math.cos(turn), passes[k][1] * (float) Math.sin(turn), true);
+            heard[k] = snow.heard - wasHeard;
+            flat[k] = bed.flattened - wasFlat;
+        }
+        check(F, "a drift is heard only when it is hit hard", flat[0] == 1 && flat[1] == 1 && flat[2] == 1
+                && flat[3] == 1 && flat[4] == 1 && heard[0] == 0 && heard[1] == 0 && heard[2] == 1 && heard[3] == 0
+                && heard[4] == 1,
+                "drifts flattened " + java.util.Arrays.toString(flat) + ", thumps heard " + java.util.Arrays.toString(heard)
+                        + ": slowly across, fast (" + n(fast) + " a tick) along, fast across, fast across the next"
+                        + " tick, fast across " + Snow.THUMP_EVERY / 19 + " s later");
+    }
+
+    /** Car 0 on (or over) drift {@code d}'s middle for a tick, moving {@code vx, vz}. */
+    private void atDrift(float[] d, float vx, float vz, boolean onGround) {
+        v.x[0] = d[0];
+        v.z[0] = d[1];
+        v.vx[0] = vx;
+        v.vz[0] = vz;
+        v.grounded[0] = onGround;
+        v.y[0] = onGround ? 220F : 60F;
+        for (int w = 0; w < RaceView.WHEELS; w++) {
+            v.contact[w] = onGround;
+            v.wheelX[w] = v.x[0] + ((w & 1) == 0 ? -40F : 40F);
+            v.wheelY[w] = onGround ? 250F : 90F;
+            v.wheelZ[w] = v.z[0] + (w < 2 ? 70F : -70F);
+        }
+        ticks(1);
     }
 
     /**

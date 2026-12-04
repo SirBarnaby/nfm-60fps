@@ -589,7 +589,7 @@ final class SnowBed {
         if (!drift(ix, iz, d) || blocked.contains(key)) {
             return;
         }
-        float turn = (float) Math.atan2(windZ, windX) + d[5];
+        float turn = lying(d);
         float ax = (float) Math.cos(turn);
         float az = (float) Math.sin(turn);
         float dx = r.x[c] - d[0];
@@ -622,11 +622,21 @@ final class SnowBed {
                         r.vz[c] * 0.6F + dice.between(-6F, 6F), dice.between(8F, 15F));
             }
         }
-        // a soft thump only when it is hit hard (the owner, 2026-12-02): a fast car through a full drift
-        float speed = (float) Math.sqrt(r.vx[c] * r.vx[c] + r.vz[c] * r.vz[c]);
-        if (speed > Snow.THUMP_SPEED && high > 5F) {
-            snow.sound(r.x[c], r.y[c], r.z[c], 0.2F + 0.012F * high);
+        // a soft thump only when it is hit hard (the owner, 2026-12-02): a fast car squarely through a full drift
+        if (high > 5F) {
+            snow.thump(r, c, into(r.vx[c], r.vz[c], d), 0.2F + 0.012F * high);
         }
+    }
+
+    /** Which way drift {@code d} (as {@link #drift} gives it) lies along its length, radians from the x axis. */
+    float lying(float[] d) {
+        return (float) Math.atan2(windZ, windX) + d[5];
+    }
+
+    /** How fast a car moving {@code vx, vz} runs into drift {@code d}: across its length. */
+    float into(float vx, float vz, float[] d) {
+        float turn = lying(d);
+        return Math.abs(-vx * (float) Math.sin(turn) + vz * (float) Math.cos(turn));
     }
 
     /* ------------------------------------------------------------ drawing */
