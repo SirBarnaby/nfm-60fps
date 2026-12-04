@@ -333,6 +333,21 @@ public class GameSparker extends Panel implements Runnable {
     private int prevCam2Z;
     private int prevCam2XZ;
     private int prevCam2ZY;
+    /**
+     * How far each player's camera was drawn turned from the game's own at
+     * the last tick, degrees: yaw, then pitch. The TV and orbit views turn
+     * and tilt in whole degrees, often only every other tick, which between
+     * the ticks showed as a judder at half the tick rate (9.5 Hz, the seam
+     * probe, 2026-12-04). Their frames are drawn halfway between each
+     * tick's angles and the tick before's, so a whole degree is spread over
+     * two ticks; a picture of a whole tick drawn by the game thread (the
+     * golden frames) still shows the game's own. The chase view is drawn as
+     * the game has it, its smoothing the player's to set (ChaseCamera).
+     */
+    private final float[][] prevTilt = new float[2][2];
+    private final float[] tiltBefore = new float[2];
+    private final float[] tiltTo = new float[2];
+    private final int[] tiltCamera = new int[5];
     /* each object's distance from Player 1's camera in a split-screen tick's look at the world, see splitSimulationStep */
     private int[] lookDist = new int[0];
     /* the cars' distances the race reads, both players' looks together, while each player's HUD has its own */
@@ -2383,12 +2398,16 @@ public class GameSparker extends Panel implements Runnable {
             prevCarWZY[i] = conto.wzy;
             prevCarRef[i] = conto;
         }
+        tiltNow(0, prevTilt[0]); // from the camera before, so first
+        SplitRace split = SplitRace.active;
+        if (split != null) {
+            tiltNow(1, prevTilt[1]);
+        }
         prevCamX = Medium.x;
         prevCamY = Medium.y;
         prevCamZ = Medium.z;
         prevCamXZ = Medium.xz;
         prevCamZY = Medium.zy;
-        SplitRace split = SplitRace.active;
         if (split != null) {
             prevCam2X = split.cam2.x();
             prevCam2Y = split.cam2.y();
@@ -2594,6 +2613,67 @@ public class GameSparker extends Panel implements Runnable {
             return 0;
         }
         return prevWheelTurns[i] + (mixPeriodic(prevCarWZY[i], c.wzy, 1F, 45) - c.wzy) / 45;
+    }
+
+    /** True if player {@code player}'s camera is drawn eased ({@link #prevTilt}): the TV or orbit view in a race. */
+    private boolean tilted(int player) {
+        int v = player == 1 ? view2 : view;
+        return (v == 1 || v == 2) && ui.fase == Phase.INGAME && !helmetShown(player);
+    }
+
+    /**
+     * How far player {@code player}'s camera {@code to} is drawn turned from the game's own (see
+     * {@link #prevTilt}), coming from {@code from} a tick before: half the turn back to it, yaw into
+     * {@code out[0]} and pitch into {@code out[1]}; none if the camera jumped or is not eased.
+     */
+    private void tilt(int player, int[] from, int[] to, float[] out) {
+        if (!prevFrameValid || !tilted(player) || teleported(to[0] - from[0], to[1] - from[1], to[2] - from[2])) {
+            out[0] = 0F;
+            out[1] = 0F;
+            return;
+        }
+        out[0] = (mixAngle(to[3], from[3], 1F) - to[3]) / 2F;
+        out[1] = (mixAngle(to[4], from[4], 1F) - to[4]) / 2F;
+    }
+
+    /** {@link #tilt} of player {@code player}'s camera now (in Medium, or Player 2's out of it), from the tick before. */
+    private void tiltNow(int player, float[] out) {
+        lastCamera(player, cameraFrom);
+        SplitRace split = SplitRace.active;
+        if (player == 1 && split != null) {
+            tiltCamera[0] = split.cam2.x();
+            tiltCamera[1] = split.cam2.y();
+            tiltCamera[2] = split.cam2.z();
+            tiltCamera[3] = split.cam2.xz();
+            tiltCamera[4] = split.cam2.zy();
+        } else {
+            currentCamera(tiltCamera);
+        }
+        tilt(player, cameraFrom, tiltCamera, out);
+    }
+
+    /**
+     * Player {@code player}'s camera eased in the span {@code out} ({@link #prevTilt}): from its tilt a tick
+     * ago to its tilt now, or with {@code ahead} from now to the run-ahead tick's.
+     */
+    private void tiltSpan(int player, boolean ahead, PoseSpan out) {
+        if (!tilted(player)) {
+            return;
+        }
+        float[] from = tiltBefore;
+        if (ahead) {
+            tiltNow(player, from);
+            tilt(player, out.cameraStart, out.cameraEnd, tiltTo);
+        } else {
+            from[0] = prevTilt[player][0];
+            from[1] = prevTilt[player][1];
+            tilt(player, out.cameraStart, out.cameraEnd, tiltTo);
+        }
+        out.cameraStartFraction[3] = from[0];
+        out.cameraStartFraction[4] = from[1];
+        out.cameraEndFraction[3] = tiltTo[0];
+        out.cameraEndFraction[4] = tiltTo[1];
+        out.cameraFractions = true;
     }
 
     /**
@@ -3031,6 +3111,20 @@ public class GameSparker extends Panel implements Runnable {
             int fromZ = cameraFrom[2];
             int fromXZ = cameraFrom[3];
             int fromZY = cameraFrom[4];
+            // the TV and orbit views eased (prevTilt): from the tilt a tick ago to the tilt now
+            float tiltXZ = 0F;
+            float tiltZY = 0F;
+            if (Precise.on && tilted(player)) {
+                tiltCamera[0] = toX;
+                tiltCamera[1] = toY;
+                tiltCamera[2] = toZ;
+                tiltCamera[3] = toXZ;
+                tiltCamera[4] = toZY;
+                tilt(player, cameraFrom, tiltCamera, tiltTo);
+                float[] before = prevTilt[player];
+                tiltXZ = before[0] + (tiltTo[0] - before[0]) * alpha;
+                tiltZY = before[1] + (tiltTo[1] - before[1]) * alpha;
+            }
             if (!teleported(toX - fromX, toY - fromY, toZ - fromZ)) {
                 Medium.x = mix(fromX, toX, alpha);
                 Medium.y = mix(fromY, toY, alpha);
@@ -3041,8 +3135,10 @@ public class GameSparker extends Panel implements Runnable {
                     Precise.camX = fraction(fromX, toX, alpha) + helmetShare(helmet, 0, alpha);
                     Precise.camY = fraction(fromY, toY, alpha) + helmetShare(helmet, 1, alpha);
                     Precise.camZ = fraction(fromZ, toZ, alpha) + helmetShare(helmet, 2, alpha);
-                    Precise.camXZ = periodicFraction(fromXZ, toXZ, alpha, 360) + helmetShare(helmet, 3, alpha);
-                    Precise.camZY = periodicFraction(fromZY, toZY, alpha, 360) + helmetShare(helmet, 4, alpha);
+                    Precise.camXZ = periodicFraction(fromXZ, toXZ, alpha, 360) + helmetShare(helmet, 3, alpha)
+                            + tiltXZ;
+                    Precise.camZY = periodicFraction(fromZY, toZY, alpha, 360) + helmetShare(helmet, 4, alpha)
+                            + tiltZY;
                 }
             }
         }
@@ -3691,6 +3787,7 @@ public class GameSparker extends Panel implements Runnable {
         }
         helmetSpan(0, out);
         chaseSpan(0, ahead, out);
+        tiltSpan(0, ahead, out);
         // placed as frames are drawn: in the picture as it is shown (see Medium.showView)
         placeCamera(out, -GameFacts.sceneMarginX(), -GameFacts.sceneMarginY());
         out.heldNanos = playerHeldNanos();
@@ -3768,6 +3865,7 @@ public class GameSparker extends Panel implements Runnable {
         currentCamera(out.cameraEnd);
         helmetSpan(player, out);
         chaseSpan(player, false, out);
+        tiltSpan(player, false, out);
         // placed as the pane is drawn (see Medium.paneView)
         placeCamera(out, GameFacts.GAME_WIDTH / 2 - pane.width / 2, GameFacts.GAME_HEIGHT / 2 - pane.height / 2);
     }
@@ -4972,6 +5070,9 @@ public class GameSparker extends Panel implements Runnable {
             wheelTurnsBefore[i] = prevWheelTurns[i];
             prevWheelTurns[i] = wheelTurnsNow(i); // the pose now is the one before here
         }
+        float tiltXZ = prevTilt[0][0];
+        float tiltZY = prevTilt[0][1];
+        tiltNow(0, prevTilt[0]);
         nowPoses.takeLive(np);
         prevPoses.takePrev(np);
         nowPoses.putPrev(np);
@@ -4984,6 +5085,8 @@ public class GameSparker extends Panel implements Runnable {
             nowPoses.putLive(np);
             prevPoses.putPrev(np);
             System.arraycopy(wheelTurnsBefore, 0, prevWheelTurns, 0, np);
+            prevTilt[0][0] = tiltXZ;
+            prevTilt[0][1] = tiltZY;
         }
     }
 

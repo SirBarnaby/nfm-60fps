@@ -1,6 +1,6 @@
 ## Why
 
-The owner, 4 Dec 2026: "Fix current issues in NFM:LIT", the faults the new harness (the seam probe and the sound render's listener, `docs\solutions\finding-faults-between-ticks.md`) found that day. This change touches no spec: it makes the game meet existing requirements, "Heaps and drifts SHALL make a soft thump only when they are hit hard" and "Rain and snow SHALL change the looks and the sound only" (`weather`), "Big landings SHALL throw sparks ..., with a thud and a scrape" (`realism`), "No stuttering, ever" (`performance`) and "PhysX is only visual" (`physx`). Nothing is MODIFIED or REMOVED, and no feature the owner did not ask for is added. Races do not change (`test\verify-races.ps1`).
+The owner, 4 Dec 2026: "Fix current issues in NFM:LIT", the faults the new harness (the seam probe and the sound render's listener, `docs\solutions\finding-faults-between-ticks.md`) found that day. It adds one requirement the owner decided the same day ("Keep the game's own chase camera", `settings`); otherwise it makes the game meet existing requirements, "Heaps and drifts SHALL make a soft thump only when they are hit hard" and "Rain and snow SHALL change the looks and the sound only" (`weather`), "Big landings SHALL throw sparks ..., with a thud and a scrape" (`realism`), "No stuttering, ever" (`performance`) and "PhysX is only visual" (`physx`). Nothing is MODIFIED or REMOVED, and no feature the owner did not ask for is added. Races do not change (`test\verify-races.ps1`).
 
 What the harness found, measured:
 
@@ -9,7 +9,7 @@ What the harness found, measured:
 - **Landings are the loudest moment.** Damage and heat's thud and scrape for three cars landing together.
 - **Car shadows in snow are tan**: drawn in the colour of the ground under the snow.
 - **Wheels jump at the end of a tick.** Between ticks a wheel's roll is blended the short way round in 45 degrees, but the drawn angle at the tick is the game's own, which differs from the blend's end by 45 degrees whenever the roll wraps.
-- **PhysX debris swaps faces in one frame and kinks its path at every tick.**
+- **PhysX debris swaps faces in one frame and kinks its path at every tick.** Four of each piece's six faces were shown or hidden by another face's side (the x and z sides were swapped in the face table), and the faces were picked once a tick, at its end.
 - **The camera shakes at 9.5 Hz when slow (stage 10) and stops for a tick in a turn (stage 1).**
 
 ## What Changes
@@ -23,6 +23,8 @@ What the harness found, measured:
 ### New Capabilities
 
 ### Modified Capabilities
+
+- `settings`: ADDED "The chase view keeps the game's own stop after a crash" (Owner, 2026-12-04).
 
 ## Impact
 
