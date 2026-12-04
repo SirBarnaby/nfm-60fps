@@ -7,7 +7,7 @@
 ## 2. Motion and picture
 
 - [x] 2.1 Wheels: no jump at the end of a tick. The game turns its wheel roll back 45 degrees each time it passes 45; the tyre (an octagon) looks the same but the hub (a hexagon) turned back 15 degrees at the end of the tick. Drawn wheels now roll on between the ticks (GameSparker.prevWheelTurns), whole-tick pictures keep the game's roll. Seam probe, stage 1 ticks 100-160: wheel polygons jerky at the seams 2236 to 504 (the body: 494), speed change p50 0.593 to 0.368 (the body: 0.334), breathing >3% 28 to 0
-- [ ] 2.2 Car shadows in snow in the snow's colour (the owner looks before golden frames are renewed)
+- [x] 2.2 Car shadows in snow in the snow's colour: a shadow on a road takes the road's weather cover as the road's top does (snow, the wet of rain), then the game's two thirds. Owner race 1 in snow: shadows 9e763d (tan) to 9e9890; before and after picture in the project files (nfm-lit/harness-1204/fixes). No golden frame changes (hidden runs have no weather); in the looks run (snow) only the car shadows changed, 30 of 95 frames
 - [ ] 2.3 PhysX debris: faces and paths smooth through the ticks
 - [ ] 2.4 Camera: no 9.5 Hz shake when slow, no stop in a turn (drawing only)
 

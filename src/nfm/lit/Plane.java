@@ -1517,9 +1517,12 @@ public class Plane {
                     }
                 }
 
-                red = (int) (t.c[piece][0] / 1.5D);
-                green = (int) (t.c[piece][1] / 1.5D);
-                blue = (int) (t.c[piece][2] / 1.5D);
+                // the road's colour as its top is drawn: under what lies on it in the weather (snow, the wet of rain)
+                int[] road = t.c[piece];
+                int cover = FeatureBridge.coverRoads;
+                red = (int) ((road[0] + ((FeatureBridge.coverRed - road[0]) * cover >> 8)) / 1.5D);
+                green = (int) ((road[1] + ((FeatureBridge.coverGreen - road[1]) * cover >> 8)) / 1.5D);
+                blue = (int) ((road[2] + ((FeatureBridge.coverBlue - road[2]) * cover >> 8)) / 1.5D);
                 break;
             }
 
