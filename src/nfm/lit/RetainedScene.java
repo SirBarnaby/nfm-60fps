@@ -414,11 +414,13 @@ final class RetainedScene {
     private Probe probe;
 
     /**
-     * Places single points of the scene at the two ends of {@code span}'s
-     * frames, for the card's check of the polygons it cuts in bands: where
-     * they start, and as far on as they may carry the motion. Uses the
-     * scene's own placing, which is scratch once the scene is realized; good
-     * until the scene is realized, recorded or placed again.
+     * Places the scene's points at the two ends of {@code span}'s frames, for
+     * the card's checks of the polygons it cuts in bands and of those near
+     * the camera: where they start, and as far on as they may carry the
+     * motion. Call it right after the scene is realized for the moment it was
+     * recorded, whose depths it keeps too. Uses the scene's own placing, which
+     * is scratch once the scene is realized; good until the scene is
+     * realized, recorded or probed again.
      */
     Probe probe(PoseSpan span) {
         if (probe == null) {
@@ -428,85 +430,55 @@ final class RetainedScene {
         return probe;
     }
 
-    /** See {@link #probe}: each end worked out once, each point placed when asked for. */
+    /**
+     * See {@link #probe}: every point placed at both ends at once (the near
+     * camera check asks for nearly every point's depth there; one pass a
+     * span, as realizing the scene takes).
+     */
     final class Probe implements nfm.lit.gpu.ScenePoints.Probe {
-        private final FramePose[] ends = { new FramePose(), new FramePose() };
-        private final float[][] moments = new float[2][MOMENT_FLOATS];
-        private int loaded = -1;
+        private final FramePose end = new FramePose();
+        /* per point: its depth where the scene was cut, and where it is at each end */
+        private float[] cutZ = new float[0];
+        private final float[][] endX = new float[2][0];
+        private final float[][] endY = new float[2][0];
+        private final float[][] endZ = new float[2][0];
 
         private void reset(PoseSpan span) {
-            span.at(0F, ends[0]);
-            span.at(1F + PoseSpan.MAX_CARRY_ON, ends[1]);
-            for (int e = 0; e < 2; e++) {
-                prepare(ends[e]);
-                saveMoment(moments[e], ends[e].slots);
+            int count = pointCount;
+            if (cutZ.length < count) {
+                int size = Math.max(count, cutZ.length * 2);
+                cutZ = new float[size];
+                for (int e = 0; e < 2; e++) {
+                    endX[e] = new float[size];
+                    endY[e] = new float[size];
+                    endZ[e] = new float[size];
+                }
             }
-            loaded = -1;
+            System.arraycopy(placedZ, 0, cutZ, 0, count); // as realized for the moment it was recorded
+            for (int e = 0; e < 2; e++) {
+                span.at(e == 0 ? 0F : 1F + PoseSpan.MAX_CARRY_ON, end);
+                prepare(end);
+                for (int id = 0; id < count; id++) {
+                    placeOne(id); // in order: a screen point's anchor comes before it
+                }
+                System.arraycopy(placedX, 0, endX[e], 0, count);
+                System.arraycopy(placedY, 0, endY[e], 0, count);
+                System.arraycopy(placedZ, 0, endZ[e], 0, count);
+            }
         }
 
         @Override
         public void place(int end, int id, float[] xy) {
-            if (loaded != end) {
-                loadMoment(moments[end], ends[end].slots);
-                loaded = end;
-            }
-            placeWithAnchor(id);
-            xy[0] = placedX[id];
-            xy[1] = placedY[id];
+            xy[0] = endX[end][id];
+            xy[1] = endY[end][id];
         }
 
-        /** Places point {@code id}, and first the point a screen point is placed from. */
-        private void placeWithAnchor(int id) {
-            if (kinds[id] == SCREEN || kinds[id] == SCREEN_TRAIL) {
-                placeWithAnchor((int) points[id * STRIDE]);
-            }
-            placeOne(id);
-        }
-    }
-
-    /** Floats {@link #saveMoment} keeps: what all points share at a moment, then these for each car. */
-    private static final int PER_CAR = 3 + TURNS + 3;
-    private static final int MOMENT_FLOATS = 8 + PER_CAR * FramePose.SLOTS;
-
-    /** Keeps what {@link #prepare} worked out for a moment with {@code slots} cars. */
-    private void saveMoment(float[] m, int slots) {
-        m[0] = trailShare;
-        m[1] = sinYaw;
-        m[2] = cosYaw;
-        m[3] = sinPitch;
-        m[4] = cosPitch;
-        m[5] = moveX;
-        m[6] = moveY;
-        m[7] = moveZ;
-        for (int s = 0, at = 8; s < slots; s++, at += PER_CAR) {
-            m[at] = carX[s];
-            m[at + 1] = carY[s];
-            m[at + 2] = carZ[s];
-            System.arraycopy(carTurn[s], 0, m, at + 3, TURNS);
-            m[at + 3 + TURNS] = bodyPitch[s];
-            m[at + 4 + TURNS] = bodyRoll[s];
-            m[at + 5 + TURNS] = bodyLow[s];
-        }
-    }
-
-    /** Puts back what {@link #saveMoment} kept. */
-    private void loadMoment(float[] m, int slots) {
-        trailShare = m[0];
-        sinYaw = m[1];
-        cosYaw = m[2];
-        sinPitch = m[3];
-        cosPitch = m[4];
-        moveX = m[5];
-        moveY = m[6];
-        moveZ = m[7];
-        for (int s = 0, at = 8; s < slots; s++, at += PER_CAR) {
-            carX[s] = m[at];
-            carY[s] = m[at + 1];
-            carZ[s] = m[at + 2];
-            System.arraycopy(m, at + 3, carTurn[s], 0, TURNS);
-            bodyPitch[s] = m[at + 3 + TURNS];
-            bodyRoll[s] = m[at + 4 + TURNS];
-            bodyLow[s] = m[at + 5 + TURNS];
+        @Override
+        public float clearance(int id) {
+            float z0 = endZ[0][id];
+            float z1 = endZ[1][id];
+            float tickOn = z1 + (z1 - z0) / (1F + PoseSpan.MAX_CARRY_ON); // the ends are 1.5 ticks apart
+            return Math.min(Math.min(cutZ[id], z0), Math.min(z1, tickOn)) - cz;
         }
     }
 

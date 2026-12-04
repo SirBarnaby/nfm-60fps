@@ -37,6 +37,10 @@ import java.util.Random;
  *     scenes of several polygons over each other, placed for another span than they were cut for (the frames between
  *     a tick's span and its scene): the draws for that, which fill band polygons with the stencil, against the
  *     even-odd rule polygon by polygon in order; the bands' own draws are counted beside them
+ * BandCheck near &lt;move&gt; [scenes] [seed]
+ *     scenes of polygons that do not cross themselves, convex and not, with corners near the camera, where the game
+ *     holds them at its nearest depth and a polygon can fold: each corner moved about move pixels at the probe's far
+ *     end, and again for another span; the draws at both ends and for another span against the even-odd rule
  * </pre>
  */
 public final class BandCheck {
@@ -64,9 +68,11 @@ public final class BandCheck {
             }
             case "stencil" -> stencil(Double.parseDouble(args[1]), args.length > 2 ? Integer.parseInt(args[2]) : 2000,
                     args.length > 3 ? Long.parseLong(args[3]) : 1L, byDistance);
+            case "near" -> near(Double.parseDouble(args[1]), args.length > 2 ? Integer.parseInt(args[2]) : 2000,
+                    args.length > 3 ? Long.parseLong(args[3]) : 1L, byDistance);
             default -> {
                 System.out.println("BandCheck random <move> <mode> [cases] [seed] | motion <files> | time <files>"
-                        + " | stencil <move> [scenes] [seed]");
+                        + " | stencil <move> [scenes] [seed] | near <move> [scenes] [seed]");
                 System.exit(2);
             }
         }
@@ -420,6 +426,146 @@ public final class BandCheck {
         System.out.printf("another span, moved %.2f: %d scenes, %d polygons, %d of them cross themselves, %d scenes with"
                 + " bands; wrong with the bands' draws %.1f px^2, with the draws for another span %.1f px^2, of %.0f px^2"
                 + "%n", move, scenes, all, crossing, bandScenes, bandsWrong * px2, stencilWrong * px2, samples * px2);
+    }
+
+    /* ------------------------------------------------------------------ near the camera */
+
+    /**
+     * Scenes of 3-8 polygons over each other, each its own grey, that do not cross themselves where they are cut (a
+     * third convex, the rest star-shaped) and whose corners all come near the camera
+     * ({@link ScenePoints.Probe#clearance}): there the game holds a corner at its nearest depth, which is no
+     * perspective, and a polygon can fold. At the probe's far end each corner has moved about {@code move} pixels,
+     * which folds some; for another span, as much again. Drawn in order as the card does, the draws for the scene's
+     * own span must show what the even-odd rule fills polygon by polygon at both ends, and the draws for another span
+     * ({@link SceneGeometry#stencilBands}) at the corners moved for it. With {@code -Dnoprobe=true}, as before the
+     * check, every polygon keeps its triangles and those that fold fill wedges beside them.
+     */
+    private static void near(double move, int scenes, long seed, long[] byDistance) {
+        Random r = new Random(seed);
+        SceneGeometry g = new SceneGeometry();
+        int size = (int) (100 / STEP);
+        String[] moments = { "end 0", "end 1", "another span" };
+        long[] wrong = new long[moments.length];
+        long samples = 0;
+        int all = 0;
+        int crossing = 0;
+        int stencilled = 0;
+        int shown = 0;
+        for (int s = 0; s < scenes; s++) {
+            int count = 3 + r.nextInt(6);
+            float[][] cutX = new float[count][];
+            float[][] cutY = new float[count][];
+            float[][][] movedX = new float[moments.length][count][];
+            float[][][] movedY = new float[moments.length][count][];
+            for (int p = 0; p < count; p++) {
+                int n = 3 + r.nextInt(6);
+                float[] x = new float[n];
+                float[] y = new float[n];
+                simplePolygon(r, r.nextInt(3) == 0, x, y);
+                cutX[p] = x;
+                cutY[p] = y;
+                for (int m = 0; m < moments.length; m++) {
+                    double by = m == 0 ? 0.1 : move; // end 0 is close to where it was cut (half a tick before)
+                    movedX[m][p] = new float[n];
+                    movedY[m][p] = new float[n];
+                    for (int k = 0; k < n; k++) {
+                        movedX[m][p][k] = (float) (x[k] + r.nextGaussian() * by);
+                        movedY[m][p][k] = (float) (y[k] + r.nextGaussian() * by);
+                    }
+                }
+                crossing += SceneGeometry.isSimple(movedX[1][p], movedY[1][p], n) ? 0 : 1;
+            }
+            all += count;
+            Input in = scene(cutX, cutY);
+            float[][] ends = { flat(movedX[0]), flat(movedY[0]), flat(movedX[1]), flat(movedY[1]) };
+            in.points().probe = PROBE ? nearProbe(ends) : null;
+            g.buildProjected(in.list(), in.points(), 1, 1);
+            for (int d = 0; d < g.draws(); d++) {
+                stencilled += g.kind(d) != SceneGeometry.PLAIN ? 1 : 0;
+            }
+            int total = g.projectedVertexCount();
+            ByteBuffer bytes = ByteBuffer.allocate(total * SceneGeometry.PROJECTED_STRIDE).order(ByteOrder.LITTLE_ENDIAN);
+            g.copyProjected(bytes);
+            Built b = new Built(total, bytes, g.extraPoints(), false);
+            for (int m = 0; m < moments.length; m++) {
+                float[] mx = flat(movedX[m]);
+                float[] my = flat(movedY[m]);
+                float[] vx = new float[total];
+                float[] vy = new float[total];
+                place(b, mx.length, mx, my, vx, vy);
+                int[] want = new int[size * size];
+                for (int p = 0; p < count; p++) {
+                    for (int q = 0; q < want.length; q++) {
+                        if (insideEvenOdd(movedX[m][p], movedY[m][p], (q % size + 0.5) * STEP - 0.25,
+                                (q / size + 0.5) * STEP - 0.25)) {
+                            want[q] = p + 1;
+                        }
+                    }
+                }
+                g.stencilBands(m == 2);
+                int[] picture = draw(g, bytes, vx, vy, size);
+                samples += m == 0 ? want.length : 0;
+                for (int q = 0; q < want.length; q++) {
+                    if (picture[q] == want[q]) {
+                        continue;
+                    }
+                    wrong[m]++;
+                    double sx = (q % size + 0.5) * STEP - 0.25;
+                    double sy = (q / size + 0.5) * STEP - 0.25;
+                    double d = Double.MAX_VALUE;
+                    for (int p = 0; p < count; p++) {
+                        d = Math.min(d, outlineDistance(movedX[m][p], movedY[m][p], sx, sy));
+                    }
+                    byDistance[d < 1e-4 ? 0 : d < 1e-2 ? 1 : d < 0.1 ? 2 : d < 0.5 ? 3 : 4]++;
+                    if (d >= 1e-4 && shown++ < 5) {
+                        System.out.printf("  scene %d, %s, at %.2f, %.2f (%.4f px from an outline): polygon %d shows,"
+                                + " %d should%n", s, moments[m], sx, sy, d, picture[q] - 1, want[q] - 1);
+                    }
+                }
+            }
+        }
+        double px2 = STEP * STEP;
+        System.out.printf("near the camera, moved %.2f, probe %s: %d scenes, %d polygons, %d of them cross themselves at"
+                + " end 1, %d stencil draws; wrong at end 0 %.1f px^2, at end 1 %.1f px^2, for another span %.1f px^2,"
+                + " of %.0f px^2 each%n", move, PROBE, scenes, all, crossing, stencilled, wrong[0] * px2,
+                wrong[1] * px2, wrong[2] * px2, samples * px2);
+    }
+
+    /**
+     * A polygon that does not cross itself, into x, y: its corners in order round a middle, at random angles and
+     * distances, or on a circle for a convex one.
+     */
+    private static void simplePolygon(Random r, boolean convex, float[] x, float[] y) {
+        int n = x.length;
+        double[] angles = new double[n];
+        for (int k = 0; k < n; k++) {
+            angles[k] = r.nextDouble() * 2 * Math.PI;
+        }
+        java.util.Arrays.sort(angles);
+        double middleX = 40 + r.nextDouble() * 20;
+        double middleY = 40 + r.nextDouble() * 20;
+        double radius = 15 + r.nextDouble() * 20;
+        for (int k = 0; k < n; k++) {
+            double reach = convex ? radius : radius * (0.3 + 0.7 * r.nextDouble());
+            x[k] = (float) (middleX + reach * Math.cos(angles[k]));
+            y[k] = (float) (middleY + reach * Math.sin(angles[k]));
+        }
+    }
+
+    /** As {@link #probe}, with every corner near the camera. */
+    private static ScenePoints.Probe nearProbe(float[][] ends) {
+        ScenePoints.Probe at = probe(ends);
+        return new ScenePoints.Probe() {
+            @Override
+            public void place(int end, int id, float[] xy) {
+                at.place(end, id, xy);
+            }
+
+            @Override
+            public float clearance(int id) {
+                return -1F;
+            }
+        };
     }
 
     /** The draws {@code g} has with {@link SceneGeometry#stencilBands} at {@code on}; leaves it on. */

@@ -17,9 +17,9 @@ import java.util.Arrays;
  * on the card, whose corners move after it is cut, the points where bands
  * meet edges move along with them, and those where edges cross go where they
  * cross in each frame. Only a polygon with very many corners, or
- * one placed on the card that is flat when it is cut, uses the stencil
- * buffer: its fan of triangles flips the stencil, and a second pass colours
- * where it ended up odd.
+ * one placed on the card that is flat when it is cut or near the camera and
+ * would not stay as cut, uses the stencil buffer: its fan of triangles flips
+ * the stencil, and a second pass colours where it ended up odd.
  * <p>
  * Outlines are drawn as parallelograms one pixel thick across their major
  * axis, which lights one pixel per column (or row), as a one-pixel line does.
@@ -280,23 +280,7 @@ final class SceneGeometry {
         }
         boolean convex = isConvex(px, py, n);
         if (projecting) {
-            if (!convex) {
-                if (scanEdges(n) && earClip(which, n)) {
-                    return; // plain triangles the card places: no stencil, and in the same draw call as the rest
-                }
-                int from = vertexCount;
-                if (bandFill(n)) {
-                    keepFan(n, from);
-                    return; // the same, while the frames are placed for the span it was cut for
-                }
-                evenOddPolygons++;
-            }
-            begin(convex ? PLAIN : EVEN_ODD);
-            for (int k = 1; k + 1 < n; k++) {
-                cornerVertex(0);
-                cornerVertex(k);
-                cornerVertex(k + 1);
-            }
+            fillProjected(n, convex);
             return;
         }
         if (!convex) {
@@ -313,6 +297,124 @@ final class SceneGeometry {
             vertex(px[k] + FILL_SHIFT, py[k] + FILL_SHIFT);
             vertex(px[k + 1] + FILL_SHIFT, py[k + 1] + FILL_SHIFT);
         }
+    }
+
+    /**
+     * Fills a kept scene's polygon for the card, cut where its corners are
+     * now for all the scene's frames (see {@link #buildProjected}): plain
+     * triangles in the same draw call as the rest, bands for one that crosses
+     * itself, the stencil for one that is flat or has very many corners.
+     * <p>
+     * A flat polygon seen from in front keeps how it was cut while it moves,
+     * but not one with a corner near the camera: the game holds a corner
+     * nearer than the closest depth it projects at to that depth, which is no
+     * longer a perspective, and the polygon can fold, its triangles then
+     * filling a wedge beside it that the even-odd rule leaves out (the PC's
+     * projection test of 8819c81, 0.24-1.97% of a picture). Such a polygon
+     * keeps its triangles only while they still fill it at both ends of the
+     * frames' moments ({@link #cutHolds}), and frames placed for another span
+     * fill it with the stencil from its corners, as they do band polygons;
+     * otherwise the stencil fills it in every frame.
+     */
+    private void fillProjected(int n, boolean convex) {
+        boolean near = nearCamera(n);
+        int made = -1;
+        if (convex) {
+            made = fanCut(n);
+        } else if (scanEdges(n)) {
+            made = cutEars(n);
+            if (made == 0) {
+                return; // covers nothing
+            }
+        }
+        if (made > 0 && (!near || cutHolds(made, n))) {
+            int from = vertexCount;
+            triangles(cut, 0, made);
+            if (near) {
+                keepFan(n, from); // cut for its own span's frames
+            }
+            return;
+        }
+        if (made < 0) {
+            int from = vertexCount;
+            if (bandFill(n)) {
+                keepFan(n, from); // the same
+                return;
+            }
+        }
+        evenOddPolygons++;
+        begin(EVEN_ODD);
+        for (int k = 1; k + 1 < n; k++) {
+            cornerVertex(0);
+            cornerVertex(k);
+            cornerVertex(k + 1);
+        }
+    }
+
+    /** True if a corner of the polygon being built comes near the camera, see {@link ScenePoints.Probe#clearance}. */
+    private boolean nearCamera(int n) {
+        ScenePoints.Probe probe = scenePoints.probe;
+        if (probe == null) {
+            return false;
+        }
+        int points = scenePoints.pointCount; // the rest are fixed on screen
+        for (int k = 0; k < n; k++) {
+            int x = refX[k];
+            int y = refY[k];
+            if (x < points && probe.clearance(x) < 0F || y != x && y < points && probe.clearance(y) < 0F) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * True if the {@code made} / 3 triangles in {@link #cut} still fill what
+     * the even-odd rule does at both ends of the moments the frames are
+     * placed for ({@link ScenePoints#probe}): no two of the polygon's edges
+     * cross there and no triangle has turned over, so together they cover
+     * each point inside it once and nothing else (see {@link #reuseCut}).
+     */
+    private boolean cutHolds(int made, int n) {
+        ScenePoints.Probe probe = scenePoints.probe;
+        if (endX.length < n) {
+            endX = new float[n];
+            endY = new float[n];
+        }
+        for (int end = 0; end < 2; end++) {
+            for (int k = 0; k < n; k++) {
+                endX[k] = probedAt(probe, end, refX[k], 0);
+                endY[k] = probedAt(probe, end, refY[k], 1);
+            }
+            int sign = winding(endX, endY, n);
+            if (sign == 0 || crossesItself(endX, endY, n)) {
+                return false;
+            }
+            for (int t = 0; t < made; t += 3) {
+                int a = cut[t];
+                int b = cut[t + 1];
+                int c = cut[t + 2];
+                double turn = side(endX[a], endY[a], endX[b], endY[b], endX[c], endY[c]);
+                if (turn != 0D && (turn > 0D ? 1 : -1) != sign) {
+                    return false; // turned over
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Cuts a convex polygon into the fan from its first corner, into {@link #cut}: how many ints it took. */
+    private int fanCut(int n) {
+        if (cut.length < 3 * n) {
+            cut = new int[3 * n];
+        }
+        int made = 0;
+        for (int k = 1; k + 1 < n; k++) {
+            cut[made++] = 0;
+            cut[made++] = k;
+            cut[made++] = k + 1;
+        }
+        return made;
     }
 
     /* the polygon's corners still to be cut off, and the triangles cut off so far */
@@ -386,9 +488,14 @@ final class SceneGeometry {
 
     /** 1 or -1 for the way the polygon in px/py winds, 0 if it covers nothing. */
     private int winding(int n) {
+        return winding(px, py, n);
+    }
+
+    /** 1 or -1 for the way polygon xs, ys winds, 0 if it covers nothing. */
+    private static int winding(float[] xs, float[] ys, int n) {
         double area = 0D;
         for (int k = 0, j = n - 1; k < n; j = k++) {
-            area += (double) px[j] * py[k] - (double) px[k] * py[j];
+            area += (double) xs[j] * ys[k] - (double) xs[k] * ys[j];
         }
         return area > 0D ? 1 : area < 0D ? -1 : 0;
     }
@@ -421,12 +528,32 @@ final class SceneGeometry {
      * @return false if rounding left no clean ear; nothing has been drawn then
      */
     private boolean earClip(int which, int n) {
+        int made = cutEars(n);
+        if (made < 0) {
+            return false;
+        }
+        if (made > 0) {
+            keepCut(which, n);
+            triangles(cut, 0, made);
+        }
+        return true;
+    }
+
+    /**
+     * Cuts a polygon that does not cross or touch itself into triangles, one
+     * ear at a time (see {@link #earClip}), into {@link #cut}.
+     *
+     * @return how many ints the triangles took, 0 if it covers nothing, -1 if rounding left no clean ear
+     */
+    private int cutEars(int n) {
         int sign = winding(n);
         if (sign == 0) {
-            return true; // covers nothing
+            return 0; // covers nothing
         }
         if (ring.length < n) {
             ring = new int[n];
+        }
+        if (cut.length < 3 * n) {
             cut = new int[3 * n];
         }
         for (int k = 0; k < n; k++) {
@@ -438,7 +565,7 @@ final class SceneGeometry {
         int tried = 0;
         while (m > 3) {
             if (tried > m) {
-                return false; // rounding left no clean ear
+                return -1; // rounding left no clean ear
             }
             int a = ring[(k + m - 1) % m];
             int b = ring[k];
@@ -471,9 +598,7 @@ final class SceneGeometry {
         cut[made++] = ring[0];
         cut[made++] = ring[1];
         cut[made++] = ring[2];
-        keepCut(which, n);
-        triangles(cut, 0, made);
-        return true;
+        return made;
     }
 
     /** Polygons with more corners keep the stencil: cutting one in bands takes a pass over every pair of its edges. */
@@ -1208,6 +1333,26 @@ final class SceneGeometry {
         return true;
     }
 
+    /** True if two of the polygon's edges that do not share a corner cross (not just touch). */
+    private static boolean crossesItself(float[] xs, float[] ys, int n) {
+        for (int i = 0; i < n; i++) {
+            int i1 = i + 1 < n ? i + 1 : 0;
+            for (int j = i + 2; j < n; j++) {
+                int j1 = j + 1 < n ? j + 1 : 0;
+                if (j1 == i) {
+                    continue; // the edge before i: they share corner i
+                }
+                if (crosses(side(xs[j], ys[j], xs[j1], ys[j1], xs[i], ys[i]),
+                        side(xs[j], ys[j], xs[j1], ys[j1], xs[i1], ys[i1]),
+                        side(xs[i], ys[i], xs[i1], ys[i1], xs[j], ys[j]),
+                        side(xs[i], ys[i], xs[i1], ys[i1], xs[j1], ys[j1]))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** True if segments a-b and c-d have a point in common. */
     private static boolean meet(float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy) {
         double d1 = side(cx, cy, dx, dy, ax, ay);
@@ -1488,9 +1633,10 @@ final class SceneGeometry {
     private int extraCount;
 
     /*
-     * For frames placed for another span than the scene was cut for (decision 17): each band polygon's vertices as
-     * cut (from, to) and where its fan starts in fans, which the stencil fills from its corners instead; and the
-     * draws that do so, the plain ones split around those polygons.
+     * For frames placed for another span than the scene was cut for (decision 17): each polygon cut for its own
+     * span's frames only (in bands, or near the camera), its vertices as cut (from, to) and where its fan starts in
+     * fans, which the stencil fills from its corners instead; and the draws that do so, the plain ones split around
+     * those polygons.
      */
     private int[] bandRanges = new int[3 * 256];
     private int bandCount;
@@ -1511,10 +1657,12 @@ final class SceneGeometry {
      * the shader places them for each frame's camera and cars. Polygons are
      * cut into triangles where {@code list}'s corners are now (placed for
      * the frame being drawn): a flat polygon seen from in front keeps how it
-     * was cut while it moves, as {@link #reuseCut} relies on too, and one
-     * crossing itself is cut in bands whose cuts the card places along the
-     * edges ({@link #bandPieces}); only a flat one, or one with very many
-     * corners, is filled with the stencil, wherever its corners go.
+     * was cut while it moves, as {@link #reuseCut} relies on too, one near
+     * the camera only if checked ({@link #fillProjected}), and one crossing
+     * itself is cut in bands whose cuts the card places along the edges
+     * ({@link #bandPieces}); only a flat one, one with very many corners, or
+     * one whose cut would not hold, is filled with the stencil, wherever its
+     * corners go.
      */
     void buildProjected(SceneList list, ScenePoints points, int width, int height) {
         projecting = true;
@@ -1535,21 +1683,25 @@ final class SceneGeometry {
 
     /**
      * Whether the frames now are placed for another span than the one the
-     * last {@link #buildProjected} cut its band polygons for (the next
-     * tick's, handed over before its scene is made): then the draws read
-     * fill those polygons with the stencil from their corners, exact wherever
-     * they go, the rest as before (decision 17).
+     * last {@link #buildProjected} cut its band polygons, and those near the
+     * camera, for (the next tick's, handed over before its scene is made):
+     * then the draws read fill those polygons with the stencil from their
+     * corners, exact wherever they go, the rest as before (decision 17).
      */
     void stencilBands(boolean on) {
         stencilBands = on && bandCount > 0;
     }
 
-    /** Vertices built for the card, the band polygons' fans after the rest. */
+    /** Vertices built for the card, the fans of the polygons cut for their own span after the rest. */
     int projectedVertexCount() {
         return vertexCount + fanCount;
     }
 
-    /** Band polygon's corners as a fan too, its pieces cut from vertex {@code from} on, see {@link #stencilBands}. */
+    /**
+     * The corners of a polygon cut for its own span's frames only (in bands,
+     * or near the camera) as a fan too, its pieces cut from vertex
+     * {@code from} on, see {@link #stencilBands}.
+     */
     private void keepFan(int n, int from) {
         if (vertexCount == from) {
             return; // covers nothing

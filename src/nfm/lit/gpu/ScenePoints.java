@@ -52,8 +52,9 @@ public final class ScenePoints {
 
     /**
      * Where single points are at the two ends of the moments a kept scene's
-     * frames are placed for, for the card's check that a polygon cut in bands
-     * stays as it was cut (see SceneGeometry); null for no check.
+     * frames are placed for, for the card's checks that a polygon cut in bands,
+     * or one near the camera, stays as it was cut (see SceneGeometry); null
+     * for no check.
      */
     public Probe probe;
 
@@ -61,5 +62,17 @@ public final class ScenePoints {
     public interface Probe {
         /** Point {@code id}'s x and y at end {@code end} (0 or 1) into {@code xy}. */
         void place(int end, int id, float[] xy);
+
+        /**
+         * How far in front of the nearest depth the game projects at point
+         * {@code id} stays, at the least: where it was cut, at both ends, and
+         * a tick on from end 1 (frames placed for the next tick's span before
+         * its scene is ready). Below 0 the game holds it at that depth, which
+         * is no longer a perspective, and a polygon with such a corner can
+         * fold where a flat one seen from in front would not.
+         */
+        default float clearance(int id) {
+            return Float.POSITIVE_INFINITY;
+        }
     }
 }
