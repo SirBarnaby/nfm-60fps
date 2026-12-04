@@ -120,6 +120,7 @@ public final class RealismFeature implements Feature, CarLook {
             nitrous = new int[cars];
         }
         dice.reset(race.seed, ID);
+        damage.start(race);
         particles.clear();
         debris.clear();
         oil.clear();

@@ -2,7 +2,7 @@
 
 - [x] 1.1 Snow thump only when a car runs squarely into a drift or a bank faster than 150 a tick, once a second at most per car; WeatherCheck "a drift is heard only when it is hit hard"; owner race 1 in snow: 626 thumps to 106
 - [x] 1.2 Rain and snow beds and tyres quieter (rain and roof x0.32, wind x0.5, tyres 0.5 to 0.35); renders of stage 1 and 10 in rain and owner race 1 in snow against the dry: rain +1.6 and +2.3 LU over the dry (was +5.9 and +8.4), snow +0.9 (was +2.2); near full scale 1.9%, 0.1% and 9.4% (was 5.1%, 3.7% and 16.2%; dry 1.1%, 0.1%, 7.3%)
-- [ ] 1.3 Damage and heat's landing: several cars landing together no longer the loudest moment
+- [x] 1.3 Damage and heat's landing at half (THUD_LEVEL 0.5), and a car landing within 6 ticks of another's thud at half again; owner race 1 dry: landings against the rest p90 6.6 to 0.5 dB, max 8.4 to 3.4; the triple landing at 132.75 s -11.5 to -15.7 dB (the rest -16.7); near full scale 7.3% to 3.2%
 
 ## 2. Motion and picture
 

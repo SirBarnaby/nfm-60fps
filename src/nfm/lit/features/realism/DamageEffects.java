@@ -32,6 +32,13 @@ final class DamageEffects {
     /** Landing faster than this, after this many ticks in the air, bottoms out. */
     static final float BOTTOM_OUT = 18F;
     static final int BOTTOM_OUT_AIR = 6;
+    /**
+     * How loud a landing's thud is at most, against the other effects. At full it was the race's loudest
+     * moment, a near one 8 dB over everything else heard then (the sound harness, 2026-12-04).
+     */
+    static final float THUD_LEVEL = 0.5F;
+    /** A car landing this many ticks or fewer after another's thud is heard at half: cars landing together are one big thud. */
+    static final int LANDING_TOGETHER = 6;
     /** A touch lighter than this leaves no scratch. */
     static final float SCRAPE = 6F;
     /**
@@ -81,9 +88,16 @@ final class DamageEffects {
 
     private final RealismFeature f;
     private final float[] p = new float[3];
+    /** The tick of the last thud of a landing, any car's. */
+    private int lastThud;
 
     DamageEffects(RealismFeature f) {
         this.f = f;
+    }
+
+    /** A race starts: no landing heard yet. */
+    void start(RaceView race) {
+        lastThud = race.tick - LANDING_TOGETHER - 1;
     }
 
     /** Car {@code c}'s damage after the tick: its hits and touches, then what its damage gives off. */
@@ -588,7 +602,11 @@ final class DamageEffects {
                         parts.rear + parts.length * f.dice.between(0.25F, 0.75F), p);
                 f.spark(race, c, p[0], p[1], p[2]);
             }
-            float loud = Math.min(1F, 0.4F + (s.lastVy - BOTTOM_OUT) / 30F);
+            float loud = THUD_LEVEL * Math.min(1F, 0.4F + (s.lastVy - BOTTOM_OUT) / 30F);
+            if (race.tick - lastThud <= LANDING_TOGETHER) {
+                loud *= 0.5F;
+            }
+            lastThud = race.tick;
             f.sound(c, RealismSounds.THUD, loud, 0.9F + 0.15F * f.dice.next());
             f.sound(c, RealismSounds.SCRAPE, loud * 0.6F, 0.9F + 0.2F * f.dice.next());
             underneath(race, c, s); // the road meets the sump
