@@ -35,3 +35,7 @@
 
 - [x] 5.1 The hidden test runs never drove the player's car: each race tick latches the keys into the controls the test had set, so in one-player and split-screen test runs the players' cars stood on the start line. They now drive, through the keys (one-player, split-screen and custom game test runs all end as before); perf.ps1 and live.ps1 measure a car that drives from now on
 - [x] 5.2 The projection test numbers every comparison, says where its pixels differ (the box, each split-screen pane, the stencil bands, how far between the ticks) and keeps the pictures of each that differs by more than 0.1%, for the split-screen gap in 3.2
+
+## 6. Found by the PC's projection test of 8819c81 (evidence/8819c81)
+
+- [x] 6.1 Split screen on the card: both players' HUDs squashed to half height in 7 of 495 comparisons (3.9-4.3%). The split HUD sets the menus' picture's size to a pane's while it draws that pane's HUD, and a frame placed at that moment laid the whole HUD into the pane's shape; the window now places the HUD by a size only fitting the picture sets (b799a28). Races 20 matched, golden frames 95 same, at 1720x720 20 matched, extras 236 passed, split autotest (software) plays through; the squash itself is for the PC's projection test (3.2)

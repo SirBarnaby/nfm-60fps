@@ -41,6 +41,10 @@ Measured: in PhysxCheck's thrown piece, a corner's path about the middle bends a
 
 These views turn and tilt in whole degrees, often only every second or third tick. Their frames are drawn halfway between each tick's angles and the tick before's (`GameSparker.prevTilt`, added to the camera's fractions, so the processor and the card place it alike). A step every second tick becomes even; a step every third tick judders less. The chase view is left as the game draws it (its smoothing is the player's setting): the owner chose to keep its stop for a tick after a crash.
 
+### The card: the HUD's size in split screen
+
+The split HUD sets the menus' picture's size (`GameFacts.screenWidth/screenHeight`) to each pane's while it draws that pane's HUD, on the game thread. A frame placed at that moment (the presenter, or a paint from the event thread) read that size and laid the whole HUD into one pane's shape: both HUDs at half height. The window now places the HUD by a size of its own that only fitting the picture sets, under the lock the frames are placed with (`GameSparker.canvasWidthNow/canvasHeightNow`).
+
 ## Speed and drawing
 
 One new kind of point, for PhysX debris only. The thump check is a few multiplies per broken drift or bank piece; the wheels and the camera add a few sums a frame; a PhysX piece draws up to two faces more in a tick in which it turns, and only while it tumbles; each of its faces keeps one point more (its middle), and the card works out a sine and a cosine for each of its corners in a frame. Everything else is placed as before. `-Dnfm.projectiontest=40` (one player and split screen) proves the card and the processor still place the scene alike.
