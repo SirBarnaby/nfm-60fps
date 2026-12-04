@@ -2166,6 +2166,39 @@ public final class WeatherCheck {
                 "drifts flattened " + java.util.Arrays.toString(flat) + ", thumps heard " + java.util.Arrays.toString(heard)
                         + ": slowly across, fast (" + n(fast) + " a tick) along, fast across, fast across the next"
                         + " tick, fast across " + Snow.THUMP_EVERY / 19 + " s later");
+        // heaps (thrown up by a blast, or left where a car stopped) the same: each in the middle of a square with
+        // no drift, settled before the car comes; driven onto slowly, fast, fast the next tick, fast a second later
+        start(Weather.SNOW);
+        Snow heaped = weather.snow;
+        float[][] heapPasses = {{40F, 0F}, {fast, 0F}, {fast, 1F}, {fast, Snow.THUMP_EVERY}};
+        float[][] heapAt = new float[heapPasses.length][];
+        int cell = 30;
+        for (int k = 0; k < heapPasses.length; k++) {
+            do {
+                cell++;
+            } while (SnowBed.drift(cell, 12, d));
+            float hx = (cell + 0.5F) * SnowBed.CELL;
+            float hz = 12.5F * SnowBed.CELL;
+            heaped.heap(hx, 250F, hz, 60F, 20F);
+            heapAt[k] = new float[] {hx, hz - 70F}; // car 0 there has its front wheels on the heap's middle
+        }
+        float[] away = {heapAt[0][0], heapAt[0][1] - 3000F};
+        for (int t = 0; t < Snow.HEAP_SETTLES; t++) {
+            atDrift(away, 0F, 0F, false);
+        }
+        int[] heapHeard = new int[heapPasses.length];
+        for (int k = 0; k < heapPasses.length; k++) {
+            for (int t = 1; t < heapPasses[k][1]; t++) {
+                atDrift(away, 0F, 0F, false); // in the air meanwhile
+            }
+            int was = heaped.heapThumps;
+            atDrift(heapAt[k], 0F, heapPasses[k][0], true);
+            heapHeard[k] = heaped.heapThumps - was;
+        }
+        check(F, "a heap is heard only when it is hit hard", heapHeard[0] == 0 && heapHeard[1] == 1
+                && heapHeard[2] == 0 && heapHeard[3] == 1,
+                "thumps heard " + java.util.Arrays.toString(heapHeard) + ": slowly onto a heap, fast (" + n(fast)
+                        + " a tick), fast onto the next the next tick, fast " + Snow.THUMP_EVERY / 19 + " s later");
     }
 
     /** Car 0 on (or over) drift {@code d}'s middle for a tick, moving {@code vx, vz}. */

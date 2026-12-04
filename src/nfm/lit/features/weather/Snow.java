@@ -247,8 +247,10 @@ final class Snow {
     /* per car */
     private int cars;
     private float[] drift = new float[0];
-    /** The tick each car last thumped into a drift or a bank. */
+    /** The tick each car last thumped into a drift, a bank or a heap. */
     private int[] thumpedAt = new int[0];
+    /** For the checks: the thumps heard from heaps the cars hit. */
+    int heapThumps;
     /** How much snow a car on its side or roof has pushed up ahead of it, 0 to 1. */
     float[] pushed = new float[0];
     float[] arch = new float[0];
@@ -929,6 +931,15 @@ final class Snow {
                                 -dice.between(4F, 9F), r.vz[c] * 0.5F + dice.between(-5F, 5F),
                                 dice.between(7F, 13F));
                     }
+                    // a soft thump only when it is hit hard (the owner, 2026-12-02), as a drift or a bank: the car
+                    // running squarely into it, at most once a second
+                    if (heapH[i] > 5F) {
+                        float apart = (float) Math.sqrt(dx * dx + dz * dz);
+                        float into = apart > 1F ? (r.vx[c] * dx + r.vz[c] * dz) / apart : r.groundSpeed(c);
+                        if (thump(r, c, into, 0.2F + 0.012F * heapH[i])) {
+                            heapThumps++;
+                        }
+                    }
                     heapH[i] *= 0.5F;
                     heapR[i] = Math.min(HEAP_WIDEST, heapR[i] * 1.1F);
                     heapTick[i] = tick;
@@ -1001,14 +1012,16 @@ final class Snow {
     }
 
     /**
-     * Car {@code c} broke a drift or a bank running into it at {@code into} units a tick: a soft thump at
-     * {@code gain} if it hit it hard, and not again while it ploughs on.
+     * Car {@code c} broke a drift, a bank or a heap running into it at {@code into} units a tick: a soft thump
+     * at {@code gain} if it hit it hard, and not again while it ploughs on. True if it was heard.
      */
-    void thump(RaceView r, int c, float into, float gain) {
+    boolean thump(RaceView r, int c, float into, float gain) {
         if (into > THUMP_INTO && tick - thumpedAt[c] >= THUMP_EVERY) {
             thumpedAt[c] = tick;
             sound(r.x[c], r.y[c], r.z[c], gain);
+            return true;
         }
+        return false;
     }
 
     void sound(float x, float y, float z, float gain) {
