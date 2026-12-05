@@ -1,0 +1,6 @@
+Blind review of cf01d3c..bf8f722, 2026-12-05 Tallinn time.
+
+1. test\blind-review.ps1 -Base cf01d3c, 15:37-15:42: exit 2, "blind review: could not run". Codex gave no review (Unexpected token 'T', "The archiv"... is not valid JSON). Console in blind-review-try1.log.
+2. The same command once more, as the brief says, 15:46-15:47: exit 2. Codex gave no review (You hit your spend cap set by the owner of your workspace. Ask an owner to increase your spend cap to continue.). Console in blind-review-try2.log.
+3. Codex was not available, so I reviewed the range myself, as the owner said on 2026-12-05 ("if codex not available (and only if), then use yourself"). test\blind-review.ps1 was not edited, and Codex was passed nothing.
+   The review: docs\reviews\2026-12-05-1553-bf8f722.md. Verdict: needs-attention, 4 findings (high: speed, stutter and input lag not verified for this range; medium: the split car select on the card stalled once (pt11); medium: new looks wait for the owner's sign-off with no record; low: 63 of 71 commit messages name the model).
