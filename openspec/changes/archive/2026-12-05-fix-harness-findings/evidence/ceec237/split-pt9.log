@@ -1,0 +1,56 @@
+﻿== run pt9
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.autotest=out\pt9 -Dnfm.autotest.split=auto,3 -Dnfm.physx=on -Dnfm.weather=snow -jar madness.jar
+[exit code 0, 103 s, 15:27:52-15:29:35]
+[CW queue: no CW run going at the start (last line: 2026-12-05 04:21:11  finished 134 (0)); lines written during the run: 0] 
+-- the graphics card held a frame up: 0 times
+-- Exception, [Error], SEVERE or [Warn lines:
+(end)
+-- autotest phases and end:
+[autotest] phase null -> AWAITLOADDISMISSAL at 15:27:54.620414700
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 15:27:58.640194800
+[autotest] phase MAINMENU -> SPLITCARSELECT at 15:27:59.580241500
+[autotest] phase SPLITCARSELECT -> SETTINGS at 15:28:00.695073600
+[autotest] phase SETTINGS -> SPLITCARSELECT at 15:28:02.188381600
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 15:28:03.973464100
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 15:28:04.074460600
+[autotest] phase STAGESELECT -> PREGAME at 15:28:05.038887900
+[autotest] phase PREGAME -> INGAME at 15:28:05.989550300
+[autotest] phase INGAME -> PAUSETRIGGER at 15:28:40.699832100
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 15:28:40.801156500
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 15:28:41.806423300
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 15:29:00.301048800
+[autotest] phase PAUSEMENU -> INGAME at 15:29:01.258632600
+[autotest] phase INGAME -> SPLITRESULTS at 15:29:31.471353
+[autotest] phase SPLITRESULTS -> MAINMENU at 15:29:34.105194700
+[autotest] split test done
+-- last 30 lines of the console:
+[autotest] phase SPLITCARSELECT -> SETTINGS at 15:28:00.695073600
+[autotest] phase SETTINGS -> SPLITCARSELECT at 15:28:02.188381600
+[+11.0s] [Info] [nfm.lit.GameSparker] Race seed -7742314990781160887
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 15:28:03.973464100
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 15:28:04.074460600
+[+11.3s] [Info] [nfm.lit.GameSparker] Pictures now: menus and race 2560x1440, scaled to fit
+[autotest] phase STAGESELECT -> PREGAME at 15:28:05.038887900
+[autotest] phase PREGAME -> INGAME at 15:28:05.989550300
+[+13.2s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 5 cars and 51 of the stage's 134 pieces stand in its scene
+[+13.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads
+[+19.9s] [Info] [nfm.lit.FrameLog] Frames in split countdown: 7 a second over 6.6 s, half within 145.7 ms, 99% within 221.1 ms, longest 221 ms, 1 late, 9 screenshot frames left out, motion: 99% within 71.1 ms of even, 19 frames off by over 4 ms (worst 71.1 ms, longest 640 ms in a row), software 100%
+[autotest] phase INGAME -> PAUSETRIGGER at 15:28:40.699832100
+[+47.9s] [Info] [nfm.lit.FrameLog] Frames in split race: 7 a second over 28.0 s, half within 136.7 ms, 99% within 272.1 ms, longest 338 ms, 12 late, 26 screenshot frames left out, motion: 99% within 52.4 ms of even, 76 frames off by over 4 ms (worst 149.0 ms, longest 1066 ms in a row), software 100%
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 15:28:40.801156500
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 15:28:41.806423300
+[autotest] no frame for 40-replay.png
+[+1.1min] [Info] [nfm.lit.FrameLog] Frames in instantreplay: 5 a second over 18.5 s, half within 175.6 ms, 99% within 290.4 ms, longest 290 ms, 2 late, 34 screenshot frames left out, motion: 99% within 57.6 ms of even, 25 frames off by over 4 ms (worst 57.6 ms, longest 700 ms in a row), software 100%
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 15:29:00.301048800
+[autotest] phase PAUSEMENU -> INGAME at 15:29:01.258632600
+[autotest] ending the race
+[+1.6min] [Info] [nfm.lit.FrameLog] Frames in split race: 5 a second over 29.9 s, half within 191.1 ms, 99% within 329.1 ms, longest 351 ms, 5 late, 31 screenshot frames left out, motion: 99% within 78.9 ms of even, 69 frames off by over 4 ms (worst 85.6 ms, longest 1290 ms in a row), software 100%
+[+1.6min] [Info] [nfm.lit.GameSparker] Pictures now: menus and race 1280x720, scaled to fit
+[autotest] phase INGAME -> SPLITRESULTS at 15:29:31.471353
+[+1.6min] [Info] [nfm.lit.FrameLog] Frames in splitresults: 25 a second over 2.9 s, half within 40.0 ms, 99% within 118.2 ms, longest 118 ms, 1 late, 2 screenshot frames left out, software 100%
+[autotest] phase SPLITRESULTS -> MAINMENU at 15:29:34.105194700
+[autotest] split test done
+
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.autotest=out\pt9 -Dnfm.autotest.split=auto,3 -Dnfm.physx=on -Dnfm.weather=snow -jar madness.jar
+[exit code 0, 103 s, 15:27:52-15:29:35]
+[CW queue: no CW run going at the start (last line: 2026-12-05 04:21:11  finished 134 (0)); lines written during the run: 0] 

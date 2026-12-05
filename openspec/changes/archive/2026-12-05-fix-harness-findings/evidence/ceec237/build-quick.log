@@ -1,0 +1,29 @@
+﻿Using JDK at C:\Users\barna\.jdks\openjdk-26
+powershell : C:\Users\barna\Desktop\nfm-lit-master\out\turn-1205c\src\nfm\lit\audio\RadicalMod.java:93: warning: 
+[removal] runFinalization() in System has been deprecated and marked for removal
+At line:1 char:574
++ ... t=Get-Date; powershell -NoProfile -ExecutionPolicy Bypass -File build ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\barna\...ked for removal:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+        System.runFinalization();
+              ^
+C:\Users\barna\Desktop\nfm-lit-master\out\turn-1205c\src\nfm\lit\audio\RadicalMod.java:166: warning: [removal] 
+runFinalization() in System has been deprecated and marked for removal
+            System.runFinalization();
+                  ^
+C:\Users\barna\Desktop\nfm-lit-master\out\turn-1205c\src\nfm\lit\audio\RadicalMod.java:207: warning: [removal] 
+runFinalization() in System has been deprecated and marked for removal
+            System.runFinalization();
+                  ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+Baked 8 shaders.
+Runtime is up to date.
+Quick build: no AOT cache.
+Done. Start the game with madness64.exe.
+
+[exit code 0, 43 s, 15:06:22-15:07:05]
+[CW queue at the start: 2026-12-05 04:21:11  finished 134 (0)]

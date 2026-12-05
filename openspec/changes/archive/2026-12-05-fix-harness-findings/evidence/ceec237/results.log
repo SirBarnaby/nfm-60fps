@@ -1,0 +1,33 @@
+PC checks of ceec237 (staging), functionality only, 2026-12-05 15:05-15:36 Tallinn time. No speed test (no perf.ps1, no live.ps1, nothing timed). The one baseline update asked for: test\golden redone with -UpdateGolden after the wheel-order fix (committed on its own as cfb08bd).
+Worktree: C:\Users\barna\Desktop\nfm-lit-master\out\turn-1205c (it already existed from the morning, at e7d3864, clean; moved with git checkout --detach origin/staging instead of git worktree add). Logs in this folder; the out\pt* folders are kept, not committed.
+
+GAP FIRST: one game run stalled. pt11 (split, card, -Dnfm.startview=watch,around) stayed in the split car select until the autotest gave up: "[autotest] split test ran out of time in SPLITCARSELECT", exit 0, 203 s, no projection test line, no Exception, [Error], SEVERE or [Warn line. The graphics card held frames up 154 times in it, 350-510 ms each, from the loading screen on (pt6 27, pt7 49, pt8 34, pt10 19, pt9 0 as software). The same command run once more right after (pt11b) passed: "split test done", 88 comparisons, worst 0.0050%, the card held no frame up. At 6f6df4c pt11 left the split car select after 2 s. No Contract Wars run was going at either time. Everything else passed. The projection tests have no comparison over 0.1%: 0 of 321 (6f6df4c: 0 of 569), worst 0.0088% (pt6).
+
+0. No java or javaw process ran from out\turn-1205a or out\turn-1205b (none ran at all). PASS, nothing stopped.
+1. git fetch origin staging; out\turn-1205c moved to origin/staging; HEAD ceec237. build.ps1 -Quick: "Done.", exit 0, 43 s. PASS
+2. test\verify-races.ps1 before the redo: "20 matched, 0 differed, 0 could not be run", "golden frames: 34 same, 61 changed, 0 saved", exit 1 (the changed frames), 81 s. As expected: 61 of the 80 race frames changed, as in the cloud, and none of the 15 car select checks (car-0, car-6, car-12 at 1280x720 and the four other menu sizes). Every changed frame with its pixel count is in verify-races-before.log; the most is stage 12 tick 1119, 5845 pixels (0.63%: the burning car's flames and sparks in another order, the hubs turned), the least 1 pixel (stage 10 tick 526, stage 9 tick 1013).
+3. test\verify-races.ps1 -UpdateGolden: "20 matched", "golden frames: 12 same, 0 changed, 83 saved", exit 0 (git: 61 frames changed). Then test\verify-races.ps1: "20 matched, 0 differed, 0 could not be run", "golden frames: 95 same, 0 changed, 0 saved", exit 0, 70 s. PASS
+   test\verify-races.ps1 -Rollback 50: "20 matched, 0 differed, 0 could not be run", "golden frames: 95 same, 0 changed, 0 saved", exit 0, 98 s. PASS (run before the plain check above: the plain check's first try had an argument error in my runner and did not run.)
+4. test\spec-check.ps1: "spec check: 21 areas, 183 requirements, every one checked", exit 0. PASS
+   test\geometry-check.ps1: "Band check: passed", exit 0, 220 s. PASS. Its header says "ceec237 with changes": the redone test\golden, not yet committed then. The three near-the-camera lines ("between them" 0.0 px^2 in all three):
+   near the camera, moved 0.50, probe true: 2000 scenes, 10962 polygons, 371 of them cross themselves at end 1, 10962 stencil draws; wrong at end 0 0.0 px^2, at end 1 0.3 px^2, between them 0.0 px^2, for another span 0.3 px^2, of 20000000 px^2 each
+   near the camera, moved 2.00, probe true: 2000 scenes, 10962 polygons, 996 of them cross themselves at end 1, 10962 stencil draws; wrong at end 0 0.0 px^2, at end 1 0.0 px^2, between them 0.0 px^2, for another span 0.0 px^2, of 20000000 px^2 each
+   near the camera, moved 5.00, probe true: 2000 scenes, 10962 polygons, 2598 of them cross themselves at end 1, 10962 stencil draws; wrong at end 0 0.0 px^2, at end 1 0.0 px^2, between them 0.0 px^2, for another span 0.0 px^2, of 20000000 px^2 each
+5. Projection tests (same commands as at 6f6df4c), each finished with exit 0; every comparison under 0.1%, so no pictures were saved:
+   pt6 (card, PhysX, snow, one player; "[autotest] finishing", 118 s): 87 comparisons, worst 0.0088%; kinds 0 1 2 3 4 7 9; kind 9 in 56 (9:C 36-620), their worst 0.0088%. Over 0.1%: none. PASS
+      worst: Projection test 6: 81 of 921600 pixels differ (0.0088%), at most by 25, within x 173-832, y 264-388; bands plain, alpha 1.337; points by kind 0:14492 1:4204 2:2786 3:51 4:74 7:6697 9:524
+   pt7 (split, card, PhysX, snow; "split test done", 146 s): 69 comparisons, worst 0.0044%; kind 9 in 64 (9:C 96-2032), their worst 0.0026%. Over 0.1%: none. PASS
+      worst: Projection test 3: 163 of 3686400 pixels differ (0.0044%), at most by 37, within x 526-2357, y 103-1395, by pane [81, 82]; bands plain, alpha 1.119; points by kind 0:26644 1:6842 2:6856 3:102 4:36 7:12728
+   pt8 (split, card, no PhysX, no snow; "split test done", 124 s): 77 comparisons, worst 0.0048%; kinds 0 1 2 3 4, no kind 9. Over 0.1%: none. PASS
+      worst: Projection test 3: 177 of 3686400 pixels differ (0.0048%), at most by 117, within x 471-1958, y 221-1439, by pane [68, 109]; bands stencilled, alpha 0.877; points by kind 0:13476 1:6778 2:6768 3:102
+   pt11 (split, card, -Dnfm.startview=watch,around; 203 s): STALLED in the split car select, "split test ran out of time in SPLITCARSELECT", no comparison (see GAP FIRST).
+   pt11b (the same command again, 15:32-15:35; "split test done", 168 s): 88 comparisons, worst 0.0050%; kinds 0 1 2 3 4, no kind 9. Over 0.1%: none. PASS
+      worst: Projection test 3: 184 of 3686400 pixels differ (0.0050%), at most by 46, within x 897-2287, y 193-1437, by pane [89, 95]; bands plain, alpha 1.234; points by kind 0:9972 1:6434 2:6816 3:102
+   In all: 0 of 321 over 0.1% (6f6df4c: 0 of 569, worst 0.0704%).
+   pt9, split without the card (software), PhysX, snow: "split test done", exit 0, 103 s, no Exception, [Error], SEVERE or [Warn line. PASS
+   pt10, split with the card, no projection test: "split test done", exit 0, 121 s, no Exception, [Error], SEVERE or [Warn line. PASS
+6. Commits: the redone test\golden on its own (cfb08bd), then this folder on its own.
+7. Play copy: in play-copy.log in this folder, committed on its own after this one.
+8. Blind review: in blind-review.log in this folder, with the review file in docs\reviews\, committed on its own.
+
+Contract Wars (queue log): every gate script and game run waited first while the queue's last line was a run. The last line was "2026-12-05 04:21:11  finished 134 (0)" the whole time: no CW run was going and none started. I started and stopped nothing of Contract Wars.

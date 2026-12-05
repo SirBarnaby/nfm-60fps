@@ -1,0 +1,34 @@
+﻿== run pt11
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu -Dnfm.autotest=out\pt11 -Dnfm.autotest.split=auto,3 -Dnfm.startview=watch,around -Dnfm.projectiontest=200 -jar madness.jar
+[exit code 0, 203 s, 15:24:28-15:27:51]
+[CW queue: no CW run going at the start (last line: 2026-12-05 04:21:11  finished 134 (0)); lines written during the run: 0] 
+-- summary:
+   lines: 0 (with a percentage 0)
+   kinds seen: 
+   lines with kind 9: none
+   over 0.1%: 0
+-- the graphics card held a frame up: 154 times
+-- every Projection test line:
+-- autotest phases and end:
+[autotest] phase null -> AWAITLOADDISMISSAL at 15:24:30.872949900
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 15:24:35.830076300
+[autotest] phase MAINMENU -> SPLITCARSELECT at 15:24:37.541560900
+[autotest] phase SPLITCARSELECT -> SETTINGS at 15:24:38.711559800
+[autotest] phase SETTINGS -> SPLITCARSELECT at 15:24:40.451060100
+[autotest] split test ran out of time in SPLITCARSELECT
+-- last 15 lines of the console:
+[+3.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 390 ms in splitcarselect
+[+3.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 503 ms in splitcarselect
+[+3.2min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 405 ms in splitcarselect
+[+3.2min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 401 ms in splitcarselect
+[+3.2min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 484 ms in splitcarselect
+[+3.2min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 368 ms in splitcarselect
+[+3.2min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 353 ms in splitcarselect
+[+3.3min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 372 ms in splitcarselect
+[+3.3min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 420 ms in splitcarselect
+[+3.3min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 445 ms in splitcarselect
+[autotest] split test ran out of time in SPLITCARSELECT
+
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu -Dnfm.autotest=out\pt11 -Dnfm.autotest.split=auto,3 -Dnfm.startview=watch,around -Dnfm.projectiontest=200 -jar madness.jar
+[exit code 0, 203 s, 15:24:28-15:27:51]
+[CW queue: no CW run going at the start (last line: 2026-12-05 04:21:11  finished 134 (0)); lines written during the run: 0] 

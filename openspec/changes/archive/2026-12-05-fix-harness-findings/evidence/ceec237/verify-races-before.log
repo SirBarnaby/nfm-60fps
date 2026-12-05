@@ -1,0 +1,162 @@
+﻿[verify] race-20261116-045234-684-stage12.nfmr: stage 12, 7 cars, 1120 ticks, finished (autopilot seed 1 race 1/17, intro skipped, unpaced, 2026-11-16 04:52)
+[verify]   OK: all 1120 ticks and their 24 sound commands match
+[verify]     14 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0399: CHANGED: 1076 pixels differ (0.12%), by up to 252 per channel, within x 271-737, y 220-305; see C:\Users\barna\AppData\Local\Temp\race-20261116-045234-684-stage12-tick-0399-changes.png
+[verify]   frame after tick-0759: CHANGED: 554 pixels differ (0.06%), by up to 151 per channel, within x 72-1279, y 280-360; see C:\Users\barna\AppData\Local\Temp\race-20261116-045234-684-stage12-tick-0759-changes.png
+[verify]   frame after tick-1119: CHANGED: 5845 pixels differ (0.63%), by up to 255 per channel, within x 242-735, y 229-461; see C:\Users\barna\AppData\Local\Temp\race-20261116-045234-684-stage12-tick-1119-changes.png
+[verify] race-20261116-045245-353-stage10.nfmr: stage 10, 7 cars, 1501 ticks, quit (autopilot seed 1 race 2/17, replay at tick 696, unpaced, 2026-11-16 04:52)
+[verify]   OK: all 1501 ticks and their 19 sound commands match
+[verify]     14 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: CHANGED: 18 pixels differ (0.00%), by up to 37 per channel, within x 510-937, y 93-161; see C:\Users\barna\AppData\Local\Temp\race-20261116-045245-353-stage10-tick-0040-changes.png
+[verify]   frame after tick-0526: CHANGED: 1 pixels differ (0.00%), by up to 5 per channel, within x 629-629, y 365-365; see C:\Users\barna\AppData\Local\Temp\race-20261116-045245-353-stage10-tick-0526-changes.png
+[verify]   frame after tick-1013: CHANGED: 106 pixels differ (0.01%), by up to 184 per channel, within x 112-875, y 112-334; see C:\Users\barna\AppData\Local\Temp\race-20261116-045245-353-stage10-tick-1013-changes.png
+[verify]   frame after tick-1500: CHANGED: 874 pixels differ (0.09%), by up to 210 per channel, within x 110-1128, y 93-443; see C:\Users\barna\AppData\Local\Temp\race-20261116-045245-353-stage10-tick-1500-changes.png
+[verify] race-20261116-045251-248-stage04.nfmr: stage 4, 7 cars, 1501 ticks, quit (autopilot seed 1 race 3/17, intro skipped, unpaced, 2026-11-16 04:52)
+[verify]   OK: all 1501 ticks and their 11 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, race.hud.aflk, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0526: CHANGED: 154 pixels differ (0.02%), by up to 237 per channel, within x 579-690, y 397-471; see C:\Users\barna\AppData\Local\Temp\race-20261116-045251-248-stage04-tick-0526-changes.png
+[verify]   frame after tick-1013: CHANGED: 328 pixels differ (0.04%), by up to 195 per channel, within x 591-706, y 396-470; see C:\Users\barna\AppData\Local\Temp\race-20261116-045251-248-stage04-tick-1013-changes.png
+[verify]   frame after tick-1500: CHANGED: 924 pixels differ (0.10%), by up to 239 per channel, within x 686-1276, y 163-497; see C:\Users\barna\AppData\Local\Temp\race-20261116-045251-248-stage04-tick-1500-changes.png
+[verify] race-20261116-045258-734-stage01.nfmr: stage 1, 7 cars, 1468 ticks, finished (autopilot seed 1 race 4/17, intro skipped, unpaced, 2026-11-16 04:52)
+[verify]   OK: all 1468 ticks and their 29 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, race.hud.aflk, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0515: CHANGED: 383 pixels differ (0.04%), by up to 219 per channel, within x 582-700, y 405-482; see C:\Users\barna\AppData\Local\Temp\race-20261116-045258-734-stage01-tick-0515-changes.png
+[verify]   frame after tick-0991: CHANGED: 439 pixels differ (0.05%), by up to 255 per channel, within x 276-694, y 280-486; see C:\Users\barna\AppData\Local\Temp\race-20261116-045258-734-stage01-tick-0991-changes.png
+[verify]   frame after tick-1467: CHANGED: 1030 pixels differ (0.11%), by up to 255 per channel, within x 551-724, y 397-485; see C:\Users\barna\AppData\Local\Temp\race-20261116-045258-734-stage01-tick-1467-changes.png
+[verify] race-20261116-045305-063-stage03.nfmr: stage 3, 7 cars, 1501 ticks, quit (autopilot seed 1 race 5/17, intro skipped, replay at tick 411, unpaced, 2026-11-16 04:52)
+[verify]   OK: all 1501 ticks and their 30 sound commands match
+[verify]     14 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0526: CHANGED: 178 pixels differ (0.02%), by up to 124 per channel, within x 526-602, y 292-312; see C:\Users\barna\AppData\Local\Temp\race-20261116-045305-063-stage03-tick-0526-changes.png
+[verify]   frame after tick-1013: CHANGED: 1014 pixels differ (0.11%), by up to 187 per channel, within x 74-703, y 290-453; see C:\Users\barna\AppData\Local\Temp\race-20261116-045305-063-stage03-tick-1013-changes.png
+[verify]   frame after tick-1500: CHANGED: 53 pixels differ (0.01%), by up to 221 per channel, within x 607-658, y 327-350; see C:\Users\barna\AppData\Local\Temp\race-20261116-045305-063-stage03-tick-1500-changes.png
+[verify] race-20261116-045309-625-stage09.nfmr: stage 9, 7 cars, 1501 ticks, quit (autopilot seed 1 race 6/17, intro skipped, unpaced, 2026-11-16 04:53)
+[verify]   OK: all 1501 ticks and their 20 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, race.hud.aflk, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0526: CHANGED: 665 pixels differ (0.07%), by up to 246 per channel, within x 558-715, y 401-475; see C:\Users\barna\AppData\Local\Temp\race-20261116-045309-625-stage09-tick-0526-changes.png
+[verify]   frame after tick-1013: CHANGED: 1 pixels differ (0.00%), by up to 74 per channel, within x 997-997, y 268-268; see C:\Users\barna\AppData\Local\Temp\race-20261116-045309-625-stage09-tick-1013-changes.png
+[verify]   frame after tick-1500: CHANGED: 103 pixels differ (0.01%), by up to 116 per channel, within x 624-1002, y 299-336; see C:\Users\barna\AppData\Local\Temp\race-20261116-045309-625-stage09-tick-1500-changes.png
+[verify] race-20261116-045315-492-stage14.nfmr: stage 14, 7 cars, 1501 ticks, quit (autopilot seed 1 race 7/17, intro skipped, unpaced, 2026-11-16 04:53)
+[verify]   OK: all 1501 ticks and their 14 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, race.hud.aflk, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0526: CHANGED: 2097 pixels differ (0.23%), by up to 103 per channel, within x 831-1053, y 337-393; see C:\Users\barna\AppData\Local\Temp\race-20261116-045315-492-stage14-tick-0526-changes.png
+[verify]   frame after tick-1013: CHANGED: 325 pixels differ (0.04%), by up to 10 per channel, within x 558-646, y 294-358; see C:\Users\barna\AppData\Local\Temp\race-20261116-045315-492-stage14-tick-1013-changes.png
+[verify]   frame after tick-1500: CHANGED: 3059 pixels differ (0.33%), by up to 103 per channel, within x 526-908, y 283-526; see C:\Users\barna\AppData\Local\Temp\race-20261116-045315-492-stage14-tick-1500-changes.png
+[verify] race-20261116-045322-653-stage06.nfmr: stage 6, 7 cars, 1501 ticks, quit (autopilot seed 1 race 8/17, replay at tick 377, unpaced, 2026-11-16 04:53)
+[verify]   OK: all 1501 ticks and their 20 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, race.hud.aflk, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0526: CHANGED: 87 pixels differ (0.01%), by up to 119 per channel, within x 590-687, y 398-471; see C:\Users\barna\AppData\Local\Temp\race-20261116-045322-653-stage06-tick-0526-changes.png
+[verify]   frame after tick-1013: CHANGED: 74 pixels differ (0.01%), by up to 28 per channel, within x 587-830, y 483-542; see C:\Users\barna\AppData\Local\Temp\race-20261116-045322-653-stage06-tick-1013-changes.png
+[verify]   frame after tick-1500: CHANGED: 1343 pixels differ (0.15%), by up to 237 per channel, within x 526-742, y 421-577; see C:\Users\barna\AppData\Local\Temp\race-20261116-045322-653-stage06-tick-1500-changes.png
+[verify] race-20261116-045325-819-stage17.nfmr: stage 17, 7 cars, 1501 ticks, quit (autopilot seed 1 race 9/17, intro skipped, unpaced, 2026-11-16 04:53)
+[verify]   OK: all 1501 ticks and their 10 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, race.hud.aflk, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0526: CHANGED: 282 pixels differ (0.03%), by up to 255 per channel, within x 366-660, y 251-386; see C:\Users\barna\AppData\Local\Temp\race-20261116-045325-819-stage17-tick-0526-changes.png
+[verify]   frame after tick-1013: CHANGED: 46 pixels differ (0.00%), by up to 255 per channel, within x 499-621, y 342-366; see C:\Users\barna\AppData\Local\Temp\race-20261116-045325-819-stage17-tick-1013-changes.png
+[verify]   frame after tick-1500: CHANGED: 1372 pixels differ (0.15%), by up to 142 per channel, within x 551-664, y 408-491; see C:\Users\barna\AppData\Local\Temp\race-20261116-045325-819-stage17-tick-1500-changes.png
+[verify] race-20261116-045328-617-stage11.nfmr: stage 11, 7 cars, 957 ticks, finished (autopilot seed 1 race 10/17, unpaced, 2026-11-16 04:53)
+[verify]   OK: all 957 ticks and their 25 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, race.hud.aflk, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0345: CHANGED: 235 pixels differ (0.03%), by up to 218 per channel, within x 112-661, y 390-406; see C:\Users\barna\AppData\Local\Temp\race-20261116-045328-617-stage11-tick-0345-changes.png
+[verify]   frame after tick-0650: CHANGED: 164 pixels differ (0.02%), by up to 217 per channel, within x 585-695, y 384-452; see C:\Users\barna\AppData\Local\Temp\race-20261116-045328-617-stage11-tick-0650-changes.png
+[verify]   frame after tick-0956: CHANGED: 647 pixels differ (0.07%), by up to 251 per channel, within x 559-705, y 393-456; see C:\Users\barna\AppData\Local\Temp\race-20261116-045328-617-stage11-tick-0956-changes.png
+[verify] race-20261116-045331-245-stage07.nfmr: stage 7, 7 cars, 324 ticks, finished (autopilot seed 1 race 11/17, replay at tick 515, unpaced, 2026-11-16 04:53)
+[verify]   OK: all 324 ticks and their 16 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv, camera.vert
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0134: CHANGED: 995 pixels differ (0.11%), by up to 247 per channel, within x 528-673, y 378-461; see C:\Users\barna\AppData\Local\Temp\race-20261116-045331-245-stage07-tick-0134-changes.png
+[verify]   frame after tick-0228: CHANGED: 90 pixels differ (0.01%), by up to 141 per channel, within x 622-677, y 443-460; see C:\Users\barna\AppData\Local\Temp\race-20261116-045331-245-stage07-tick-0228-changes.png
+[verify]   frame after tick-0323: CHANGED: 1030 pixels differ (0.11%), by up to 247 per channel, within x 571-685, y 419-483; see C:\Users\barna\AppData\Local\Temp\race-20261116-045331-245-stage07-tick-0323-changes.png
+[verify] race-20261116-045335-898-stage05.nfmr: stage 5, 7 cars, 1501 ticks, quit (autopilot seed 1 race 12/17, unpaced, 2026-11-16 04:53)
+[verify]   OK: all 1501 ticks and their 21 sound commands match
+[verify]     14 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0526: CHANGED: 1688 pixels differ (0.18%), by up to 218 per channel, within x 555-703, y 383-457; see C:\Users\barna\AppData\Local\Temp\race-20261116-045335-898-stage05-tick-0526-changes.png
+[verify]   frame after tick-1013: CHANGED: 304 pixels differ (0.03%), by up to 174 per channel, within x 712-1025, y 223-330; see C:\Users\barna\AppData\Local\Temp\race-20261116-045335-898-stage05-tick-1013-changes.png
+[verify]   frame after tick-1500: CHANGED: 426 pixels differ (0.05%), by up to 164 per channel, within x 414-968, y 282-379; see C:\Users\barna\AppData\Local\Temp\race-20261116-045335-898-stage05-tick-1500-changes.png
+[verify] race-20261116-045340-893-stage13.nfmr: stage 13, 7 cars, 1501 ticks, quit (autopilot seed 1 race 13/17, intro skipped, unpaced, 2026-11-16 04:53)
+[verify]   OK: all 1501 ticks and their 20 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, race.hud.aflk, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0526: CHANGED: 121 pixels differ (0.01%), by up to 176 per channel, within x 25-651, y 246-347; see C:\Users\barna\AppData\Local\Temp\race-20261116-045340-893-stage13-tick-0526-changes.png
+[verify]   frame after tick-1013: CHANGED: 237 pixels differ (0.03%), by up to 151 per channel, within x 834-910, y 411-441; see C:\Users\barna\AppData\Local\Temp\race-20261116-045340-893-stage13-tick-1013-changes.png
+[verify]   frame after tick-1500: CHANGED: 195 pixels differ (0.02%), by up to 129 per channel, within x 567-847, y 180-304; see C:\Users\barna\AppData\Local\Temp\race-20261116-045340-893-stage13-tick-1500-changes.png
+[verify] race-20261116-045347-543-stage15.nfmr: stage 15, 7 cars, 1501 ticks, quit (autopilot seed 1 race 14/17, intro skipped, replay at tick 486, unpaced, 2026-11-16 04:53)
+[verify]   OK: all 1501 ticks and their 12 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, race.hud.aflk, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0526: CHANGED: 3 pixels differ (0.00%), by up to 14 per channel, within x 587-694, y 470-470; see C:\Users\barna\AppData\Local\Temp\race-20261116-045347-543-stage15-tick-0526-changes.png
+[verify]   frame after tick-1013: CHANGED: 1369 pixels differ (0.15%), by up to 254 per channel, within x 567-747, y 414-475; see C:\Users\barna\AppData\Local\Temp\race-20261116-045347-543-stage15-tick-1013-changes.png
+[verify]   frame after tick-1500: CHANGED: 185 pixels differ (0.02%), by up to 231 per channel, within x 489-1044, y 223-368; see C:\Users\barna\AppData\Local\Temp\race-20261116-045347-543-stage15-tick-1500-changes.png
+[verify] race-20261116-045352-343-stage08.nfmr: stage 8, 7 cars, 1501 ticks, quit (autopilot seed 1 race 15/17, intro skipped, unpaced, 2026-11-16 04:53)
+[verify]   OK: all 1501 ticks and their 26 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, race.hud.aflk, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0526: CHANGED: 692 pixels differ (0.08%), by up to 190 per channel, within x 561-720, y 414-484; see C:\Users\barna\AppData\Local\Temp\race-20261116-045352-343-stage08-tick-0526-changes.png
+[verify]   frame after tick-1013: CHANGED: 1252 pixels differ (0.14%), by up to 156 per channel, within x 558-722, y 281-475; see C:\Users\barna\AppData\Local\Temp\race-20261116-045352-343-stage08-tick-1013-changes.png
+[verify]   frame after tick-1500: CHANGED: 466 pixels differ (0.05%), by up to 224 per channel, within x 696-781, y 286-308; see C:\Users\barna\AppData\Local\Temp\race-20261116-045352-343-stage08-tick-1500-changes.png
+[verify] race-20261116-045353-295-stage02.nfmr: stage 2, 7 cars, 323 ticks, finished (autopilot seed 1 race 16/17, intro skipped, unpaced, 2026-11-16 04:53)
+[verify]   OK: all 323 ticks and their 10 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, race.hud.aflk, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0134: CHANGED: 1464 pixels differ (0.16%), by up to 248 per channel, within x 555-724, y 382-444; see C:\Users\barna\AppData\Local\Temp\race-20261116-045353-295-stage02-tick-0134-changes.png
+[verify]   frame after tick-0228: CHANGED: 1340 pixels differ (0.15%), by up to 255 per channel, within x 535-722, y 356-448; see C:\Users\barna\AppData\Local\Temp\race-20261116-045353-295-stage02-tick-0228-changes.png
+[verify]   frame after tick-0322: CHANGED: 1692 pixels differ (0.18%), by up to 244 per channel, within x 558-736, y 385-459; see C:\Users\barna\AppData\Local\Temp\race-20261116-045353-295-stage02-tick-0322-changes.png
+[verify] race-20261116-045359-938-stage16.nfmr: stage 16, 7 cars, 1501 ticks, quit (autopilot seed 1 race 17/17, replay at tick 756, unpaced, 2026-11-16 04:53)
+[verify]   OK: all 1501 ticks and their 18 sound commands match
+[verify]     14 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0526: CHANGED: 17 pixels differ (0.00%), by up to 17 per channel, within x 525-613, y 452-468; see C:\Users\barna\AppData\Local\Temp\race-20261116-045359-938-stage16-tick-0526-changes.png
+[verify]   frame after tick-1013: CHANGED: 919 pixels differ (0.10%), by up to 195 per channel, within x 184-463, y 152-405; see C:\Users\barna\AppData\Local\Temp\race-20261116-045359-938-stage16-tick-1013-changes.png
+[verify]   frame after tick-1500: CHANGED: 218 pixels differ (0.02%), by up to 144 per channel, within x 331-740, y 276-464; see C:\Users\barna\AppData\Local\Temp\race-20261116-045359-938-stage16-tick-1500-changes.png
+[verify] race-20261116-045423-904-stage01.nfmr: stage 1, 7 cars, 3883 ticks, finished (autopilot seed 2 race 1/2, unpaced, 2026-11-16 04:54)
+[verify]   OK: all 3883 ticks and their 62 sound commands match
+[verify]     531 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.physics.forca, car0.physics.point, car0.driver.fpnt[1], car0.driver.fpnt[2], car0.driver.fpnt[3], car0.driver.hold, car0.model.dist, car1.physics.forca, car1.physics.point, car1.physics.shakedam, car1.driver.agressed, car1.driver.aim, car1.driver.avoidnlev, car1.driver.cntrn, car1.driver.flycnt, car1.driver.fpnt[1], ...
+[verify]     16 track values left by the stages loaded before differed from the recording and were restored (boundary-wall surfaces, and wall slots the AI still remembers from the last race)
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-1320: CHANGED: 466 pixels differ (0.05%), by up to 38 per channel, within x 719-838, y 306-338; see C:\Users\barna\AppData\Local\Temp\race-20261116-045423-904-stage01-tick-1320-changes.png
+[verify]   frame after tick-2601: CHANGED: 6469 pixels differ (0.70%), by up to 136 per channel, within x 0-671, y 338-443; see C:\Users\barna\AppData\Local\Temp\race-20261116-045423-904-stage01-tick-2601-changes.png
+[verify]   frame after tick-3882: CHANGED: 384 pixels differ (0.04%), by up to 131 per channel, within x 446-571, y 310-338; see C:\Users\barna\AppData\Local\Temp\race-20261116-045423-904-stage01-tick-3882-changes.png
+[verify] race-20261116-045428-284-stage11.nfmr: stage 11, 7 cars, 1008 ticks, finished (autopilot seed 2 race 2/2, intro skipped, replay at tick 1551, unpaced, 2026-11-16 04:54)
+[verify]   OK: all 1008 ticks and their 30 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv, camera.vert
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0362: CHANGED: 995 pixels differ (0.11%), by up to 175 per channel, within x 582-741, y 407-458; see C:\Users\barna\AppData\Local\Temp\race-20261116-045428-284-stage11-tick-0362-changes.png
+[verify]   frame after tick-0684: CHANGED: 214 pixels differ (0.02%), by up to 224 per channel, within x 247-613, y 201-314; see C:\Users\barna\AppData\Local\Temp\race-20261116-045428-284-stage11-tick-0684-changes.png
+[verify]   frame after tick-1007: CHANGED: 42 pixels differ (0.00%), by up to 255 per channel, within x 612-644, y 394-415; see C:\Users\barna\AppData\Local\Temp\race-20261116-045428-284-stage11-tick-1007-changes.png
+[verify] race-20261116-045548-547-stage16.nfmr: stage 16, 7 cars, 1301 ticks, quit (autopilot seed 3 race 1/1, real time, 2026-11-16 04:54)
+[verify]   OK: all 1301 ticks and their 24 sound commands match
+[verify]     227 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.physics.forca, car0.physics.point, car0.physics.shakedam, car0.driver.fpnt[0], car0.driver.fpnt[1], car0.model.dist, car1.physics.forca, car1.physics.point, car1.physics.shakedam, car1.physics.srfcnt, car1.driver.agressed, car1.driver.clrnce, car1.driver.cntrn, car1.driver.flycnt, car1.driver.fpnt[0], car1.driver.fpnt[1], ...
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0460: CHANGED: 6277 pixels differ (0.68%), by up to 246 per channel, within x 0-712, y 392-484; see C:\Users\barna\AppData\Local\Temp\race-20261116-045548-547-stage16-tick-0460-changes.png
+[verify]   frame after tick-0880: CHANGED: 34 pixels differ (0.00%), by up to 255 per channel, within x 621-793, y 282-338; see C:\Users\barna\AppData\Local\Temp\race-20261116-045548-547-stage16-tick-0880-changes.png
+[verify]   frame after tick-1300: CHANGED: 280 pixels differ (0.03%), by up to 250 per channel, within x 576-694, y 405-480; see C:\Users\barna\AppData\Local\Temp\race-20261116-045548-547-stage16-tick-1300-changes.png
+[verify] 20 matched, 0 differed, 0 could not be run
+[verify] car select car-0: same
+[verify] car select car-0-1920x1080 as at 1280x720: same (7 pixels on edges a little lighter or darker)
+[verify] car select car-0-2560x1080 as at 1280x720: same (17 pixels on edges a little lighter or darker)
+[verify] car select car-0-2560x1440 as at 1280x720: same (17 pixels on edges a little lighter or darker)
+[verify] car select car-0-1280x960 as at 1280x720: same
+[verify] car select car-6: same
+[verify] car select car-6-1920x1080 as at 1280x720: same
+[verify] car select car-6-2560x1080 as at 1280x720: same (28 pixels on edges a little lighter or darker)
+[verify] car select car-6-2560x1440 as at 1280x720: same (28 pixels on edges a little lighter or darker)
+[verify] car select car-6-1280x960 as at 1280x720: same
+[verify] car select car-12: same
+[verify] car select car-12-1920x1080 as at 1280x720: same
+[verify] car select car-12-2560x1080 as at 1280x720: same (26 pixels on edges a little lighter or darker)
+[verify] car select car-12-2560x1440 as at 1280x720: same (26 pixels on edges a little lighter or darker)
+[verify] car select car-12-1280x960 as at 1280x720: same
+[verify] golden frames: 34 same, 61 changed, 0 saved
+
+command: test\verify-races.ps1 
+[exit code 1, 81 s, 15:07:12-15:08:34]
+[CW queue: no CW run going at the start (last line: 2026-12-05 04:21:11  finished 134 (0)); lines written during the run: 0] 
