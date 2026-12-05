@@ -1,0 +1,22 @@
+Play copy C:\Users\barna\Desktop\nfm-lit-latest, 2026-12-06 Tallinn time.
+
+Before: no process ran from it (Win32_Process by path and command line), working tree clean, at e13be36.
+git fetch origin staging; git checkout --detach origin/staging: HEAD 5a2bf4d (the staging head after the evidence commit; 188391c plus that folder only).
+build.ps1 (full): "AOT cache: madness.aot, 40 MB.", "Done. Start the game with madness64.exe.", exit 0, 128 s (01:17:45-01:19:53).
+AOT check (runtime\bin\java --enable-native-access=ALL-UNNAMED -XX:AOTCache=madness.aot -XX:+PrintSharedArchiveAndExit -jar madness.jar): "archive is valid"; no line starting "[" that contains "error" (0 of them).
+build-info.json: commit 5a2bf4d0aa5ff411ae538d978160b79f0296d488, dirty false, jarSha256 beffd245a24b2fbdd2df306e6364046c0e5c70ad059143375348f933bd706c09, time 2026-12-06T01:18:10+02:00.
+data\cookies.radq untouched (10099 bytes, 2026-12-05 21:43:26, the same before and after); the cache and the replays not touched; git status clean after the build.
+
+-- last lines of the build:
+Runtime is up to date.
+Training the AOT cache (the hidden smoke test, about two minutes)...
+Picked up JAVA_TOOL_OPTIONS: -Djava.class.path=madness.jar -XX:+UseZGC -XX:+UseCompactObjectHeaders 
+-XX:-DontCompileHugeMethods -XX:PerMethodTrapLimit=0 -XX:PerBytecodeTrapLimit=0 -XX:ZUncommitDelay=30 
+-XX:+DisableExplicitGC --enable-native-access=ALL-UNNAMED -Dnfm.debug=false -Dnfm.renderer=gpu 
+-Dnfm.autotest=C:\Users\barna\AppData\Local\Temp\nfm-aot-training-36860 -XX:AOTCacheOutput=madness.aot 
+-XX:AOTConfiguration=madness.aot.config -XX:AOTMode=create
+AOT cache: madness.aot, 40 MB.
+Done. Start the game with madness64.exe.
+
+command: build.ps1 (in C:\Users\barna\Desktop\nfm-lit-latest)
+[exit code 0, 128 s, 01:17:45-01:19:53]
