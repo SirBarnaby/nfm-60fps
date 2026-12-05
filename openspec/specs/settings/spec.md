@@ -67,3 +67,10 @@ The settings SHALL let the player set the chase view: its field of view, how far
 #### Scenario: Check: setting the chase camera
 - **WHEN** the chase camera is set farther, higher, wider and smoother, and back to the game's own
 - **THEN** each frame is drawn from as far behind and as high as set with the car where the game shows it, as wide as set, the heading and height eased by the smoothing; at the game's own settings the camera is not moved
+
+### Requirement: The chase view keeps the game's own stop after a crash
+At the game's own chase settings, the chase view SHALL keep the game's own way of stopping its turn for a tick when the car slows right down after a crash; drawing does not ease it away. (Owner, 2026-12-04, picked "Keep the game's own chase camera" over easing that stop.)
+
+#### Scenario: Check: the chase view after a crash
+- **WHEN** a recorded race in which the player's car slows right down after a crash is played with the chase view at the game's own settings
+- **THEN** the frames between the ticks hold the view's heading for that tick as the game does: the golden frames and the seam probe's camera motion are as before
