@@ -4194,6 +4194,14 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
 
     /** What the stage select calls each of the Weather setting's values. */
     private static final String[] WEATHER_NAMES = {"Dry", "Rain", "Rain and fog", "Snow"};
+    /** How many weathers the stage select steps through. */
+    static final int WEATHERS = WEATHER_NAMES.length;
+
+    /** What the stage select calls the Weather setting's value {@code weather}. */
+    static String weatherName(int weather) {
+        return WEATHER_NAMES[Math.floorMod(weather, WEATHERS)];
+    }
+
     /** The stage select's weather arrows as last drawn, and the one the mouse went down on: -1 up, 1 down, 0 none. */
     private final Rectangle weatherUp = new Rectangle();
     private final Rectangle weatherDown = new Rectangle();

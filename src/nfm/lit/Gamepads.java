@@ -21,6 +21,7 @@ import static org.lwjgl.sdl.SDLJoystick.SDL_AttachVirtualJoystick;
 import static org.lwjgl.sdl.SDLJoystick.SDL_JOYSTICK_TYPE_GAMEPAD;
 import static org.lwjgl.sdl.SDLJoystick.SDL_OpenJoystick;
 import static org.lwjgl.sdl.SDLJoystick.SDL_SetJoystickVirtualAxis;
+import static org.lwjgl.sdl.SDLJoystick.SDL_SetJoystickVirtualButton;
 
 /**
  * Game controllers, through SDL3: any pad SDL knows (Xbox, PlayStation,
@@ -123,6 +124,11 @@ final class Gamepads {
     /** Menu arrows held down repeat after this, then every REPEAT_MILLIS, as keys do. */
     private static final int REPEAT_DELAY_MILLIS = 400;
     private static final int REPEAT_MILLIS = 110;
+
+    /** The test pad's SDL id ({@code -Dnfm.gamepad.test}), 0 when there is none. */
+    private static volatile int testPadId;
+    /** The d-pad button the test pad holds, an {@code SDL_GAMEPAD_BUTTON_DPAD_*}, or -1 for none. */
+    private static volatile int testDpad = -1;
 
     private static volatile boolean on = true;
     private static volatile boolean rumbleOn = true;
@@ -386,7 +392,10 @@ final class Gamepads {
     /**
      * For -Dnfm.gamepad.test: a pad made up inside SDL, which the game sees
      * as any other. In races it holds the right trigger and the stick to the
-     * right, so a hidden smoke test shows the car driven by a pad.
+     * right, so a hidden smoke test shows the car driven by a pad; in the
+     * menus it presses its d-pad when a test asks ({@link #holdTestDpad}).
+     * The run then reads this pad only: a pad on the desk neither drives it
+     * nor shakes.
      */
     private static long attachTestPad() {
         try (org.lwjgl.sdl.SDL_VirtualJoystickDesc desc = org.lwjgl.sdl.SDL_VirtualJoystickDesc.calloc()) {
@@ -398,6 +407,7 @@ final class Gamepads {
             int id = SDL_AttachVirtualJoystick(desc);
             long stick = id != 0 ? SDL_OpenJoystick(id) : 0L;
             HLogger.info("Test game controller " + (stick != 0L ? "attached" : "failed: " + SDL_GetError()));
+            testPadId = stick != 0L ? id : 0;
             return stick;
         } catch (RuntimeException ex) {
             HLogger.warn("Test game controller failed: " + ex);
@@ -412,6 +422,26 @@ final class Gamepads {
         boolean racing = keys.racing();
         SDL_SetJoystickVirtualAxis(stick, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, racing ? Short.MAX_VALUE : 0);
         SDL_SetJoystickVirtualAxis(stick, SDL_GAMEPAD_AXIS_LEFTX, (short) (racing ? 20000 : 0));
+        int held = testDpad;
+        for (int button = SDL_GAMEPAD_BUTTON_DPAD_UP; button <= SDL_GAMEPAD_BUTTON_DPAD_RIGHT; button++) {
+            SDL_SetJoystickVirtualButton(stick, button, button == held);
+        }
+    }
+
+    /**
+     * For a test run: the test pad holds its d-pad {@code "up"}, {@code "down"},
+     * {@code "left"} or {@code "right"}, or lets go of it ({@code null}). False
+     * if there is no test pad to press (the run was not given
+     * {@code -Dnfm.gamepad=on -Dnfm.gamepad.test=true}, or SDL could not make it).
+     */
+    static boolean holdTestDpad(String direction) {
+        testDpad = direction == null ? -1 : switch (direction) {
+            case "up" -> SDL_GAMEPAD_BUTTON_DPAD_UP;
+            case "down" -> SDL_GAMEPAD_BUTTON_DPAD_DOWN;
+            case "left" -> SDL_GAMEPAD_BUTTON_DPAD_LEFT;
+            default -> SDL_GAMEPAD_BUTTON_DPAD_RIGHT;
+        };
+        return testPadId != 0;
     }
 
     private void openPresent() {
@@ -424,6 +454,9 @@ final class Gamepads {
     }
 
     private void open(int id) {
+        if (testPadId != 0 && id != testPadId) {
+            return; // a run with the test pad reads that pad only
+        }
         for (long pad : pads) {
             if (SDL_GetGamepadID(pad) == id) {
                 return;

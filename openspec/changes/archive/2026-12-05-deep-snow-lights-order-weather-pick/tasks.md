@@ -1,7 +1,7 @@
 ## 1. Weather in the stage select
 
 - [x] 1.1 `GameUi.stageselect`: the weather line under the stage's name, up and down step the Weather setting, arrows the mouse can click (`ctachm`), the tick sound, the help line
-- [x] 1.2 A check: up and down step the weather and wrap, left and right leave it, the race starts in it (done as the hidden autotest `-Dnfm.autotest.weatherpick`, by keys and by clicks, a screenshot after each press and the weather extra's log); README's stage select keys
+- [x] 1.2 A check: up and down step the weather and wrap, left and right leave it, the race starts in it (done as the hidden autotest `-Dnfm.autotest.weatherpick`, by keys and by clicks, a screenshot after each press and the weather extra's log); README's stage select keys. After the blind review (2026-12-06): `test\weather-pick.ps1` presses up, down, left and right on the keyboard, on the test pad's d-pad (an SDL pad the game reads as any other, `-Dnfm.gamepad.test`) and with the mouse on the weather's arrows, checks that each stepped the weather or the stage alone (`weather pick: ok`), and starts the game again on a throwaway settings file (`-Dnfm.autotest.cookies`) to see the weather kept
 
 ## 2. Car lights
 
@@ -28,5 +28,5 @@
 
 - [x] 5.1 Cloud: races 20 matched, golden frames (changed only where meant and looked at), rollback 50, 1720x720, split autotest, extras, spec check, the draw-order check over the recorded races (all run on 17ec43b: 20 matched, 95 golden frames same, rollback 50 the same, 1720x720 20 matched, the looks 20 matched, split autotest done, extras 240 passed, the spec check's rules; the draw-order check still lists 20,090 pairs, the report's gap; the projection test and the card's split run need the card, so on the PC)
 - [x] 5.2 Specs copy in the project files; `docs/features/weather.md`; a lesson in `docs/solutions/`
-- [ ] 5.3 On the PC, headless only (the owner, 2026-12-05: "Dont do live tests. Just do headless."): build, races, rollback, spec check, projection test, split autotest on the card; the play copy updated. No `test\live.ps1` and no `test\perf.ps1` this round (the owner's holds on live and speed tests).
+- [x] 5.3 On the PC, headless only (the owner, 2026-12-05: "Dont do live tests. Just do headless."): build, races, rollback, spec check, projection test, split autotest on the card; the play copy updated. No `test\live.ps1` and no `test\perf.ps1` this round (the owner's holds on live and speed tests).
 - [ ] 5.4 `test\blind-review.ps1 -Base 4760661` (Codex; by hand only if Codex cannot run)

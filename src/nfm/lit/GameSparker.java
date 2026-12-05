@@ -101,13 +101,24 @@ public class GameSparker extends Panel implements Runnable {
     public static String loadStageCus;
 
     /**
+     * {@code -Dnfm.autotest.cookies=<file>}: a smoke test (not the live one)
+     * saves what the player's game would save into this throwaway archive,
+     * where every other test run saves nothing, and reads the extras'
+     * settings (the weather among them) back from it when it starts, so a
+     * second run shows what the first kept. Every other saved setting is read
+     * as in any test run ({@link #pinned}), and the player's own archive is
+     * never touched. Null in every other run.
+     */
+    private static final String TEST_COOKIES = System.getProperty("nfm.autotest") != null
+            && !Boolean.getBoolean("nfm.live") ? System.getProperty("nfm.autotest.cookies") : null;
+    /**
      * Set directory for temporary creation of cookies (directory is deleted after
      * writing is complete)
      */
     /**
      * Set location for the cookie.radq
      */
-    private static final String cookieDirZip = "data/cookies.radq";
+    private static final String cookieDirZip = TEST_COOKIES != null ? TEST_COOKIES : "data/cookies.radq";
 
     private String stageError = "";
 
@@ -1218,7 +1229,7 @@ public class GameSparker extends Panel implements Runnable {
     }
 
     private void savecookie(String filename, String num) {
-        if (HIDDEN_RUN || session != null && session.keepsCookies()) {
+        if (HIDDEN_RUN && TEST_COOKIES == null || session != null && session.keepsCookies()) {
             return; // test runs, recording and verifying must not touch the player's settings or progress
         }
         synchronized (pendingCookies) {
@@ -1355,9 +1366,15 @@ public class GameSparker extends Panel implements Runnable {
      *         those keep the game's own settings and progress
      */
     private static int readcookie(String name) {
-        if (pinned()) {
-            return -1;
-        }
+        return pinned() ? -1 : readSaved(name);
+    }
+
+    /**
+     * The value saved for a cookie whose name contains {@code name}, waiting
+     * to be written or in the archive, or -1 if there is none; as
+     * {@link #readcookie}, but in a test run too.
+     */
+    private static int readSaved(String name) {
         String waiting = pendingCookie(name);
         if (waiting != null) {
             try {
@@ -7731,13 +7748,99 @@ public class GameSparker extends Panel implements Runnable {
     /** The car the smoke test drives (its number in the car list), or -1 for the first: {@code -Dnfm.autotest.car}. */
     private static final int TEST_CAR = Integer.getInteger("nfm.autotest.car", -1);
     /**
-     * {@code -Dnfm.autotest.weatherpick=down,down,up,clickdown} (a test run):
-     * on the stage select, before it is left, these arrow presses (or clicks
-     * on its weather arrows) pick the weather, a screenshot after each ({@code NN-stageselect-weather-K.png}); the race
-     * is then run in the weather picked.
+     * {@code -Dnfm.autotest.weatherpick=down,right,padup,clickdown} (a test
+     * run): on the stage select, before it is left, these presses, each held
+     * for a few ticks and let go: {@code up}, {@code down}, {@code left} and
+     * {@code right} on the keyboard's arrows, {@code clickup} and
+     * {@code clickdown} on the weather's arrows with the mouse, and
+     * {@code padup} to {@code padright} on the test pad's d-pad (with
+     * {@code -Dnfm.gamepad=on -Dnfm.gamepad.test=true}). Every stage is
+     * there to pick. After each, a screenshot
+     * ({@code NN-stageselect-weather-K.png}) and the stage and weather it left
+     * in the log; at the end {@code weather pick: ok}, or {@code FAILED} with
+     * each press that did not step the weather (up and down) or the stage
+     * (left and right) alone. The race is then run in the weather picked.
      */
     private static final String[] WEATHER_PICKS = System.getProperty("nfm.autotest.weatherpick", "").isBlank() ? null
             : System.getProperty("nfm.autotest.weatherpick").trim().toLowerCase(java.util.Locale.ROOT).split("[, ]+");
+    /** The weather pick test: the stage and weather before the last press, the presses that went wrong, the arrow held. */
+    private int pickStage;
+    private int pickWeather;
+    private final StringBuilder pickFaults = new StringBuilder();
+    private int pickHeld;
+
+    /** Presses the weather pick test's {@code pick} ({@link #WEATHER_PICKS}), held until {@link #letGoOfPick}. */
+    private void pressPick(String pick) {
+        String direction = pick.replaceFirst("^(click|pad)", "");
+        int arrow = switch (direction) {
+            case "up" -> java.awt.event.KeyEvent.VK_UP;
+            case "down" -> java.awt.event.KeyEvent.VK_DOWN;
+            case "left" -> java.awt.event.KeyEvent.VK_LEFT;
+            case "right" -> java.awt.event.KeyEvent.VK_RIGHT;
+            default -> 0;
+        };
+        boolean click = pick.startsWith("click");
+        if (arrow == 0 || click && arrow != java.awt.event.KeyEvent.VK_UP && arrow != java.awt.event.KeyEvent.VK_DOWN) {
+            pickFaults.append("; ").append(pick).append(" is not a press");
+        } else if (click) {
+            // the arrow clicked where it was last drawn, as the mouse does
+            java.awt.Point at = ui.weatherArrowAt(arrow == java.awt.event.KeyEvent.VK_UP);
+            if (mouses == 0) {
+                xm = at.x;
+                ym = at.y;
+                mouses = 1;
+            }
+        } else if (pick.startsWith("pad")) {
+            if (!Gamepads.holdTestDpad(direction)) {
+                pickFaults.append("; ").append(pick).append(": no test pad (-Dnfm.gamepad=on -Dnfm.gamepad.test=true)");
+            }
+        } else {
+            // as the keyboard presses it (GameInput.keyPressed): 1004 to 1007 are the arrows as the game numbers them
+            int legacy = switch (arrow) {
+                case java.awt.event.KeyEvent.VK_UP -> 1004;
+                case java.awt.event.KeyEvent.VK_DOWN -> 1005;
+                case java.awt.event.KeyEvent.VK_LEFT -> 1006;
+                default -> 1007;
+            };
+            pressKeyboard(arrow, SplitKeys.id(arrow, java.awt.event.KeyEvent.KEY_LOCATION_STANDARD), legacy, false, 0L);
+            pickHeld = arrow;
+        }
+        System.out.println("[autotest] stage select: " + pick);
+    }
+
+    /** Lets go of the weather pick test's arrow key or the test pad's d-pad. */
+    private void letGoOfPick() {
+        if (pickHeld != 0) {
+            releaseKeyboard(SplitKeys.id(pickHeld, java.awt.event.KeyEvent.KEY_LOCATION_STANDARD), 0L);
+            pickHeld = 0;
+        }
+        Gamepads.holdTestDpad(null);
+    }
+
+    /**
+     * Whether {@code pick} stepped the weather (up and down) or the stage
+     * (left and right) alone, leaving {@code stage} and {@code weather}; a
+     * fault for {@code weather pick: FAILED} if not.
+     */
+    private void checkPick(String pick, int stage, int weather) {
+        int wantStage = pickStage;
+        int wantWeather = pickWeather;
+        switch (pick.replaceFirst("^(click|pad)", "")) {
+            case "up" -> wantWeather = Math.floorMod(pickWeather - 1, GameUi.WEATHERS);
+            case "down" -> wantWeather = Math.floorMod(pickWeather + 1, GameUi.WEATHERS);
+            case "left" -> wantStage = Math.max(1, pickStage - 1);
+            case "right" -> wantStage = Math.min(GameFacts.numberOfStages, pickStage + 1);
+            default -> {
+                return; // not a press, a fault already
+            }
+        }
+        String now = "stage " + stage + ", weather " + GameUi.weatherName(weather);
+        System.out.println("[autotest] after " + pick + ": " + now);
+        if (stage != wantStage || weather != wantWeather) {
+            pickFaults.append("; ").append(pick).append(" left ").append(now).append(", not stage ").append(wantStage)
+                    .append(", weather ").append(GameUi.weatherName(wantWeather));
+        }
+    }
     private static final boolean SHOTS = !"false".equalsIgnoreCase(System.getProperty("nfm.autotest.shots"));
     /**
      * {@code -Dnfm.autotest.whip=<race tick>}: a test run's player holds the
@@ -8407,38 +8510,27 @@ public class GameSparker extends Panel implements Runnable {
             }
             if (phase == Phase.STAGESELECT && WEATHER_PICKS != null && weatherPicks <= WEATHER_PICKS.length) {
                 menu = false; // the weather is picked first, a press at a time, each shown
+                if (now - lastWeatherPick >= 150L) {
+                    letGoOfPick(); // held for a few ticks, as a finger does, then let go
+                }
                 if (now - phaseSettledAt >= 600L && now - lastWeatherPick >= 600L) {
-                    synchronized (inputLock) {
-                        live[0].up = false;
-                        live[0].down = false;
-                        if (!latching) {
-                            applyLiveKeys();
-                        }
-                    }
-                    if (weatherPicks > 0) {
+                    int stage = raceCheckpoints.stage;
+                    int weather = nfm.lit.features.FeatureSettings.get("weather");
+                    if (weatherPicks == 0) {
+                        System.out.println("[autotest] stage select opened: stage " + stage + ", weather "
+                                + GameUi.weatherName(weather));
+                        ui.unlocked = Math.max(ui.unlocked, GameFacts.numberOfStages); // left and right reach every stage
+                    } else {
                         saveFrame(directory, String.format("%02d-stageselect-weather-%d.png", shots++, weatherPicks));
+                        checkPick(WEATHER_PICKS[weatherPicks - 1], stage, weather);
                     }
                     if (weatherPicks < WEATHER_PICKS.length) {
-                        String pick = WEATHER_PICKS[weatherPicks];
-                        boolean up = pick.endsWith("up");
-                        if (pick.startsWith("click")) {
-                            // the arrow clicked where it was last drawn, as the mouse does
-                            java.awt.Point arrow = ui.weatherArrowAt(up);
-                            if (mouses == 0) {
-                                xm = arrow.x;
-                                ym = arrow.y;
-                                mouses = 1;
-                            }
-                        } else {
-                            synchronized (inputLock) {
-                                live[0].up = up;
-                                live[0].down = !up;
-                                if (!latching) {
-                                    applyLiveKeys();
-                                }
-                            }
-                        }
-                        System.out.println("[autotest] stage select: " + pick + " for the weather");
+                        pickStage = stage;
+                        pickWeather = weather;
+                        pressPick(WEATHER_PICKS[weatherPicks]);
+                    } else {
+                        System.out.println("[autotest] weather pick: " + (pickFaults.isEmpty()
+                                ? "ok, " + WEATHER_PICKS.length + " presses" : "FAILED" + pickFaults));
                     }
                     weatherPicks++;
                     lastWeatherPick = now;
@@ -8705,7 +8797,8 @@ public class GameSparker extends Panel implements Runnable {
         loadSpeakers();
         loadSmoothEffects();
         loadChaseCamera();
-        nfm.lit.features.FeatureSettings.load(GameSparker::readcookie);
+        // a smoke test with a throwaway archive reads the extras' settings back from it (TEST_COOKIES)
+        nfm.lit.features.FeatureSettings.load(TEST_COOKIES != null ? GameSparker::readSaved : GameSparker::readcookie);
         loadPerfOverlay();
         // every session sums up how its frames went in the log; test runs keep every part for their report
         FrameLog.start(System.getProperty("nfm.autotest") != null);
