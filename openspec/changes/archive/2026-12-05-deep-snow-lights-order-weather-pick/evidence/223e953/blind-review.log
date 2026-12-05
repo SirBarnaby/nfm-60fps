@@ -1,0 +1,9 @@
+command: powershell -NoProfile -ExecutionPolicy Bypass -File test\blind-review.ps1 -Base 4760661 (in out\turn-1206a, HEAD 223e953)
+Codex is reviewing 4760661..223e953 (a few minutes)...
+Codex gave no review (You hit your spend cap set by the owner of your workspace. Ask an owner to increase your spend cap to continue.). Is it signed in? Run: codex login status
+blind review: could not run
+EXIT=2
+
+[exited with code 2]
+
+Codex could not run (its workspace spend cap is reached), so Claude Code reviewed 4760661..223e953 by hand, judging only from the commits, openspec\specs, openspec\config.yaml and the repository: docs\reviews\2026-12-06-0154-223e953.md, verdict needs-attention, 5 findings.
