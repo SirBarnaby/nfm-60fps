@@ -1,0 +1,316 @@
+pt11 stall follow-up, 2026-12-05, Tallinn time (the PC's clock, FLE Standard Time). Read only: nothing changed on the PC, no setting, no baseline, no game run.
+
+FINDING: the held frames belong to one stretch of time, while the display was off. They don't come and go with each run, and they don't come from ceec237.
+
+a) Held frames ("The graphics card held a frame up", from each run's console log: the runner's start time plus the game's own [+..] stamp; stamps in minutes are only good to about 6 s):
+   pt6   15:17:57-15:19:54  27 holds, first 15:18:02, last 15:19:45, 385-2042 ms
+   pt7   15:19:56-15:22:22  49 holds, first 15:20:05, last 15:22:14, 125-534 ms
+   pt8   15:22:23-15:24:27  34 holds, first 15:22:29, last 15:24:17, 189-2051 ms
+   pt11  15:24:28-15:27:51  154 holds, first 15:24:32, last 15:27:46, 114-510 ms (152 in splitcarselect: 17 in 15:24, 49 in 15:25, 52 in 15:26, 36 in 15:27)
+   pt9   15:27:52-15:29:35  software, 0 (it doesn't use the card, so it can't be held up)
+   pt10  15:29:36-15:31:37  19 holds, first 15:29:43, last 15:31:30, 285-2043 ms
+   pt11b 15:32:24-15:35:12  0 holds
+   Every run on the card from 15:18:02 to 15:31:30 was held up, in every part (menus, race, replay, results). The first run on the card after that, pt11b at the same commit, was held up 0 times. So the stretch began at or before 15:18:02 (pt6 was the first run on the card this afternoon) and ended between 15:31:30 and 15:32:24.
+   The same runs at 6f6df4c last night (out\turn-1205a, 02:24-03:02, on AC) were held up 0 or 1 times each. So were turn-1204b/1204c, and e7d3864's run on the card at 14:17 today (on AC). The frames.json each run left (out\pt6 ... out\pt11b) has the same holds, part by part.
+
+b) Power and display:
+   - The PC has been on battery since 14:59:31 (System log, Kernel-Power 105 "Power source change", AcOnline=false, 26060 of 26060 mWh). It is still on battery: at 16:03, 31%, discharging, not charging (Win32_Battery status 1; BatteryStatus PowerOnline False). The battery report shows "2026-12-05 14:59:33 Active Battery 99%", and 65% drained in the hour after that. Every ceec237 check ran on battery. The 6f6df4c runs last night ran on AC (AC from 23:49:38 on 12-04).
+   - Turn off display after (Balanced plan, SCHEME_CURRENT SUB_VIDEO VIDEOIDLE): on AC 0x258 = 600 s (10 min), on battery 0x12c = 300 s (5 min).
+   - Nobody used the PC from 14:59:40 to about 15:44:54. The Max Payne 3 lab's r324 report says "15:31:09 last key or mouse use was 1889 s ago: nobody is at the PC" (1889 s before 15:31:09 is 14:59:40). Its r325 report says "15:46:23 last key or mouse use was 89 s ago". So with the 5-minute battery timeout, the display went off at about 15:04:40.
+   - The display came back on at 15:31:40. MP3Kex.log of r324, 0.8 s after the game started at 15:31:39: "display: asked to stay on while the game runs ...; the PC was last used 1919 s ago, so the pointer was moved a pixel and back to wake the display" (the lab's own "displayon" option, not something I did). That is right where the stretch of held frames ends: last hold 15:31:30, none from pt11b at 15:32:24 on.
+   - powercfg /requests: "This command requires administrator privileges" (not elevated, so not run).
+   - System log 15:00-15:40: three events only. 15:05:30 and 15:07:35 Service Control Manager 7040 (BITS start type auto/demand), and 15:31:42 DistributedCOM 10010 (Windows.Gaming.GameBar.PresenceServer did not register in time). No Kernel-Power 41/42/105/506/507 in the window, and no display, Dwm, DxgKrnl or graphics driver event. No other event log on this PC records the display going off or on.
+
+c) Other programs on the graphics card 15:15-15:35:
+   - Max Payne 3 lab: no game ran from 05:07 until 15:31:07 (runner.log: r323z finished 05:07:03, r324 requested 15:31:07). r324 started the game at 15:31:11-15:31:36 (pid 10628) and closed it at 15:45:36. r325 ran 15:46:22-16:02:47 (pid 18248). So it overlapped none of the held runs, only pt11b (15:32-15:35), which passed with 0 holds.
+   - Contract Wars: the queue's last line was "2026-12-05 04:21:11  finished 134 (0)" all afternoon.
+   - Still running from before: Steam and its web helpers (since 12-03/12-04). Started in 14:55-15:40 and still running: claude, FileCoAuth, audiodg (15:31:49, with the Max Payne 3 game). Nothing else that draws.
+
+So: the card held frames up for exactly the time the display was off on battery, and stopped within a few seconds of the display waking. pt11 stalled in the split car select inside that stretch, because nearly every frame there was held up. The same commit passed once the display was on. It points to the display being off (presenting is held while the screen is dark) rather than to ceec237. A run with the display kept on (Part 2) would confirm it.
+
+Part 2: skipped. The PC is not on the charger (on battery since 14:59:31, 31% at 16:03, discharging), and the brief runs the pt11 reruns only on the charger. Nothing was started. Max Payne 3's r325 also ran until 16:02:47.
+
+-- every held frame, sorted by time (Tallinn time, run, game stamp, ms, part):
+15:18:02  pt6  +5.0s  484 ms  awaitloaddismissal
+15:18:06  pt6  +9.1s  512 ms  mainmenu
+15:18:08  pt6  +11.2s  500 ms  settings
+15:18:09  pt6  +12.2s  488 ms  settings
+15:18:10  pt6  +13.3s  492 ms  settings
+15:18:11  pt6  +14.3s  480 ms  settings
+15:18:14  pt6  +17.4s  499 ms  instructions
+15:18:15  pt6  +18.4s  487 ms  instructions
+15:18:16  pt6  +19.5s  486 ms  instructions
+15:18:17  pt6  +20.5s  476 ms  instructions
+15:18:18  pt6  +21.5s  494 ms  instructions
+15:18:20  pt6  +23.1s  486 ms  carselect
+15:18:34  pt6  +37.0s  2042 ms  race
+15:18:37  pt6  +40.1s  474 ms  race
+15:18:39  pt6  +42.1s  478 ms  race
+15:18:41  pt6  +44.2s  385 ms  race
+15:18:43  pt6  +46.8s  479 ms  race
+15:18:55  pt6  +58.6s  477 ms  race
+15:18:57  pt6  +1.0min  487 ms  race
+15:19:03  pt6  +1.1min  474 ms  race
+15:19:09  pt6  +1.2min  464 ms  race
+15:19:09  pt6  +1.2min  512 ms  race
+15:19:15  pt6  +1.3min  521 ms  settings
+15:19:21  pt6  +1.4min  510 ms  race
+15:19:21  pt6  +1.4min  503 ms  pausemenu
+15:19:27  pt6  +1.5min  487 ms  race
+15:19:45  pt6  +1.8min  517 ms  gamehighlight
+15:20:05  pt7  +9.9s  291 ms  settings
+15:20:08  pt7  +12.0s  499 ms  splitcarselect
+15:20:09  pt7  +13.0s  386 ms  splitcarselect
+15:20:10  pt7  +14s  489 ms  stageselect
+15:20:11  pt7  +15.1s  302 ms  pregame
+15:20:22  pt7  +26.2s  355 ms  split
+15:20:23  pt7  +27s  423 ms  split
+15:20:24  pt7  +28.8s  461 ms  split
+15:20:29  pt7  +33.9s  456 ms  split
+15:20:33  pt7  +37.0s  261 ms  split
+15:20:34  pt7  +38.6s  293 ms  split
+15:20:45  pt7  +49.5s  443 ms  split
+15:20:48  pt7  +52.5s  401 ms  split
+15:20:51  pt7  +55.2s  440 ms  split
+15:20:53  pt7  +57.2s  241 ms  split
+15:20:55  pt7  +59.3s  496 ms  split
+15:20:56  pt7  +1.0min  456 ms  split
+15:20:56  pt7  +1.0min  310 ms  split
+15:20:56  pt7  +1.0min  337 ms  split
+15:21:02  pt7  +1.1min  315 ms  pausemenu
+15:21:02  pt7  +1.1min  521 ms  instantreplay
+15:21:02  pt7  +1.1min  474 ms  split
+15:21:02  pt7  +1.1min  519 ms  split
+15:21:14  pt7  +1.3min  424 ms  instantreplay
+15:21:14  pt7  +1.3min  534 ms  instantreplay
+15:21:26  pt7  +1.5min  475 ms  pausemenu
+15:21:26  pt7  +1.5min  387 ms  pausemenu
+15:21:32  pt7  +1.6min  281 ms  split
+15:21:32  pt7  +1.6min  125 ms  split
+15:21:38  pt7  +1.7min  244 ms  split
+15:21:38  pt7  +1.7min  390 ms  split
+15:21:38  pt7  +1.7min  444 ms  split
+15:21:44  pt7  +1.8min  491 ms  split
+15:21:50  pt7  +1.9min  142 ms  split
+15:21:50  pt7  +1.9min  398 ms  split
+15:21:50  pt7  +1.9min  260 ms  split
+15:21:50  pt7  +1.9min  187 ms  split
+15:21:56  pt7  +2.0min  284 ms  split
+15:21:56  pt7  +2.0min  331 ms  split
+15:21:56  pt7  +2.0min  245 ms  split
+15:22:02  pt7  +2.1min  391 ms  split
+15:22:02  pt7  +2.1min  427 ms  split
+15:22:02  pt7  +2.1min  308 ms  split
+15:22:08  pt7  +2.2min  297 ms  split
+15:22:08  pt7  +2.2min  329 ms  split
+15:22:08  pt7  +2.2min  368 ms  split
+15:22:14  pt7  +2.3min  419 ms  splitresults
+15:22:14  pt7  +2.3min  456 ms  splitresults
+15:22:14  pt7  +2.3min  444 ms  split
+15:22:29  pt8  +6.0s  488 ms  awaitloaddismissal
+15:22:32  pt8  +9.1s  380 ms  splitcarselect
+15:22:33  pt8  +10.2s  305 ms  settings
+15:22:36  pt8  +13.3s  478 ms  splitcarselect
+15:22:37  pt8  +14.9s  357 ms  pregame
+15:22:41  pt8  +18.5s  2051 ms  split
+15:22:50  pt8  +27.7s  341 ms  split
+15:22:54  pt8  +31.3s  351 ms  split
+15:22:55  pt8  +32.9s  467 ms  split
+15:22:58  pt8  +35.9s  386 ms  split
+15:23:00  pt8  +37.5s  373 ms  split
+15:23:02  pt8  +39.0s  368 ms  split
+15:23:05  pt8  +42.6s  410 ms  split
+15:23:11  pt8  +48.3s  381 ms  split
+15:23:12  pt8  +49.9s  410 ms  split
+15:23:15  pt8  +52.5s  498 ms  split
+15:23:17  pt8  +54.5s  189 ms  split
+15:23:20  pt8  +57.1s  491 ms  split
+15:23:23  pt8  +1.0min  387 ms  split
+15:23:29  pt8  +1.1min  526 ms  instantreplay
+15:23:29  pt8  +1.1min  465 ms  instantreplay
+15:23:41  pt8  +1.3min  439 ms  pausemenu
+15:23:41  pt8  +1.3min  439 ms  instantreplay
+15:23:47  pt8  +1.4min  351 ms  split
+15:23:47  pt8  +1.4min  504 ms  split
+15:23:53  pt8  +1.5min  442 ms  split
+15:24:05  pt8  +1.7min  496 ms  split
+15:24:05  pt8  +1.7min  221 ms  split
+15:24:05  pt8  +1.7min  325 ms  split
+15:24:11  pt8  +1.8min  474 ms  split
+15:24:11  pt8  +1.8min  389 ms  split
+15:24:11  pt8  +1.8min  232 ms  split
+15:24:17  pt8  +1.9min  482 ms  split
+15:24:17  pt8  +1.9min  491 ms  split
+15:24:32  pt11  +4.5s  450 ms  awaitloaddismissal
+15:24:36  pt11  +8.7s  490 ms  mainmenu
+15:24:37  pt11  +9.7s  169 ms  splitcarselect
+15:24:40  pt11  +12.8s  311 ms  splitcarselect
+15:24:41  pt11  +13.9s  358 ms  splitcarselect
+15:24:42  pt11  +14.4s  367 ms  splitcarselect
+15:24:43  pt11  +15.4s  376 ms  splitcarselect
+15:24:45  pt11  +17s  486 ms  splitcarselect
+15:24:46  pt11  +18.0s  397 ms  splitcarselect
+15:24:47  pt11  +19.0s  459 ms  splitcarselect
+15:24:50  pt11  +22.1s  302 ms  splitcarselect
+15:24:51  pt11  +23.2s  499 ms  splitcarselect
+15:24:52  pt11  +24.7s  304 ms  splitcarselect
+15:24:54  pt11  +26.8s  114 ms  splitcarselect
+15:24:55  pt11  +27.9s  487 ms  splitcarselect
+15:24:56  pt11  +28.9s  481 ms  splitcarselect
+15:24:59  pt11  +31.0s  495 ms  splitcarselect
+15:25:00  pt11  +32.6s  296 ms  splitcarselect
+15:25:02  pt11  +34.2s  492 ms  splitcarselect
+15:25:03  pt11  +35.2s  240 ms  splitcarselect
+15:25:04  pt11  +36.2s  328 ms  splitcarselect
+15:25:05  pt11  +37.3s  505 ms  splitcarselect
+15:25:06  pt11  +38.3s  401 ms  splitcarselect
+15:25:07  pt11  +39.4s  380 ms  splitcarselect
+15:25:09  pt11  +41.4s  340 ms  splitcarselect
+15:25:11  pt11  +43.0s  368 ms  splitcarselect
+15:25:14  pt11  +46.7s  305 ms  splitcarselect
+15:25:16  pt11  +48.2s  152 ms  splitcarselect
+15:25:17  pt11  +49.3s  474 ms  splitcarselect
+15:25:18  pt11  +50.3s  194 ms  splitcarselect
+15:25:19  pt11  +51.4s  372 ms  splitcarselect
+15:25:20  pt11  +52.4s  414 ms  splitcarselect
+15:25:22  pt11  +54.0s  402 ms  splitcarselect
+15:25:23  pt11  +55.0s  447 ms  splitcarselect
+15:25:24  pt11  +56.1s  436 ms  splitcarselect
+15:25:25  pt11  +57.6s  396 ms  splitcarselect
+15:25:28  pt11  +1.0min  505 ms  splitcarselect
+15:25:28  pt11  +1.0min  385 ms  splitcarselect
+15:25:28  pt11  +1.0min  315 ms  splitcarselect
+15:25:28  pt11  +1.0min  388 ms  splitcarselect
+15:25:28  pt11  +1.0min  471 ms  splitcarselect
+15:25:34  pt11  +1.1min  182 ms  splitcarselect
+15:25:34  pt11  +1.1min  481 ms  splitcarselect
+15:25:34  pt11  +1.1min  481 ms  splitcarselect
+15:25:34  pt11  +1.1min  328 ms  splitcarselect
+15:25:34  pt11  +1.1min  335 ms  splitcarselect
+15:25:40  pt11  +1.2min  495 ms  splitcarselect
+15:25:40  pt11  +1.2min  338 ms  splitcarselect
+15:25:40  pt11  +1.2min  362 ms  splitcarselect
+15:25:40  pt11  +1.2min  508 ms  splitcarselect
+15:25:40  pt11  +1.2min  365 ms  splitcarselect
+15:25:46  pt11  +1.3min  385 ms  splitcarselect
+15:25:46  pt11  +1.3min  488 ms  splitcarselect
+15:25:46  pt11  +1.3min  496 ms  splitcarselect
+15:25:46  pt11  +1.3min  492 ms  splitcarselect
+15:25:52  pt11  +1.4min  477 ms  splitcarselect
+15:25:52  pt11  +1.4min  373 ms  splitcarselect
+15:25:52  pt11  +1.4min  380 ms  splitcarselect
+15:25:52  pt11  +1.4min  373 ms  splitcarselect
+15:25:52  pt11  +1.4min  441 ms  splitcarselect
+15:25:52  pt11  +1.4min  442 ms  splitcarselect
+15:25:58  pt11  +1.5min  438 ms  splitcarselect
+15:25:58  pt11  +1.5min  427 ms  splitcarselect
+15:25:58  pt11  +1.5min  430 ms  splitcarselect
+15:25:58  pt11  +1.5min  467 ms  splitcarselect
+15:25:58  pt11  +1.5min  492 ms  splitcarselect
+15:26:04  pt11  +1.6min  491 ms  splitcarselect
+15:26:04  pt11  +1.6min  384 ms  splitcarselect
+15:26:04  pt11  +1.6min  448 ms  splitcarselect
+15:26:04  pt11  +1.6min  489 ms  splitcarselect
+15:26:04  pt11  +1.6min  506 ms  splitcarselect
+15:26:10  pt11  +1.7min  436 ms  splitcarselect
+15:26:10  pt11  +1.7min  468 ms  splitcarselect
+15:26:10  pt11  +1.7min  485 ms  splitcarselect
+15:26:10  pt11  +1.7min  419 ms  splitcarselect
+15:26:16  pt11  +1.8min  474 ms  splitcarselect
+15:26:16  pt11  +1.8min  503 ms  splitcarselect
+15:26:16  pt11  +1.8min  434 ms  splitcarselect
+15:26:16  pt11  +1.8min  488 ms  splitcarselect
+15:26:16  pt11  +1.8min  388 ms  splitcarselect
+15:26:22  pt11  +1.9min  454 ms  splitcarselect
+15:26:22  pt11  +1.9min  459 ms  splitcarselect
+15:26:22  pt11  +1.9min  415 ms  splitcarselect
+15:26:22  pt11  +1.9min  463 ms  splitcarselect
+15:26:22  pt11  +1.9min  410 ms  splitcarselect
+15:26:22  pt11  +1.9min  483 ms  splitcarselect
+15:26:28  pt11  +2.0min  398 ms  splitcarselect
+15:26:28  pt11  +2.0min  432 ms  splitcarselect
+15:26:28  pt11  +2.0min  359 ms  splitcarselect
+15:26:28  pt11  +2.0min  307 ms  splitcarselect
+15:26:28  pt11  +2.0min  426 ms  splitcarselect
+15:26:28  pt11  +2.0min  412 ms  splitcarselect
+15:26:34  pt11  +2.1min  411 ms  splitcarselect
+15:26:34  pt11  +2.1min  441 ms  splitcarselect
+15:26:34  pt11  +2.1min  371 ms  splitcarselect
+15:26:34  pt11  +2.1min  497 ms  splitcarselect
+15:26:34  pt11  +2.1min  474 ms  splitcarselect
+15:26:40  pt11  +2.2min  468 ms  splitcarselect
+15:26:40  pt11  +2.2min  484 ms  splitcarselect
+15:26:40  pt11  +2.2min  480 ms  splitcarselect
+15:26:40  pt11  +2.2min  432 ms  splitcarselect
+15:26:40  pt11  +2.2min  439 ms  splitcarselect
+15:26:46  pt11  +2.3min  471 ms  splitcarselect
+15:26:46  pt11  +2.3min  477 ms  splitcarselect
+15:26:46  pt11  +2.3min  425 ms  splitcarselect
+15:26:46  pt11  +2.3min  467 ms  splitcarselect
+15:26:46  pt11  +2.3min  450 ms  splitcarselect
+15:26:52  pt11  +2.4min  430 ms  splitcarselect
+15:26:52  pt11  +2.4min  490 ms  splitcarselect
+15:26:52  pt11  +2.4min  488 ms  splitcarselect
+15:26:52  pt11  +2.4min  406 ms  splitcarselect
+15:26:52  pt11  +2.4min  491 ms  splitcarselect
+15:26:58  pt11  +2.5min  463 ms  splitcarselect
+15:26:58  pt11  +2.5min  426 ms  splitcarselect
+15:26:58  pt11  +2.5min  490 ms  splitcarselect
+15:26:58  pt11  +2.5min  327 ms  splitcarselect
+15:26:58  pt11  +2.5min  443 ms  splitcarselect
+15:26:58  pt11  +2.5min  469 ms  splitcarselect
+15:27:04  pt11  +2.6min  322 ms  splitcarselect
+15:27:04  pt11  +2.6min  466 ms  splitcarselect
+15:27:04  pt11  +2.6min  493 ms  splitcarselect
+15:27:10  pt11  +2.7min  476 ms  splitcarselect
+15:27:10  pt11  +2.7min  404 ms  splitcarselect
+15:27:10  pt11  +2.7min  494 ms  splitcarselect
+15:27:10  pt11  +2.7min  385 ms  splitcarselect
+15:27:10  pt11  +2.7min  478 ms  splitcarselect
+15:27:16  pt11  +2.8min  417 ms  splitcarselect
+15:27:16  pt11  +2.8min  342 ms  splitcarselect
+15:27:16  pt11  +2.8min  493 ms  splitcarselect
+15:27:16  pt11  +2.8min  374 ms  splitcarselect
+15:27:16  pt11  +2.8min  478 ms  splitcarselect
+15:27:16  pt11  +2.8min  442 ms  splitcarselect
+15:27:22  pt11  +2.9min  502 ms  splitcarselect
+15:27:22  pt11  +2.9min  406 ms  splitcarselect
+15:27:22  pt11  +2.9min  503 ms  splitcarselect
+15:27:22  pt11  +2.9min  464 ms  splitcarselect
+15:27:28  pt11  +3.0min  430 ms  splitcarselect
+15:27:28  pt11  +3.0min  477 ms  splitcarselect
+15:27:28  pt11  +3.0min  510 ms  splitcarselect
+15:27:28  pt11  +3.0min  493 ms  splitcarselect
+15:27:28  pt11  +3.0min  502 ms  splitcarselect
+15:27:34  pt11  +3.1min  449 ms  splitcarselect
+15:27:34  pt11  +3.1min  503 ms  splitcarselect
+15:27:34  pt11  +3.1min  488 ms  splitcarselect
+15:27:34  pt11  +3.1min  390 ms  splitcarselect
+15:27:34  pt11  +3.1min  443 ms  splitcarselect
+15:27:40  pt11  +3.2min  401 ms  splitcarselect
+15:27:40  pt11  +3.2min  353 ms  splitcarselect
+15:27:40  pt11  +3.2min  368 ms  splitcarselect
+15:27:40  pt11  +3.2min  484 ms  splitcarselect
+15:27:40  pt11  +3.2min  405 ms  splitcarselect
+15:27:46  pt11  +3.3min  372 ms  splitcarselect
+15:27:46  pt11  +3.3min  420 ms  splitcarselect
+15:27:46  pt11  +3.3min  445 ms  splitcarselect
+15:29:43  pt10  +7.3s  443 ms  awaitloaddismissal
+15:29:47  pt10  +11.5s  409 ms  settings
+15:29:51  pt10  +15.1s  494 ms  nplayerscheck
+15:29:52  pt10  +16.2s  501 ms  stageselect
+15:29:53  pt10  +17.2s  285 ms  pregame
+15:30:06  pt10  +30.6s  501 ms  split
+15:30:07  pt10  +31.2s  514 ms  split
+15:30:12  pt10  +36.8s  498 ms  split
+15:30:16  pt10  +40.0s  517 ms  split
+15:30:31  pt10  +55.4s  494 ms  split
+15:30:33  pt10  +57.4s  444 ms  split
+15:30:35  pt10  +59.5s  404 ms  split
+15:30:36  pt10  +1.0min  2043 ms  instantreplay
+15:30:36  pt10  +1.0min  459 ms  pausemenu
+15:30:42  pt10  +1.1min  473 ms  instantreplay
+15:30:42  pt10  +1.1min  485 ms  instantreplay
+15:30:48  pt10  +1.2min  2034 ms  instantreplay
+15:31:24  pt10  +1.8min  336 ms  split
+15:31:30  pt10  +1.9min  369 ms  splitresults
