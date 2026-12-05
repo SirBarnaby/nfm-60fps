@@ -31,6 +31,7 @@ desktop.ini
 
 # Build output and release downloads
 *.class
+__pycache__/
 /out/
 /build/
 /dist/
@@ -42,6 +43,8 @@ desktop.ini
 
 # openspec/ (the owner's specs) and .agents/, .claude/ (the OpenSpec skills) stay tracked
 
-# The Linux (cloud) workspace: fetched natives and its own golden frames
+# The Linux (cloud) workspace: fetched natives, the natives LWJGL unpacks when the game runs there, and its own
+# golden frames
 /cloud/natives/
+/.lwjgl/
 /cloud/golden/
