@@ -1,0 +1,48 @@
+﻿Play copy C:\Users\barna\Desktop\nfm-lit-latest, 2026-12-05 15:37-15:42 Tallinn time. PASS.
+No process ran from it; it was at 6f6df4c, clean. git fetch origin staging; git checkout --detach e13be36 (the staging head after the golden frames and the evidence).
+build.ps1 (full): "Done." with "AOT cache: madness.aot, 40 MB.", exit 0, 205 s.
+AOT check (runtime\bin\java --enable-native-access=ALL-UNNAMED -XX:AOTCache=madness.aot -XX:+PrintSharedArchiveAndExit -jar madness.jar): 57479 lines, none starting with [ and containing error; it ends with "archive is valid".
+build-info.json: commit e13be36f28e928efedc41f489f521e361b1fac01, dirty false, jarSha256 9eb12720b74d5a9b9901c32743352158332aaebe3ca439a382143cbaf5e1bc21.
+data\cookies.radq unchanged (10100 bytes, 2026-12-04 17:23:06); the cache and the replays not touched.
+
+-- the full build's console:
+Using JDK at C:\Users\barna\.jdks\openjdk-26
+powershell : C:\Users\barna\Desktop\nfm-lit-latest\src\nfm\lit\audio\RadicalMod.java:93: warning: [removal] 
+runFinalization() in System has been deprecated and marked for removal
+At line:1 char:550
++ ... t=Get-Date; powershell -NoProfile -ExecutionPolicy Bypass -File build ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\barna\...ked for removal:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+        System.runFinalization();
+              ^
+C:\Users\barna\Desktop\nfm-lit-latest\src\nfm\lit\audio\RadicalMod.java:166: warning: [removal] runFinalization() in 
+System has been deprecated and marked for removal
+            System.runFinalization();
+                  ^
+C:\Users\barna\Desktop\nfm-lit-latest\src\nfm\lit\audio\RadicalMod.java:207: warning: [removal] runFinalization() in 
+System has been deprecated and marked for removal
+            System.runFinalization();
+                  ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+Baked 8 shaders.
+Runtime is up to date.
+Training the AOT cache (the hidden smoke test, about two minutes)...
+Picked up JAVA_TOOL_OPTIONS: -Djava.class.path=madness.jar -XX:+UseZGC -XX:+UseCompactObjectHeaders 
+-XX:-DontCompileHugeMethods -XX:PerMethodTrapLimit=0 -XX:PerBytecodeTrapLimit=0 -XX:ZUncommitDelay=30 
+-XX:+DisableExplicitGC --enable-native-access=ALL-UNNAMED -Dnfm.debug=false -Dnfm.renderer=gpu 
+-Dnfm.autotest=C:\Users\barna\AppData\Local\Temp\nfm-aot-training-9616 -XX:AOTCacheOutput=madness.aot 
+-XX:AOTConfiguration=madness.aot.config -XX:AOTMode=create
+AOT cache: madness.aot, 40 MB.
+Done. Start the game with madness64.exe.
+[exit code 0, 205 s, 15:38:14-15:41:38]
+
+-- the AOT check's last 5 lines:
+1552:    Adapter idx:1552 Id:1553 size=928 'ILFFL'
+Number of shared symbols: 91411
+VM version: OpenJDK 64-Bit Server VM (26+35-2893) for windows-amd64 JRE (26+35-2893), built on 2026-02-12T17:04:02Z with MS VC++ 17.13 (VS2022)
+
+archive is valid
