@@ -7663,6 +7663,14 @@ public class GameSparker extends Panel implements Runnable {
     /** -Dnfm.autotest.shots=false: a test run takes no screenshots, so every frame is the game's own. */
     /** The car the smoke test drives (its number in the car list), or -1 for the first: {@code -Dnfm.autotest.car}. */
     private static final int TEST_CAR = Integer.getInteger("nfm.autotest.car", -1);
+    /**
+     * {@code -Dnfm.autotest.weatherpick=down,down,up,clickdown} (a test run):
+     * on the stage select, before it is left, these arrow presses (or clicks
+     * on its weather arrows) pick the weather, a screenshot after each ({@code NN-stageselect-weather-K.png}); the race
+     * is then run in the weather picked.
+     */
+    private static final String[] WEATHER_PICKS = System.getProperty("nfm.autotest.weatherpick", "").isBlank() ? null
+            : System.getProperty("nfm.autotest.weatherpick").trim().toLowerCase(java.util.Locale.ROOT).split("[, ]+");
     private static final boolean SHOTS = !"false".equalsIgnoreCase(System.getProperty("nfm.autotest.shots"));
     /**
      * {@code -Dnfm.autotest.whip=<race tick>}: a test run's player holds the
@@ -8221,6 +8229,8 @@ public class GameSparker extends Panel implements Runnable {
         final long startMillis = System.currentTimeMillis();
 
         long lastMenuPress = 0L;
+        int weatherPicks = 0;
+        long lastWeatherPick = 0L;
         long inGameMillis = 0L;
         long lastShot = 0L;
         long phaseSettledAt = startMillis;
@@ -8327,6 +8337,45 @@ public class GameSparker extends Panel implements Runnable {
                     || phase == Phase.CARSELECT || phase == Phase.STAGESELECT || phase == Phase.PREGAME;
             if (phase == Phase.CARSELECT && now - phaseSettledAt < CAR_HOLD_MILLIS) {
                 menu = false;
+            }
+            if (phase == Phase.STAGESELECT && WEATHER_PICKS != null && weatherPicks <= WEATHER_PICKS.length) {
+                menu = false; // the weather is picked first, a press at a time, each shown
+                if (now - phaseSettledAt >= 600L && now - lastWeatherPick >= 600L) {
+                    synchronized (inputLock) {
+                        live[0].up = false;
+                        live[0].down = false;
+                        if (!latching) {
+                            applyLiveKeys();
+                        }
+                    }
+                    if (weatherPicks > 0) {
+                        saveFrame(directory, String.format("%02d-stageselect-weather-%d.png", shots++, weatherPicks));
+                    }
+                    if (weatherPicks < WEATHER_PICKS.length) {
+                        String pick = WEATHER_PICKS[weatherPicks];
+                        boolean up = pick.endsWith("up");
+                        if (pick.startsWith("click")) {
+                            // the arrow clicked where it was last drawn, as the mouse does
+                            java.awt.Point arrow = ui.weatherArrowAt(up);
+                            if (mouses == 0) {
+                                xm = arrow.x;
+                                ym = arrow.y;
+                                mouses = 1;
+                            }
+                        } else {
+                            synchronized (inputLock) {
+                                live[0].up = up;
+                                live[0].down = !up;
+                                if (!latching) {
+                                    applyLiveKeys();
+                                }
+                            }
+                        }
+                        System.out.println("[autotest] stage select: " + pick + " for the weather");
+                    }
+                    weatherPicks++;
+                    lastWeatherPick = now;
+                }
             }
             if (menu && now - lastMenuPress > 700L && now - phaseSettledAt >= 300L) {
                 if (phase == Phase.MAINMENU) {

@@ -8,6 +8,7 @@ import nfm.lit.audio.SoundClipThreaded;
 import nfm.lit.audio.SoundClipUnthreaded;
 import nfm.lit.audio.SoundManager;
 import nfm.lit.audio.TrackZipLoader;
+import nfm.lit.features.FeatureSettings;
 import nfm.lit.features.customgame.CustomGame;
 import nfm.lit.features.customgame.CustomGameFeature;
 import nfm.lit.features.customgame.CustomGamePage;
@@ -4145,10 +4146,12 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
             drawcs(80, "< Custom Stage >", 255, 255, 255, 3);
         }
         drawcs(100, "| " + checkpoints.name + " |", 210, 210, 210, 3);
+        weatherPick(control);
         rd.drawImage(contin[pcontin], Utility.centeredImageX(contin[pcontin]), stage_select_continue_button_y, null);
         rd.setFont(new Font("SansSerif", 1, 11));
         FontHandler.fMetrics = rd.getFontMetrics();
-        drawcs(GameFacts.screenHeight - 5, "You can also use Keyboard Arrows and Enter to navigate.", 82, 90, 0, 3);
+        drawcs(GameFacts.screenHeight - 5,
+                "Left and Right pick the stage, Up and Down the weather, Enter starts the race.", 82, 90, 0, 3);
         if (raceAgain) {
             raceAgain = false;
             control.enter = true;
@@ -4187,6 +4190,59 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
             fase = Phase.NPLAYERSCHECK;
             control.left = false;
         }
+    }
+
+    /** What the stage select calls each of the Weather setting's values. */
+    private static final String[] WEATHER_NAMES = {"Dry", "Rain", "Rain and fog", "Snow"};
+    /** The stage select's weather arrows as last drawn, and the one the mouse went down on: -1 up, 1 down, 0 none. */
+    private final Rectangle weatherUp = new Rectangle();
+    private final Rectangle weatherDown = new Rectangle();
+    private int pweather;
+
+    /**
+     * The weather the race is run in, picked on the stage select (the owner,
+     * 2026-12-05: "Left-right selects track, up-down should select weather
+     * then"): the Weather setting, shown under the stage's name between an
+     * up and a down arrow the mouse can click. Down steps to the next of
+     * Dry, Rain, Rain and fog and Snow, up to the one before; it is saved as
+     * the setting is from the settings screen, and the race starts in it.
+     */
+    private void weatherPick(Control control) {
+        int weather = Math.floorMod(FeatureSettings.get("weather"), WEATHER_NAMES.length);
+        if (control.up != control.down) {
+            weather = Math.floorMod(weather + (control.down ? 1 : -1), WEATHER_NAMES.length);
+            FeatureSettings.set("weather", weather);
+            sm.play("tick");
+        }
+        control.up = false;
+        control.down = false;
+        String text = "Weather:  " + WEATHER_NAMES[weather];
+        int boxWidth = 250;
+        int boxY = 115;
+        rd.setColor(new Color(20, 20, 20, 100));
+        rd.fillRoundRect(Utility.centeredWidthX(boxWidth), boxY, boxWidth, 26, 23, 30);
+        rd.setFont(new Font("SansSerif", 1, 13));
+        FontHandler.fMetrics = rd.getFontMetrics();
+        drawcs(boxY + 18, text, 255, 255, 255, 3);
+        int half = FontHandler.fMetrics.stringWidth(text) / 2;
+        int middle = GameFacts.screenWidth / 2;
+        weatherArrow(middle - half - 18, boxY + 13, true, weatherUp, pweather == -1);
+        weatherArrow(middle + half + 18, boxY + 13, false, weatherDown, pweather == 1);
+    }
+
+    /** For a test run's click: the middle of the stage select's up or down weather arrow, as last drawn. */
+    java.awt.Point weatherArrowAt(boolean up) {
+        Rectangle box = up ? weatherUp : weatherDown;
+        return new java.awt.Point((int) box.getCenterX(), (int) box.getCenterY());
+    }
+
+    /** A weather arrow about {@code (x, y)}, pointing up or down, greyed while held; where it can be clicked into {@code box}. */
+    private void weatherArrow(int x, int y, boolean up, Rectangle box, boolean held) {
+        int tip = up ? y - 5 : y + 5;
+        int base = up ? y + 4 : y - 4;
+        rd.setColor(held ? new Color(150, 150, 150) : new Color(255, 255, 255));
+        rd.fillPolygon(new int[] {x - 6, x + 6, x}, new int[] {base, base, tip}, 3);
+        box.setBounds(x - 11, y - 11, 22, 22);
     }
 
     public void snap(int stage) {
@@ -5829,6 +5885,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 if (over(contin[0], mouseX, mouseY, Utility.centeredImageX(contin[0]), stage_select_continue_button_y)) {
                     pcontin = 1;
                 }
+                pweather = weatherUp.contains(mouseX, mouseY) ? -1 : weatherDown.contains(mouseX, mouseY) ? 1 : 0;
             }
             if (mouseState == 2) {
                 if (pnext == 1) {
@@ -5839,6 +5896,11 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 }
                 if (pcontin == 1) {
                     control.enter = true;
+                }
+                if (pweather != 0) {
+                    control.up = pweather < 0;
+                    control.down = pweather > 0;
+                    pweather = 0;
                 }
             }
         }
