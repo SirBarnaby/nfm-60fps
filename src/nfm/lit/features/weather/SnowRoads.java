@@ -382,8 +382,8 @@ final class SnowRoads {
             float d = rx * rx + rz * rz;
             if (d > BANKS_SEEN * BANKS_SEEN || ahead < -half - BANK_WIDE
                     || Math.abs(rx * eye.look[3] + rz * eye.look[5]) > Math.max(0F, ahead) * slope + half + BANK_WIDE
-                    || grown(i) < BANK_SHOWS) {
-                continue;
+                    || grown(i) < BANK_SHOWS || snow.field.overBump(middleX(i), middleZ(i))) {
+                continue; // out of sight, still too low, or in the snow over a hump of the road
             }
             if (seen == inView.length) {
                 inView = java.util.Arrays.copyOf(inView, seen * 2);
@@ -494,8 +494,9 @@ final class SnowRoads {
         float rx = (alongZ ? lm : sm) - eye.eyeX;
         float rz = (alongZ ? sm : lm) - eye.eyeZ;
         float far = (float) Math.sqrt(rx * rx + rz * rz);
-        if (far > RUTS_SEEN || rx * eye.look[0] + rz * eye.look[2] < -STRETCH) {
-            return;
+        if (far > RUTS_SEEN || rx * eye.look[0] + rz * eye.look[2] < -STRETCH
+                || snow.field.overBump(alongZ ? lm : sm, alongZ ? sm : lm)) {
+            return; // out of sight, or where the snow lies over a hump of the road, above the ruts' level
         }
         float w = RUT_WIDE / 2F;
         if (far < RUT_RELIEF) {

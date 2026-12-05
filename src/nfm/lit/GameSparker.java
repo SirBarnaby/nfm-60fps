@@ -2400,7 +2400,7 @@ public class GameSparker extends Panel implements Runnable {
         record.reset(scene);
         sendSoundStage(scene);
         FeatureBridge.stageLoaded(seed, checkpoints, !HIDDEN_RUN && (session == null || !session.keepsCookies()),
-                drivers, u, scene, trackers, gameUi);
+                drivers, u, scene, notb, trackers, gameUi);
         if (session != null) {
             session.stageLoaded();
         }

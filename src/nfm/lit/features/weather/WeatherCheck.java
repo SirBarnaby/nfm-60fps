@@ -125,6 +125,7 @@ public final class WeatherCheck {
             c.faintByDay();
             c.bedAnywhere();
             c.snowField();
+            c.snowOverRaisedRoad();
             c.trench();
             c.carInTheSnow();
             c.banksAndRoads();
@@ -1957,6 +1958,134 @@ public final class WeatherCheck {
                 relief + " trail pieces near the eye: " + floors + " floors below the bed's top (" + n(250F - bedTop)
                         + " up), " + berms + " berm faces above it, the highest " + n(250F - bermTop) + " up; " + back
                         + " faces turned from the eye left out");
+    }
+
+    /**
+     * Where the stage's road is raised (a hump beside it, a bump on it), the
+     * snow lies over it: the game draws its road before the snow, so snow
+     * lower than a hump, drawn over it, hid it where it stands in front of
+     * the snow (the draw-order check found the humps of stages 3, 4, 9 and
+     * 16 so). Away from the hump the bed is as deep as ever, and the road's
+     * ruts stay off the hump.
+     */
+    private void snowOverRaisedRoad() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        float deep = SnowBed.deep(weather.depth);
+        float eyeZ = v.z[0] - 500F;
+        // a long road ahead, a ridge 80 high on it: two triangles meeting at its crest
+        v.pieces = 1;
+        v.pieceX = new float[] {400F};
+        v.pieceY = new float[] {250F};
+        v.pieceZ = new float[] {eyeZ + 2000F};
+        v.pieceRadX = new float[] {300F};
+        v.pieceRadY = new float[] {10F};
+        v.pieceRadZ = new float[] {2500F};
+        v.pieceXY = new int[] {0};
+        v.pieceZY = new int[] {0};
+        v.bumps = 2;
+        v.bumpX = new float[] {200F, 600F, 400F, 200F, 600F, 400F};
+        v.bumpY = new float[] {250F, 250F, 170F, 250F, 250F, 170F};
+        v.bumpZ = new float[] {eyeZ + 900F, eyeZ + 900F, eyeZ + 1300F, eyeZ + 1700F, eyeZ + 1700F, eyeZ + 1300F};
+        snow.roads.start(v);
+        snow.field.start(v, snow.roads, 0F, 1F);
+        frame(400F, 100F, eyeZ, 0F, 0F);
+        canvas.reset();
+        canvas.keeping = true;
+        snow.field.draw(canvas, snow.eye);
+        java.util.List<float[]> field = new java.util.ArrayList<>(canvas.kept);
+        canvas.reset();
+        snow.roads.drawLayer(canvas);
+        canvas.keeping = false;
+        // the snow's top over the ridge, at points across it
+        int looked = 0;
+        int covered = 0;
+        float least = Float.MAX_VALUE;
+        for (int i = 0; i <= 24; i++) {
+            for (int j = 0; j <= 24; j++) {
+                float x = 200F + 400F * i / 24F;
+                float z = eyeZ + 900F + 800F * j / 24F;
+                float ridge = surface(v.bumpX, v.bumpY, v.bumpZ, 2, x, z);
+                float top = surface(field, x, z);
+                if (Float.isNaN(ridge) || Float.isNaN(top)) {
+                    continue;
+                }
+                looked++;
+                covered += top < ridge - 0.5F ? 1 : 0;
+                least = Math.min(least, ridge - top);
+            }
+        }
+        // the bed away from the ridge, past where its facets reach it
+        float reach = (2F + SnowField.JITTER) * SnowField.ALONG;
+        float away = 250F;
+        for (float[] c : field) {
+            float mx = (c[0] + c[3] + c[6]) / 3F;
+            float mz = (c[2] + c[5] + c[8]) / 3F;
+            if (mx < 200F - reach || mx > 600F + reach || mz < eyeZ + 900F - reach || mz > eyeZ + 1700F + reach) {
+                for (int k = 1; k < c.length; k += 3) {
+                    away = Math.min(away, c[k]);
+                }
+            }
+        }
+        // the ruts: on the road, none on the ridge
+        int ruts = 0;
+        int onRidge = 0;
+        for (float[] c : canvas.kept) {
+            float mx = 0F;
+            float mz = 0F;
+            for (int k = 0; k < c.length; k += 3) {
+                mx += c[k] * 3F / c.length;
+                mz += c[k + 2] * 3F / c.length;
+            }
+            ruts++;
+            onRidge += Float.isNaN(surface(v.bumpX, v.bumpY, v.bumpZ, 2, mx, mz)) ? 0 : 1;
+        }
+        v.bumps = 0;
+        snow.field.stop();
+        check(F, "the snow lies over the stage's raised road, as deep as ever away from it, its ruts off it",
+                looked >= 100 && covered == looked && away >= 250F - deep - 0.01F && ruts >= 10 && onRidge == 0,
+                covered + " of " + looked + " points across a ridge 80 high under the snow's top, by " + n(least)
+                        + " or more; the bed's top away from it " + n(250F - away) + " up in a bed " + n(deep)
+                        + " deep; " + ruts + " pieces of rut on the road, " + onRidge + " of them on the ridge");
+    }
+
+    /** The height (y) at {@code (x, z)} of the highest of the first {@code count} triangles there (corners in a row in {@code x, y, z}), or NaN off them all. */
+    private static float surface(float[] x, float[] y, float[] z, int count, float px, float pz) {
+        float best = Float.NaN;
+        for (int t = 0; t < count; t++) {
+            int a = 3 * t;
+            float h = inTriangle(x[a], y[a], z[a], x[a + 1], y[a + 1], z[a + 1], x[a + 2], y[a + 2], z[a + 2], px, pz);
+            best = Float.isNaN(best) || h < best ? h : best;
+        }
+        return best;
+    }
+
+    /** As {@link #surface(float[], float[], float[], int, float, float)} over kept triangles (x, y, z of each corner in a row). */
+    private static float surface(java.util.List<float[]> kept, float px, float pz) {
+        float best = Float.NaN;
+        for (float[] c : kept) {
+            if (c.length == 9) {
+                float h = inTriangle(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], px, pz);
+                best = Float.isNaN(best) || h < best ? h : best;
+            }
+        }
+        return best;
+    }
+
+    /** The height (y) at {@code (px, pz)} of the triangle through the three corners, seen from above; NaN off it. */
+    private static float inTriangle(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2,
+            float z2, float px, float pz) {
+        float d = (x1 - x0) * (z2 - z0) - (z1 - z0) * (x2 - x0);
+        if (Math.abs(d) < 1e-3F) {
+            return Float.NaN;
+        }
+        float s = ((px - x0) * (z2 - z0) - (pz - z0) * (x2 - x0)) / d;
+        float t = ((pz - z0) * (x1 - x0) - (px - x0) * (z1 - z0)) / d;
+        if (s < 0F || t < 0F || s + t > 1F) {
+            return Float.NaN;
+        }
+        return y0 + s * (y1 - y0) + t * (y2 - y0);
     }
 
     /**

@@ -197,10 +197,11 @@ final class FeatureBridge {
      * A stage has been loaded for a race started from {@code seed};
      * {@code keepsFiles} if the extras may write their files (never in test
      * runs, recording or verifying). The race extras whose switches are on
-     * (or the recording's) are set up over the race's own objects.
+     * (or the recording's) are set up over the race's own objects, the
+     * stage's first {@code objects} of {@code scene}.
      */
     static void stageLoaded(long seed, CheckPoints checkpoints, boolean keepsFiles, Madness[] racers,
-            Control[] controls, ContO[] scene, Trackers trackers, GameUi gameUi) {
+            Control[] controls, ContO[] scene, int objects, Trackers trackers, GameUi gameUi) {
         Features.leftRace();
         TICK.use(racers, controls, scene, trackers, checkpoints);
         ui = gameUi;
@@ -237,6 +238,42 @@ final class FeatureBridge {
             view.pieceRadZ[p] = trackers.radz[p];
             view.pieceXY[p] = trackers.xy[p];
             view.pieceZY[p] = trackers.zy[p];
+        }
+        bumps(scene, objects);
+    }
+
+    /** The raised parts of the stage's flat road pieces among its first {@code objects}, as triangles in the world (RaceView.bumps). */
+    private static void bumps(ContO[] scene, int objects) {
+        view.bumps = 0;
+        for (int i = 0; scene != null && i < Math.min(objects, scene.length); i++) {
+            ContO piece = scene[i];
+            if (piece == null || !piece.flat()) {
+                continue;
+            }
+            float cos = RadicalMath.cos(piece.xz);
+            float sin = RadicalMath.sin(piece.xz);
+            for (int k = 0; k < piece.npl; k++) {
+                Plane plane = piece.p[k];
+                boolean raised = false;
+                for (int c = 0; c < plane.n; c++) {
+                    raised |= piece.y + plane.oy[c] < Medium.ground - 1;
+                }
+                // a level piece (the game's flat pieces are never tilted), turned about its middle as Plane.d turns it
+                for (int t = 1; raised && t + 1 < plane.n; t++) {
+                    if (view.bumpX.length < 3 * view.bumps + 3) {
+                        int room = Math.max(96, view.bumpX.length * 2);
+                        view.bumpX = java.util.Arrays.copyOf(view.bumpX, room);
+                        view.bumpY = java.util.Arrays.copyOf(view.bumpY, room);
+                        view.bumpZ = java.util.Arrays.copyOf(view.bumpZ, room);
+                    }
+                    int at = 3 * view.bumps++;
+                    for (int c : new int[] {0, t, t + 1}) {
+                        view.bumpX[at] = piece.x + plane.ox[c] * cos - plane.oz[c] * sin;
+                        view.bumpY[at] = piece.y + plane.oy[c];
+                        view.bumpZ[at++] = piece.z + plane.ox[c] * sin + plane.oz[c] * cos;
+                    }
+                }
+            }
         }
     }
 

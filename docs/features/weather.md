@@ -414,6 +414,18 @@ it sits in the snow.
   (`Canvas.shown`: the colours are the picture's as shown, so the stage's
   light is not laid on them a second time). None is drawn near a crater or
   from under the ground.
+- **Over the raised road** (the draw-order check of 5 Dec 2026): some of
+  the game's flat road pieces stand up from the ground in places (the humps
+  beside `sideoff` and `bsideoff`, up to 105 units high, the bumps of
+  `bumproad` and `froad`), and the game draws them with the road, before
+  everything else; the bed drawn after them hid them where they stood in
+  front of it (stages 3, 4, 9 and 16). The stage's loading hands their
+  raised polygons to the extras as triangles (`RaceView.bumps`); a corner
+  of the bed's grid near one stands half the bed's depth (`OVER_BUMP`) over
+  the highest of it within the facets that meet there (looked for at 9 by 9
+  places across them and at its own corners), so the snow lies over the
+  hump, shaped by it, wherever it is. The ruts, the banks, the drifts and
+  the heaps stay off it (they would lie inside that snow).
 - **Nothing is left out at the eye** (`Ahead`): the game leaves out a
   polygon with a corner at or behind the eye, so a big facet or a trench
   under the camera would leave a hole at the bottom of the picture; every

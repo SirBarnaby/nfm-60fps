@@ -56,6 +56,18 @@ public final class RaceView {
     public int[] pieceXY = new int[0];
     public int[] pieceZY = new int[0];
     /**
+     * The raised parts of the stage's flat road pieces, filled when the
+     * stage loads: the humps beside a road and the bumps on one, which the
+     * game draws with the road, before everything else. Each is a triangle,
+     * triangle {@code n}'s corners at {@code (bumpX, bumpY, bumpZ)[3n]} to
+     * {@code [3n + 2]} in the world, one or more of them above the flat
+     * ground (y under 250).
+     */
+    public int bumps;
+    public float[] bumpX = new float[0];
+    public float[] bumpY = new float[0];
+    public float[] bumpZ = new float[0];
+    /**
      * True if a feature may keep files between races (in {@code cache\});
      * false in test runs, recording and verifying, which leave no trace.
      */

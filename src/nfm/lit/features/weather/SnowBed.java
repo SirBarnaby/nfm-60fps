@@ -684,8 +684,8 @@ final class SnowBed {
                     continue;
                 }
                 long key = key(ix, iz);
-                if (blocked.contains(key) || Craters.SEEN.near(d[0], d[1], d[2])) {
-                    continue; // a stage's piece in the way, or a crater blown where it lay
+                if (blocked.contains(key) || Craters.SEEN.near(d[0], d[1], d[2]) || snow.field.overBump(d[0], d[1])) {
+                    continue; // a stage's piece in the way, a crater blown where it lay, or the snow over a hump
                 }
                 float high = driftHigh(d[4], deep) * grown(key);
                 if (high < 2.5F) {

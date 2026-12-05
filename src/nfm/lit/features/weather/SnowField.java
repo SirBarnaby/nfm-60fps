@@ -2,7 +2,9 @@ package nfm.lit.features.weather;
 
 import nfm.lit.features.Rgb;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import nfm.lit.features.Canvas;
@@ -24,7 +26,11 @@ import nfm.lit.features.RaceView;
  * lie along the drifts. On the roads the traffic has packed it nearly
  * level ({@link #ROAD_RELIEF}), with no seam where the road meets the bed.
  * Its top is {@link #top}, where the trails cut into it ({@link Snow});
- * the roads' ruts lie at its {@link #level} ({@link SnowRoads}). Looks only.
+ * the roads' ruts lie at its {@link #level} ({@link SnowRoads}). Where the
+ * stage's road is raised (a hump beside it, a bump on it), the snow lies
+ * over that too ({@link #OVER_BUMP}), so the bed drawn after the road, as
+ * the game draws everything after its flat road pieces, covers it only where
+ * it lies on it. Looks only.
  * <p>
  * The relief is only as deep as the bed; its shading is worked out as if it
  * were {@link #SHOWS} times steeper, as snow in a low sun shows its facets
@@ -84,6 +90,10 @@ final class SnowField {
     static final float DAYLIGHT = 245F;
     /** A car's shadow on the snow, as the picture has it by day: the trench's shaded blue, darker. */
     static final int CAR_SHADOW = 0x86a5ca;
+    /** Snow lies this share of the bed's depth deep over the stage's raised road, over its highest within each facet. */
+    static final float OVER_BUMP = 0.5F;
+    /** The raised road is looked for this many places across each facet, each way, about a corner. */
+    private static final int BUMP_LOOKS = 4;
 
     /**
      * The grid corners of the facets whose middle is on a road, by their
@@ -92,6 +102,13 @@ final class SnowField {
      * with no seam between them.
      */
     private final Set<Long> roads = new HashSet<>();
+    /**
+     * The grid corners about the stage's raised road (RaceView.bumps), by
+     * their place in the grid: how high above the ground the highest of it
+     * stands within the facets that meet there, so the snow laid over it
+     * from those corners covers it everywhere.
+     */
+    private final Map<Long, Float> bumped = new HashMap<>();
     private SnowRoads road;
     private float deep = SnowBed.THIN;
     private float light = 1F;
@@ -114,6 +131,7 @@ final class SnowField {
     /** A race starts in snow: where its roads are ({@code road} has them), the wind {@code (windX, windZ)} that cut the drifts. */
     void start(RaceView r, SnowRoads road, float windX, float windZ) {
         roads.clear();
+        bumped.clear();
         this.road = road;
         tick(deep, r.groundColor);
         float w = (float) Math.sqrt(windX * windX + windZ * windZ);
@@ -149,10 +167,86 @@ final class SnowField {
                 }
             }
         }
+        for (int t = 0; t < r.bumps; t++) {
+            bump(r, 3 * t);
+        }
+    }
+
+    /** The grid corners whose facets reach the raised road's triangle whose corners start at {@code at}: how high it stands there. */
+    private void bump(RaceView r, int at) {
+        float a0 = Float.MAX_VALUE;
+        float a1 = -Float.MAX_VALUE;
+        float b0 = Float.MAX_VALUE;
+        float b1 = -Float.MAX_VALUE;
+        for (int c = at; c < at + 3; c++) {
+            a0 = Math.min(a0, along(r.bumpX[c], r.bumpZ[c]));
+            a1 = Math.max(a1, along(r.bumpX[c], r.bumpZ[c]));
+            b0 = Math.min(b0, across(r.bumpX[c], r.bumpZ[c]));
+            b1 = Math.max(b1, across(r.bumpX[c], r.bumpZ[c]));
+        }
+        float reach = 1F + JITTER; // a facet reaches its neighbour's corner, which may lie this far off its place
+        for (int ia = (int) Math.floor(a0 / ALONG - reach); ia <= (int) Math.ceil(a1 / ALONG + reach); ia++) {
+            for (int ib = (int) Math.floor(b0 / ACROSS - reach); ib <= (int) Math.ceil(b1 / ACROSS + reach); ib++) {
+                float high = 0F;
+                for (int i = -BUMP_LOOKS; i <= BUMP_LOOKS; i++) {
+                    for (int j = -BUMP_LOOKS; j <= BUMP_LOOKS; j++) {
+                        float a = (ia + i * reach / BUMP_LOOKS) * ALONG;
+                        float b = (ib + j * reach / BUMP_LOOKS) * ACROSS;
+                        high = Math.max(high, raised(r, at, a * alongX - b * alongZ, a * alongZ + b * alongX));
+                    }
+                }
+                for (int c = at; c < at + 3; c++) { // its own corners, where its highest is
+                    if (Math.abs(along(r.bumpX[c], r.bumpZ[c]) / ALONG - ia) <= reach
+                            && Math.abs(across(r.bumpX[c], r.bumpZ[c]) / ACROSS - ib) <= reach) {
+                        high = Math.max(high, GROUND - r.bumpY[c]);
+                    }
+                }
+                if (high > 0F) {
+                    bumped.merge(key(ia, ib), high, Math::max);
+                }
+            }
+        }
+    }
+
+    /** How high above the ground the triangle whose corners start at {@code at} stands at {@code (x, z)}: 0 off it. */
+    private static float raised(RaceView r, int at, float x, float z) {
+        float x0 = r.bumpX[at];
+        float z0 = r.bumpZ[at];
+        float ux = r.bumpX[at + 1] - x0;
+        float uz = r.bumpZ[at + 1] - z0;
+        float vx = r.bumpX[at + 2] - x0;
+        float vz = r.bumpZ[at + 2] - z0;
+        float d = ux * vz - uz * vx;
+        if (Math.abs(d) < 1F) {
+            return 0F; // edge on from above (a wall): its corners count
+        }
+        float s = ((x - x0) * vz - (z - z0) * vx) / d;
+        float t = ((z - z0) * ux - (x - x0) * uz) / d;
+        if (s < 0F || t < 0F || s + t > 1F) {
+            return 0F;
+        }
+        float y = r.bumpY[at] + s * (r.bumpY[at + 1] - r.bumpY[at]) + t * (r.bumpY[at + 2] - r.bumpY[at]);
+        return Math.max(0F, GROUND - y);
+    }
+
+    /** True if the snow at {@code (x, z)} lies over the stage's raised road ({@link #OVER_BUMP}). */
+    boolean overBump(float x, float z) {
+        if (bumped.isEmpty()) {
+            return false;
+        }
+        int ia = (int) Math.floor(along(x, z) / ALONG);
+        int ib = (int) Math.floor(across(x, z) / ACROSS);
+        for (int k = 0; k < 4; k++) {
+            if (bumped.containsKey(key(ia + (k & 1), ib + (k >> 1)))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     void stop() {
         roads.clear();
+        bumped.clear();
     }
 
     /** The bed lies {@code deepNow} units deep; the stage shows its ground in {@code rgb} (the snow's white, in its light). */
@@ -221,14 +315,16 @@ final class SnowField {
         return h0 + (Fall.hash(i + 1, seed, 75) - h0) * f;
     }
 
-    /** The bed's top at grid corner {@code (ia, ib)}: its drift's, a little off, packed down on a road. */
+    /** The bed's top at grid corner {@code (ia, ib)}: its drift's, a little off, packed down on a road, over the raised road. */
     private float corner(int ia, int ib, float x, float z, boolean packed) {
         float h = top(x, z, deep) + deep * ROUGH * (Fall.hash(ia, ib, 41) - 0.5F) * 2F;
         if (packed) {
             float lvl = level(deep);
             h = lvl + (h - lvl) * ROAD_RELIEF;
         }
-        return Math.max(0F, Math.min(deep, h));
+        h = Math.max(0F, Math.min(deep, h));
+        Float bump = bumped.isEmpty() ? null : bumped.get(key(ia, ib));
+        return bump == null ? h : Math.max(h, bump + deep * OVER_BUMP);
     }
 
     /** The bed's top as it lies on the whole in a bed {@code deepNow} deep: where the roads' ruts lie and the trails are cut from. */

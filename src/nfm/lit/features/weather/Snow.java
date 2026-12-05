@@ -1296,7 +1296,7 @@ final class Snow {
         byCars(queue, byCarBase);
         bed.queue(queue, bedItem, driftBase, wheelBase);
         for (int i = 0; i < HEAPS; i++) {
-            if (heapLive[i] && near(heapX[i], heapZ[i], SEEN)) {
+            if (heapLive[i] && near(heapX[i], heapZ[i], SEEN) && !field.overBump(heapX[i], heapZ[i])) {
                 // pulled a little towards the eye, so the road under it is drawn first
                 // (beside or under a car it is drawn as a part of the car, so it does not show through it)
                 queue.near(eyeX + (heapX[i] - eyeX) * 0.97F, eyeY + (heapY[i] - lift(heapY[i]) - eyeY) * 0.97F,
