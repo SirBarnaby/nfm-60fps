@@ -1,0 +1,37 @@
+﻿PC checks of 6f6df4c (staging), functionality only, 2026-12-05 02:16-03:06 local. No speed test (no perf.ps1, no live.ps1), no baseline updated, no blind review (as asked).
+Worktree: C:\Users\barna\Desktop\nfm-lit-master\out\turn-1205a (detached at origin/staging 6f6df4c). Logs in this folder; the out\pt* folders are kept, not committed.
+
+GAP FIRST: nothing failed. The projection test has no comparison over 0.1%: 0 of 569 (c3b8072: 0 of 445), worst 0.0704% in the new pt11 (c3b8072's worst: 0.0469%). Without pt11, the worst is 0.0122% (pt6). One game run, pt6, overlapped the start of a Contract Wars run (see "Contract Wars" below); it passed.
+
+0. No java or javaw process ran from out\turn-1204c (none ran at all). PASS, nothing stopped.
+1. git fetch origin staging (47c54eb..6f6df4c); git worktree add --detach out\turn-1205a origin/staging; HEAD 6f6df4c. build.ps1 -Quick: "Done.", exit 0, 34 s. PASS
+2. test\verify-races.ps1: "20 matched, 0 differed, 0 could not be run", "golden frames: 95 same, 0 changed, 0 saved", exit 0, 58 s. PASS
+   test\verify-races.ps1 -Rollback 50: "20 matched, 0 differed, 0 could not be run", "golden frames: 95 same, 0 changed, 0 saved", exit 0, 81 s. PASS
+3. test\spec-check.ps1: "spec check: 21 areas, 182 requirements, every one checked", exit 0. PASS
+4. test\geometry-check.ps1: "Band check: passed", exit 0, 208 s. PASS. The three near-the-camera lines ("between them" 0.0 px^2 in all three):
+   near the camera, moved 0.50, probe true: 2000 scenes, 10962 polygons, 371 of them cross themselves at end 1, 10962 stencil draws; wrong at end 0 0.0 px^2, at end 1 0.3 px^2, between them 0.0 px^2, for another span 0.3 px^2, of 20000000 px^2 each
+   near the camera, moved 2.00, probe true: 2000 scenes, 10962 polygons, 996 of them cross themselves at end 1, 10962 stencil draws; wrong at end 0 0.0 px^2, at end 1 0.0 px^2, between them 0.0 px^2, for another span 0.0 px^2, of 20000000 px^2 each
+   near the camera, moved 5.00, probe true: 2000 scenes, 10962 polygons, 2598 of them cross themselves at end 1, 10962 stencil draws; wrong at end 0 0.0 px^2, at end 1 0.0 px^2, between them 0.0 px^2, for another span 0.0 px^2, of 20000000 px^2 each
+5. Projection tests, each finished with exit 0. PASS, every comparison under 0.1%, so no pictures were saved and there are none for this round:
+   pt6 (card, PhysX, snow, one player; "[autotest] finishing", 101 s): 114 comparisons, worst 0.0122%; kinds 0 1 2 3 4 7 9; kind 9 in 68 (9:C 12-1260), their worst 0.0069%. Over 0.1%: none.
+      worst: Projection test 4: 112 of 921600 pixels differ (0.0122%), at most by 55, within x 300-1173, y 251-696; bands stencilled, alpha 0.494; points by kind 0:11146 1:4911 2:4937 3:51 4:18 7:5012
+   pt7 (split, PhysX, snow; "split test done", 115 s): 86 comparisons, worst 0.0085%; kind 9 in 79 (9:C 24-3276), their worst 0.0085%. Over 0.1%: none.
+      worst: Projection test 10: 312 of 3686400 pixels differ (0.0085%), at most by 51, within x 537-2407, y 46-1143, by pane [285, 27]; bands plain, alpha 1.227; points by kind 0:26289 1:2579 2:2035 3:102 4:234 7:11797 9:340
+   pt7b (split, PhysX, snow; "split test done", 114 s): 90 comparisons, worst 0.0042%; kind 9 in 85 (9:C 92-1468), their worst 0.0042%. Over 0.1%: none.
+      worst: Projection test 6: 156 of 3686400 pixels differ (0.0042%), at most by 76, within x 308-2382, y 97-1399, by pane [79, 77]; bands stencilled, alpha 0.450; points by kind 0:31486 1:6839 2:7112 3:102 4:106 7:16246 9:540
+   pt7c (split, PhysX, snow; "split test done", 122 s): 88 comparisons, worst 0.0086%; kind 9 in 82 (9:C 276-2120), their worst 0.0034%. Over 0.1%: none.
+      worst: Projection test 3: 317 of 3686400 pixels differ (0.0086%), at most by 119, within x 705-2508, y 239-1439, by pane [55, 262]; bands stencilled, alpha 1.174; points by kind 0:25680 1:6982 2:6962 3:102 4:42 7:12368
+   pt8 (split, card, no PhysX, no snow; "split test done", 110 s): 97 comparisons, worst 0.0061%; kinds 0 1 2 3 4, no kind 9. Over 0.1%: none.
+      worst: Projection test 3: 224 of 3686400 pixels differ (0.0061%), at most by 113, within x 64-2099, y 81-1421, by pane [65, 159]; bands stencilled, alpha 0.969; points by kind 0:16694 1:6738 2:6824 3:102 4:64
+   pt11 (new: split, card, -Dnfm.startview=watch,around; "split test done", 109 s): 94 comparisons, worst 0.0704%; kinds 0 1 2 3 4, no kind 9. Over 0.1%: none.
+      worst: Projection test 48: 2595 of 3686400 pixels differ (0.0704%), at most by 35, within x 0-2559, y 80-1012, by pane [24, 2571]; bands plain, alpha 0.824; points by kind 0:4438 1:2272 2:2019 3:102 4:20
+      The game's log does not name the views. Its race screenshots (1.5 s, 11.1 s, 25.1 s) show neither pane behind the car: player 1's pane shows the cars small and far off from a fixed point by the track, and player 2's shows their car from the side and far off. That fits the TV view and the around view.
+   In all: 0 of 569 over 0.1% (c3b8072: 0 of 445, worst 0.0469%; 8819c81: 12 of 495).
+6. pt9, split without the card (software), PhysX, snow: "split test done", exit 0, 109 s, no Exception, [Error], SEVERE or [Warn line. PASS
+   pt10, split with the card, no projection test: "split test done", exit 0, 103 s, no Exception, [Error], SEVERE or [Warn line. PASS
+7. Evidence: this folder, committed on staging (the commit "PC checks of 6f6df4c: ...").
+8. No blind review, as asked.
+9. Play copy C:\Users\barna\Desktop\nfm-lit-latest: UPDATED. No process ran from it; it was at c3b8072, clean. git fetch origin staging; git checkout --detach 6f6df4c; full build.ps1 "Done." with "AOT cache: madness.aot, 40 MB", exit 0, 146 s. build-info.json: commit 6f6df4c556ac96b028aa72cbce3bd0eb16f894a8, dirty false, jarSha256 a2b2efdaa6a6665a62205c2c7addbdc95cc15f52d471253cb18fcd4869583c91. data\cookies.radq unchanged (10100 bytes, 2026-12-04 17:23:06); cache and replays not touched.
+10. The out\pt* folders and the worktrees are left in place.
+
+Contract Wars (queue log): this time every gate script and game run waited first while the queue's last line was a run. No CW run was going at the start of any of them. Overlaps: geometry-check (02:21:03-02:24:31) with CW run 125 (02:22:00-02:24:11), and pt6 (02:24:44-02:26:24) with the start of run 126 at 02:26:11, because the check looks only at the start. Before pt7 my script waited 1350 s for run 126 to end (it finished at 02:48:35). I started and stopped nothing of Contract Wars.

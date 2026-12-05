@@ -1,0 +1,54 @@
+﻿== run pt10
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu -Dnfm.autotest=out\pt10 -Dnfm.autotest.split=auto,3 -jar madness.jar
+[exit code 0, 103 s, 03:00:24-03:02:07]
+[CW queue: no CW run going at the start (last line: 2026-12-05 02:48:35  finished 126 (0)); lines written during the run: 0] 
+-- Exception, [Error], SEVERE or [Warn lines:
+(end)
+-- autotest phases and end:
+[autotest] phase null -> AWAITLOADDISMISSAL at 03:00:26.490268300
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 03:00:31.458571400
+[autotest] phase MAINMENU -> SPLITCARSELECT at 03:00:32.298080
+[autotest] phase SPLITCARSELECT -> SETTINGS at 03:00:33.384305
+[autotest] phase SETTINGS -> SPLITCARSELECT at 03:00:35.032122900
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 03:00:36.813749700
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 03:00:36.913862600
+[autotest] phase STAGESELECT -> PREGAME at 03:00:37.595681200
+[autotest] phase PREGAME -> INGAME at 03:00:38.376598700
+[autotest] phase INGAME -> PAUSEMENU at 03:01:17.096382
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 03:01:17.997940700
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 03:01:34.219394700
+[autotest] phase PAUSEMENU -> INGAME at 03:01:35.186196200
+[autotest] phase INGAME -> SPLITRESULTS at 03:02:04.303581
+[autotest] phase SPLITRESULTS -> MAINMENU at 03:02:06.936473400
+[autotest] split test done
+-- last 30 lines of the console:
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 03:00:31.458571400
+[+7.3s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 5.2 s, half within 39.9 ms, 99% within 60.9 ms, longest 61 ms, card 0.2 ms, 2 screenshot frames left out, picture 100%
+[autotest] split screen from the main menu
+[autotest] phase MAINMENU -> SPLITCARSELECT at 03:00:32.298080
+[autotest] phase SPLITCARSELECT -> SETTINGS at 03:00:33.384305
+[autotest] phase SETTINGS -> SPLITCARSELECT at 03:00:35.032122900
+[+12.3s] [Info] [nfm.lit.GameSparker] Race seed 1854933104291540597
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 03:00:36.813749700
+[+12.4s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1280x720 shown 1x, race 2560x1440 drawn at 1280x720
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 03:00:36.913862600
+[autotest] phase STAGESELECT -> PREGAME at 03:00:37.595681200
+[autotest] phase PREGAME -> INGAME at 03:00:38.376598700
+[+20.8s] [Info] [nfm.lit.FrameLog] Frames in split countdown: 60 a second over 6.9 s, half within 16.7 ms, 99% within 24.5 ms, longest 27 ms, card 6.0 ms, 8 screenshot frames left out, motion: 99% within 35.4 ms of even, 50 frames off by over 4 ms (worst 65.0 ms, longest 62 ms in a row), kept scene 99%, recorded scene 1%, ticks: handed over 69.8 ms after due (worst 118 ms, 113 of 113 over 15 ms; longest tick 50.7 ms, tick ahead 0.0 ms, kept scene 56.0 ms, for the card 43.8 ms)
+[autotest] phase INGAME -> PAUSEMENU at 03:01:17.096382
+[+52.6s] [Info] [nfm.lit.FrameLog] Frames in split race: 60 a second over 31.9 s, half within 16.9 ms, 99% within 21.6 ms, longest 28 ms, 2 late, card 3.5 ms, 32 screenshot frames left out, motion: 99% within 6.3 ms of even, 43 frames off by over 4 ms (worst 9.8 ms, longest 48 ms in a row), kept scene 99%, recorded scene under 1%, ticks: handed over 21.7 ms after due (worst 69 ms, 437 of 589 over 15 ms; longest tick 22.8 ms, tick ahead 0.0 ms, kept scene 28.1 ms, for the card 22.3 ms)
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 03:01:17.997940700
+[+1.1min] [Info] [nfm.lit.FrameLog] Frames in instantreplay: 60 a second over 15.9 s, half within 17.0 ms, 99% within 21.4 ms, longest 33 ms, 1 late, card 3.1 ms, 34 screenshot frames left out, motion: 99% within 6.0 ms of even, 18 frames off by over 4 ms (worst 16.4 ms, longest 47 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 22.0 ms after due (worst 71 ms, 211 of 284 over 15 ms; longest tick 22.3 ms, tick ahead 0.0 ms, kept scene 35.7 ms, for the card 17.7 ms)
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 03:01:34.219394700
+[autotest] phase PAUSEMENU -> INGAME at 03:01:35.186196200
+[autotest] ending the race
+[+1.6min] [Info] [nfm.lit.FrameLog] Frames in split race: 60 a second over 29.1 s, half within 16.9 ms, 99% within 21.0 ms, longest 31 ms, 1 late, card 4.4 ms, 30 screenshot frames left out, motion: 99% within 6.3 ms of even, 40 frames off by over 4 ms (worst 14.1 ms, longest 49 ms in a row), kept scene 99%, recorded scene under 1%, ticks: handed over 21.0 ms after due (worst 59 ms, 413 of 539 over 15 ms; longest tick 19.3 ms, tick ahead 0.0 ms, kept scene 26.9 ms, for the card 23.0 ms)
+[autotest] phase INGAME -> SPLITRESULTS at 03:02:04.303581
+[+1.6min] [Info] [nfm.lit.GameSparker] Pictures now: menus 1280x720 shown 1x, race 1280x720 drawn at 1280x720
+[+1.7min] [Info] [nfm.lit.FrameLog] Frames in splitresults: 25 a second over 2.6 s, half within 39.9 ms, 99% within 67.7 ms, longest 68 ms, 1 late, card 0.3 ms, 2 screenshot frames left out, motion: 99% within 0.0 ms of even, 0 frames off by over 4 ms (worst 0.0 ms, longest 0 ms in a row), kept scene 2%, picture 98%
+[autotest] phase SPLITRESULTS -> MAINMENU at 03:02:06.936473400
+[autotest] split test done
+
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu -Dnfm.autotest=out\pt10 -Dnfm.autotest.split=auto,3 -jar madness.jar
+[exit code 0, 103 s, 03:00:24-03:02:07]
+[CW queue: no CW run going at the start (last line: 2026-12-05 02:48:35  finished 126 (0)); lines written during the run: 0] 
