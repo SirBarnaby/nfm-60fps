@@ -1,0 +1,27 @@
+[weather pick] first run (exit code 0): down,right,padup,paddown,padright,left,padleft,clickdown,clickup,up,up
+  [autotest] stage select opened: stage 1, weather Dry
+  [autotest] after down: stage 1, weather Rain
+  [autotest] after right: stage 2, weather Rain
+  [autotest] after padup: stage 2, weather Dry
+  [autotest] after paddown: stage 2, weather Rain
+  [autotest] after padright: stage 3, weather Rain
+  [autotest] after left: stage 2, weather Rain
+  [autotest] after padleft: stage 1, weather Rain
+  [autotest] after clickdown: stage 1, weather Rain and fog
+  [autotest] after clickup: stage 1, weather Rain
+  [autotest] after up: stage 1, weather Dry
+  [autotest] after up: stage 1, weather Snow
+  [autotest] weather pick: ok, 11 presses
+  [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads
+[weather pick] again run (exit code 0): down,up
+  [autotest] stage select opened: stage 1, weather Snow
+  [autotest] after down: stage 1, weather Dry
+  [autotest] after up: stage 1, weather Snow
+  [autotest] weather pick: ok, 2 presses
+  [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads
+weather pick: passed (every press stepped the weather or the stage alone, Snow kept after a restart)
+
+command: test\weather-pick.ps1
+[exit code 0, 192 s, 01:46:46-01:49:58]
+[at the start: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+[at the end: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]

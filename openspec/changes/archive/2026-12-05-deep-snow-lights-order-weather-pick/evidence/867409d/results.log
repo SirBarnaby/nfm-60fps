@@ -1,0 +1,31 @@
+PC checks of 867409d (staging), headless only, 2026-12-06 01:45-01:50 Tallinn time (the PC's clock). Checked: build -Quick, the recorded races and golden frames, the spec check, and the new test\weather-pick.ps1. No live test, no speed test, nothing timed, no baseline updated. I didn't wait for the PC to be idle; every run hidden and silent.
+Worktree: C:\Users\barna\Desktop\nfm-lit-master\out\turn-1206a (git worktree add --detach at origin/staging, HEAD 867409d). The weather pick's screenshots are kept in out\weather-pick\first and \again there, not committed.
+At the start and end of every run: no MaxPayne3.exe or Contract Wars process; the Contract Wars queue's last line "2026-12-05 22:12:50  finished 143 (0)". The PC was on AC.
+
+GAPS: none.
+
+1. git fetch origin staging; git worktree add --detach out\turn-1206a origin/staging: HEAD 867409d.
+2. powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Quick: "Done. Start the game with madness64.exe.", exit 0, 30 s (01:45:07-01:45:37). PASS
+3. test\verify-races.ps1: "20 matched, 0 differed, 0 could not be run", "golden frames: 95 same, 0 changed, 0 saved", exit 0, 53 s (01:45:43-01:46:36). PASS
+4. test\spec-check.ps1: "spec check: 21 areas, 187 requirements, every one checked", exit 0, 1 s. PASS
+5. test\weather-pick.ps1: "weather pick: passed (every press stepped the weather or the stage alone, Snow kept after a restart)", exit 0, 192 s (01:46:46-01:49:58). The script ran as committed (nothing changed in it). Its throwaway settings folder in %TEMP% (nfm-weather-pick-<pid>) was gone afterwards. PASS
+   first run (exit code 0): down,right,padup,paddown,padright,left,padleft,clickdown,clickup,up,up
+     stage select opened: stage 1, weather Dry; then after each press (stage, weather): down 1 Rain; right 2 Rain; padup 2 Dry; paddown 2 Rain; padright 3 Rain; left 2 Rain; padleft 1 Rain; clickdown 1 Rain and fog; clickup 1 Rain; up 1 Dry; up 1 Snow. "weather pick: ok, 11 presses"; "[extras] weather: Snow on stage 1, 1090 pieces of bank along its roads".
+   again run (exit code 0): down,up
+     stage select opened: stage 1, weather Snow; down 1 Dry; up 1 Snow. "weather pick: ok, 2 presses"; "[extras] weather: Snow on stage 1, 1090 pieces of bank along its roads".
+   The screenshots, each showing the stage line ("< Stage N >" over "| name |") and the weather bar (an up arrow, "Weather: ...", a down arrow) as I read them:
+     first\11-stageselect-weather-1.png   Stage 1 | Introductory Stage |   Weather: Rain
+     first\13-stageselect-weather-2.png   Stage 2 | Let the Dream Begin |  Weather: Rain
+     first\14-stageselect-weather-3.png   Stage 2 | Let the Dream Begin |  Weather: Dry
+     first\15-stageselect-weather-4.png   Stage 2 | Let the Dream Begin |  Weather: Rain
+     first\17-stageselect-weather-5.png   Stage 3 | Arrested by the Man |  Weather: Rain
+     first\19-stageselect-weather-6.png   Stage 2 | Let the Dream Begin |  Weather: Rain
+     first\21-stageselect-weather-7.png   Stage 1 | Introductory Stage |   Weather: Rain
+     first\22-stageselect-weather-8.png   Stage 1 | Introductory Stage |   Weather: Rain and fog
+     first\23-stageselect-weather-9.png   Stage 1 | Introductory Stage |   Weather: Rain
+     first\24-stageselect-weather-10.png  Stage 1 | Introductory Stage |   Weather: Dry
+     first\25-stageselect-weather-11.png  Stage 1 | Introductory Stage |   Weather: Snow
+     again\11-stageselect-weather-1.png   Stage 1 | Introductory Stage |   Weather: Dry
+     again\12-stageselect-weather-2.png   Stage 1 | Introductory Stage |   Weather: Snow
+   Every picture matches its press in the log: up and down changed only the weather, left and right only the stage. The second run has no screenshot of the stage select as it opened; its log line says Snow.
+6. test\blind-review.ps1 not run in this session, as asked.

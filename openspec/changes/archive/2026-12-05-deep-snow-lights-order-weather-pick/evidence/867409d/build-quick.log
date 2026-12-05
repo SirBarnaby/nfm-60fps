@@ -1,0 +1,30 @@
+Using JDK at C:\Users\barna\.jdks\openjdk-26
+powershell.exe : C:\Users\barna\Desktop\nfm-lit-master\out\turn-1206a\src\nfm\lit\audio\RadicalMod.java:93: warning: 
+[removal] runFinalization() in System has been deprecated and marked for removal
+At C:\Users\barna\AppData\Local\Temp\claude\s\754247284642\scratchpad\run2.ps1:24 char:5
++     & powershell @a *> $log
++     ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\barna\...ked for removal:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+        System.runFinalization();
+              ^
+C:\Users\barna\Desktop\nfm-lit-master\out\turn-1206a\src\nfm\lit\audio\RadicalMod.java:166: warning: [removal] 
+runFinalization() in System has been deprecated and marked for removal
+            System.runFinalization();
+                  ^
+C:\Users\barna\Desktop\nfm-lit-master\out\turn-1206a\src\nfm\lit\audio\RadicalMod.java:207: warning: [removal] 
+runFinalization() in System has been deprecated and marked for removal
+            System.runFinalization();
+                  ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+Baked 8 shaders.
+Quick build: no AOT cache.
+Done. Start the game with madness64.exe.
+
+command: build.ps1 -Quick
+[exit code 0, 30 s, 01:45:07-01:45:37]
+[at the start: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+[at the end: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
