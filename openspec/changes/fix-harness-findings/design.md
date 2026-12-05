@@ -13,7 +13,7 @@ Each fault was found by the harness (seam probe, sound render) on recorded races
 
 ### Sound beds and tyres
 
-Measured on stage 1 and stage 10 in rain and the owner's race in snow, with each layer muted in turn (a debug build's mute list). Levels are cut so the weather is heard under the cars, not over them; the result is checked with the same renders (`test\sound.py`: loudness, time near full scale).
+Measured on stage 1 and stage 10 in rain and the owner's race in snow, with each layer muted in turn (a debug build's mute list). Levels are cut so the weather is heard under the cars, not over them; the result is checked with the same renders (`test\sound.py`: loudness, time near full scale). The squall checks keep their old rises, measured on each bed before its level in the mix, and also check that the squall is heard in the mix.
 
 ### Landings
 
@@ -22,6 +22,10 @@ Damage and heat's landing thud plays at half (`THUD_LEVEL` 0.5), and a car's thu
 ### Wheels: whole turns counted beside the race
 
 The game keeps a wheel's roll within plus or minus 45 degrees, so the drawn blend the short way round ran backwards whenever the roll wrapped, and the hub (a hexagon, the same only every 60 degrees) jumped back 15 degrees. The drawn roll now counts the whole turns of 45 (`GameSparker.prevWheelTurns`), worked out only on real ticks and carried over the run-ahead swap (`renderAheadScene`). Recording and placing use the same roll, so the faces kept for the tick match their placed angles exactly. A picture of a whole tick keeps the game's own roll.
+
+### Lamps in the rain and snow: as the car draws them
+
+The fall is lit only by lamps the car shows lit: a broken headlight or tail light lights nothing (`RealismFeature.lampsWork`), and the tail lights light it red while braking only when the car's brake lamps are drawn lit (`RealismFeature.brakeLampsLit`). By day only Damage and heat draws brake lamps, so with it off a braking car lights no rain red by day; at night the tail lights light it as before.
 
 ### Shadows in snow
 
@@ -39,7 +43,7 @@ Measured: in PhysxCheck's thrown piece, a corner's path about the middle bends a
 
 ### Camera: the TV and orbit views
 
-These views turn and tilt in whole degrees, often only every second or third tick. Their frames are drawn halfway between each tick's angles and the tick before's (`GameSparker.prevTilt`, added to the camera's fractions, so the processor and the card place it alike). A step every second tick becomes even; a step every third tick judders less. The chase view is left as the game draws it (its smoothing is the player's setting): the owner chose to keep its stop for a tick after a crash.
+These views turn and tilt in whole degrees, often only every second or third tick. Their frames are drawn halfway between each tick's angles and the tick before's (`GameSparker.prevTilt`, added to the camera's fractions, so the processor and the card place it alike). A step every second tick becomes even; a step every third tick judders less. A frame drawn at the tick itself (one that came late, on the game thread) takes the camera's tilt at the tick, as a kept scene places the tick's end, so the view does not jump there and back. The easing is kept for each player in the race; the split screen has a view and a camera for two players, and a player it has none for is drawn as the game has it, never eased from another player's camera. The chase view is left as the game draws it (its smoothing is the player's setting): the owner chose to keep its stop for a tick after a crash.
 
 ### The card: the HUD's size in split screen
 
@@ -50,12 +54,12 @@ The split HUD sets the menus' picture's size (`GameFacts.screenWidth/screenHeigh
 The card cuts a kept scene's polygons into triangles once a tick, where their corners are when the scene is recorded, and places those triangles for every frame of the tick (and, until the next scene is ready, for the next tick's first frames). A flat polygon seen from in front stays as cut while it moves, because a perspective keeps straight lines straight. But the game holds a corner nearer than the closest depth it projects at (`cz`, 50) at that depth (`Utility.xs/ys`), which is no perspective: a polygon with such a corner (the ground under the camera, a wall passing it) can fold between the ticks, and its triangles then fill a wedge beside it that the game's even-odd fill leaves out. That is the PC's ground shaded differently near the camera (5 of 495 comparisons, 0.24-1.97%, also without PhysX or snow); a software copy of the card showed the same wedges in split screen (0.25-0.45%).
 
 - The scene's probe now places every point at both ends of the tick's frames in one pass each, as realizing the scene does (about 0.2 ms a pane, on the card's own thread, once a tick), keeping where the scene was cut too. For each point it gives the clearance: how far in front of that depth it stays at the cut, at both ends and a tick past the far end (frames placed for the next tick before its scene is ready).
-- A convex or ear-clipped polygon with a corner whose clearance is below 0 keeps its triangles only if they still fill it at both ends: no two of its edges cross there and no triangle has turned over, the same test the processor uses to reuse a cut. Frames placed for another span fill it with the stencil from its corners, as decision 17 of stutter-free-races does for polygons cut in bands. If its triangles do not hold, the stencil fills it in every frame.
-- Every other polygon is cut as before, so the draws and the stencil passes are as before away from the camera. Like the bands' check, the test is made at the two ends, not at every frame between them.
+- A polygon with a corner whose clearance is below 25 is filled with the stencil from its corners in every frame, exact wherever they go (`SceneGeometry.nearCamera`). Checking its cut at both ends is not enough: a corner held at that depth does not go the straight way between them, so a polygon whose cut holds at both ends can fold between them (the blind review of c3b8072; BandCheck near draws a moment between the ends too). Between the probe's moments a corner came up to 4 nearer than at them in the split-screen and one-player autotests, so 25 leaves room to spare; about 6 polygons of 2600-2900 in a scene are near.
+- Every other polygon is cut as before, so the draws and the stencil passes are as before away from the camera.
 
 ## Speed and drawing
 
-One new kind of point, for PhysX debris only. The thump check is a few multiplies per broken drift or bank piece; the wheels and the camera add a few sums a frame; a PhysX piece draws up to two faces more in a tick in which it turns, and only while it tumbles; each of its faces keeps one point more (its middle), and the card works out a sine and a cosine for each of its corners in a frame. Everything else is placed as before. The card's scene thread places a scene's points twice more a tick (both ends of its frames) for the near-camera check; a polygon near the camera whose cut does not hold costs a stencil pass in each frame, and one whose cut holds a stencil pass in the frames placed for the next tick before its scene is ready. `-Dnfm.projectiontest=40` (one player and split screen) proves the card and the processor still place the scene alike.
+One new kind of point, for PhysX debris only. The thump check is a few multiplies per broken drift or bank piece; the wheels and the camera add a few sums a frame; a PhysX piece draws up to two faces more in a tick in which it turns, and only while it tumbles; each of its faces keeps one point more (its middle), and the card works out a sine and a cosine for each of its corners in a frame. Everything else is placed as before. The card's scene thread places a scene's points twice more a tick (both ends of its frames) to find the polygons near the camera, and each of those (about 6 a scene) costs a stencil pass in every frame. `-Dnfm.projectiontest=40` (one player and split screen) proves the card and the processor still place the scene alike.
 
 ## Races stay identical
 
