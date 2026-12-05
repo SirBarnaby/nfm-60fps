@@ -1,0 +1,31 @@
+Cloud run of db91e10's tree: the 20 recorded races tick for tick and the golden frames (cloud/golden), -Dnfm.verify=test/races -Dnfm.verify.golden=cloud/golden
+[verify]   OK: all 1008 ticks and their 30 sound commands match
+[verify]     15 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.model.dist, car1.model.dist, car2.model.dist, car3.model.dist, car4.model.dist, car5.model.dist, car6.model.dist, camera.x, camera.y, camera.z, camera.xz, camera.zy, camera.vxz, camera.adv, camera.vert
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0362: same
+[verify]   frame after tick-0684: same
+[verify]   frame after tick-1007: same
+[verify] race-20261116-045548-547-stage16.nfmr: stage 16, 7 cars, 1301 ticks, quit (autopilot seed 3 race 1/1, real time, 2026-11-16 04:54)
+[verify]   OK: all 1301 ticks and their 24 sound commands match
+[verify]     227 values at the start of the countdown differed from the recording and were restored (the intro camera, or state left by earlier races): car0.physics.forca, car0.physics.point, car0.physics.shakedam, car0.driver.fpnt[0], car0.driver.fpnt[1], car0.model.dist, car1.physics.forca, car1.physics.point, car1.physics.shakedam, car1.physics.srfcnt, car1.driver.agressed, car1.driver.clrnce, car1.driver.cntrn, car1.driver.flycnt, car1.driver.fpnt[0], car1.driver.fpnt[1], ...
+[verify]   frame after tick-0040: same
+[verify]   frame after tick-0460: same
+[verify]   frame after tick-0880: same
+[verify]   frame after tick-1300: same
+[verify] 20 matched, 0 differed, 0 could not be run
+[verify] car select car-0: same
+[verify] car select car-0-1920x1080 as at 1280x720: same (7 pixels on edges a little lighter or darker)
+[verify] car select car-0-2560x1080 as at 1280x720: same (17 pixels on edges a little lighter or darker)
+[verify] car select car-0-2560x1440 as at 1280x720: same (17 pixels on edges a little lighter or darker)
+[verify] car select car-0-1280x960 as at 1280x720: same
+[verify] car select car-6: same
+[verify] car select car-6-1920x1080 as at 1280x720: same
+[verify] car select car-6-2560x1080 as at 1280x720: same (28 pixels on edges a little lighter or darker)
+[verify] car select car-6-2560x1440 as at 1280x720: same (28 pixels on edges a little lighter or darker)
+[verify] car select car-6-1280x960 as at 1280x720: same
+[verify] car select car-12: same
+[verify] car select car-12-1920x1080 as at 1280x720: same
+[verify] car select car-12-2560x1080 as at 1280x720: same (26 pixels on edges a little lighter or darker)
+[verify] car select car-12-2560x1440 as at 1280x720: same (26 pixels on edges a little lighter or darker)
+[verify] car select car-12-1280x960 as at 1280x720: same
+[verify] golden frames: 95 same, 0 changed, 0 saved

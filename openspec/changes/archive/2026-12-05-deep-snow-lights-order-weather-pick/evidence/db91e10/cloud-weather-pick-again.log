@@ -1,0 +1,18 @@
+Cloud run of db91e10's tree, right after cloud-weather-pick-first.log, on the same throwaway archive (the game started again).
+command: as the first run, with -Dnfm.autotest.weatherpick=down,up
+-- the archive read back, weather lines, the end:
+[+0.6s] [Info] [nfm.lit.GameSparker] Successfully read cookie xtraweather with value 3
+[+0.9s] [Info] [nfm.lit.Gamepads] Test game controller attached
+[+0.9s] [Info] [nfm.lit.Gamepads] Game controller connected: NFM test pad
+[autotest] stage select opened: stage 1, weather Snow
+[autotest] stage select: down
+[autotest] after down: stage 1, weather Dry
+[autotest] stage select: up
+[+16.5s] [Info] [nfm.lit.GameSparker] Successfully saved game (xtraweather)
+[autotest] after up: stage 1, weather Snow
+[autotest] weather pick: ok, 2 presses
+[+17.1s] [Info] [nfm.lit.GameSparker] Successfully saved game (xtraweather)
+[+17.9s] [Info] [nfm.lit.GameSparker] Successfully saved game (usercar)
+[+18.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+exit 0

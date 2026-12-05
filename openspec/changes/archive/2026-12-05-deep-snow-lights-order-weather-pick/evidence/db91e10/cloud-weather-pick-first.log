@@ -1,0 +1,39 @@
+Cloud run of db91e10's tree (built as a72aa02 + those changes; db91e10 adds one blank line in GameUi.java), 2026-12-06 01:40 Tallinn, xvfb, software renderer, no sound device.
+command: java --enable-native-access=ALL-UNNAMED -Dnfm.autotest=<dir> -Dnfm.autotest.weatherpick=down,right,padup,paddown,padright,left,padleft,clickdown,clickup,up,up -Dnfm.gamepad=on -Dnfm.gamepad.test=true -Dnfm.autotest.cookies=<fresh folder>/cookies.radq -cp madness.jar:<natives> nfm.lit.RunApp
+-- weather lines, the test pad, the throwaway archive's saves, the end:
+[+1.2s] [Info] [nfm.lit.Gamepads] Test game controller attached
+[+1.3s] [Info] [nfm.lit.Gamepads] Game controller connected: NFM test pad
+[autotest] stage select opened: stage 1, weather Dry
+[autotest] stage select: down
+[+16.8s] [Info] [nfm.lit.GameSparker] Successfully saved game (xtraweather)
+[autotest] after down: stage 1, weather Rain
+[autotest] stage select: right
+[autotest] after right: stage 2, weather Rain
+[autotest] stage select: padup
+[autotest] after padup: stage 2, weather Dry
+[autotest] stage select: paddown
+[+18.3s] [Info] [nfm.lit.GameSparker] Successfully saved game (xtraweather)
+[autotest] after paddown: stage 2, weather Rain
+[autotest] stage select: padright
+[+19.0s] [Info] [nfm.lit.GameSparker] Successfully saved game (xtraweather)
+[autotest] after padright: stage 3, weather Rain
+[autotest] stage select: left
+[autotest] after left: stage 2, weather Rain
+[autotest] stage select: padleft
+[autotest] after padleft: stage 1, weather Rain
+[autotest] stage select: clickdown
+[autotest] after clickdown: stage 1, weather Rain and fog
+[autotest] stage select: clickup
+[+22.4s] [Info] [nfm.lit.GameSparker] Successfully saved game (xtraweather)
+[autotest] after clickup: stage 1, weather Rain
+[autotest] stage select: up
+[autotest] after up: stage 1, weather Dry
+[autotest] stage select: up
+[+23.7s] [Info] [nfm.lit.GameSparker] Successfully saved game (xtraweather)
+[autotest] after up: stage 1, weather Snow
+[autotest] weather pick: ok, 11 presses
+[+24.3s] [Info] [nfm.lit.GameSparker] Successfully saved game (xtraweather)
+[+25.1s] [Info] [nfm.lit.GameSparker] Successfully saved game (usercar)
+[+25.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+exit 0
