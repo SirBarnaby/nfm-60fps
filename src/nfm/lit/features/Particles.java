@@ -305,6 +305,14 @@ public final class Particles {
         }
     }
 
+    /**
+     * True if a particle next to a car is drawn as a part of that car, among
+     * its polygons by how far it is ({@link DrawQueue#near}), so a puff
+     * thrown up beside a car shows neither through the car where the car is
+     * in front of it nor behind the car where it is in front.
+     */
+    public boolean nearCars;
+
     /** Queues every live particle at its place, seen from the queue's eye. */
     public void queue(DrawQueue queue, int base) {
         eyeX = queue.eyeX();
@@ -315,7 +323,11 @@ public final class Particles {
         }
         for (int i = 0; i < capacity; i++) {
             if (alive[i]) {
-                queue.at(x[i], y[i], z[i], base + i);
+                if (nearCars) {
+                    queue.near(x[i], y[i], z[i], base + i);
+                } else {
+                    queue.at(x[i], y[i], z[i], base + i);
+                }
             }
         }
     }

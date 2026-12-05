@@ -331,6 +331,10 @@ final class Snow {
     private int seenBlasts;
 
     final Particles puffs = new Particles(1400);
+
+    {
+        puffs.nearCars = true; // thrown up from under the wheels, against the cars: drawn among their polygons
+    }
     /** The bed itself: the cars' shapes pressed into it, its drifts, the snow about the wheels, what blows over it. */
     final SnowBed bed = new SnowBed(this);
     /** The bed's faceted top round the eye, which the trails cut into. */

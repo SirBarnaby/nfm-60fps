@@ -29,6 +29,10 @@ final class Wet {
     static final float SLIDE_FULL = 14F;
 
     final Particles spray = new Particles(SPRAY);
+
+    {
+        spray.nearCars = true; // thrown up from under the wheels, against the cars: drawn among their polygons
+    }
     private final Dice dice = new Dice(0L, "weather wet");
     private float windX;
     private float windZ;
