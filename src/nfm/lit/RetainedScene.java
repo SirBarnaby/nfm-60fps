@@ -324,6 +324,30 @@ final class RetainedScene {
         codeCount += 2 * n;
     }
 
+    /**
+     * For the draw-order check ({@code -Dnfm.motiontest.order}, test/order.py):
+     * each polygon's corners' depths from the camera as {@link #realize} last
+     * placed them. The polygon count, then per polygon where its exact x
+     * corners start in the scene's data, its corner count and each corner's
+     * depth: NaN for a corner kept as recorded or on a sky or ground band's
+     * edge, which have no depth of their own.
+     */
+    void writeDepths(java.io.DataOutputStream out) throws java.io.IOException {
+        out.writeInt(polygonCount);
+        for (int p = 0; p < polygonCount * 3; p += 3) {
+            int n = polygons[p + 1];
+            int code = polygons[p + 2];
+            out.writeInt(polygons[p]);
+            out.writeInt(n);
+            for (int k = 0; k < n; k++) {
+                int x = codes[code + k];
+                int y = codes[code + n + k];
+                int point = x >= 0 ? x >> 1 : y >= 0 ? y >> 1 : -1;
+                out.writeFloat(point < 0 || kinds[point] == HORIZON ? Float.NaN : placedZ[point]);
+            }
+        }
+    }
+
     /* ---------------------------------------------- placing on the card */
 
     /** Hands the recording to {@code out}, for the graphics card to place its points (no copy). */

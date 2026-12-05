@@ -586,6 +586,18 @@ public class GameSparker extends Panel implements Runnable {
      * recorded race (-Dnfm.verify) get every tick however slow it is.
      */
     private static final int[] SEAM_TICKS = seamTicks(System.getProperty("nfm.motiontest.seams"));
+    /**
+     * -Dnfm.motiontest.order=<first>-<last> with -Dnfm.motiontest: after each
+     * race tick in the range, the scene kept for the tick, placed halfway
+     * through it as the card places it, with every corner's depth from the
+     * camera, into {@code order-<tick>.bin}, for test/order.py's draw-order
+     * check (what is drawn over something nearer the camera); {@code golden}
+     * instead: at every golden frame of a verify run, the recorded races,
+     * into {@code order-<race>-<tick>.bin}.
+     */
+    private static final String ORDER_PROBE = System.getProperty("nfm.motiontest.order");
+    private static final int[] ORDER_TICKS = ORDER_PROBE == null || "golden".equals(ORDER_PROBE) ? null
+            : seamTicks(ORDER_PROBE);
     private static final int SEAM_STEPS = Math.max(2, Integer.getInteger("nfm.motiontest.steps", 8));
 
     private static int[] seamTicks(String range) {
@@ -2550,26 +2562,9 @@ public class GameSparker extends Panel implements Runnable {
         SplitRace split = SplitRace.inPicture();
         java.io.File file = new java.io.File(MOTION_TEST, "seam-" + raceTicks + ".bin");
         file.getParentFile().mkdirs();
-        java.io.File names = new java.io.File(MOTION_TEST, "features.txt");
         try (java.io.DataOutputStream out = new java.io.DataOutputStream(
                 new java.io.BufferedOutputStream(new java.io.FileOutputStream(file)))) {
-            if (!names.exists()) {
-                StringBuilder ids = new StringBuilder();
-                for (int f = 0; f < nfm.lit.features.Features.count(); f++) {
-                    ids.append(f).append(' ').append(nfm.lit.features.Features.idAt(f)).append('\n');
-                }
-                java.nio.file.Files.writeString(names.toPath(), ids);
-                // the cars' polygons by their tags (see SceneRecorder.tag), so they can be told from the stage's
-                StringBuilder cars = new StringBuilder();
-                for (int c = 0; c < Math.min(GameFacts.numberOfPlayers, sceneObjects.length); c++) {
-                    ContO car = sceneObjects[c];
-                    for (int k = 0; car != null && k < car.npl; k++) {
-                        cars.append((System.identityHashCode(car.p[k]) & 0x0fffffff) * 4).append(' ').append(c)
-                                .append(' ').append(k).append(car.p[k].wz != 0 ? " wheel" : " body").append('\n');
-                    }
-                }
-                java.nio.file.Files.writeString(new java.io.File(MOTION_TEST, "cars.txt").toPath(), cars);
-            }
+            writeTagNames(false);
             gpuSceneFrame = true;
             SceneRecorder.tagging = true;
             for (int k = 0; k <= SEAM_STEPS; k++) {
@@ -2588,6 +2583,78 @@ public class GameSparker extends Panel implements Runnable {
         } finally {
             gpuSceneFrame = wasScene;
             SceneRecorder.tagging = false;
+        }
+    }
+
+    /**
+     * For the seam and order probes: the extras' names into
+     * {@code features.txt} and the cars' polygons by their tags into
+     * {@code cars.txt} (see SceneRecorder.tag), so a script can tell what
+     * drew each polygon; once, or ({@code again}) for every race, as the
+     * cars' polygons are new each race.
+     */
+    private void writeTagNames(boolean again) throws java.io.IOException {
+        java.io.File names = new java.io.File(MOTION_TEST, "features.txt");
+        if (names.exists() && !again) {
+            return;
+        }
+        StringBuilder ids = new StringBuilder();
+        for (int f = 0; f < nfm.lit.features.Features.count(); f++) {
+            ids.append(f).append(' ').append(nfm.lit.features.Features.idAt(f)).append('\n');
+        }
+        java.nio.file.Files.writeString(names.toPath(), ids);
+        StringBuilder cars = new StringBuilder();
+        for (int c = 0; c < Math.min(GameFacts.numberOfPlayers, sceneObjects.length); c++) {
+            ContO car = sceneObjects[c];
+            for (int k = 0; car != null && k < car.npl; k++) {
+                cars.append((System.identityHashCode(car.p[k]) & 0x0fffffff) * 4).append(' ').append(c)
+                        .append(' ').append(k).append(car.p[k].wz != 0 ? " wheel" : " body").append('\n');
+            }
+        }
+        java.nio.file.Files.writeString(new java.io.File(MOTION_TEST, "cars.txt").toPath(), cars);
+    }
+
+    /**
+     * For -Dnfm.motiontest.order (see {@link #ORDER_PROBE}): the scene kept
+     * for this tick, tagged by what drew each polygon, placed {@code t} of
+     * the way through the tick, its list and every corner's depth into
+     * {@code order-<name>.bin} (the list's length and commands, then
+     * RetainedScene#writeDepths), with the cars' tags beside it in
+     * {@code cars-<name>.txt}. One player's race only.
+     */
+    private void orderProbe(String name, float t) {
+        if (!RETAINED || SplitRace.inPicture() != null) {
+            return;
+        }
+        boolean tagging = SceneRecorder.tagging;
+        boolean wasScene = gpuSceneFrame;
+        java.io.File file = new java.io.File(MOTION_TEST, "order-" + name + ".bin");
+        file.getParentFile().mkdirs();
+        try {
+            SceneRecorder.tagging = true;
+            gpuSceneFrame = true;
+            boolean recorded = recordRetained(null, false);
+            retainedValid = false; // the frames record their own
+            if (!recorded) {
+                HLogger.warn("[motiontest] the kept scene could not be recorded for the order check");
+                return;
+            }
+            framePose(t, false, framePose);
+            retainedScene.realize(framePose, retainedRecorder.list().data());
+            try (java.io.DataOutputStream out = new java.io.DataOutputStream(
+                    new java.io.BufferedOutputStream(new java.io.FileOutputStream(file)))) {
+                writeList(out, retainedRecorder.list());
+                retainedScene.writeDepths(out);
+            }
+            writeTagNames(true);
+            java.nio.file.Files.copy(new java.io.File(MOTION_TEST, "cars.txt").toPath(),
+                    new java.io.File(MOTION_TEST, "cars-" + name + ".txt").toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (java.io.IOException ex) {
+            HLogger.warn("[motiontest] " + ex);
+        } finally {
+            SceneRecorder.tagging = tagging;
+            gpuSceneFrame = wasScene;
         }
     }
 
@@ -9191,6 +9258,10 @@ public class GameSparker extends Panel implements Runnable {
                 if (SEAM_TICKS != null && MOTION_TEST != null) {
                     seamTest();
                 }
+                if (ORDER_TICKS != null && MOTION_TEST != null && raceTicks >= ORDER_TICKS[0]
+                        && raceTicks <= ORDER_TICKS[1] && gameUi.fase == Phase.INGAME && prevFrameValid) {
+                    orderProbe(String.valueOf(raceTicks), 0.5F);
+                }
             }
             if (gameUi.fase == Phase.INSTANTREPLAY) {
                 /*
@@ -10000,6 +10071,13 @@ public class GameSparker extends Panel implements Runnable {
             System.arraycopy(rewindWheelTurns, 0, prevWheelTurns, 0, np);
             for (int p = 0; p < Math.min(prevTilt.length, rewindTilt.length); p++) {
                 System.arraycopy(rewindTilt[p], 0, prevTilt[p], 0, prevTilt[p].length);
+            }
+        }
+
+        @Override
+        public void orderProbe(String race, int tick) {
+            if (MOTION_TEST != null && "golden".equals(ORDER_PROBE)) {
+                GameSparker.this.orderProbe(race + "-" + String.format(java.util.Locale.ROOT, "%04d", tick), 1F);
             }
         }
 

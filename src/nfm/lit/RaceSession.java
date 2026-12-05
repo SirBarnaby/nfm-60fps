@@ -72,6 +72,14 @@ final class RaceSession {
         /** The race as it would be presented now, scene and HUD, without changing anything. */
         BufferedImage frame();
 
+        /**
+         * For the draw-order check (-Dnfm.motiontest.order=golden): the scene
+         * kept for this tick of race {@code race} and its depths, written
+         * beside the golden frame; nothing otherwise.
+         */
+        default void orderProbe(String race, int tick) {
+        }
+
         /** How many of {@link RaceState.View#cars()} are on the track now: the cars, then the stage. */
         int sceneCount();
 
@@ -977,6 +985,7 @@ final class RaceSession {
             }
             if (golden != null && mismatchTick < 0 && GoldenFrames.isGoldenTick(tick, log.ticks())) {
                 goldenReport.add(golden.check(file.getName().replace(".nfmr", ""), tick, host.frame()));
+                host.orderProbe(file.getName().replace(".nfmr", ""), tick);
             }
             if (mismatchTick >= 0 && log.dumpTickAtOrAfter(mismatchTick) == tick) {
                 fail(sameLayout
