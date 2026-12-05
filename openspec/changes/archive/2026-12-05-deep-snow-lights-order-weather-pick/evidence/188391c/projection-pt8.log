@@ -1,0 +1,121 @@
+== run pt8
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu -Dnfm.autotest=out\pt8 -Dnfm.autotest.split=auto,3 -Dnfm.projectiontest=200 -jar madness.jar
+[exit code 0, 103 s, 01:09:09-01:10:53]
+[at the start: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+[at the end: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+-- summary:
+   lines: 72 (with a percentage 72)
+   worst P overall: 0.0707%, worst D: 171
+   kinds seen: 0 1 2 3 4
+   lines with kind 9: none
+   over 0.1%: 0
+-- the graphics card held a frame up: 32 times
+-- Exception, [Error], SEVERE or [Warn lines:
+(end)
+-- every Projection test line:
+[+15.1s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 1: 2608 of 3686400 pixels differ (0.0707%), at most by 65, within x 0-2559, y 96-1199, by pane [28, 2580]; bands plain, alpha 0.978; points by kind 0:23980 1:5764 3:102 4:104
+[+16.5s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 2: 91 of 3686400 pixels differ (0.0025%), at most by 45, within x 249-2263, y 11-1253, by pane [47, 44]; bands plain, alpha 1.077; points by kind 0:16388 1:5800 2:1374 3:102 4:32
+[+18.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 3: 174 of 3686400 pixels differ (0.0047%), at most by 60, within x 114-1947, y 109-1439, by pane [82, 92]; bands plain, alpha 0.643; points by kind 0:11846 1:7144 2:7144 3:102
+[+18.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 4: 94 of 3686400 pixels differ (0.0025%), at most by 51, within x 310-2439, y 230-1286, by pane [59, 35]; bands plain, alpha 1.039; points by kind 0:18324 1:6789 2:7080 3:102 4:64
+[+19.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 5: 112 of 3686400 pixels differ (0.0030%), at most by 171, within x 61-2439, y 195-1286, by pane [73, 39]; bands stencilled, alpha 0.306; points by kind 0:18324 1:6789 2:7080 3:102 4:64
+[+20.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 6: 108 of 3686400 pixels differ (0.0029%), at most by 51, within x 310-2439, y 230-1286, by pane [71, 37]; bands plain, alpha 0.879; points by kind 0:18324 1:6789 2:7080 3:102 4:64
+[+21.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 7: 158 of 3686400 pixels differ (0.0043%), at most by 114, within x 46-1666, y 207-1351, by pane [95, 63]; bands stencilled, alpha 0.349; points by kind 0:18294 1:6250 2:6465 3:102 4:64
+[+23.1s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 8: 54 of 3686400 pixels differ (0.0015%), at most by 57, within x 69-2437, y 150-1156, by pane [33, 21]; bands plain, alpha 0.830; points by kind 0:17564 1:4454 2:3508 3:102 4:72
+[+24.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 9: 66 of 3686400 pixels differ (0.0018%), at most by 45, within x 275-2460, y 24-1169, by pane [12, 54]; bands plain, alpha 1.113; points by kind 0:16892 1:4238 2:2814 3:102 4:76
+[+25.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 10: 22 of 3686400 pixels differ (0.0006%), at most by 53, within x 132-2363, y 50-1163, by pane [11, 11]; bands plain, alpha 0.964; points by kind 0:16553 1:3721 2:2095 3:102 4:36
+[+25.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 11: 16 of 3686400 pixels differ (0.0004%), at most by 49, within x 531-2213, y 190-1153, by pane [8, 8]; bands plain, alpha 1.094; points by kind 0:16501 1:2958 2:2095 3:102 4:68
+[+27.3s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 12: 55 of 3686400 pixels differ (0.0015%), at most by 54, within x 98-1540, y 104-1168, by pane [35, 20]; bands stencilled, alpha 0.276; points by kind 0:14484 1:3248 2:2668 3:102 4:58
+[+28.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 13: 27 of 3686400 pixels differ (0.0007%), at most by 53, within x 122-1309, y 408-1154, by pane [17, 10]; bands plain, alpha 1.012; points by kind 0:8348 1:1857 2:1981 3:102 4:140
+[+30.3s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 14: 24 of 3686400 pixels differ (0.0007%), at most by 54, within x 140-1693, y 30-1291, by pane [11, 13]; bands plain, alpha 0.698; points by kind 0:9713 1:3327 2:2821 3:102 4:83
+[+32.4s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 15: 14 of 3686400 pixels differ (0.0004%), at most by 55, within x 13-1942, y 105-1121, by pane [6, 8]; bands plain, alpha 0.876; points by kind 0:7312 1:1555 2:1405 3:102 4:52
+[+33.3s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 16: 21 of 3686400 pixels differ (0.0006%), at most by 29, within x 281-1316, y 149-1121, by pane [12, 9]; bands plain, alpha 1.172; points by kind 0:5534 1:1493 2:1405 3:102 4:34
+[+34.8s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 17: 21 of 3686400 pixels differ (0.0006%), at most by 71, within x 44-2459, y 148-1122, by pane [16, 5]; bands plain, alpha 0.754; points by kind 0:4224 1:1622 2:1405 3:102 4:4
+[+35.7s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 18: 32 of 3686400 pixels differ (0.0009%), at most by 75, within x 1238-1673, y 202-1158, by pane [23, 9]; bands plain, alpha 0.788; points by kind 0:3880 1:1381 2:1373 3:102
+[+36.7s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 19: 9 of 3686400 pixels differ (0.0002%), at most by 16, within x 891-1496, y 167-1159, by pane [5, 4]; bands plain, alpha 0.737; points by kind 0:3798 1:1671 2:1373 3:102 4:4
+[+38.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 20: 11 of 3686400 pixels differ (0.0003%), at most by 8, within x 1248-2522, y 209-1159, by pane [8, 3]; bands plain, alpha 0.835; points by kind 0:3778 1:1675 2:1373 3:102 4:4
+[+39.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 21: 9 of 3686400 pixels differ (0.0002%), at most by 38, within x 210-1335, y 333-1159, by pane [5, 4]; bands plain, alpha 1.050; points by kind 0:3768 1:1675 2:1373 3:102 4:4
+[+39.8s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 22: 16 of 3686400 pixels differ (0.0004%), at most by 54, within x 82-1313, y 212-1154, by pane [10, 6]; bands plain, alpha 1.248; points by kind 0:3904 1:1387 2:1373 3:102
+[+41.2s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 23: 14 of 3686400 pixels differ (0.0004%), at most by 68, within x 474-1837, y 58-1159, by pane [9, 5]; bands plain, alpha 0.733; points by kind 0:3756 1:1639 2:1373 3:102 4:4
+[+42.1s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 24: 41 of 3686400 pixels differ (0.0011%), at most by 41, within x 36-2279, y 78-1332, by pane [8, 33]; bands stencilled, alpha 0.454; points by kind 0:3753 1:2361 2:2063 3:102 4:12
+[+43.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 25: 13 of 3686400 pixels differ (0.0004%), at most by 36, within x 876-1379, y 157-1167, by pane [6, 7]; bands plain, alpha 0.708; points by kind 0:3708 1:2461 2:1582 3:102 4:35
+[+44.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 26: 28 of 3686400 pixels differ (0.0008%), at most by 68, within x 272-2260, y 252-1166, by pane [21, 7]; bands plain, alpha 0.540; points by kind 0:5959 1:1578 2:1405 3:102 4:64
+[+44.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 27: 31 of 3686400 pixels differ (0.0008%), at most by 40, within x 37-2040, y 89-1150, by pane [11, 20]; bands plain, alpha 0.398; points by kind 0:6486 1:1393 2:1373 3:102 4:8
+[+46.3s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 28: 35 of 3686400 pixels differ (0.0009%), at most by 83, within x 209-2486, y 85-1144, by pane [9, 26]; bands stencilled, alpha 0.441; points by kind 0:9205 1:1397 2:1373 3:102 4:32
+[+47.9s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 29: 28 of 3686400 pixels differ (0.0008%), at most by 75, within x 142-2067, y 57-1174, by pane [9, 19]; bands plain, alpha 0.635; points by kind 0:7170 1:1389 2:1373 3:102 4:8
+[+50.1s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 30: 54 of 3686400 pixels differ (0.0015%), at most by 46, within x 62-2556, y 57-1143, by pane [42, 12]; bands plain, alpha 0.484; points by kind 0:16382 1:2359 2:797 3:102 4:116
+[+51.5s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 31: 54 of 3686400 pixels differ (0.0015%), at most by 64, within x 165-2494, y 147-1292, by pane [26, 28]; bands plain, alpha 1.205; points by kind 0:18327 1:2024 2:797 3:102 4:133
+[+52.5s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 32: 55 of 3686400 pixels differ (0.0015%), at most by 79, within x 256-2556, y 187-1137, by pane [38, 17]; bands plain, alpha 1.221; points by kind 0:17984 1:2643 2:1341 3:102 4:172
+[+54.2s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 33: 35 of 3686400 pixels differ (0.0009%), at most by 61, within x 72-2390, y 120-1106, by pane [19, 16]; bands plain, alpha 1.217; points by kind 0:15869 1:2574 2:1341 3:102 4:112
+[+55.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 34: 19 of 3686400 pixels differ (0.0005%), at most by 39, within x 1151-2494, y 38-1383, by pane [8, 11]; bands stencilled, alpha 0.250; points by kind 0:9354 1:1871 2:1349 3:102 4:60
+[+56.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 35: 54 of 3686400 pixels differ (0.0015%), at most by 76, within x 137-2523, y 54-1192, by pane [8, 46]; bands plain, alpha 0.552; points by kind 0:6802 1:2196 2:1373 3:102 4:16
+[+57.5s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 36: 22 of 3686400 pixels differ (0.0006%), at most by 36, within x 311-2481, y 321-1185, by pane [9, 13]; bands plain, alpha 0.882; points by kind 0:5944 1:1301 2:1373 3:102
+[+59.1s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 37: 22 of 3686400 pixels differ (0.0006%), at most by 38, within x 134-1481, y 61-1123, by pane [10, 12]; bands plain, alpha 0.980; points by kind 0:9067 1:1529 2:829 3:102 4:8
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 38: 67 of 3686400 pixels differ (0.0018%), at most by 39, within x 76-2432, y 65-1058, by pane [43, 24]; bands plain, alpha 1.235; points by kind 0:13347 1:3178 2:1459 3:102 4:96
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 39: 31 of 3686400 pixels differ (0.0008%), at most by 60, within x 177-2037, y 27-1119, by pane [11, 20]; bands plain, alpha 1.053; points by kind 0:16108 1:3281 2:1558 3:102 4:120
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 40: 56 of 3686400 pixels differ (0.0015%), at most by 143, within x 90-2474, y 63-1036, by pane [30, 26]; bands stencilled, alpha 0.537; points by kind 0:17935 1:3322 2:2285 3:102 4:213
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 41: 37 of 3686400 pixels differ (0.0010%), at most by 55, within x 98-2380, y 0-1093, by pane [20, 17]; bands plain, alpha 0.594; points by kind 0:15630 1:2141 2:1836 3:102 4:116
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 42: 55 of 3686400 pixels differ (0.0015%), at most by 59, within x 194-2505, y 44-1094, by pane [41, 14]; bands stencilled, alpha 0.321; points by kind 0:13846 1:1290 2:1341 3:102 4:60
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 43: 53 of 3686400 pixels differ (0.0014%), at most by 161, within x 136-1914, y 131-1130, by pane [24, 29]; bands plain, alpha 0.929; points by kind 0:10867 1:1367 2:1365 3:102 4:48
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 44: 57 of 3686400 pixels differ (0.0015%), at most by 128, within x 104-2099, y 229-1106, by pane [11, 46]; bands plain, alpha 0.655; points by kind 0:11919 1:2522 2:1373 3:102 4:88
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 45: 16 of 3686400 pixels differ (0.0004%), at most by 58, within x 32-1598, y 0-1395, by pane [4, 12]; bands stencilled, alpha 0.294; points by kind 0:4675 1:1386 2:1373 3:102 4:29
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 46: 37 of 3686400 pixels differ (0.0010%), at most by 40, within x 414-2184, y 394-1188, by pane [2, 35]; bands plain, alpha 1.090; points by kind 0:6216 1:2097 2:2067 3:102 4:54
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 47: 39 of 3686400 pixels differ (0.0011%), at most by 75, within x 113-2551, y 394-1314, by pane [3, 36]; bands plain, alpha 1.087; points by kind 0:6574 1:2550 2:1882 3:102 4:96
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 48: 49 of 3686400 pixels differ (0.0013%), at most by 75, within x 530-2046, y 148-1123, by pane [1, 48]; bands plain, alpha 0.646; points by kind 0:5839 1:2687 2:2754 3:102 4:33
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 49: 11 of 3686400 pixels differ (0.0003%), at most by 43, within x 544-1718, y 482-1163, by pane [1, 10]; bands plain, alpha 1.035; points by kind 0:4212 1:1381 2:1373 3:102
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 50: 17 of 3686400 pixels differ (0.0005%), at most by 38, within x 331-2318, y 17-1149, by pane [4, 13]; bands stencilled, alpha 0.422; points by kind 0:3898 1:1393 2:1373 3:102
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 51: 10 of 3686400 pixels differ (0.0003%), at most by 44, within x 569-2102, y 152-1135, by pane [1, 9]; bands plain, alpha 1.183; points by kind 0:3888 1:1393 2:1373 3:102
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 52: 13 of 3686400 pixels differ (0.0004%), at most by 74, within x 436-1792, y 297-1149, by pane [1, 12]; bands stencilled, alpha 0.518; points by kind 0:3828 1:1390 2:1373 3:102
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 53: 7 of 3686400 pixels differ (0.0002%), at most by 7, within x 296-1315, y 152-1125, by pane [1, 6]; bands plain, alpha 0.846; points by kind 0:3790 1:1390 2:1373 3:102
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 54: 25 of 3686400 pixels differ (0.0007%), at most by 58, within x 372-2557, y 19-1165, by pane [7, 18]; bands stencilled, alpha 0.336; points by kind 0:3598 1:1405 2:1373 3:102
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 55: 13 of 3686400 pixels differ (0.0004%), at most by 75, within x 569-2010, y 152-1165, by pane [1, 12]; bands plain, alpha 0.895; points by kind 0:3618 1:1405 2:1373 3:102
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 56: 15 of 3686400 pixels differ (0.0004%), at most by 34, within x 569-2544, y 152-1172, by pane [3, 12]; bands plain, alpha 1.245; points by kind 0:3558 1:1405 2:1373 3:102
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 57: 10 of 3686400 pixels differ (0.0003%), at most by 35, within x 452-1623, y 152-1165, by pane [1, 9]; bands plain, alpha 1.174; points by kind 0:3510 1:1393 2:1373 3:102
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 58: 15 of 3686400 pixels differ (0.0004%), at most by 28, within x 318-1899, y 5-1149, by pane [5, 10]; bands plain, alpha 1.286; points by kind 0:3224 1:1389 2:1373 3:102
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 59: 6 of 3686400 pixels differ (0.0002%), at most by 39, within x 534-1755, y 212-1126, by pane [3, 3]; bands plain, alpha 0.847; points by kind 0:3262 1:1377 2:1373 3:102
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 60: 31 of 3686400 pixels differ (0.0008%), at most by 70, within x 604-2306, y 191-1167, by pane [8, 23]; bands plain, alpha 0.554; points by kind 0:3780 1:1398 2:1373 3:102
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 61: 28 of 3686400 pixels differ (0.0008%), at most by 74, within x 243-2306, y 191-1296, by pane [17, 11]; bands plain, alpha 0.978; points by kind 0:4074 1:1405 2:1373 3:102
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 62: 19 of 3686400 pixels differ (0.0005%), at most by 74, within x 243-2306, y 161-1296, by pane [7, 12]; bands plain, alpha 0.897; points by kind 0:4074 1:1405 2:1373 3:102
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 63: 44 of 3686400 pixels differ (0.0012%), at most by 39, within x 283-2378, y 190-1160, by pane [23, 21]; bands plain, alpha 1.252; points by kind 0:4078 1:1401 2:1373 3:102
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 64: 30 of 3686400 pixels differ (0.0008%), at most by 39, within x 387-2378, y 180-1400, by pane [17, 13]; bands stencilled, alpha 0.526; points by kind 0:4078 1:1405 2:1373 3:102
+[+1.5min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 65: 26 of 3686400 pixels differ (0.0007%), at most by 39, within x 387-2378, y 190-1400, by pane [15, 11]; bands plain, alpha 0.800; points by kind 0:4078 1:1405 2:1405 3:102
+[+1.5min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 66: 25 of 3686400 pixels differ (0.0007%), at most by 39, within x 387-2378, y 190-1400, by pane [15, 10]; bands plain, alpha 1.115; points by kind 0:4078 1:1402 2:1373 3:102
+[+1.5min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 67: 16 of 3686400 pixels differ (0.0004%), at most by 14, within x 387-2213, y 180-1400, by pane [7, 9]; bands plain, alpha 0.862; points by kind 0:4078 1:1401 2:1373 3:102
+[+1.5min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 68: 21 of 3686400 pixels differ (0.0006%), at most by 56, within x 322-1823, y 71-1358, by pane [9, 12]; bands plain, alpha 0.979; points by kind 0:4108 1:1405 2:1373 3:102
+[+1.5min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 69: 20 of 3686400 pixels differ (0.0005%), at most by 20, within x 894-2212, y 404-1151, by pane [11, 9]; bands plain, alpha 1.191; points by kind 0:4108 1:1402 2:1373 3:102
+[+1.6min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 70: 20 of 3686400 pixels differ (0.0005%), at most by 20, within x 894-2212, y 404-1151, by pane [12, 8]; bands plain, alpha 1.165; points by kind 0:4108 1:1402 2:1373 3:102
+[+1.6min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 71: 17 of 3686400 pixels differ (0.0005%), at most by 20, within x 894-2212, y 404-1151, by pane [11, 6]; bands plain, alpha 0.575; points by kind 0:4108 1:1405 2:1373 3:102
+[+1.6min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 72: 19 of 3686400 pixels differ (0.0005%), at most by 20, within x 894-2258, y 401-1151, by pane [12, 7]; bands plain, alpha 1.258; points by kind 0:4108 1:1405 2:1373 3:102
+-- autotest phases and end:
+[autotest] phase null -> LOADING at 01:09:11.574047100
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 01:09:11.676042900
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 01:09:16.314657200
+[autotest] phase MAINMENU -> SPLITCARSELECT at 01:09:17.403445600
+[autotest] phase SPLITCARSELECT -> SETTINGS at 01:09:18.446148300
+[autotest] phase SETTINGS -> SPLITCARSELECT at 01:09:20.292710500
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 01:09:22.032704900
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 01:09:22.133641600
+[autotest] phase STAGESELECT -> PREGAME at 01:09:22.800314800
+[autotest] phase PREGAME -> INGAME at 01:09:23.928380500
+[autotest] phase INGAME -> PAUSEMENU at 01:09:58.221746600
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 01:09:59.270870100
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 01:10:17.387490500
+[autotest] phase PAUSEMENU -> INGAME at 01:10:18.321659200
+[autotest] phase INGAME -> SPLITRESULTS at 01:10:49.890174500
+[autotest] phase SPLITRESULTS -> MAINMENU at 01:10:52.727435800
+[autotest] split test done
+-- last 15 lines of the console:
+[+1.6min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 72: 19 of 3686400 pixels differ (0.0005%), at most by 20, within x 894-2258, y 401-1151, by pane [12, 7]; bands plain, alpha 1.258; points by kind 0:4108 1:1405 2:1373 3:102
+[+1.6min] [Info] [nfm.lit.FrameLog] Frames in split race: 38 a second over 31.3 s, half within 16.1 ms, 99% within 401.2 ms, longest 2042 ms, 193 late, card 8.5 ms, the card held 8 up (longest 2036 ms), 117 screenshot frames left out, motion: 99% within 34.3 ms of even, 211 frames off by over 4 ms (worst 2024.4 ms, longest 157 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 11.0 ms after due (worst 133 ms, 72 of 522 over 15 ms; longest tick 6.8 ms, tick ahead 0.0 ms, kept scene 6.9 ms, for the card 14.4 ms)
+[+1.6min] [Info] [nfm.lit.GameSparker] Pictures now: menus 1280x720 shown 1x, race 1280x720 drawn at 1280x720
+[autotest] phase INGAME -> SPLITRESULTS at 01:10:49.890174500
+[+1.6min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 444 ms in splitresults
+[+1.6min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 454 ms in splitresults
+[+1.7min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 440 ms in splitresults
+[+1.7min] [Info] [nfm.lit.FrameLog] Frames in splitresults: 15 a second over 3.1 s, half within 40.0 ms, 99% within 494.2 ms, longest 494 ms, 3 late, card 0.6 ms, the card held 3 up (longest 455 ms), 2 screenshot frames left out, picture 100%
+[autotest] phase SPLITRESULTS -> MAINMENU at 01:10:52.727435800
+[autotest] split test done
+
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu -Dnfm.autotest=out\pt8 -Dnfm.autotest.split=auto,3 -Dnfm.projectiontest=200 -jar madness.jar
+[exit code 0, 103 s, 01:09:09-01:10:53]
+[at the start: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+[at the end: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]

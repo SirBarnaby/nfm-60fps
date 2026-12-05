@@ -1,0 +1,69 @@
+== run wp1
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.autotest=out\wp1 -Dnfm.autotest.weatherpick=down,down,up,clickdown,clickup,down -jar madness.jar
+[exit code 0, 94 s, 01:14:27-01:16:02]
+[at the start: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+[at the end: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+-- the graphics card held a frame up: 0 times
+-- Exception, [Error], SEVERE or [Warn lines:
+(end)
+-- weather lines:
+[autotest] stage select: down for the weather
+[autotest] stage select: down for the weather
+[autotest] stage select: up for the weather
+[autotest] stage select: clickdown for the weather
+[autotest] stage select: clickup for the weather
+[autotest] stage select: down for the weather
+[+21.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain and fog on stage 1
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.autotest=out\wp1 -Dnfm.autotest.weatherpick=down,down,up,clickdown,clickup,down -jar madness.jar
+-- autotest phases and end:
+[autotest] phase null -> AWAITLOADDISMISSAL at 01:14:29.528637200
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 01:14:33.539272600
+[autotest] phase MAINMENU -> SETTINGS at 01:14:34.256949200
+[autotest] phase SETTINGS -> MAINMENU at 01:14:37.085089800
+[autotest] phase MAINMENU -> INSTRUCTIONS at 01:14:37.579922100
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 01:14:43.131986200
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 01:14:43.232531800
+[autotest] phase CARSELECT -> STAGESELECT at 01:14:43.842056100
+[autotest] phase STAGESELECT -> PREGAME at 01:14:48.769502100
+[autotest] phase PREGAME -> INGAME at 01:14:49.486615400
+[autotest] phase INGAME -> PAUSEMENU at 01:15:17.758922700
+[autotest] phase PAUSEMENU -> SETTINGS at 01:15:18.548560800
+[autotest] phase SETTINGS -> PAUSEMENU at 01:15:20.970617800
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 01:15:21.071619300
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 01:15:38.729276600
+[autotest] phase PAUSEMENU -> INGAME at 01:15:38.830279100
+[autotest] finishing the race into the post-race highlight
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 01:15:45.493279100
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+[autotest] finishing
+-- last 30 lines of the console:
+[autotest] finishing the race into the post-race highlight
+[+1.2min] [Info] [nfm.lit.FrameLog] Frames in race: 42 a second over 6.7 s, half within 22.3 ms, 99% within 43.6 ms, longest 58 ms, 21 late, 14 screenshot frames left out, motion: 99% within 15.7 ms of even, 45 frames off by over 4 ms (worst 37.1 ms, longest 203 ms in a row), software 100%
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 01:15:45.493279100
+[autotest] highlight camera: pitch 9, height -65, adv 100
+[autotest] highlight camera: pitch -7, height 0, adv 140
+[autotest] highlight camera: pitch -14, height 0, adv 170
+[autotest] highlight camera: pitch -14, height 0, adv 200
+[autotest] highlight camera: pitch -14, height -21, adv 230
+[autotest] highlight camera: pitch -13, height -51, adv 258
+[autotest] highlight camera: pitch -11, height -79, adv 286
+[autotest] highlight camera: pitch -10, height -107, adv 314
+[autotest] highlight camera: pitch -9, height -136, adv 342
+[autotest] highlight camera: pitch -9, height -163, adv 372
+[autotest] highlight camera: pitch -8, height -193, adv 400
+[autotest] highlight camera: pitch -6, height -220, adv 428
+[autotest] highlight camera: pitch -4, height -249, adv 456
+[autotest] highlight camera: pitch 1, height -278, adv 486
+[autotest] highlight camera: pitch 11, height -305, adv 514
+[autotest] highlight camera: pitch 14, height -334, adv 542
+[autotest] highlight camera: pitch 14, height -362, adv 570
+[autotest] highlight camera: pitch 14, height -391, adv 598
+[autotest] highlight camera: pitch 14, height -421, adv 628
+[autotest] highlight camera: pitch 14, height -448, adv 656
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+[autotest] finishing
+
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.autotest=out\wp1 -Dnfm.autotest.weatherpick=down,down,up,clickdown,clickup,down -jar madness.jar
+[exit code 0, 94 s, 01:14:27-01:16:02]
+[at the start: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+[at the end: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]

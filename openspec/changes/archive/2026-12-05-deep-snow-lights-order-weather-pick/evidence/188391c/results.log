@@ -1,0 +1,36 @@
+PC checks of 188391c (staging), headless and functionality only, 2026-12-06 01:00-01:16 Tallinn time (the PC's clock). No speed test (no perf.ps1, no live.ps1, nothing timed), as the owner asked. Every run hidden and silent; I didn't wait for the PC to be idle or for any other run. No baseline was updated.
+Worktree: C:\Users\barna\Desktop\nfm-lit-master\out\turn-1205e (git worktree add --detach at origin/staging, HEAD 188391c). Logs in this folder; the out\pt* and out\wp1 folders (screenshots) are kept there, not committed.
+
+GAPS: none. Every step passed. One note, not a pass criterion: the card held frames up in the runs on it (pt6 13 times, pt7 21, pt8 32, pt10 5; pt9 is software, 0), each listed in its log. The PC was on AC the whole time (on AC since 2026-12-05 23:10:56, Kernel-Power 105; 100% at 01:16). No MaxPayne3.exe or Contract Wars process was running at the start or end of any run, and the Contract Wars queue's last line was "2026-12-05 22:12:50  finished 143 (0)" throughout.
+
+1. git fetch origin staging; git worktree add --detach out\turn-1205e origin/staging: HEAD 188391c. build.ps1 -Quick: "Done. Start the game with madness64.exe.", exit 0, 30 s (01:00:05-01:00:36). PASS
+2. test\verify-races.ps1: "20 matched, 0 differed, 0 could not be run", "golden frames: 95 same, 0 changed, 0 saved", exit 0, 52 s. PASS
+   test\verify-races.ps1 -Rollback 50: "20 matched, 0 differed, 0 could not be run", "golden frames: 95 same, 0 changed, 0 saved", exit 0, 71 s. PASS
+3. test\spec-check.ps1: "spec check: 21 areas, 187 requirements, every one checked" (183 last time, 4 more), exit 0. PASS
+   test\geometry-check.ps1: "Band check of 188391c", "Band check: passed", exit 0, 145 s. PASS. The three near-the-camera lines ("between them" 0.0 px^2 in all three):
+   near the camera, moved 0.50, probe true: 2000 scenes, 10962 polygons, 371 of them cross themselves at end 1, 10962 stencil draws; wrong at end 0 0.0 px^2, at end 1 0.3 px^2, between them 0.0 px^2, for another span 0.3 px^2, of 20000000 px^2 each
+   near the camera, moved 2.00, probe true: 2000 scenes, 10962 polygons, 996 of them cross themselves at end 1, 10962 stencil draws; wrong at end 0 0.0 px^2, at end 1 0.0 px^2, between them 0.0 px^2, for another span 0.0 px^2, of 20000000 px^2 each
+   near the camera, moved 5.00, probe true: 2000 scenes, 10962 polygons, 2598 of them cross themselves at end 1, 10962 stencil draws; wrong at end 0 0.0 px^2, at end 1 0.0 px^2, between them 0.0 px^2, for another span 0.0 px^2, of 20000000 px^2 each
+4. Projection tests on the card; every comparison under 0.1%, so no pictures were saved; no Exception, [Error], SEVERE or [Warn line in any:
+   pt6 (PhysX, snow, one player; "[autotest] finishing", exit 0, 103 s): 104 comparisons, worst 0.0184%; kinds 0 1 2 3 4 7 9, kind 9 in 73 (their worst 0.0036%). Over 0.1%: none. PASS
+      worst: Projection test 4: 170 of 921600 pixels differ (0.0184%), at most by 43, within x 148-1244, y 148-719; bands stencilled, alpha 0.812; points by kind 0:10983 1:4732 2:4880 3:51 4:18 7:5824
+   pt7 (split, PhysX, snow; "split test done", exit 0, 108 s): 81 comparisons, worst 0.0134%; kind 9 in 77 (their worst 0.0042%). Over 0.1%: none. PASS
+      worst: Projection test 3: 495 of 3686400 pixels differ (0.0134%), at most by 111, within x 166-1904, y 38-1437, by pane [209, 286]; bands stencilled, alpha 0.675; points by kind 0:25284 1:6770 2:6832 3:102 4:106 7:19040
+   pt8 (split, no PhysX, no snow; "split test done", exit 0, 103 s): 72 comparisons, worst 0.0707%; kinds 0 1 2 3 4. Over 0.1%: none. PASS
+      worst: Projection test 1: 2608 of 3686400 pixels differ (0.0707%), at most by 65, within x 0-2559, y 96-1199, by pane [28, 2580]; bands plain, alpha 0.978; points by kind 0:23980 1:5764 3:102 4:104
+   In all: 0 of 257 over 0.1%.
+5. pt9, split in software, PhysX, snow: "split test done", exit 0, 98 s, no Exception, [Error], SEVERE or [Warn line. PASS
+   pt10, split on the card: "split test done", exit 0, 98 s, no Exception, [Error], SEVERE or [Warn line. PASS
+6. Weather picked in the stage select (wp1, -Dnfm.autotest.weatherpick=down,down,up,clickdown,clickup,down): exit 0, 94 s, "[autotest] done (highlight ended in GAMEHIGHLIGHT)", no Exception, [Error], SEVERE or [Warn line. PASS
+   The six screenshots, each with "< Stage 1 >" and "| Introductory Stage |" above the weather bar ("Up/Down arrows, Weather: ..."), and the hint line "Left and Right pick the stage, Up and Down the weather, Enter starts the race." at the bottom:
+   11-stageselect-weather-1.png (down from Dry): "Weather: Rain"
+   12-stageselect-weather-2.png (down): "Weather: Rain and fog"
+   13-stageselect-weather-3.png (up): "Weather: Rain"
+   14-stageselect-weather-4.png (click on the down arrow): "Weather: Rain and fog"
+   15-stageselect-weather-5.png (click on the up arrow): "Weather: Rain"
+   16-stageselect-weather-6.png (down): "Weather: Rain and fog"
+   The stage behind them is the stage select's usual fly-in, from above down to the ground; the label is how the weather shows there (no rain or fog is drawn in the preview, and the spec asks only that it is shown on the screen).
+   The weather extra's line for the race: "[extras] weather: Rain and fog on stage 1". PASS
+7. Commits: this folder on its own.
+8. Play copy: in play-copy.log in this folder, committed on its own after this one.
+9. Blind review: in blind-review.log in this folder, with the review file in docs\reviews\, committed together.
