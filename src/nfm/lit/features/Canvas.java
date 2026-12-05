@@ -25,6 +25,14 @@ public interface Canvas {
     int fog(int rgb, float x, float y, float z);
 
     /**
+     * {@code rgb}, already in the stage's light (worked out from a colour
+     * the stage shows, as the snow's are), as it is shown at world point
+     * {@code (x, y, z)}: only faded into the stage's fog with the distance,
+     * so the stage's light is not put on it twice.
+     */
+    int shown(int rgb, float x, float y, float z);
+
+    /**
      * How much of each pixel the next polygons cover, 0 to 1: below 1 they
      * are see-through, drawn in a fine fixed pattern of pixels (dithered).
      * Back to 1 for every item.

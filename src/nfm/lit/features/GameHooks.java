@@ -66,6 +66,15 @@ public interface GameHooks {
     }
 
     /**
+     * The colour a car's shadow takes on that cover from now on (0xRRGGBB
+     * as shown, mixed in as much as the cover lies on the roads), as a
+     * shadow on snow is blue; -1 leaves the game's own (what it falls on,
+     * darker).
+     */
+    default void shadow(int rgb) {
+    }
+
+    /**
      * The 3D sound's bed {@code slot} (0 to 5): clip {@code clip} looping
      * around the listener at {@code gain}, as rain is all around; the gain
      * follows over a third of a second, and 0 or a null clip ends it.

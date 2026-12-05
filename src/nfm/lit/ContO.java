@@ -974,6 +974,7 @@ public class ContO {
         int red = (int) (Medium.cgrnd[0] / 1.5D);
         int green = (int) (Medium.cgrnd[1] / 1.5D);
         int blue = (int) (Medium.cgrnd[2] / 1.5D);
+        boolean level = true; // on the ground, or on a piece with a level top
         int flatCorner = 0;
         do {
             cornerY[flatCorner] = Medium.ground;
@@ -1006,7 +1007,16 @@ public class ContO {
             red = (int) (t.c[piece][0] / 1.5D);
             green = (int) (t.c[piece][1] / 1.5D);
             blue = (int) (t.c[piece][2] / 1.5D);
+            level = t.zy[piece] == 0 && t.xy[piece] == 0;
             break;
+        }
+        if (FeatureBridge.coverShadow >= 0 && level) {
+            // a shadow on snow is blue, as Plane.s makes it
+            int shade = FeatureBridge.coverShadow;
+            int cover = FeatureBridge.coverRoads;
+            red += ((shade >> 16 & 0xff) - red) * cover >> 8;
+            green += ((shade >> 8 & 0xff) - green) * cover >> 8;
+            blue += ((shade & 0xff) - blue) * cover >> 8;
         }
 
         Utility.rot(cornerX, cornerZ, Medium.cx, Medium.cz, Medium.xz, 4);

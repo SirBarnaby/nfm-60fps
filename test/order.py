@@ -52,11 +52,11 @@ TOLERANCE = 0.01  # a polygon is behind another where it is farther by more than
 LEAST_PIXELS = 6  # pairs covering fewer half-size pixels than this are touching edges, not listed
 CROSSING = 0.05  # a pair crosses where the top one is nearer over at least this share of where they overlap
 # the weather's items by the first number of each (WeatherFeature's *_ITEM and *_ITEMS), so its pairs are told by layer
-WEATHER_ITEMS = [(0, 'fall'), (64, 'weather'), (90, 'dry'), (92, 'snow ground'), (93, 'snow bed'), (94, 'reflection'),
+WEATHER_ITEMS = [(0, 'fall'), (64, 'weather'), (90, 'dry'), (92, 'snow trench'), (93, 'snow bed'), (94, 'reflection'),
                  (95, 'snow field'), (96, 'bolt'), (97, 'wash'), (98, 'snow road'), (100, 'splash'), (101, 'lens'),
                  (200, 'spray'), (1200, 'wiper'), (1300, 'helmet wiper'), (1310, 'car lights'),
-                 (1400, 'snow trench'), (1600, 'snow heap'), (1800, 'snow drift'), (2000, 'snow by wheel'),
-                 (2600, 'snow bank'), (3000, 'snow puff')]
+                 (1400, 'snow on car'), (1600, 'snow heap'), (1800, 'snow drift'), (2000, 'snow by wheel'),
+                 (2200, 'snow trench by car'), (2600, 'snow bank'), (3000, 'snow puff')]
 
 
 def read(path):

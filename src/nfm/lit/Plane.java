@@ -1519,6 +1519,7 @@ public class Plane {
         int red = (int) (Medium.cgrnd[0] / 1.5D);
         int green = (int) (Medium.cgrnd[1] / 1.5D);
         int blue = (int) (Medium.cgrnd[2] / 1.5D);
+        boolean level = true; // on the ground, or on a piece with a level top
         for (int corner = 0; corner < n; corner++) {
             py[corner] = Medium.ground;
         }
@@ -1589,6 +1590,7 @@ public class Plane {
                 }
 
                 // the road's colour as its top is drawn: under what lies on it in the weather (snow, the wet of rain)
+                level = t.zy[piece] == 0 && t.xy[piece] == 0;
                 int[] road = t.c[piece];
                 int cover = FeatureBridge.coverRoads;
                 red = (int) ((road[0] + ((FeatureBridge.coverRed - road[0]) * cover >> 8)) / 1.5D);
@@ -1597,6 +1599,14 @@ public class Plane {
                 break;
             }
 
+        }
+        if (FeatureBridge.coverShadow >= 0 && level) {
+            // a shadow on snow is blue, not the grey of the white made darker (a slope, as a ramp, has none on it)
+            int shade = FeatureBridge.coverShadow;
+            int cover = FeatureBridge.coverRoads;
+            red += ((shade >> 16 & 0xff) - red) * cover >> 8;
+            green += ((shade >> 8 & 0xff) - green) * cover >> 8;
+            blue += ((shade & 0xff) - blue) * cover >> 8;
         }
         boolean visible = true;
         int screenX[] = scratch(slots, 3, n);

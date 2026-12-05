@@ -108,6 +108,7 @@ final class FeatureBridge {
         airSeen = 0;
         coverRoads = 0;
         coverCars = 0;
+        coverShadow = -1;
         Medium.shownFade = 1F;
         Medium.shownFogd = 0;
         if (Features.anySwitchedOn()) {
@@ -187,6 +188,8 @@ final class FeatureBridge {
     static int coverRed;
     static int coverGreen;
     static int coverBlue;
+    /** The colour a shadow takes on the cover (0xRRGGBB as shown), or -1 for the game's own. */
+    static int coverShadow = -1;
 
     /* ------------------------------------------------------------ the race */
 
@@ -1254,6 +1257,11 @@ final class FeatureBridge {
             coverBlue = rgb & 0xff;
             coverRoads = Math.max(0, Math.min(256, Math.round(roads * 256F)));
             coverCars = Math.max(0, Math.min(256, Math.round(cars * 256F)));
+        }
+
+        @Override
+        public void shadow(int rgb) {
+            coverShadow = rgb < 0 ? -1 : rgb & 0xffffff;
         }
 
         @Override

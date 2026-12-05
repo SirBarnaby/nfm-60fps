@@ -112,9 +112,16 @@ final class FeatureCanvas implements Canvas {
 
     @Override
     public int fog(int color, float x, float y, float z) {
-        int r = lit(color >> 16 & 0xff, 0);
-        int gr = lit(color >> 8 & 0xff, 1);
-        int b = lit(color & 0xff, 2);
+        return faded(lit(color >> 16 & 0xff, 0), lit(color >> 8 & 0xff, 1), lit(color & 0xff, 2), x, y, z);
+    }
+
+    @Override
+    public int shown(int color, float x, float y, float z) {
+        return faded(color >> 16 & 0xff, color >> 8 & 0xff, color & 0xff, x, y, z);
+    }
+
+    /** {@code (r, gr, b)} faded into the stage's fog bands at {@code (x, y, z)}, as the game fades its models. */
+    private static int faded(int r, int gr, int b, float x, float y, float z) {
         if (!Medium.trk) {
             float av = Precise.featureDistance(x, y, z);
             int fogd = Medium.fogd;

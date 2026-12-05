@@ -792,7 +792,7 @@ final class SnowBed {
         }
         int white = snow.field.white();
         float deepness = Math.min(1F, cut / SnowField.level(THIN + DEEPENS));
-        canvas.color(canvas.fog(Rgb.mix(snow.roads.packed(), SnowRoads.DEEP_SHADOW, 0.1F + 0.3F * deepness), midX,
+        canvas.color(snow.field.show(canvas, Rgb.mix(snow.roads.packed(), SnowRoads.DEEP_SHADOW, 0.1F + 0.3F * deepness), midX,
                 floor, midZ));
         canvas.dither(Math.min(1F, 0.85F * (0.25F + 0.75F * left)));
         eye.world(canvas, cx, cy, cz, n);
@@ -845,7 +845,7 @@ final class SnowBed {
                 continue;
             }
             float facing = SnowField.facing(1F, mx[0], -my[0], mz[0], mx[1], -my[1], mz[1], mx[3], -my[3], mz[3]);
-            canvas.color(canvas.fog(Rgb.mix(shade, lit, facing), midX, top, midZ));
+            canvas.color(snow.field.show(canvas, Rgb.mix(shade, lit, facing), midX, top, midZ));
             if (eye.world(canvas, mx, my, mz, 4)) {
                 drawnWalls++;
             }
@@ -887,7 +887,7 @@ final class SnowBed {
             }
             float length = 150F + 260F * Fall.hash(s, round, 34);
             float wide = (3.5F + 5F * Fall.hash(s, round, 35)) * (1F + far / 700F);
-            canvas.color(canvas.fog(Snow.LIT, x, y, z));
+            canvas.color(snow.field.show(canvas, Snow.LIT, x, y, z));
             canvas.dither(0.3F * shows);
             // three stretches, winding a little from side to side
             float phase = s * 1.7F + tick * 0.21F;
@@ -948,16 +948,19 @@ final class SnowBed {
             if (!wheelIn[at]) {
                 return;
             }
-            // banked about the tyre, a little ahead of it the way it goes: its foot stands in the bed
-            float round = wheelR[c] * 0.7F + deep * 0.3F;
-            float high = Math.min(deep * 0.85F, wheelR[c] * 0.75F);
+            // banked low about the tyre, a little ahead of it the way it goes: its foot sunk in the packed snow
+            float round = wheelR[c] * 0.6F + deep * 0.2F;
+            float high = Math.min(deep * 0.5F, wheelR[c] * 0.45F);
             float lead = speed > 1F ? round * 0.3F * Math.min(1F, speed / 20F) / speed : 0F;
             float x = wheelX[at] + carVX[c] * lead;
             float z = wheelZ[at] + carVZ[c] * lead;
             int sides = snow.drawnSides;
             int pushed = snow.drawnPushed;
+            // packed snow, as the floor of the channel it runs in, so the tyre sits down in it
+            int white = snow.field.white();
             snow.mound(canvas, -1, x, wheelY[at], z, round, round, high, eyeX - x, wheelY[at] - eyeY, eyeZ - z,
-                    500 + at, carVX[c], 0F, carVZ[c]);
+                    500 + at, carVX[c], 0F, carVZ[c], Rgb.mix(white, SnowField.SHADOW, Snow.FLOOR_SHADE),
+                    Rgb.mix(white, SnowField.SHADOW, 0.85F));
             // not one of the snow's own heaps: its counts stay theirs
             snow.drawnSides = sides;
             snow.drawnPushed = pushed;
@@ -1047,7 +1050,7 @@ final class SnowBed {
         int base = Rgb.mix(snow.groundRgb, Snow.LIT, 0.35F);
         int rgb = bright >= 0.6F ? Rgb.mix(base, 0xffffff, (bright - 0.6F) / 0.4F * 0.85F)
                 : Rgb.mix(base, DEEP_SHADE, (0.6F - bright) / 0.6F * 0.75F);
-        canvas.color(canvas.fog(rgb, px[a], py[a], pz[a]));
+        canvas.color(snow.field.show(canvas, rgb, px[a], py[a], pz[a]));
         canvas.dither(1F);
         int n = e < 0 ? 3 : 4;
         cx[0] = px[a];

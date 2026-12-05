@@ -59,6 +59,8 @@ public final class WeatherFeature implements Feature {
     static final int SNOW_HEAP_ITEMS = 1600;
     static final int SNOW_DRIFT_ITEMS = 1800;
     static final int SNOW_WHEEL_ITEMS = 2000;
+    /** The walls and berms of the channels by each car, drawn among its polygons ({@link Snow#BY_CARS} of them). */
+    static final int SNOW_BY_CAR_ITEMS = 2200;
     static final int SNOW_BANK_ITEMS = 2600;
     static final int SNOW_PUFF_ITEMS = 3000;
 
@@ -231,10 +233,12 @@ public final class WeatherFeature implements Feature {
             snow.groundRgb = ground >= 0 ? ground : Snow.LIT;
             float lies = SNOW_ROADS_START + (1F - SNOW_ROADS_START) * depth;
             hooks.cover(Air.SNOW_WHITE, SNOW_ON_ROADS * lies, SNOW_ON_CARS * lies);
+            hooks.shadow(snow.field.shadow());
         } else if (coveredAt != -2) {
             coveredAt = -2;
             // the wet: a sheen of the sky on every upward face
             hooks.cover(Rgb.mix(race.skyColor, 0x000000, 0.2F), WET_ON_ROADS, WET_ON_CARS);
+            hooks.shadow(-1);
         }
     }
 
@@ -340,6 +344,7 @@ public final class WeatherFeature implements Feature {
         GameHooks hooks = Features.hooks();
         WeatherSounds.silence(hooks);
         hooks.cover(0, 0F, 0F);
+        hooks.shadow(-1);
         Weather.set(Weather.DRY);
         kind = Weather.DRY;
         java.util.Arrays.fill(rolls, 0F);
@@ -373,7 +378,8 @@ public final class WeatherFeature implements Feature {
             storm.queue(queue, BOLT_ITEM, WASH_ITEM, FeatureSettings.on("flash"));
         } else {
             snow.queue(queue, SNOW_FIELD_ITEM, SNOW_ROAD_ITEM, SNOW_GROUND_ITEM, SNOW_HEAP_ITEMS, SNOW_CAR_ITEMS,
-                    SNOW_PUFF_ITEMS, SNOW_BED_ITEM, SNOW_DRIFT_ITEMS, SNOW_WHEEL_ITEMS, SNOW_BANK_ITEMS);
+                    SNOW_PUFF_ITEMS, SNOW_BED_ITEM, SNOW_DRIFT_ITEMS, SNOW_WHEEL_ITEMS, SNOW_BANK_ITEMS,
+                    SNOW_BY_CAR_ITEMS);
         }
         if (lens[p].count > 0) {
             if (helmet) {
@@ -417,6 +423,8 @@ public final class WeatherFeature implements Feature {
             snow.drawPuff(canvas, item - SNOW_PUFF_ITEMS);
         } else if (item >= SNOW_BANK_ITEMS) {
             snow.roads.drawBank(canvas, item - SNOW_BANK_ITEMS);
+        } else if (item >= SNOW_BY_CAR_ITEMS) {
+            snow.drawByCar(canvas, item - SNOW_BY_CAR_ITEMS);
         } else if (item >= SNOW_WHEEL_ITEMS) {
             snow.bed.drawAbout(canvas, item - SNOW_WHEEL_ITEMS);
         } else if (item >= SNOW_DRIFT_ITEMS) {

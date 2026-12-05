@@ -81,6 +81,11 @@ public final class CheckCanvas implements Canvas {
     }
 
     @Override
+    public int shown(int rgb, float x, float y, float z) {
+        return rgb;
+    }
+
+    @Override
     public void dither(float coverage) {
         lastCoverage = coverage;
     }

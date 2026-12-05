@@ -32,9 +32,6 @@ final class SnowRoads {
 
     /* ------------------------------------------------------------ the road */
 
-    /** The road's snow is laid in tiles at most this long each way (each takes the fog where it lies), out to this far. */
-    static final float TILE = 700F;
-    static final float LAYER_SEEN = 9000F;
     /** The road's packed snow: the snow's white this far towards the shadows' blue. */
     static final float PACKED = 0.45F;
 
@@ -44,7 +41,7 @@ final class SnowRoads {
     static final float LONG = 1.6F;
     /** One car's track (two ruts) every this far across a road, give or take a fifth; this share of the places taken. */
     static final float TRACK_GAP = 190F;
-    static final float TRACKS_TAKEN = 0.8F;
+    static final float TRACKS_TAKEN = 0.4F;
     /** A rut lies this far from its track's middle, give or take a tenth, and is this wide. */
     static final float TRACK_HALF = 60F;
     static final float RUT_WIDE = 24F;
@@ -132,8 +129,7 @@ final class SnowRoads {
     private final float[] cy = new float[ACROSS];
     private final float[] cz = new float[ACROSS];
 
-    /** Drawn in the last frame: tiles of the road's snow, stretches of ruts, bank pieces and their faces, faces turned away. */
-    int drawnTiles;
+    /** Drawn in the last frame: stretches of ruts, bank pieces and their faces, faces turned away. */
     int drawnRuts;
     int drawnBanks;
     int drawnFaces;
@@ -368,7 +364,6 @@ final class SnowRoads {
     void queue(DrawQueue queue, int layerItem, int bankBase) {
         eye.from(queue);
         queuedBanks = 0;
-        drawnTiles = 0;
         drawnRuts = 0;
         drawnBanks = 0;
         drawnFaces = 0;
@@ -429,50 +424,15 @@ final class SnowRoads {
         return Rgb.mix(white, DEEP_SHADOW, HEAP_SHADED);
     }
 
-    /** Draws the road's snow and the ruts in it. */
+    /**
+     * Draws the ruts in the road's snow. The snow itself is the bed's
+     * ({@link SnowField}), packed down on the roads, so the road and the bed
+     * meet with no seam.
+     */
     void drawLayer(Canvas canvas) {
         int packed = packed();
         float y = GROUND - SnowField.level(deep);
         canvas.dither(1F);
-        for (int b = 0; b < boxes; b++) {
-            float dx = Math.max(0F, Math.max(boxX0[b] - eye.eyeX, eye.eyeX - boxX1[b]));
-            float dz = Math.max(0F, Math.max(boxZ0[b] - eye.eyeZ, eye.eyeZ - boxZ1[b]));
-            if (dx * dx + dz * dz > LAYER_SEEN * LAYER_SEEN) {
-                continue;
-            }
-            int nx = Math.max(1, (int) Math.ceil((boxX1[b] - boxX0[b]) / TILE));
-            int nz = Math.max(1, (int) Math.ceil((boxZ1[b] - boxZ0[b]) / TILE));
-            float tx = (boxX1[b] - boxX0[b]) / nx;
-            float tz = (boxZ1[b] - boxZ0[b]) / nz;
-            for (int i = 0; i < nx; i++) {
-                for (int k = 0; k < nz; k++) {
-                    float x0 = boxX0[b] + i * tx;
-                    float z0 = boxZ0[b] + k * tz;
-                    float mx = x0 + tx / 2F;
-                    float mz = z0 + tz / 2F;
-                    float rx = mx - eye.eyeX;
-                    float rz = mz - eye.eyeZ;
-                    if (rx * rx + rz * rz > LAYER_SEEN * LAYER_SEEN
-                            || rx * eye.look[0] + rz * eye.look[2] < -Math.max(tx, tz)
-                            || Craters.SEEN.near(mx, mz, Math.max(tx, tz) / 2F)) {
-                        continue;
-                    }
-                    cx[0] = x0;
-                    cz[0] = z0;
-                    cx[1] = x0 + tx;
-                    cz[1] = z0;
-                    cx[2] = x0 + tx;
-                    cz[2] = z0 + tz;
-                    cx[3] = x0;
-                    cz[3] = z0 + tz;
-                    cy[0] = cy[1] = cy[2] = cy[3] = y;
-                    canvas.color(canvas.fog(packed, mx, y, mz));
-                    if (eye.world(canvas, cx, cy, cz, 4)) {
-                        drawnTiles++;
-                    }
-                }
-            }
-        }
         for (int b = 0; b < boxes; b++) {
             ruts(canvas, b, y - 0.3F, packed);
         }
@@ -499,9 +459,9 @@ final class SnowRoads {
             return;
         }
         int axis = alongZ ? 0 : 1;
-        int floor = Rgb.mix(white, DEEP_SHADOW, 0.6F);
-        int lip = Rgb.mix(packed, 0xffffff, 0.35F);
-        int shadeLip = Rgb.mix(white, DEEP_SHADOW, 0.8F);
+        int floor = Rgb.mix(white, SnowField.SHADOW, 0.6F);
+        int lip = Rgb.mix(white, 0xffffff, 0.5F);
+        int shadeLip = Rgb.mix(white, SnowField.SHADOW, 0.85F);
         for (int k = (int) Math.floor(l0 / TRACK_GAP) - 1; k <= (int) Math.ceil(l1 / TRACK_GAP); k++) {
             if (Fall.hash(k, axis, 61) >= TRACKS_TAKEN) {
                 continue;
@@ -558,7 +518,7 @@ final class SnowRoads {
         corner(alongZ, 1, la + wide, sa, y);
         corner(alongZ, 2, lb + wide, sb, y);
         corner(alongZ, 3, lb, sb, y);
-        canvas.color(canvas.fog(rgb, cx[0], y, cz[0]));
+        canvas.color(snow.field.show(canvas, rgb, cx[0], y, cz[0]));
         canvas.dither(cover);
         eye.world(canvas, cx, cy, cz, 4);
     }
@@ -661,7 +621,7 @@ final class SnowRoads {
             cy[k] = py[at + k];
             cz[k] = pz[at + k];
         }
-        canvas.color(canvas.fog(Rgb.mix(shade, lit, 0.2F), px[at + 2], py[at + 2], pz[at + 2]));
+        canvas.color(snow.field.show(canvas, Rgb.mix(shade, lit, 0.2F), px[at + 2], py[at + 2], pz[at + 2]));
         if (eye.world(canvas, cx, cy, cz, ACROSS)) {
             drawnFaces++;
         }
@@ -690,7 +650,7 @@ final class SnowRoads {
         float up = -ny / (float) Math.sqrt(nx * nx + ny * ny + nz * nz + 1e-12F);
         float facing = SnowField.heaped(
                 SnowField.facing(1F, px[a], -py[a], pz[a], px[b], -py[b], pz[b], px[c], -py[c], pz[c]), up);
-        canvas.color(canvas.fog(Rgb.mix(shade, lit, facing), px[a], py[a], pz[a]));
+        canvas.color(snow.field.show(canvas, Rgb.mix(shade, lit, facing), px[a], py[a], pz[a]));
         cx[0] = px[a];
         cy[0] = py[a];
         cz[0] = pz[a];
