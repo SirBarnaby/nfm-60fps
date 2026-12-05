@@ -76,6 +76,20 @@ final class RaceSession {
         int sceneCount();
 
         /**
+         * Keeps what the drawing has made of the race so far (where the cars
+         * and the camera were a tick before, how far each car's wheels have
+         * rolled round, the TV and orbit views' ease), as the race is
+         * captured for a rewind.
+         */
+        void keepDrawing();
+
+        /**
+         * Puts back what {@link #keepDrawing} kept, as the race is rewound:
+         * the frames after a rewind are drawn as if the ticks undone never ran.
+         */
+        void rewindDrawing();
+
+        /**
          * The car select's car {@code car} as the car select draws it, its
          * shadow on the floor, alone on the floor's grey in a menus' picture
          * {@code width} x {@code height}; nothing else changes.
@@ -930,6 +944,7 @@ final class RaceSession {
                     long start = System.nanoTime();
                     rewindTo.restore();
                     long took = System.nanoTime() - start;
+                    host.rewindDrawing();
                     SoundManager.setDiscarding(false);
                     restoreNanos += took;
                     fastestRestore = Math.min(fastestRestore, took);
@@ -984,6 +999,7 @@ final class RaceSession {
                 long start = System.nanoTime();
                 rewindTo.capture(race, host.sceneCount());
                 long took = System.nanoTime() - start;
+                host.keepDrawing();
                 captureNanos += took;
                 fastestCapture = Math.min(fastestCapture, took);
                 rewindReference = RaceSnapshot.captureComplete(race, host.sceneCount());

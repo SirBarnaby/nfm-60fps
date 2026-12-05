@@ -491,7 +491,7 @@ The game itself also sums up every part as you play: the log in `logs` gets a li
 
 ### Golden screenshots
 
-While it checks the races, `verify-races.ps1` also renders four frames of each one (just after the start, then spread evenly to the end) and compares them pixel by pixel with the frames in `test\golden`. A race replays exactly, so a frame only changes when drawing changes: this proves that rendering work leaves the picture as it was, and measures how far a new renderer is from the original. A changed frame is reported with the number of pixels, how far they are off and where, and the new frame plus a picture with every changed pixel marked are written to the temp folder.
+While it checks the races, `verify-races.ps1` also renders four frames of each one (just after the start, then spread evenly to the end) and compares them pixel by pixel with the frames in `test\golden`. A race replays exactly, so a frame only changes when drawing changes: this proves that rendering work leaves the picture as it was, and measures how far a new renderer is from the original. A changed frame is reported with the number of pixels, how far they are off and where, and the new frame plus a picture with every changed pixel marked are written to the temp folder. A golden frame is the race at its tick drawn as it is shown, the wheels rolled on as the frames before drew them; `-Rollback` puts the drawing back with the race at each rewind, so its frames are the same.
 
 | Option | Meaning |
 | --- | --- |
