@@ -121,6 +121,8 @@ public final class WeatherCheck {
             c.wetRoad();
             c.litFall();
             c.lampsThatLight();
+            c.beamFades();
+            c.faintByDay();
             c.bedAnywhere();
             c.snowField();
             c.trench();
@@ -1418,6 +1420,156 @@ public final class WeatherCheck {
                 && groundSky < down / 2,
                 crowns + " crowns on the cars; looking up " + sky + " of " + up + " drops against the sky, looking"
                         + " down " + groundSky + " of " + down);
+    }
+
+    /**
+     * A headlight's beam reaches far and fades out smoothly (weather, "A
+     * headlight's beam reaches far and fades out smoothly"; the owner,
+     * 2026-12-05: "Further out, and smoother at the ends"): at night a car
+     * stands in the rain and in the snow, seen from behind and above so all
+     * of its beams are in the picture, and the drops or flakes its
+     * headlights light are counted, and how brightly, in eight slices along
+     * the beams (from the lamps to their end) and eight across them (from
+     * their middle to their edge, over their first half). Lit drops are
+     * seen at least twice as far as the beam reached before (1,300 units)
+     * and many beyond 2,000; and from the brightest slice to the end and to
+     * the edge no slice has fewer than half as many lit as the one before
+     * it, nor lit half as brightly.
+     */
+    private void beamFades() {
+        StringBuilder said = new StringBuilder();
+        boolean fades = true;
+        for (int kind : new int[] {Weather.RAIN, Weather.SNOW}) {
+            night = true;
+            start(kind);
+            int[] alongLit = new int[8];
+            float[] alongLight = new float[8];
+            int[] acrossLit = new int[8];
+            float[] acrossLight = new float[8];
+            float farthest = 0F;
+            int beyond = 0;
+            for (int t = 0; t < 3; t++) {
+                drive(0F, 0F, true);
+            }
+            for (int f = 0; f < 16; f++) {
+                drive(0F, 0F, true);
+                frame(v.x[0], 40F, v.z[0] - 700F, 0F, 6F);
+                Fall fall = weather.fall;
+                for (int i = 0; i < fall.shown; i++) {
+                    if (fall.shine[i] <= Fall.GLITTERS || fall.shineRgb[i] != RainLight.HEAD_RGB) {
+                        continue;
+                    }
+                    // where in the beams: a flake sways a little out of the place it was lit at
+                    float off = Math.min(0.999F, weather.rainLight.beamOff(0, fall.sx[i], fall.sy[i], fall.sz[i]));
+                    float along = weather.rainLight.beamAlong;
+                    if (along <= 0F || along >= RainLight.BEAM_LONG) {
+                        continue;
+                    }
+                    int a = (int) (along / (RainLight.BEAM_LONG / 8F));
+                    alongLit[a]++;
+                    alongLight[a] += fall.shine[i];
+                    if (along < RainLight.BEAM_LONG / 2F) {
+                        int b = (int) (Math.sqrt(off) * 8F);
+                        acrossLit[b]++;
+                        acrossLight[b] += fall.shine[i];
+                    }
+                    farthest = Math.max(farthest, along);
+                    if (along > 2000F) {
+                        beyond++;
+                    }
+                }
+            }
+            String alongSaid = fallsOff(alongLit, alongLight);
+            String acrossSaid = fallsOff(acrossLit, acrossLight);
+            boolean far = farthest >= 2F * 1300F && beyond >= 16 * 8;
+            fades &= far && alongSaid.startsWith("smoothly") && acrossSaid.startsWith("smoothly");
+            said.append(kind == Weather.RAIN ? "rain: " : "; snow: ").append("lit as far as ").append(n(farthest))
+                    .append(" units, ").append(beyond).append(" lit beyond 2,000 in 16 frames; along the beams ")
+                    .append(alongSaid).append("; across them ").append(acrossSaid);
+        }
+        night = false;
+        check(F, "at night a headlight's beam reaches far and fades out smoothly towards its end and its edges",
+                fades, said.toString());
+    }
+
+    /**
+     * Whether slices of a beam lit {@code lit} drops each, {@code light}
+     * their brightness added up, fall off step by step from the brightest:
+     * "smoothly" and the slices, or "not smoothly" and where one holds fewer
+     * than half as many, or half as bright, as the one before it.
+     */
+    private static String fallsOff(int[] lit, float[] light) {
+        int brightest = 0;
+        for (int k = 1; k < lit.length; k++) {
+            if (lit[k] > 0 && light[k] / lit[k] > light[brightest] / Math.max(1, lit[brightest])) {
+                brightest = k;
+            }
+        }
+        StringBuilder slices = new StringBuilder();
+        String broken = null;
+        for (int k = 0; k < lit.length; k++) {
+            float mean = light[k] / Math.max(1, lit[k]);
+            slices.append(k == 0 ? "" : ", ").append(lit[k]).append(" at ").append(n(mean));
+            if (k > brightest && broken == null && (lit[k] * 2 < lit[k - 1] || lit[k] == 0
+                    || mean * 2F < light[k - 1] / Math.max(1, lit[k - 1]))) {
+                broken = "slice " + (k + 1) + " after slice " + (k);
+            }
+        }
+        return (broken == null ? "smoothly" : "not smoothly (" + broken + ")") + " from slice " + (brightest + 1)
+                + ": " + slices;
+    }
+
+    /**
+     * By day what a braking car's tail lights light is faint (weather,
+     * "Lights that are off light no rain or snow"; the owner, 2026-12-05:
+     * "too pronounced during daytime stages. Should be more faint"): a car
+     * brakes in the rain and in the snow, once on a day stage and once on a
+     * night stage, seen from behind; by day at most a third as many drops
+     * or flakes are lit by its tail lights as at night, each lit at most
+     * half as brightly.
+     */
+    private void faintByDay() {
+        StringBuilder said = new StringBuilder();
+        boolean faint = true;
+        for (int kind : new int[] {Weather.RAIN, Weather.SNOW}) {
+            float[] day = braked(kind, false);
+            float[] dark = braked(kind, true);
+            faint &= day[0] > 0F && day[0] * 3F <= dark[0] && day[1] * 2F <= dark[1];
+            said.append(kind == Weather.RAIN ? "rain: " : "; snow: ").append(n(day[0])).append(" lit by day at ")
+                    .append(n(day[1])).append(" on average, ").append(n(dark[0])).append(" at night at ")
+                    .append(n(dark[1]));
+        }
+        check(F, "by day a braking car's tail lights light the rain and snow faintly, far less than at night", faint,
+                said + " (6 frames each)");
+    }
+
+    /**
+     * A car braking in weather {@code kind}, at night or by day, seen from
+     * behind for six frames: how many drops or flakes its tail lights light
+     * ({@code [0]}) and how brightly on average ({@code [1]}).
+     */
+    private float[] braked(int kind, boolean atNight) {
+        night = atNight;
+        start(kind);
+        v.down[0] = true;
+        v.speed[0] = 8F;
+        int lit = 0;
+        float light = 0F;
+        for (int f = 0; f < 6; f++) {
+            drive(8F, 0F, true);
+            frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+            Fall fall = weather.fall;
+            for (int i = 0; i < fall.shown; i++) {
+                if (fall.shine[i] > Fall.GLITTERS && fall.shineRgb[i] == RainLight.TAIL_RGB) {
+                    lit++;
+                    light += fall.shine[i];
+                }
+            }
+        }
+        v.down[0] = false;
+        v.speed[0] = 0F;
+        night = false;
+        return new float[] {lit, lit == 0 ? 0F : light / lit};
     }
 
     /**
