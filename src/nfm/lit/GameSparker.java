@@ -2658,9 +2658,13 @@ public class GameSparker extends Panel implements Runnable {
         return (v == 1 || v == 2) && ui.fase == Phase.INGAME && !helmetShown(player);
     }
 
-    /** Player {@code player}'s view: 0 the chase view, 1 around the car, 2 the TV view ({@link #view}, {@link #view2}). */
+    /**
+     * Player {@code player}'s view: 0 the chase view, 1 around the car, 2 the TV view ({@link #view}, and in split
+     * screen {@link #view2}). The split screen has a view and a camera for two players (view2, SplitRace.cam2): a
+     * player it has none for is drawn as the game has it, never eased from another player's camera.
+     */
     private int viewOf(int player) {
-        return player == 0 ? view : view2;
+        return player == 0 ? view : player == 1 && SplitRace.active != null ? view2 : 0;
     }
 
     /**
