@@ -96,11 +96,21 @@ taillights."
   they would be on a model without them. They are lit on a night stage, the
   ones whose file turns the cars' lamps on (`Medium.lightson`, carried to
   the extras as `RaceView.lightsOn`); by day only a braking car's tail
-  lights are. Wrecked cars' lamps are dead. Only cars within 3,500 units of
-  the eye are looked at.
-- **What the lamps light**: a headlight's beam is a cone 1,300 units long,
-  opening 0.34 of its length to each side and 0.11 up and down, its middle
-  falling 0.035 along it; a tail light lights what is behind the car within
+  lights are, and faintly (the owner, 2026-12-05: "too pronounced during
+  daytime stages. Should be more faint"): a fifth as many of the light's
+  drops as at night (`RainLight.DAY_SHARE`), each at 0.4 of a night's
+  brightness (`DAY_LEVEL`). Wrecked cars' lamps are dead. Only cars within
+  3,500 units of the eye are looked at.
+- **What the lamps light** (the owner, 2026-12-05: at night "the cone seems
+  too small, and too harsh at the ends. It should be more natural. Further
+  out, and smoother at the ends"): a headlight's beam is a cone 2,700 units
+  long (`BEAM_LONG`; 1,300 before), opening 0.5 of its length to each side
+  and 0.16 up and down, its middle falling 0.015 along it. Its light fades
+  smoothly, as light does, with no edge where the lit streaks stop: along
+  it as `exp(-2.5 u²)` (u the share of its length: full at the lamps, a
+  twelfth left at its end, `BEAM_FADES`) and across it as `exp(-2.3 off)`
+  (off 0 on its middle, 1 at its edge: a tenth left there, `BEAM_EDGES`);
+  it is looked at in three boxes along it. A tail light lights what is behind the car within
   170 units (260 while the car brakes; coasting it glows at 0.7 of a
   braking one's, `TAIL_LEVEL`). A drop or flake there
   glitters by how near the beam's middle and the lamp it is: drawn at least
@@ -110,17 +120,23 @@ taillights."
   as wide, still as long as it is wide, so it never becomes a streak.
 - **Many in the light, few in the dark**: the layers' drops lie 500 to
   1,400 units from the chase camera where the beams are, and there they are
-  sparse, so the light has a pattern of its own (`Fall.BEAM_DROPS`, 5,200
-  drops over a square 1,700 wide and 300 high, falling and blowing as the
-  layers' do), looked at round each lit place (`RainLight.regions`: a box
-  round a car's beams, one round its tail lights) and shown only where a
-  lamp lights it, each drop once where two lit places overlap. At night the
+  sparse, so the light has a pattern of its own (`Fall.BEAM_DROPS`, 12,000
+  drops over a square 2,600 wide and 300 high, falling and blowing as the
+  layers' do, drawn out to 3,600 units from the eye, `LIT_FAR`, so a beam's
+  far end is in the picture), looked at round each lit place
+  (`RainLight.regions`: three boxes along a car's beams, one round its tail
+  lights) and shown only where a lamp lights it, each drop once where two
+  lit places overlap. At night the
   rain in the dark is drawn at 35% of its cover in the night sky's colour,
   the snow at 45% in white greyed by it (`NIGHT_DROPS`, `NIGHT_FLAKES`). In
-  the checks' scene a car standing at night shows about 110 lit drops a
-  frame from ahead and 270 from behind, and 240 lit flakes, 3.7 times the
-  size of those in the dark; lit drops cover 0.72 of their pixels against
-  0.07 in the dark.
+  the checks' scene a car standing at night shows about 140 lit drops a
+  frame from ahead and 1,070 from behind, and 1,040 lit flakes, 5 times
+  the size of those in the dark; lit drops cover 0.72 of their pixels
+  against 0.07 in the dark. Its beams light drops out to 2,700 units, as
+  many lit in each eighth of their length as the fade leaves (0.52 of full
+  light in the first, 0.08 in the last) and across them alike; by day a
+  braking car lights about a sixth as many as at night, at 0.16 against
+  0.40 on average.
 - **Crowns on the cars**: twenty points on each car's upward faces (its
   roof, bonnet and boot, chosen by area, the same every race) take turns
   every two to five ticks to throw a crown, a spike of water that stands up

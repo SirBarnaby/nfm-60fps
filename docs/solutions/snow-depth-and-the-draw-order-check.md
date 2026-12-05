@@ -1,0 +1,70 @@
+# Snow with depth, and what the draw-order check says about it
+
+*5 Dec 2026, from the owner's third ask for snow with depth "like the first picture", and the
+first run of the draw-order check (`-Dnfm.motiontest.order`, `test/order.py`) over the recorded
+races in snow.*
+
+## What happened
+
+Two builds of deep snow had the bed, the banks and a trench behind every car, and still did
+not read as deep beside the picture. The third did, once these were found:
+
+- **A trench per wheel is not a trench.** Ruts the width of a tyre in a 24-unit bed are a few
+  blue lines from the chase camera. The picture has one channel as wide as the body, with tall
+  walls and chunky berms each side, and the ruts as grooves in its floor. One channel per car
+  (and a car running in another's channel instead of cutting its own) gave the walls room to
+  be seen.
+- **Blocks that do not meet read as piano keys.** Each berm block worked out its own lean and
+  reach, so neighbouring blocks stepped in and out, and their steps facing the camera were
+  shaded blue. Taking the lean and reach from smooth noise over the world (`Snow.alongBerm`),
+  shared by the blocks that meet, flat tops and lit steps made one continuous berm.
+- **A seam where the road's packed snow meets the bed's.** Packing whole facets whose middle
+  is on a road left a step at the road's edge. Packing grid corners instead (`SnowField.roads`
+  holds corners) lets the facet across the edge slope from the packed snow up to the bed's.
+- **The stage's light laid on twice.** `Canvas.fog` snaps colours to the stage's light and
+  fogs them; the snow's colours were already the picture's as shown, so they came out grey.
+  `Canvas.shown` fogs only.
+- **Checks tied to a colour fail on a darker stage.** A check that counted white faces found
+  none where the stage's light dims the snow; it now asks the field for its white as shown.
+- **The chase camera is not the picture's.** It is higher and farther back, so the game can
+  match the picture's forms and colours but not its pixels.
+- **The berms beside a car are part of the car.** Drawn as ground, before every object, the
+  car covered the berms in front of its wheels. Queued among the car's polygons (`within`),
+  the near side's berm goes after them all and the far side's before them, by which side of
+  the car's middle line the eye is on.
+
+## What the draw-order check found
+
+The check fills every polygon of a probed scene twice, in the game's order and nearest first,
+and lists where the game left a farther polygon on top. In snow it listed about 20,000 pairs in
+80 scenes. Most are not bugs a player sees:
+
+- **Cuts painted over the snow.** The trench, the bed's imprints and the car's shadow on the
+  trench floor are drawn over the bed's top, as a painter cuts a hole by painting what is in
+  it. The bed's surface over the trench is nearer than the trench's floor, so every such pixel
+  counts (about half of the pixels listed). Cutting real holes in the bed would remove them.
+- **The game's own sorting.** The game draws its flat road pieces first and every object by
+  its middle's distance; a long bank or a drift queued at one point is sorted the same way.
+
+Three were real and are fixed:
+
+- **The snow hid the stage's raised road.** Some flat road pieces stand up in places (the
+  humps of `sideoff` and `bsideoff`, up to 105 units; the bumps of `bumproad` and `froad`).
+  The game draws them with the road, first, so the bed drawn after covered them where they
+  were in front of it. The stage's loading now hands their raised polygons to the extras
+  (`RaceView.bumps`) and the bed lies over them; the ruts, banks, drifts and heaps keep off.
+  The lesson: anything drawn in the ground layer must lie on top of everything the game draws
+  in its own flat pass, or be cut from it.
+- **Snow puffs and rain spray showed through the cars.** Queued at a point among the objects,
+  a puff beside a car went before or after the whole car. `Particles.nearCars` queues it with
+  `near`, among the car's own polygons when it is beside one.
+- **The trench over the raised road** went with the first.
+
+## How to use the check
+
+Run the probe with a fresh golden folder each time (it saves frames), then
+`python3 test/order.py <folder> --top 40 --json out.json`; `--pictures <dir> --only "<group>"
+--scenes <name>` draws a scene with the pairs of one group marked (magenta: wholly in front,
+yellow: crossing). A pair's `covered_index` is the polygon's place in the scene; fitting
+`y = y0 + k / depth` through its corners tells a level polygon (the same `y0` as the ground's)
+from a tilted one, which is how the raised road was found.
