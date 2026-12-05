@@ -40,7 +40,8 @@ import java.util.Random;
  * BandCheck near &lt;move&gt; [scenes] [seed]
  *     scenes of polygons that do not cross themselves, convex and not, with corners near the camera, where the game
  *     holds them at its nearest depth and a polygon can fold: each corner moved about move pixels at the probe's far
- *     end, and again for another span; the draws at both ends and for another span against the even-odd rule
+ *     end, its own way again at a moment between the ends, and again for another span; the draws at both ends,
+ *     between them and for another span against the even-odd rule
  * </pre>
  */
 public final class BandCheck {
@@ -435,16 +436,20 @@ public final class BandCheck {
      * third convex, the rest star-shaped) and whose corners all come near the camera
      * ({@link ScenePoints.Probe#clearance}): there the game holds a corner at its nearest depth, which is no
      * perspective, and a polygon can fold. At the probe's far end each corner has moved about {@code move} pixels,
-     * which folds some; for another span, as much again. Drawn in order as the card does, the draws for the scene's
-     * own span must show what the even-odd rule fills polygon by polygon at both ends, and the draws for another span
-     * ({@link SceneGeometry#stencilBands}) at the corners moved for it. With {@code -Dnoprobe=true}, as before the
-     * check, every polygon keeps its triangles and those that fold fill wedges beside them.
+     * which folds some; at a moment between the ends each has moved as much again its own way, off the line between
+     * them, as a corner held at that depth goes (the blind review of c3b8072: a polygon that holds at both ends can
+     * fold between them); for another span, as much again. Drawn in order as the card does, the draws for the
+     * scene's own span must show what the even-odd rule fills polygon by polygon at both ends and between, and the
+     * draws for another span ({@link SceneGeometry#stencilBands}) at the corners moved for it. With
+     * {@code -Dnoprobe=true}, as before the check, every polygon keeps its triangles and those that fold fill wedges
+     * beside them.
      */
     private static void near(double move, int scenes, long seed, long[] byDistance) {
         Random r = new Random(seed);
         SceneGeometry g = new SceneGeometry();
         int size = (int) (100 / STEP);
-        String[] moments = { "end 0", "end 1", "another span" };
+        String[] moments = { "end 0", "end 1", "between", "another span" };
+        int another = moments.length - 1;
         long[] wrong = new long[moments.length];
         long samples = 0;
         int all = 0;
@@ -502,7 +507,7 @@ public final class BandCheck {
                         }
                     }
                 }
-                g.stencilBands(m == 2);
+                g.stencilBands(m == another);
                 int[] picture = draw(g, bytes, vx, vy, size);
                 samples += m == 0 ? want.length : 0;
                 for (int q = 0; q < want.length; q++) {
@@ -526,9 +531,9 @@ public final class BandCheck {
         }
         double px2 = STEP * STEP;
         System.out.printf("near the camera, moved %.2f, probe %s: %d scenes, %d polygons, %d of them cross themselves at"
-                + " end 1, %d stencil draws; wrong at end 0 %.1f px^2, at end 1 %.1f px^2, for another span %.1f px^2,"
-                + " of %.0f px^2 each%n", move, PROBE, scenes, all, crossing, stencilled, wrong[0] * px2,
-                wrong[1] * px2, wrong[2] * px2, samples * px2);
+                + " end 1, %d stencil draws; wrong at end 0 %.1f px^2, at end 1 %.1f px^2, between them %.1f px^2,"
+                + " for another span %.1f px^2, of %.0f px^2 each%n", move, PROBE, scenes, all, crossing, stencilled,
+                wrong[0] * px2, wrong[1] * px2, wrong[2] * px2, wrong[3] * px2, samples * px2);
     }
 
     /**

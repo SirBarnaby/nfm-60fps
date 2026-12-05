@@ -52,9 +52,9 @@ public final class ScenePoints {
 
     /**
      * Where single points are at the two ends of the moments a kept scene's
-     * frames are placed for, for the card's checks that a polygon cut in bands,
-     * or one near the camera, stays as it was cut (see SceneGeometry); null
-     * for no check.
+     * frames are placed for, for the card's check that a polygon cut in bands
+     * stays as it was cut, and whether a polygon comes near the camera (see
+     * SceneGeometry); null for no check.
      */
     public Probe probe;
 
@@ -69,7 +69,8 @@ public final class ScenePoints {
          * a tick on from end 1 (frames placed for the next tick's span before
          * its scene is ready). Below 0 the game holds it at that depth, which
          * is no longer a perspective, and a polygon with such a corner can
-         * fold where a flat one seen from in front would not.
+         * fold where a flat one seen from in front would not; the card fills
+         * one that comes near it with the stencil.
          */
         default float clearance(int id) {
             return Float.POSITIVE_INFINITY;

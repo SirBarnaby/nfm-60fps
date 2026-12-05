@@ -73,7 +73,8 @@ try {
         & $java @props -cp $classes nfm.lit.gpu.BandCheck stencil $move 2000 1
         if ($LASTEXITCODE -ne 0) { $failed = $true }
     }
-    # polygons with corners near the camera, which can fold (without the probe they keep their cut and fail)
+    # polygons with corners near the camera, which can fold at both ends or between them (filled with the stencil in
+    # every frame; without the probe they keep their cut and fail)
     foreach ($move in @('0.5', '2', '5')) {
         & $java @props -cp $classes nfm.lit.gpu.BandCheck near $move 2000 1
         if ($LASTEXITCODE -ne 0) { $failed = $true }
