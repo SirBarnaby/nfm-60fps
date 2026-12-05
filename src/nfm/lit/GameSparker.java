@@ -3107,6 +3107,7 @@ public class GameSparker extends Panel implements Runnable {
                 conto.zy = mixAngle(prevCarZY[i], savedCarZY[i], alpha);
                 conto.wxz = mix(prevCarWXZ[i], savedCarWXZ[i], alpha);
                 conto.wzy = mixPeriodic(prevCarWZY[i], savedCarWZY[i], alpha, 45) + 45 * prevWheelTurns[i];
+                conto.extraRoll = 45 * prevWheelTurns[i];
                 if (Precise.on) {
                     Precise.car(i, conto,
                             fraction(prevCarX[i], savedCarX[i], alpha),
@@ -3182,7 +3183,9 @@ public class GameSparker extends Panel implements Runnable {
             // a frame at the tick itself (one that came late): the wheels rolled on as the frames before drew
             // them, not at the game's own roll, which turns the hub back 15 degrees when it comes round
             for (int i = 0; i < np; i++) {
-                sceneObjects[i].wzy = savedCarWZY[i] + 45 * wheelTurnsNow(i);
+                int extraRoll = 45 * wheelTurnsNow(i);
+                sceneObjects[i].wzy = savedCarWZY[i] + extraRoll;
+                sceneObjects[i].extraRoll = extraRoll;
             }
             // and the TV and orbit views eased as the frames before drew them, at their tilt now (as a kept
             // scene places alpha 1), not at the game's whole degree, which the next tick's frames ease back from
@@ -3264,6 +3267,7 @@ public class GameSparker extends Panel implements Runnable {
             conto.zy = savedCarZY[i];
             conto.wxz = savedCarWXZ[i];
             conto.wzy = savedCarWZY[i];
+            conto.extraRoll = 0;
         }
         Medium.x = camX;
         Medium.y = camY;

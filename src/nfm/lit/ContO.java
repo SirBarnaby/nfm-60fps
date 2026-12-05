@@ -29,6 +29,13 @@ public class ContO {
     public int zy = 0;
     public int wxz = 0;
     public int wzy = 0;
+    /**
+     * How far the frames roll this car's wheels on past the game's own roll
+     * {@link #wzy} (whole turns of 45 degrees, GameSparker.prevWheelTurns): 0
+     * at the game's own roll, as the race and its draw step have it. Drawing
+     * only, set and put back with the frame's pose.
+     */
+    int extraRoll;
     public int dist = 0;
     public int maxR = 0;
     private DrawState drawState;
@@ -391,7 +398,7 @@ public class ContO {
                             (int) (Utility.getint("w", line, 2) * size * axisScale[2]), Utility.getint("w", line, 3),
                             (int) (Utility.getint("w", line, 4) * size * width), (int) (Utility.getint("w", line, 5) * size),
                             wheelGroup);
-                    npl += 15;
+                    npl += Wheels.PLANES;
                 }
                 if (line.startsWith("tracks")) {
                     int count = Utility.getint("tracks", line, 0);
@@ -607,19 +614,47 @@ public class ContO {
      * the order the original's pairwise ranking produced. Each key holds the
      * depth and {@code npl - 1 - index}, sorted ascending, so walking the keys
      * from the last gives that order.
+     * <p>
+     * The depths are the ones the last drawing measured. A frame that rolls
+     * the wheels on past the game's own roll ({@link #extraRoll}) can turn a
+     * tyre round by whole tread blocks from where its depths were measured,
+     * and its back would be drawn over its front. A wheel's polygons are then
+     * put in order among themselves by where this frame draws them; the wheel
+     * as a whole keeps its place among the car's other polygons, at the depth
+     * its face (round, the same however it is rolled) was last measured at.
      *
-     * @return {@code npl} sorted keys; the low 32 bits of each are {@code npl - 1 - index}
+     * @return {@code npl} sorted keys; the high 32 bits of each are the depth sorted by, the low 32 bits
+     *         {@code npl - 1 - index}
      */
     private long[] polygonOrder() {
         if (polygonKeys.length < npl) {
             polygonKeys = new long[Math.max(npl, polygonKeys.length * 2)];
         }
         long[] keys = polygonKeys;
+        boolean rolledOn = extraRoll != 0 && !FeatureBridge.stepDraw;
+        int face = -1; // the face of the wheel whose polygons come next (Wheels.make), and its depth drawn now
+        int faceDrawn = 0;
         for (int k = 0; k < npl; k++) {
-            keys[k] = ((long) p[k].av << 32) | (npl - 1 - k);
+            Plane plane = p[k];
+            int depth = plane.av;
+            if (rolledOn && plane.wz != 0) {
+                if (plane.master != 0) {
+                    face = k;
+                    faceDrawn = depthDrawn(plane);
+                } else if (face >= 0 && k - face < Wheels.PLANES && p[face].av > 0 && p[face].wx == plane.wx
+                        && p[face].wy == plane.wy && p[face].wz == plane.wz) {
+                    depth = Math.max(0, p[face].av + depthDrawn(plane) - faceDrawn);
+                }
+            }
+            keys[k] = ((long) depth << 32) | (npl - 1 - k);
         }
         Arrays.sort(keys, 0, npl);
         return keys;
+    }
+
+    /** Polygon {@code plane}'s depth where this object is drawn now ({@code Plane.depthAt}). */
+    private int depthDrawn(Plane plane) {
+        return plane.depthAt(x - Medium.x, y - Medium.y, z - Medium.z, xz, xy, zy, wxz, wzy);
     }
 
     /**
@@ -721,7 +756,8 @@ public class ContO {
                 for (int rank = npl - 1; rank >= 0; rank--) {
                     int index = npl - 1 - (int) order[rank];
                     Plane plane = p[index];
-                    while (FeatureBridge.withinDepth >= plane.av) { // an extra's part of this car that is farther than this polygon
+                    int sortedBy = (int) (order[rank] >> 32);
+                    while (FeatureBridge.withinDepth >= sortedBy) { // an extra's part of this car that is farther than this polygon
                         FeatureBridge.drawWithin();
                         if (Precise.on) {
                             Precise.object(this);

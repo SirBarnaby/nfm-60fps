@@ -1,6 +1,13 @@
 package nfm.lit;
 class Wheels {
 
+    /**
+     * The polygons {@link #make} adds for one wheel, in this order: its face
+     * (the one with {@code Plane.master} set), the six of its hub, the eight
+     * of its tyre.
+     */
+    static final int PLANES = 15;
+
     public int ground;
 
     private int mast;

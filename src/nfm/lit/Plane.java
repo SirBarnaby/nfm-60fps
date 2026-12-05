@@ -426,6 +426,128 @@ public class Plane {
         return av > 1500 ? 8 : 16;
     }
 
+    /**
+     * Which way a polygon's first three corners turn on screen, 1 or -1, as
+     * the game reckons it: with {@link #fs} it tells a polygon facing away.
+     */
+    private static int screenTurn(int[] screenX, int[] screenY) {
+        int facing = 1;
+        int sideA;
+        int sideB;
+        if (Math.abs(screenY[0] - screenY[1]) > Math.abs(screenY[2] - screenY[1])) {
+            sideA = 0;
+            sideB = 2;
+        } else {
+            sideA = 2;
+            sideB = 0;
+            facing = -1;
+        }
+        if (screenY[1] > screenY[sideA]) {
+            facing *= -1;
+        }
+        if (screenX[1] > screenX[sideB]) {
+            facing *= -1;
+        }
+        return facing;
+    }
+
+    /**
+     * What the game adds to a polygon's distance to sort it by ({@link #depth}):
+     * by its kind ({@link #gr}), more for one facing away, less for a lamp
+     * lit at night.
+     */
+    private int sortBias(boolean facesAway) {
+        int bias = gr;
+        if (bias < 0 && bias >= -17) {
+            bias = 0;
+        }
+        if (gr == -11) {
+            bias = -90;
+        }
+        if (gr == -14 || gr == -15) {
+            bias = -50;
+        }
+        if (gr == -16) {
+            bias = 35;
+        }
+        if (facesAway) {
+            bias += 40;
+        }
+        if (Medium.lightson && light == 2) {
+            bias -= 40;
+        }
+        return bias;
+    }
+
+    /**
+     * The depth the game sorts polygons by, the farthest drawn first: from the
+     * eye to the middle of the first {@code n} corners' extent, in the
+     * camera's space, with {@code bias} cubed added under the root (its sums
+     * in whole numbers, as the original's).
+     */
+    private static int depth(int[] px, int[] py, int[] pz, int n, int bias) {
+        // the corners' extent (it compared every pair: the same highest and lowest of each)
+        int maxY = py[0];
+        int minY = py[0];
+        int maxX = px[0];
+        int minX = px[0];
+        int maxZ = pz[0];
+        int minZ = pz[0];
+        for (int corner = 1; corner < n; corner++) {
+            maxY = Math.max(maxY, py[corner]);
+            minY = Math.min(minY, py[corner]);
+            maxX = Math.max(maxX, px[corner]);
+            minX = Math.min(minX, px[corner]);
+            maxZ = Math.max(maxZ, pz[corner]);
+            minZ = Math.min(minZ, pz[corner]);
+        }
+
+        int midY = (maxY + minY) / 2;
+        int midX = (maxX + minX) / 2;
+        int midZ = (maxZ + minZ) / 2;
+        return (int) Math
+                .sqrt((Medium.cy - midY) * (Medium.cy - midY) + (Medium.cx - midX) * (Medium.cx - midX) + midZ * midZ + bias * bias * bias);
+    }
+
+    /**
+     * The depth {@link #d} would measure for this polygon of a car's wheel
+     * drawn now with the same arguments, from the camera in Medium: what a
+     * wheel the frames roll on past the game's own roll puts its polygons in
+     * order by (ContO.polygonOrder). From the model's own corners, as the
+     * race's unseen draw step measures them (not bent by an extra nor shaken
+     * apart in a crash). Measures only: nothing changes.
+     */
+    int depthAt(int x, int y, int z, int yaw, int roll, int pitch, int wheelTurn, int wheelSpin) {
+        int[][] slots = SCRATCH.get();
+        int count = master != 0 ? masterCorners(av) : n;
+        int[] px = scratch(slots, 0, count);
+        int[] pz = scratch(slots, 1, count);
+        int[] py = scratch(slots, 2, count);
+        for (int corner = 0; corner < count; corner++) {
+            px[corner] = ox[corner] + x;
+            py[corner] = oy[corner] + y;
+            pz[corner] = oz[corner] + z;
+        }
+        if (wz != 0) {
+            Utility.rot(py, pz, wy + y, wz + z, wheelSpin, count);
+        }
+        if (wx != 0) {
+            Utility.rot(px, pz, wx + x, wz + z, wheelTurn, count);
+        }
+        Utility.rot(px, py, x, y, roll, count);
+        Utility.rot(py, pz, y, z, pitch, count);
+        Utility.rot(px, pz, x, z, yaw, count);
+        Utility.rot(px, pz, Medium.cx, Medium.cz, Medium.xz, count);
+        Utility.rot(py, pz, Medium.cy, Medium.cz, Medium.zy, count);
+        int[] screenX = scratch(slots, 14, 3);
+        int[] screenY = scratch(slots, 15, 3);
+        for (int corner = 0; corner < 3; corner++) {
+            screenX[corner] = Utility.xs(px[corner], pz[corner]);
+            screenY[corner] = Utility.ys(py[corner], pz[corner], 0);
+        }
+        return depth(px, py, pz, count, sortBias(fs != 0 && screenTurn(screenX, screenY) * fs == -1));
+    }
+
     public void d(Graphics2D rd, int x, int y, int z, int yaw, int roll, int pitch, int wheelTurn, int wheelSpin, boolean noOutline, int objectSize, boolean blackout) {
         int[][] slots = SCRATCH.get();
         // the corners drawn: the model's, or an extra's (a bent wheel's, tilted); never written back
@@ -994,69 +1116,18 @@ public class Plane {
             noOutline = true;
         }
         if (visible) {
-            int facing = 1;
-            byte sideA;
-            byte sideB;
-            if (Math.abs(screenY[0] - screenY[1]) > Math.abs(screenY[2] - screenY[1])) {
-                sideA = 0;
-                sideB = 2;
-            } else {
-                sideA = 2;
-                sideB = 0;
-                facing *= -1;
-            }
-            if (screenY[1] > screenY[sideA]) {
-                facing *= -1;
-            }
-            if (screenX[1] > screenX[sideB]) {
-                facing *= -1;
-            }
-            int bias = gr;
-            if (bias < 0 && bias >= -17) {
-                bias = 0;
-            }
-            if (gr == -11) {
-                bias = -90;
-            }
-            if (gr == -14 || gr == -15) {
-                bias = -50;
-            }
-            if (gr == -16) {
-                bias = 35;
-            }
+            int facing = screenTurn(screenX, screenY);
+            boolean facesAway = false;
             if (fs != 0) {
                 facing *= fs;
                 if (facing == -1) {
-                    bias += 40;
+                    facesAway = true;
                     if (!road) {
                         facing = -111;
                     }
                 }
             }
-            if (Medium.lightson && light == 2) {
-                bias -= 40;
-            }
-            // the corners' extent (it compared every pair: the same highest and lowest of each)
-            int maxY = py[0];
-            int minY = py[0];
-            int maxX = px[0];
-            int minX = px[0];
-            int maxZ = pz[0];
-            int minZ = pz[0];
-            for (int corner = 1; corner < n; corner++) {
-                maxY = Math.max(maxY, py[corner]);
-                minY = Math.min(minY, py[corner]);
-                maxX = Math.max(maxX, px[corner]);
-                minX = Math.min(minX, px[corner]);
-                maxZ = Math.max(maxZ, pz[corner]);
-                minZ = Math.min(minZ, pz[corner]);
-            }
-
-            int midY = (maxY + minY) / 2;
-            int midX = (maxX + minX) / 2;
-            int midZ = (maxZ + minZ) / 2;
-            av = (int) Math
-                    .sqrt((Medium.cy - midY) * (Medium.cy - midY) + (Medium.cx - midX) * (Medium.cx - midX) + midZ * midZ + bias * bias * bias);
+            av = depth(px, py, pz, n, sortBias(facesAway));
             if (!Medium.trk && (av > Medium.fade[disline] || av == 0)) {
                 visible = false;
             }
