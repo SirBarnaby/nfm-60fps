@@ -8251,6 +8251,14 @@ public class GameSparker extends Panel implements Runnable {
                     } else if (step == 3 && held >= 800L || step == 4 && held >= 1100L) {
                         pressEnter(); // ready Player 1, then Player 2
                         step++;
+                        lastPress = now;
+                    } else if (step == 5 && now - lastPress >= 1000L && ui.splitScreens.someoneNotReady()) {
+                        // Enter is one flag a frame reads, so two presses in one frame (the card holding it up past
+                        // the second) ready only Player 1. Enter again while a player is not ready: it readies
+                        // whoever is not, Player 1 first
+                        pressEnter();
+                        lastPress = now;
+                        System.out.println("[autotest] Enter again in the split car select (a press was lost)");
                     }
                 }
                 case SETTINGS -> {

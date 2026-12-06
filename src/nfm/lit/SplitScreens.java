@@ -65,6 +65,11 @@ final class SplitScreens {
         selecting = false;
     }
 
+    /** Whether a player is not yet ready in the car select (the hidden split test presses Enter until both are). */
+    boolean someoneNotReady() {
+        return !selecting || !(ready[0] && ready[1]);
+    }
+
     /**
      * One tick of the car select: each player steers to choose a car and
      * accelerates when ready (the brake or handbrake takes it back); the
