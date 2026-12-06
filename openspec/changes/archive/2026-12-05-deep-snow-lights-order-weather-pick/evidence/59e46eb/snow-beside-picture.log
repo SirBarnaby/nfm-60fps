@@ -1,0 +1,60 @@
+The snow beside the first picture, at the picture's size, again (weather, "Snow has depth, as
+in the first picture", Check: the game beside the picture), after blind review 3
+(docs/reviews/2026-12-06-0241-fb544d3.md, finding 2: berm tops as the picture's chunky blocks,
+deeper ruts, smooth drifts between few channels; a new frame beside the picture, and what is
+left and why).
+
+Picture: nfm-lit/weather-1202/variants/snow-A-deep-bed.png in the project files, 1672x941.
+Game:    madness.jar built in the cloud from 59e46eb (cloud/build.sh). A hidden autotest race:
+         -Dnfm.window=1672x941 -Dnfm.autotest.stage=1 -Dnfm.features=weather
+         -Dnfm.weather=3 -Dnfm.weather.depth=1 (snow at its cap) -Dnfm.autotest.keys=0:U
+         (throttle held), the game's own chase camera, frame 20-ingame-7200ms-window.png:
+         behind the cars on stage 1's first straight, the ramp ahead.
+Sheet:   nfm-lit/weather-1205/snow-blocks-at-picture-size.png in the project files: the
+         picture and the frame side by side at full size; below, the same two crops of each
+         (the car in its trench, and the berm on its left at twice the size). The sheet of
+         the build before is nfm-lit/weather-1205/snow-at-picture-size.png.
+
+Tried on the way (each rendered at this size beside the picture): nine shapes of berm block.
+Tall slanted slabs (the build before) read as deep but stood up to the car's roof; low
+bricks, mounds and short blocks read as a low ridge with a fringe. What made the chunks read
+was the picture's own detail up close: each block about as long as a car is wide, a white top,
+and below it a shaded step facing the camera.
+
+What the Check names, one by one, as seen on the sheet:
+
+- The bed in wind-cut drifts lit from one side: PARTLY, as before. The bed is in facets of
+  many shades, lit from one side; but from the start grid every car cuts its own channel, so
+  ahead of the camera the bed is crossed by several channels, each now with its own berms of
+  blocks, where the picture has two or three tracks and smooth drifts between them.
+- Each car in a trench between continuous berms: YES. A channel as wide as the car, a berm on
+  each side, unbroken along it.
+- Berms of chunky white blocks: YES IN FORM, SMALLER NEAR THE CAMERA. Each berm is a row of
+  blocks with white tops, each its own length and height, a blue step below each top facing
+  the camera, as in the picture. Beside the car the tops stand about at its tail lights, as in
+  the picture (the build before stood them up to the roof). Near the bottom of the frame the
+  picture's blocks are about twice as big as the game's and its trench about 1.5 times as wide:
+  the picture's eye is lower and nearer than the game's chase camera, which the owner asked to
+  keep, so the nearest blocks cannot be matched at their size without making them too big
+  beside the car. The game's blocks are also more regular than the picture's hand-painted ones.
+- Over tall blue walls: YES. The blocks' inner faces, from the trench floor up to 80% of their
+  height, are the trench's blue; by eye on the sheet a little paler than the picture's walls
+  where the falling snow's haze is thickest.
+- With no gap between the blocks: YES. Each block stands on the floor and the bed where the
+  next does (WeatherCheck: 24 blocks standing on the floor, 4 feet no other block's: the two
+  berms' ends).
+- Down to a packed floor with deep tyre ruts: YES, DEEPER THAN BEFORE. The floor is packed to 7
+  units over the ground, so the ruts are V-shaped grooves 6.7 deep (4.5 before), 11% of the
+  channel wide each side; they read deeper, still a little shallower than the picture's.
+- The road's snow meeting the bed with no seam: YES on the snow; stage 1's ramp stands bare and
+  grey ahead, where the picture has no ramp.
+- The picture's colours: PARTLY. The snow's whites and blues are the picture's (the trench's
+  blue set a little deeper so the falling snow's haze brings it to the picture's); the sky
+  stays stage 1's own pale one (every weather colour is worked out from the stage's), not the
+  picture's sunset orange.
+
+Verdict: closer, still not 1:1. Met: the trench, its continuous berms of chunky white blocks
+over blue walls with no gap, the packed floor with deep ruts, the seamless road, the snow's
+colours. Not met: the nearest blocks' size (the camera), the smooth drifts between few channels
+(every car cuts its own from the grid), the sky's colour. The owner's sign-off ("Check: the
+owner looks") is waiting.
