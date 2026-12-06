@@ -1,0 +1,157 @@
+﻿[36;1m[+0.0s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: rain falls in a race in the rain: ok (1013 drops in the picture, 1160 moving polygons)
+[36;1m[+0.0s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain and fog on stage 0[0m
+[extras] weather: with fog set the rain's fog starts nearer and is thicker: ok (fog from 1800 (rain alone 5600, the stage 8000), density 2 (rain alone 7, the stage 8))
+[36;1m[+0.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: snow falls in a race in the snow: ok (1030 flakes in the picture)
+[extras] weather: nothing falls in the dry: ok (0 polygons, 0 sounds asked for)
+[36;1m[+0.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: rain: a grey, darker sky, duller light, darker ground: ok (sky 167,176,187 (the stage 205,230,255), light -16,-13,-8, ground 171,162,144)
+[36;1m[+0.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: snow: a pale sky and ground part snow already: ok (sky 220,229,241, ground 236,237,240 (the stage 214,202,174))
+[extras] weather: a night stays a night in the rain: ok (light -66,-78,-8 (the stage -50,-65,0))
+[36;1m[+0.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: the rain is in the world: from a step aside most drops are where they were: ok (976 of 1078 drops seen again from 60 aside)
+[36;1m[+0.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: a race replayed rains the same, and the rain falls: ok (the same drops in the same race again; 0 of 1078 still where they were a tick later)
+[36;1m[+0.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+0.2s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: nothing falls at the eye: ok (the nearest corner 29.6 ahead in 120 frames (the game leaves out a polygon nearer than 10))
+[36;1m[+0.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+0.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: rain splashes on the ground: ok (88 splashes in the picture, at height 250 (the ground 250); 0 in snow)
+[36;1m[+0.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: drops sit on the screen in the rain: ok (32 drops, 88 polygons covering 1.24% of the picture)
+[extras] weather: more drops close behind another car: ok (83 drops behind a car 350 ahead, 32 in clear air; beside it none of its spray)
+[extras] weather: no drops in the dry: ok (0 drops)
+[36;1m[+0.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: snow gets deeper during the race and stops at its cap: ok (depth 0.300 at the start, 0.650 after 2 min, 1.00 after 4, 1.00 after 8; the ground ecedf0 then eef0f5, snow over 79.1% then 92.0% of a road)
+[36;1m[+0.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+0.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+0.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: the weather is heard through the 3D sound only: ok (rain all around true, on the roof from inside true, the wind in snow true, silent after the race true, 0 asked of Classic sound)
+[36;1m[+0.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+0.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: the tyres are heard on the wet road and in the snow as they roll: ok (in snow (ground 2) at 80 a tick 0.533, at 30 0.200, in the air 0.00, standing 0.00; on the wet road (ground 1) 0.533; after the race ground 0, 0.00. How much the loudness repeats at the recording's length, laid grain by grain: tyrewet -0.0691 (looped 1.00); tyresnow 0.130 (looped 1.00); tyreslush -0.00923 (looped 0.850); )
+[36;1m[+0.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: smoke is gone sooner and hangs lower in the rain: ok (36.0 puffs left 250 ticks after an explosion in the rain, 40.1 above the ground on average; in the dry 64.0, 115 above)
+[36;1m[+0.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+0.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+0.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: a drift in the rain throws water, a car at speed raises a mist: ok (280 drops and 18 puffs of mist in 20 ticks of a slide at speed, 211 in the air at once; 0 rolling slowly)
+[extras] weather: no water comes off a car in the air: ok (0 drops, 0 puffs from the same slide off the ground)
+[36;1m[+0.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+0.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+0.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: no puddles; a ram throws water, some of it onto the screen: ok (0 polygons of the weather below the ground after 12 s of rain and a crater; a ram threw 1 burst of water, 2 drops on the rammed player's screen)
+[36;1m[+0.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+0.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: a dry spot shows where each car stood on the grid in rain: ok (2 spots under 2 cars, 2 a second after they drove off (0.921 of each left), 0 after 12 s more)
+[36;1m[+0.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+0.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: no dark spots on the grid in snow: ok (0 spots under 2 cars, 0 after they drove off)
+[36;1m[+0.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+0.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: no dry spots when the rain joins a race under way: ok (0 spots)
+[36;1m[+0.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+0.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+0.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: the wipers work in the rain: ok (2 of 2 closed cars have wipers, 4 polygons on the car seen from ahead (two blades, two arms); through a wipe the blades go from 0.00 to 1.00 of the way up, their ends on the glass; the two cars 0.629 apart; 0 polygons in snow, 0 in the dry; 0 cars without glass have wipers)
+[36;1m[+0.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+0.9s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+0.9s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: check, eyes at 0, -21, -4; 1 of 7 polygons drawn from them, the nearest 20 ahead[0m
+[extras] weather: from the helmet the wipers clear the screen: ok (4 polygons under the car's inside, the nearest 110 ahead of the eyes (the inside's parts are at least 86), reaching up to slope -0.578 (the roof's edge -0.700); in 120 ticks 5 drops wiped off, 1567 drop-ticks on the screen against 1845 from outside; 5 wipes heard)
+[36;1m[+1.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+1.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+1.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: wheels leave trails in the snow that stay: ok (70 pieces of trail after 30 ticks' driving, 46 drawn, no heaps (0); 195 still drawn ten seconds later, 0 once the snowfall has filled them in (60 s); 0 from a car in the air, 0 trails and heaps in the rain)
+[extras] weather: a drift piles snow at the side of its path: ok (11 heaps after a slide of 60 ticks, the nearest 85.5 to the outside of the path (the car is 40 to each side), the highest 9.00 high; 11 drawn, as 112 sides and tops turned to the eye (shapes, not marks); 0 from the same slide in the air)
+[36;1m[+1.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+1.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: a car on its roof pushes snow along and leaves a heap: ok (after 40 ticks sliding on its roof it has pushed up 1.00 of a full heap, drawn moving with it (10 polygons); where it stops 1 heap is left, 62.0 wide and 24.0 high, at the car, and is heard; on its wheels it pushes 0.00)
+[36;1m[+1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+1.2s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: snow sits in the wheel arches: ok (after 35 s of driving the arches are 1.00 full; 12 polygons of snow on the car seen from behind its left (two arches and the back's heap))
+[extras] weather: a hard landing knocks the snow out of an open back, a ram shakes it off: ok (DR Monstaa's back 0.400 full at the start, 1.00 after 35 s; a ram leaves 0.600 in it and 0.400 in the arches, 25 puffs fly off; a landing after 20 ticks in the air leaves 0.00, 3 lumps on the ground (0 heaps before, 2 after), heard; a car of another model has no such back)
+[36;1m[+1.2s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: an explosion throws the snow into heaps round it, and nothing bares the ground: ok (a blast on the trail: 2 heaps inside it before, 0 after, 9 heaps ringing it, 95 trail pieces before and 69 after, 20 puffs thrown out; snow lies on the blast's ground at once; beside a car burning 15 s, 1 heaps before and 1 after)
+[36;1m[+1.2s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.2s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: the wind gusts by a formula of the tick: ok (from 3.04e-08 in the calm to 1.00 in a squall over five minutes; its closed sum is within 0.00128 ticks of the formula added up)
+[extras] weather: a squall brings more rain, slanted further and louder: ok (1.23e+03 drops in the picture at a squall's peak, 882 in the calm; slant 0.376 against 0.117; the rain's sound at 0.240 against 0.160 (the bed before its level 0.750 against 0.500), the wind heard at 0.245 against 0.00)
+[extras] weather: a squall drives the snow nearly level: ok (1.24e+03 flakes in the picture at the peak, 859 in the calm; they drift 1.66 for every unit they fall, against 0.346; the wind at 0.350 against 0.150 (the bed before its level 0.700 against 0.300))
+[extras] weather: the owner signs off the stronger rain and snow: WAITING FOR THE OWNER (the owner drives a race in rain and one in snow and says whether they have the oomph asked for: squalls, lightning and thunder, rooster tails and the wet road's reflections in rain; the bed, drifts, plumes and spindrift in snow)
+[36;1m[+1.2s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: snow stays light while driving and does not disappear: ok (the longest flake (a far one, as wide as it is long) from a standing car 16.1 units, from one at 110 a tick 16.6; of the pattern 3334 flakes fall around a standing car, 3033 around the fast one)
+[36;1m[+1.2s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: rain's streaks stay short while driving: ok (the longest drop (a far one) from a standing car 47.1 units, from one at 110 a tick 108; 1018 and 1093 drops shown)
+[36;1m[+1.2s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: lightning strikes far off in the rain: ok (the first bolt 19.9 s into the race, 7.61e+03 units off, drawn as 22 glowing pieces (0 looking the other way), gone 0 once it is over; 10 in four minutes more, 0 in snow)
+[extras] weather: the picture pales with the lightning unless the flash is off: ok (1 wash over the picture with the flash on, 0 with it off (the bolt still drawn: 22 pieces))
+[extras] weather: thunder follows the lightning: ok (none with the bolt, the first 16 ticks after it (a tick for every 420 units); 10 for 10 bolts)
+[36;1m[+1.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+1.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: the wet tarmac shows the cars' lights, nothing on dirt: ok (1 car's lights on the road with 2 streaks from its tail lights seen from behind (glowing while it brakes: true, coasting: false), 2 from its headlights seen from ahead; 0 under a car in the air, 0 in snow, 0 on dirt)
+[extras] weather: a fast car throws a rooster tail and bow spray: ok (80 puffs of rooster tail and 50 of bow spray in 40 ticks at 60 a tick; 0 at 8 a tick)
+[36;1m[+1.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+1.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+1.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: at night the rain and snow are seen clearly in the car lights, by day only by a braking car's: ok (at night 860 drops lit in 6 frames from ahead and 10042 from behind (9999 only seen in the light, 132 red by the tail lights), lit ones covering 0.705 of their pixels and those in the dark 0.0661; 1647 flakes lit in a frame of snow, 5.04 times the size of those in the dark; 0 lit by wrecked cars; by day 0 lit from ahead, 0 from behind, 13 while braking, 0 flakes)
+[extras] weather: rain hides against the sky and bounces off the cars: ok (41 crowns on the cars; looking up 1108 of 1350 drops against the sky, looking down 290 of 902)
+[extras] weather: the owner signs off the rain and snow in the car lights: WAITING FOR THE OWNER (the owner drives a night race in the rain and one in the snow and says whether the streaks of rain and the flakes in the headlights and by the tail lights read clearly)
+[36;1m[+1.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+1.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+1.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: only lamps that light light the rain and snow: broken ones, a reversing car's and brake lamps not drawn do not: ok (headlights broken: 0 drops and 0 flakes lit by them, 28 drops by the tail lights; tail lights broken: 0 drops lit by them, 1764 by the headlights; by day 0 lit while reversing with the brake key held, 15 while braking; with no brake lamps drawn (Damage and heat off) 0 drops and 0 flakes lit by day while braking, at night 11 red while braking and 11 rolling)
+[36;1m[+1.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.6s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: at night a headlight's beam reaches far and fades out smoothly towards its end and its edges: ok (rain: lit as far as 3.06e+03 units, 10458 lit beyond 2,000 in 16 frames; along the beams halving nowhere, from slice 1: 345 at 0.506, 1415 at 0.469, 2868 at 0.382, 4748 at 0.302, 5289 at 0.211, 5040 at 0.141, 4055 at 0.0893, 2696 at 0.0549; beyond it 0; across them halving nowhere, from slice 1: 533 at 0.618, 1207 at 0.597, 1663 at 0.500, 1812 at 0.389, 1635 at 0.273, 1264 at 0.178, 774 at 0.106, 488 at 0.0578; beyond it 0; snow: lit as far as 3.06e+03 units, 10605 lit beyond 2,000 in 16 frames; along the beams halving nowhere, from slice 1: 354 at 0.499, 1441 at 0.495, 2815 at 0.384, 4753 at 0.303, 5378 at 0.214, 5107 at 0.143, 4098 at 0.0898, 2679 at 0.0550; beyond it 0; across them halving nowhere, from slice 1: 549 at 0.624, 1232 at 0.602, 1671 at 0.505, 1745 at 0.390, 1708 at 0.278, 1224 at 0.178, 758 at 0.107, 476 at 0.0597; beyond it 0)
+[extras] weather: the owner signs off the beams: WAITING FOR THE OWNER (the owner drives a night race in the rain and one in the snow and says whether the beams reach far and fade out naturally)
+[36;1m[+1.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+1.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+1.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: by day a braking car's tail lights light the rain and snow faintly, far less than at night: ok (rain: 68.0 lit by day at 0.159 on average, 413 at night at 0.400; snow: 85.0 lit by day at 0.159 on average, 370 at night at 0.378 (6 frames each))
+[36;1m[+1.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: a car leaves its marks in the bed anywhere on the map: ok (61000 across and 47000 back from the start: 70 pieces of trail after 30 ticks, 14 of them the channel its body ploughs through a bed 24.0 deep; 17 drawn as cuts with walls near the eye, flat strips from 4000 away (71, 0 of them cuts), from 6000 away only the channel's (15 with the piece up to the car: a wheel's trail is a pixel or two there))
+[36;1m[+1.9s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: the snow lies as a faceted bed, packed on the road and meeting it with no seam: ok (1433 facets round the eye, their tops 6.86 to 23.2 up in a bed 24.0 deep, in 129 shades, the nearest corner 40.0 ahead of the eye; 0 from under the ground; 1424 beside a road, 52 on it, lying 3.56 high and low there (17.0 off it); 223 corners shared across the road's edge, 0 of them at two heights)
+[extras] weather: the trails are cut into the bed with walls and berms: ok (17 trail pieces near the eye: 21 floors below the bed's top (18.0 up), 94 berm faces above it, the highest 42.3 up; 148 faces turned from the eye left out)
+[36;1m[+1.9s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: the snow lies over the stage's raised road, as deep as ever away from it, its ruts off it: ok (334 of 334 points across a ridge 80 high under the snow's top, by 12.0 or more; the bed's top away from it 24.0 up in a bed 24.0 deep; 13 pieces of rut on the road, 0 of them on the ridge)
+[36;1m[+2.0s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: a channel's berms stand in blocks beside the ruts in its floor, as in the picture: ok (28 faces of grooves in the channel's floor, 6.77 deep, 9.73 to 26.3 out of its 35.6, all drawn before the berms; 42 white faces and 24 blue ones on its berms, their tops at 15 heights; 48 blocks' tops; 24 blocks standing on the floor, 4 of their feet no other block's (a gap, or a berm's end))
+[36;1m[+2.0s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: a car sits in the snow: the berms by it cover its foot, but not where the car is in front: ok (seen from behind, 14 of the 14 sides of trench by the car drawn over it; from its side, 7 of the 7 on the eye's side over it and 0 of the 7 across the trench)
+[extras] weather: the owner signs off the snow's depth: WAITING FOR THE OWNER (the owner drives a race in snow and says whether it reads as deep as in the first picture (nfm-lit/weather-1202/variants/snow-A-deep-bed.png in the project files))
+[36;1m[+2.0s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: banks of snow stand along the roads, and the road is packed and rutted: ok (32 bank pieces along the left edge and 32 along the right, 0 on the road; 38 near the eye drawn in 559 faces, the highest 40.0 above the bed and none more than 6.00 in from the road's edge; 324 facets of the bed packed down on the road 14.9 to 19.4 up (the bed's top 18.0), 60 stretches of ruts; a car off the road broke 2 bank piece, 0.00702 of it left, 1.00 after 60 s of snowfall)
+[36;1m[+2.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: a stage with many roads lays every bank piece and draws the nearest: ok (19200 bank pieces round 1600 road pieces; 74 drawn over the last laid; 240 of the most drawn in a frame over the middle (3284 faces), 38 near the eye and ahead of it, 0 of them left out)
+[36;1m[+2.2s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: a landing presses the car's own shape into the bed: ok (1 imprint after a landing (0 before), 4 corners, 100 along the car and 40.0 across it (the car is 100 by 40, turned 30 degrees), 12.1 deep; drawn as a hollow with 2 walls seen and 2 turned from the eye; 0 left once the snowfall has filled it in (90 s))
+[extras] weather: a car at rest on its roof leaves its shape: ok (1 more imprint where it came to rest, 0 while it still slid)
+[36;1m[+2.2s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: the bed gets deeper, and the marks in it with it: ok (the bed 14.2 units deep when a race starts, 24.0 after four minutes and 24.0 after eight; the same landing presses 14.2 deep at the start and 24.0 at the cap; a drift stands 9.18 then 18.0 high)
+[36;1m[+2.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: drifts lie all over the map and a car flattens them: ok (19 drifts in the picture 7.87e+04 from the start (181 faces turned to the eye), 18 at the start; a car through one flattens it (1, 18 left in the picture, 4 lumps thrown); 19 again after 45 s of snowfall)
+[36;1m[+2.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: a drift is heard only when it is hit hard: ok (drifts flattened [1, 1, 1, 1, 1], thumps heard [0, 0, 1, 0, 1]: slowly across, fast (210 a tick) along, fast across, fast across the next tick, fast across 1 s later)
+[36;1m[+2.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: a heap is heard only when it is hit hard: ok (thumps heard [0, 1, 0, 1]: slowly onto a heap, fast (210 a tick), fast onto the next the next tick, fast 1 s later)
+[36;1m[+2.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: the cars stand in the bed and plough it: ok (snow banked about 4 wheels on the ground and 1 wave at the nose of a car cutting 20.0 deep; 0 about a car in the air)
+[extras] weather: powder behind a fast car, spindrift over the bed: ok (47 puffs of powder in 40 ticks at 120 a tick, 23 at 60, 0 at 10; up to 59 streamers of spindrift in the picture)
+[36;1m[+2.5s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: the weather only reads the race: ok (changes races: false; the race's copy untouched: true (the recorded races replayed in rain and snow prove the rest))
+[extras] checks: 64 passed, 0 failed, 4 waiting for the owner
