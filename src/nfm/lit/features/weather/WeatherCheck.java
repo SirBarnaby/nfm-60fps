@@ -1441,14 +1441,11 @@ public final class WeatherCheck {
      * units) and many beyond 2,000; none are lit past the end or the edge;
      * and from the brightest slice to the end and to the edge no slice has
      * fewer than half as many lit as the one before it, nor lit half as
-     * brightly (as the check is worded). A beam whose light fades out to
-     * nothing always thins out faster than that in its last slice, so the
-     * wording the owner is asked about is measured too ({@link Falloff}).
+     * brightly.
      */
     private void beamFades() {
         StringBuilder said = new StringBuilder();
         boolean fades = true;
-        boolean fadesOut = true;
         for (int kind : new int[] {Weather.RAIN, Weather.SNOW}) {
             night = true;
             start(kind);
@@ -1496,7 +1493,6 @@ public final class WeatherCheck {
             Falloff acrossIt = fallsOff(acrossLit, acrossLight);
             boolean far = farthest >= 2F * 1300F && beyond >= 16 * 8;
             fades &= far && alongIt.halves() && acrossIt.halves();
-            fadesOut &= far && alongIt.fadesOut() && acrossIt.fadesOut();
             said.append(kind == Weather.RAIN ? "rain: " : "; snow: ").append("lit as far as ").append(n(farthest))
                     .append(" units, ").append(beyond).append(" lit beyond 2,000 in 16 frames; along the beams ")
                     .append(alongIt.said()).append("; across them ").append(acrossIt.said());
@@ -1504,13 +1500,6 @@ public final class WeatherCheck {
         night = false;
         check(F, "at night a headlight's beam reaches far and fades out smoothly towards its end and its edges",
                 fades, said.toString());
-        ExtrasCheck.waiting(F, "the owner decides whether the beam check may ask for a fade to nothing", "as worded,"
-                + " no slice may hold fewer than half as many lit as the one before it, which a beam that fades out to"
-                + " nothing never meets in its last slice; the wording asked about: none lit past the end or the edge,"
-                + " no slice holding fewer than the one before it by more than half of the most any holds, nor lit"
-                + " half as brightly, and the last slice inside holding at most a quarter of the most, lit at most"
-                + " twice as brightly as the faintest glitter: " + (fadesOut ? "met" : "not met")
-                + " (the numbers above)");
         ExtrasCheck.waiting(F, "the owner signs off the beams", "the owner drives a night race in the rain and one"
                 + " in the snow and says whether the beams reach far and fade out naturally");
     }
@@ -1518,60 +1507,35 @@ public final class WeatherCheck {
     /**
      * How slices of a beam fall off from the brightest one: {@code halves}
      * whether none inside holds fewer than half as many lit as the one
-     * before it, nor is lit half as brightly, and none past the end is lit
-     * (the check as worded); {@code fadesOut} whether its light is gone by
-     * the end instead (the wording the owner is asked about): none lit past
-     * it, no slice holding fewer than the one before it by more than half
-     * of the most any holds, nor lit half as brightly, and the last slice
-     * inside holding at most a quarter of the most, lit at most twice as
-     * brightly as the faintest glitter (a beam cut off at a line holds
-     * many there); and the numbers, for the check's line.
+     * before it, nor is lit half as brightly, and none past the end is lit;
+     * and the numbers, for the check's line.
      */
-    private record Falloff(boolean halves, boolean fadesOut, String said) {
+    private record Falloff(boolean halves, String said) {
     }
 
     /** The {@link Falloff} of slices that lit {@code lit} drops each, {@code light} their brightness added up, the last past the end. */
     private static Falloff fallsOff(int[] lit, float[] light) {
         int end = lit.length - 1;
         int brightest = 0;
-        int most = 0;
-        for (int k = 0; k < end; k++) {
-            most = Math.max(most, lit[k]);
+        for (int k = 1; k < end; k++) {
             if (lit[k] > 0 && light[k] / lit[k] > light[brightest] / Math.max(1, lit[brightest])) {
                 brightest = k;
             }
         }
         StringBuilder slices = new StringBuilder();
         String halved = null;
-        boolean dims = true;
-        int fall = 0;
-        for (int k = 0; k <= end; k++) {
+        for (int k = 0; k < end; k++) {
             float mean = light[k] / Math.max(1, lit[k]);
-            slices.append(k == 0 ? "" : k == end ? "; past the end " : ", ").append(lit[k]);
-            if (k < end) {
-                slices.append(" at ").append(n(mean));
-            }
-            if (k <= brightest) {
-                continue;
-            }
-            fall = Math.max(fall, lit[k - 1] - lit[k]);
-            if (k < end) {
-                boolean dimmer = mean * 2F < light[k - 1] / Math.max(1, lit[k - 1]);
-                dims &= !dimmer;
-                if (halved == null && (lit[k] * 2 < lit[k - 1] || lit[k] == 0 || dimmer)) {
-                    halved = "slice " + (k + 1) + " after slice " + k;
-                }
+            slices.append(k == 0 ? "" : ", ").append(lit[k]).append(" at ").append(n(mean));
+            if (k > brightest && halved == null && (lit[k] * 2 < lit[k - 1] || lit[k] == 0
+                    || mean * 2F < light[k - 1] / Math.max(1, lit[k - 1]))) {
+                halved = "slice " + (k + 1) + " after slice " + k;
             }
         }
-        float last = light[end - 1] / Math.max(1, lit[end - 1]);
         boolean halves = halved == null && lit[end] == 0;
-        boolean fadesOut = lit[end] == 0 && dims && fall * 2 <= most && lit[end - 1] * 4 <= most
-                && last <= 2F * Fall.GLITTERS;
-        String said = (halves ? "halving nowhere" : halved != null ? "halving at " + halved : "lit past the end")
-                + ", from slice " + (brightest + 1) + ": " + slices + "; the biggest fall " + n(fall / (float) most)
-                + " of the most, the last slice inside " + n(lit[end - 1] / (float) most) + " of it, lit at "
-                + n(last);
-        return new Falloff(halves, fadesOut, said);
+        String said = (halves ? "halving nowhere" : halved != null ? "halving at " + halved : "lit beyond it")
+                + ", from slice " + (brightest + 1) + ": " + slices + "; beyond it " + lit[end];
+        return new Falloff(halves, said);
     }
 
     /**

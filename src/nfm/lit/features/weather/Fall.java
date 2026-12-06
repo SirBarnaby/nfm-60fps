@@ -104,7 +104,7 @@ final class Fall {
      * wider; and glowing this much for each share.
      */
     static final float LIT_TINT = 2F;
-    static final float LIT_COVERS = 3F;
+    static final float LIT_COVERS = 3.8F;
     static final float LIT_WIDER = 1F;
     static final float LIT_GLOW = 0.8F;
     /**

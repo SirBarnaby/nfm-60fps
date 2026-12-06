@@ -5,9 +5,9 @@
 
 ## 2. Car lights
 
-- [x] 2.1 `RainLight`: the beam 2,700 long, smooth fall-off to its end and edges, three boxes a beam; by day the tail lights faint. After blind review 2 (2026-12-06): the beam still stopped at its end and edges with a twelfth and a tenth of its light left; the light inside is kept and the end and edges move out to where it reaches the faintest glitter (3,060 long, 1.18 times as wide and tall)
+- [x] 2.1 `RainLight`: the beam 2,700 long, smooth fall-off to its end and edges, three boxes a beam; by day the tail lights faint. After blind review 2 (2026-12-06): the beam still stopped at its end and edges with a twelfth and a tenth of its light left; the light inside is kept and the end and edges move out to where it reaches the faintest glitter (3,060 long, 1.18 times as wide and tall). After blind review 3: the light spreads evener across the beam the farther out it is (`exp(-3.22 (u² + r² - u² r²))`), so it reaches the faintest glitter all round the edge and over the whole end; lit drops a little more solid (`Fall.LIT_COVERS` 3.8) so the lit ones still cover as much of their pixels
 - [x] 2.2 `Fall`: the light's own drops shown by their share against the light, lit colour in step with the light (no floor), lit flakes grow less by day
-- [x] 2.3 `WeatherCheck`: a longer beam that fades out smoothly; faint by day; the checks of before still pass. After blind review 2: a slice past the beam's end and a ring past its edge; the check as worded (no slice under half the one before it) fails at the last slice, as any beam that fades to nothing does, so its wording waits for the owner; the owner's sign-offs (lights, beam, snow's depth) print as waiting for the owner
+- [x] 2.3 `WeatherCheck`: a longer beam that fades out smoothly; faint by day; the checks of before still pass. After blind review 2: a slice past the beam's end and a ring past its edge; the check as worded (no slice under half the one before it) failed at the last slice, so its wording waited for the owner. After blind review 3: with the light spreading as it fades (2.1) the check passes as worded, and that wait is gone; the owner's sign-offs (lights, beam, snow's depth) print as waiting for the owner
 - [x] 2.4 Night shots of stage 10 and a braking car by day, beside the build before
 
 ## 3. Draw-order check

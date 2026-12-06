@@ -109,21 +109,22 @@ taillights."
   down at the lamp, opening 0.59 of its length to each side and 0.19 up and
   down, its middle falling 0.015 along it. Its light fades smoothly, as
   light does, down to nothing at its end and its edges, with no edge where
-  the lit streaks stop: along it as `exp(-3.22 u²)` (u the share of its
-  length) and across it as `exp(-3.22 r²)` (r 0 on its middle, 1 at its
-  edge), both reaching `Fall.GLITTERS`, the faintest light a drop still
-  glitters in, at the end and the edge (`BEAM_FADES`), so it is seen where
-  u² + r² is below 1. Inside, the light is as it was when the beam stopped
-  at 2,700 units with a twelfth of its light left there and at edges a
-  tenth lit (the blind review of 2026-12-06 found those edges); only the
-  stretch where it dims out was added. The beam is looked at in three
-  boxes along it. A tail light lights what is behind the car within
+  the lit streaks stop: as `exp(-3.22 (u² + r² - u² r²))` (u the share of
+  its length, r 0 on its middle and 1 at its edge), so along its middle as
+  `exp(-3.22 u²)`, across it at the lamp as `exp(-3.22 r²)`, and evener
+  across it the farther out it is, as light spreads in what falls while it
+  fades. It reaches `Fall.GLITTERS`, the faintest light a drop still
+  glitters in, all round its edge and all over its end (`BEAM_FADES`), so
+  the whole cone glitters and nothing past it. Before, the beam stopped at
+  2,700 units with a twelfth of its light left there, and at edges a tenth
+  lit (the blind review of 2026-12-06 found those edges). The beam is
+  looked at in three boxes along it. A tail light lights what is behind the car within
   170 units (260 while the car brakes; coasting it glows at 0.7 of a
   braking one's, `TAIL_LEVEL`). A drop or flake there
   glitters by how near the beam's middle and the lamp it is: drawn twice its
   share of light of the way to the lamp's colour (warm white ahead, red
   behind), from none, so all of it from half-lit (`LIT_TINT`), solid from
-  about a third lit (`LIT_COVERS`), twice as thick at most, with a glow; a
+  about a quarter lit (`LIT_COVERS`), twice as thick at most, with a glow; a
   flake up to 4.2 times as wide (`FLAKE_LIT_WIDER`), still as long as it
   is wide, so it never becomes a streak.
 - **Many in the light, few in the dark**: the layers' drops lie 500 to
@@ -138,13 +139,16 @@ taillights."
   rain in the dark is drawn at 35% of its cover in the night sky's colour,
   the snow at 45% in white greyed by it (`NIGHT_DROPS`, `NIGHT_FLAKES`). In
   the checks' scene a car standing at night shows about 140 lit drops a
-  frame from ahead and 1,070 from behind, and 1,040 lit flakes, 5 times
-  the size of those in the dark; lit drops cover 0.72 of their pixels
-  against 0.07 in the dark. Its beams light drops out to 2,700 units, as
-  many lit in each eighth of their length as the fade leaves (0.52 of full
-  light in the first, 0.08 in the last) and across them alike; by day a
-  braking car lights about a sixth as many as at night, at 0.16 against
-  0.40 on average.
+  frame from ahead and 1,670 from behind, and 1,650 lit flakes, 5 times
+  the size of those in the dark; lit drops cover 0.71 of their pixels
+  against 0.07 in the dark. Its beams light drops out to 3,060 units,
+  about 650 a frame beyond 2,000. Along them the number lit in each eighth
+  of their length grows as the cone widens and then falls, the last
+  holding half as many as the busiest, while their light falls from 0.51
+  in the first to 0.055 in the last, and none are lit past the end; across
+  them alike, from 0.62 on the middle to 0.058 at the edge and none past
+  it. By day a braking car lights about a sixth as many as at night, at
+  0.16 against 0.40 on average.
 - **Crowns on the cars**: twenty points on each car's upward faces (its
   roof, bonnet and boot, chosen by area, the same every race) take turns
   every two to five ticks to throw a crown, a spike of water that stands up
