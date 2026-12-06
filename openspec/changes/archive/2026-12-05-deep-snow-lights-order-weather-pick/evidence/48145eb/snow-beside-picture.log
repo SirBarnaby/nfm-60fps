@@ -1,0 +1,68 @@
+The snow beside the first picture, at the picture's size, again (weather, "Snow has depth, as
+in the first picture", Check: the game beside the picture), after blind review 4
+(docs/reviews/2026-12-06-0359-afd42ca.md, finding 2: fewer channels from the start grid, the
+ruts as deep as the picture's, and for each difference kept, why the game cannot match it).
+
+Picture: nfm-lit/weather-1202/variants/snow-A-deep-bed.png in the project files, 1672x941.
+Game:    madness.jar built in the cloud from 48145eb (cloud/build.sh). A hidden autotest race:
+         -Dnfm.window=1672x941 -Dnfm.autotest.stage=1 -Dnfm.features=weather
+         -Dnfm.weather=3 -Dnfm.weather.depth=1 (snow at its cap) -Dnfm.autotest.keys=0:U
+         (throttle held), the game's own chase camera, frame 20-ingame-7600ms-window.png:
+         behind the cars on stage 1's first straight, the ramp ahead.
+Sheet:   nfm-lit/weather-1205/snow-blocks-joined-at-picture-size.png in the project files: the
+         picture and the frame side by side at full size; below, the same two crops of each
+         (the car in its trench, and the berm on its left at twice the size). The sheet of
+         the build before is nfm-lit/weather-1205/snow-blocks-at-picture-size.png.
+
+What changed since 59e46eb: each block's corners lie where the berm's full height puts them at
+each of its ends, so two blocks meet on the bed outside as well as on the floor (43fb7f1); the
+top's reach is each joint's own, so the berm's outer line stays lumpy (48145eb); the floor is
+packed to 8.5 units over the ground, so the ruts are 8.3 deep (6.7 before).
+
+What the Check names, one by one, as seen on the sheet:
+
+- The bed in wind-cut drifts lit from one side: PARTLY, as before. The bed is in facets of
+  many shades, lit from one side, but it is crossed by a channel for every car on the grid
+  (seven), where the picture has two or three tracks and smooth drifts between them. Kept,
+  and why: the cars drive on the ground as on dry ground (the snow is a look only), so the
+  bed's top stands up to 24 units (40 cm) above where every car drives. The requirement "Snow lies
+  about forty centimetres deep at most, and cars plough through it" has each car plough a
+  channel as wide as its body; a car that cut none, on the grid or after it, would be drawn
+  with its wheels and lower body sunk in the bed, and would drive through the berms beside it. Where a car runs
+  in another's channel it cuts no new one (Snow.IN_CHANNEL), so the channels thin out as the
+  cars string out along the stage; from the grid, where the seven start side by side, they
+  cannot.
+- Each car in a trench between continuous berms: YES.
+- Berms of chunky white blocks: YES IN FORM, SMALLER NEAR THE CAMERA. Each berm is a row of
+  blocks with white tops, each its own length and height, a blue step below each top facing
+  the camera, the outer line now lumpy as the picture's. Beside the car the tops stand about at
+  its tail lights, as in the picture. Near the bottom of the frame the picture's blocks are
+  about twice as big as the game's and its trench about 1.5 times as wide. Kept, and why: the
+  picture's eye is lower and nearer than the game's chase camera, which the owner asked to
+  keep ("Keep the game's own chase camera"), so the nearest blocks cannot be matched at their
+  size without making them too big beside the car. The game's blocks are also more regular
+  than the picture's hand-painted ones.
+- Over tall blue walls: YES. The blocks' inner faces, from the trench floor up to 80% of their
+  height, are the trench's blue.
+- With no gap between the blocks: YES, on the floor and on the bed. WeatherCheck (48145eb): 24
+  blocks standing on the floor, 4 feet no other block's, and seen from beside each berm 24
+  blocks' sides down to the bed, 4 feet no other block's: the two berms' ends; the check fails
+  above 4.
+- Down to a packed floor with deep tyre ruts: YES. V-shaped grooves 8.3 deep, 9.7 to 26.3 out of
+  the channel's 35.6 wide. By eye on the sheet close to the picture's, a little paler and softer.
+- The road's snow meeting the bed with no seam: YES on the snow; stage 1's ramp stands bare and
+  grey ahead, where the picture has no ramp.
+- The picture's colours: PARTLY. The snow's whites and blues are the picture's; the sky stays
+  stage 1's own pale one, not the picture's sunset orange. Kept, and why: every weather colour
+  is worked out from the stage's own, and the sky is the stage's, not the snow's.
+
+Seen on the way, not this change's: when a car lands or is rammed, the game's own dust puffs
+(ContO.pdust, from the original) are drawn in the stage ground's colour, grey, over the snow
+(frame 21-ingame-8400ms-window.png of the same run). No requirement covers them; left as they
+are.
+
+Verdict: closer, still not 1:1. Met: the trench, its continuous berms of chunky white blocks
+over blue walls with no gap on the floor or the bed, the packed floor with ruts close to the
+picture's, the seamless road, the snow's colours. Not met, each for the reason above: the
+nearest blocks' size (the camera), the smooth drifts between few channels (a channel for every
+car), the sky's colour. The owner's sign-off ("Check: the owner looks") is waiting.
