@@ -1993,11 +1993,7 @@ public final class WeatherCheck {
         float reach = snow.field.farthest();
         float eyeZ = -2000F;
         frame(0F, 100F, eyeZ, 0F, 0F);
-        canvas.reset();
-        canvas.keeping = true;
-        snow.field.clearHoles(); // the bed alone
-        snow.field.draw(canvas, snow.eye);
-        canvas.keeping = false;
+        keptBed(snow);
         snow.field.fogFrom(0);
         int facets = canvas.kept.size();
         float farthest = 0F;
@@ -2127,12 +2123,7 @@ public final class WeatherCheck {
         }
         float eyeZ = v.z[0] - 500F;
         frame(0F, 100F, eyeZ, 0F, 0F);
-        // the field alone, as that frame placed it
-        snow.field.clearHoles(); // the bed alone, with no trench cut out of it
-        canvas.reset();
-        canvas.keeping = true;
-        snow.field.draw(canvas, snow.eye);
-        canvas.keeping = false;
+        keptBed(snow); // the field alone, as that frame placed it
         int facets = snow.field.drawnFacets;
         float bedTop = 250F - SnowField.level(deep);
         float highest = 250F;
@@ -2189,11 +2180,7 @@ public final class WeatherCheck {
         snow.roads.start(v);
         snow.field.start(v, snow.roads, 0F, 1F);
         frame(0F, 100F, eyeZ, 0F, 0F);
-        snow.field.clearHoles(); // the bed alone, with no trench cut out of it
-        canvas.reset();
-        canvas.keeping = true;
-        snow.field.draw(canvas, snow.eye);
-        canvas.keeping = false;
+        keptBed(snow);
         int beside = snow.field.drawnFacets;
         int onRoad = 0;
         float road0 = 250F;
@@ -2283,12 +2270,10 @@ public final class WeatherCheck {
         snow.roads.start(v);
         snow.field.start(v, snow.roads, 0F, 1F);
         frame(400F, 100F, eyeZ, 0F, 0F);
-        snow.field.clearHoles(); // the bed alone, with no trench cut out of it
-        canvas.reset();
-        canvas.keeping = true;
-        snow.field.draw(canvas, snow.eye);
+        keptBed(snow);
         java.util.List<float[]> field = new java.util.ArrayList<>(canvas.kept);
         canvas.reset();
+        canvas.keeping = true;
         snow.roads.drawLayer(canvas);
         canvas.keeping = false;
         // the snow's top over the ridge, at points across it
@@ -2512,6 +2497,15 @@ public final class WeatherCheck {
                         + " feet no other block's (a gap, or one of the two berms' ends)");
     }
 
+    /** Draws {@code snow}'s bed alone, with no trench cut out of it, into the canvas's kept polygons (emptied first). */
+    private void keptBed(Snow snow) {
+        snow.field.clearHoles();
+        canvas.reset();
+        canvas.keeping = true;
+        snow.field.draw(canvas, snow.eye);
+        canvas.keeping = false;
+    }
+
     /** Twice the area a kept polygon (x, y, z per corner) covers seen from above: none for an upright face. */
     private static float areaFromAbove(float[] c) {
         float twice = 0F;
@@ -2587,7 +2581,7 @@ public final class WeatherCheck {
             under = Math.max(under, snow.field.height(v.wheelX[w], v.wheelZ[w]));
         }
         if (snow.field.road(v.x[0], v.z[0])) {
-            under = Math.max(under, SnowField.level(deep) + 0.3F); // the road's ruts
+            under = Math.max(under, SnowField.level(deep) + Snow.MARK_OVER); // the road's ruts
         }
         // in a crater: its wheels below the ground, where the snow lies thin and the bed stands over it
         drive(40F, 0F, true);
@@ -2605,7 +2599,7 @@ public final class WeatherCheck {
         drive(40F, 0F, true);
         // the trench across the road, seen from behind the car: the road's ruts are left out over its hole
         frame(0F, 120F, v.z[0] - 1500F, 0F, 6F);
-        int holes = snow.field.cutHoles;
+        int holes = snow.field.holesCut();
         int leftOut = roads.leftOut;
         canvas.reset();
         canvas.keeping = true;
@@ -2764,11 +2758,7 @@ public final class WeatherCheck {
         }
         // the road's snow: the bed's own facets, packed down on it about the bed's top
         float deep = SnowBed.deep(weather.depth);
-        snow.field.clearHoles(); // the bed alone, with no trench cut out of it
-        canvas.reset();
-        canvas.keeping = true;
-        snow.field.draw(canvas, snow.eye);
-        canvas.keeping = false;
+        keptBed(snow);
         int packed = 0;
         float layer0 = Float.MAX_VALUE;
         float layer1 = -Float.MAX_VALUE;
@@ -2997,11 +2987,7 @@ public final class WeatherCheck {
     private static boolean bedOver(java.util.List<float[]> kept, float x, float z) {
         for (float[] c : kept) {
             int n = c.length / 3;
-            float twice = 0F;
-            for (int k = 0; k < n; k++) {
-                int m = (k + 1) % n;
-                twice += c[k * 3] * c[m * 3 + 2] - c[m * 3] * c[k * 3 + 2];
-            }
+            float twice = areaFromAbove(c);
             boolean inside = Math.abs(twice) > 1e-3F;
             for (int k = 0; k < n && inside; k++) {
                 int m = (k + 1) % n;

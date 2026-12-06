@@ -686,7 +686,7 @@ public class ContO {
                 boolean cast = !FeatureBridge.stepDraw;
                 Plane.shadowAbove = shadowAbove;
                 // a mark on the ground: the card's depth test never lets it hide the car (SceneList.MARK)
-                SceneRecorder marks = Precise.on ? Precise.recorder : null;
+                SceneRecorder marks = Precise.recorder;
                 if (marks != null) {
                     marks.mark(true);
                 }

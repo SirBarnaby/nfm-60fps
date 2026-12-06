@@ -39,6 +39,19 @@ public final class ScenePoints {
     public static boolean hasDepth(int kind) {
         return kind != HORIZON && kind != SCREEN && kind != SCREEN_TRAIL;
     }
+
+    /**
+     * The point a corner takes its depth from, the one its x comes from,
+     * else its y's ({@code codeX}, {@code codeY}: a point's number twice and
+     * which coordinate, -1 for none, as recorded), with {@code kinds} the
+     * points' kinds; -1 if it has no depth of its own ({@link #hasDepth}).
+     * The one rule the card's depth test (SceneGeometry) and the draw-order
+     * probe (RetainedScene.writeDepths) read a corner's depth by.
+     */
+    public static int depthPoint(int[] kinds, int codeX, int codeY) {
+        int point = codeX >= 0 ? codeX >> 1 : codeY >= 0 ? codeY >> 1 : -1;
+        return point >= 0 && hasDepth(kinds[point]) ? point : -1;
+    }
     /** Car slots the shader has constants for: as many as a race can have. */
     public static final int CAR_SLOTS = 51;
     /** float4s of camera constants, and of constants per car. */

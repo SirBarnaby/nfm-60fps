@@ -425,6 +425,10 @@ final class SnowField {
     private final float[] hx = new float[4];
     private final float[] hz = new float[4];
     private final float[] hh = new float[4];
+    /* band 0's corners about the place {@link #height} looks at, each worked out once a call, and which are */
+    private final float[] gx = new float[16];
+    private final float[] gz = new float[16];
+    private final float[] gh = new float[16];
 
     /**
      * How high the bed's top stands at {@code (x, z)} as its facets are
@@ -435,20 +439,24 @@ final class SnowField {
     float height(float x, float z) {
         int a0 = (int) Math.floor(along(x, z) / ALONG);
         int b0 = (int) Math.floor(across(x, z) / ACROSS);
+        int known = 0;
         // the corners lie up to a quarter of a facet off the grid: the facet over a place is this one or a neighbour
         for (int ia = a0 - 1; ia <= a0 + 1; ia++) {
             for (int ib = b0 - 1; ib <= b0 + 1; ib++) {
                 for (int k = 0; k < 4; k++) {
                     int a = ia + (k & 1);
                     int b = ib + (k >> 1);
-                    float ca = (a + JITTER * 2F * (Fall.hash(a, b, 43) - 0.5F)) * ALONG;
-                    float cb = (b + JITTER * 2F * (Fall.hash(a, b, 44) - 0.5F)) * ACROSS;
-                    hx[k] = ca * alongX - cb * alongZ;
-                    hz[k] = ca * alongZ + cb * alongX;
-                    hh[k] = corner(a, b, hx[k], hz[k], !roads.isEmpty() && roads.contains(key(a, b)));
+                    int g = (a - a0 + 1) * 4 + b - b0 + 1;
+                    if ((known & 1 << g) == 0) {
+                        place(gx, gz, gh, g, a, b);
+                        known |= 1 << g;
+                    }
+                    hx[k] = gx[g];
+                    hz[k] = gz[g];
+                    hh[k] = gh[g];
                 }
                 // its two triangles, split as facet() splits it
-                boolean split = Fall.hash(ia, ib, 42) < 0.5F;
+                boolean split = splits(0, ia, ib);
                 float h = split ? onTriangle(x, z, 0, 1, 3) : onTriangle(x, z, 0, 1, 2);
                 if (Float.isNaN(h)) {
                     h = split ? onTriangle(x, z, 0, 3, 2) : onTriangle(x, z, 1, 3, 2);
@@ -645,7 +653,7 @@ final class SnowField {
                 && !bumped.containsKey(key(ia + 1, ib + 1)));
         shows = band == 0 ? SHOWS : SHOWS * FAR_SHOWS * step;
         soft = 1F - (1F - SOFTEST) * Math.max(0F, Math.min(1F, (far - SOFT_NEAR) / (SOFT_FAR - SOFT_NEAR)));
-        if (Fall.hash(ia, ib, 42 + band) < 0.5F) {
+        if (splits(band, ia, ib)) {
             // split from corner 00 to 11
             triangle(canvas, eye, 0, 1, 3, lit, shade);
             triangle(canvas, eye, 0, 3, 2, lit, shade);
@@ -655,13 +663,23 @@ final class SnowField {
         }
     }
 
+    /** Whether band {@code band}'s facet {@code (ia, ib)} is split from its corner 00 to 11 (else from 10 to 01). */
+    private static boolean splits(int band, int ia, int ib) {
+        return Fall.hash(ia, ib, 42 + band) < 0.5F;
+    }
+
     /** Sets the facet's corner {@code k} to band 0's corner {@code (a, b)}: its place, a little off the grid, and its height. */
     private void place(int k, int a, int b) {
+        place(sx, sz, sh, k, a, b);
+    }
+
+    /** Band 0's corner {@code (a, b)} into {@code x}, {@code z} and {@code h} at {@code k}: its place, a little off the grid, and its height. */
+    private void place(float[] x, float[] z, float[] h, int k, int a, int b) {
         float ca = (a + JITTER * 2F * (Fall.hash(a, b, 43) - 0.5F)) * ALONG;
         float cb = (b + JITTER * 2F * (Fall.hash(a, b, 44) - 0.5F)) * ACROSS;
-        sx[k] = ca * alongX - cb * alongZ;
-        sz[k] = ca * alongZ + cb * alongX;
-        sh[k] = corner(a, b, sx[k], sz[k], !roads.isEmpty() && roads.contains(key(a, b)));
+        x[k] = ca * alongX - cb * alongZ;
+        z[k] = ca * alongZ + cb * alongX;
+        h[k] = corner(a, b, x[k], z[k], !roads.isEmpty() && roads.contains(key(a, b)));
     }
 
     /**
@@ -737,8 +755,6 @@ final class SnowField {
     private int holes;
     /** Whether holes may be cut in the facet being drawn. */
     private boolean mayHole;
-    /** Holes cut this frame (for a check). */
-    int cutHoles;
     /* the holes over the facet being drawn */
     private int[] over = new int[64];
     private int overs;
@@ -762,7 +778,6 @@ final class SnowField {
     /** No holes in the bed (as the checks draw it, and as each frame starts). */
     void clearHoles() {
         holes = 0;
-        cutHoles = 0;
         holesX0 = holesZ0 = Float.MAX_VALUE;
         holesX1 = holesZ1 = -Float.MAX_VALUE;
     }
@@ -773,18 +788,27 @@ final class SnowField {
     private float holesX1 = -Float.MAX_VALUE;
     private float holesZ1 = -Float.MAX_VALUE;
 
+    /** Holes cut this frame (for a check). */
+    int holesCut() {
+        return holes;
+    }
+
     /** True if a hole cut this frame may reach into the box from {@code (x0, z0)} to {@code (x1, z1)}. */
     boolean holesNear(float x0, float z0, float x1, float z1) {
         if (holesX0 > x1 || holesX1 < x0 || holesZ0 > z1 || holesZ1 < z0) {
             return false;
         }
         for (int h = 0; h < holes; h++) {
-            int at = h * 4;
-            if (holeBox[at] <= x1 && holeBox[at + 2] >= x0 && holeBox[at + 1] <= z1 && holeBox[at + 3] >= z0) {
+            if (boxMeets(h * 4, x0, z0, x1, z1)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** True if the box round the hole whose box starts at {@code at} meets the box from {@code (x0, z0)} to {@code (x1, z1)}. */
+    private boolean boxMeets(int at, float x0, float z0, float x1, float z1) {
+        return holeBox[at] <= x1 && holeBox[at + 2] >= x0 && holeBox[at + 1] <= z1 && holeBox[at + 3] >= z0;
     }
 
     /** True if {@code (x, z)} lies in a hole cut this frame (what lies over the bed there, as the road's ruts, is not there). */
@@ -823,11 +847,7 @@ final class SnowField {
         if (holes == MOST_HOLES) {
             return;
         }
-        float twice = 0F;
-        for (int k = 0; k < 4; k++) {
-            int n = (k + 1) & 3;
-            twice += x[k] * z[n] - x[n] * z[k];
-        }
+        float twice = twiceArea(x, z, 4);
         if (Math.abs(twice) < 2F) {
             return;
         }
@@ -854,7 +874,6 @@ final class SnowField {
         holesX1 = Math.max(holesX1, holeBox[at + 2]);
         holesZ1 = Math.max(holesZ1, holeBox[at + 3]);
         holes++;
-        cutHoles++;
     }
 
     /** True if a hole lies over the facet through corners {@code a, b, q}: they are listed in {@link #over}. */
@@ -864,9 +883,12 @@ final class SnowField {
         float z0 = Math.min(sz[a], Math.min(sz[b], sz[q]));
         float z1 = Math.max(sz[a], Math.max(sz[b], sz[q]));
         overs = 0;
+        if (holesX0 > x1 || holesX1 < x0 || holesZ0 > z1 || holesZ1 < z0) {
+            return false; // clear of them all
+        }
         for (int h = 0; h < holes; h++) {
             int at = h * 4;
-            if (holeBox[at] <= x1 && holeBox[at + 2] >= x0 && holeBox[at + 1] <= z1 && holeBox[at + 3] >= z0) {
+            if (boxMeets(at, x0, z0, x1, z1)) {
                 if (overs == over.length) {
                     over = Arrays.copyOf(over, overs * 2);
                 }

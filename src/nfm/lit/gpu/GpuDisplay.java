@@ -922,7 +922,7 @@ public final class GpuDisplay {
             // the nearest: a polygon writes its nearness where it is nearer than what is there (the depth starts
             // at 0, the farthest); a fan only where it covers an odd number of times, as it is coloured
             for (int d = 0; d < g.draws(); d++) {
-                submitDraw(g, d, held, heldClip, depthProgram, NEAREST, NEAREST, 0, STENCIL_ODD_NEAREST);
+                submitDraw(g, d, held, heldClip, depthProgram, NEAREST, NEAREST, 0, STENCIL_ODD_TESTED);
             }
         }
         long test = depth ? BGFX_STATE_DEPTH_TEST_GEQUAL : 0L;
@@ -942,12 +942,13 @@ public final class GpuDisplay {
     private static final int STENCIL_ODD = BGFX_STENCIL_TEST_NOTEQUAL | BGFX_STENCIL_FUNC_REF(0)
             | BGFX_STENCIL_FUNC_RMASK(0xff) | BGFX_STENCIL_OP_FAIL_S_KEEP | BGFX_STENCIL_OP_FAIL_Z_KEEP
             | BGFX_STENCIL_OP_PASS_Z_ZERO;
-    /* the same with the depth test: cleared where the test hides it too */
+    /*
+     * the same with the depth test: cleared where the test hides it too; and finding the nearest, written where
+     * nearer than what is there, cleared either way
+     */
     private static final int STENCIL_ODD_TESTED = BGFX_STENCIL_TEST_NOTEQUAL | BGFX_STENCIL_FUNC_REF(0)
             | BGFX_STENCIL_FUNC_RMASK(0xff) | BGFX_STENCIL_OP_FAIL_S_KEEP | BGFX_STENCIL_OP_FAIL_Z_ZERO
             | BGFX_STENCIL_OP_PASS_Z_ZERO;
-    /* finding the nearest: written where nearer than what is there, cleared either way */
-    private static final int STENCIL_ODD_NEAREST = STENCIL_ODD_TESTED;
     /* the state finding the nearest surface draws with: its nearness, no colour */
     private static final long NEAREST = BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_GREATER;
 

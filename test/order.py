@@ -65,6 +65,7 @@ from PIL import Image, ImageDraw
 
 FILL, DRAW, FILL_RECT, FILL_X, DRAW_X = 2, 3, 4, 6, 7
 TAG, PANE, MARK = 8, 10, 12
+NO_DEPTH, MARKED = 1, 2  # the card's depth flags (SceneGeometry: a vertex's role / ROLE_NO_DEPTH)
 UNTAGGED = 2**31 - 1
 ITEMS = -(2**30)
 W, H = 1280, 720
@@ -296,17 +297,16 @@ def analyse_scene(path, names, only=None, card=True):
     # what the depth test hides that the game's order showed, by what drew it and what shows instead
     hidden = defaultdict(int)
     gone = (top != shown) & (top >= 0)
-    hy, hx = np.nonzero(gone)
-    for y, x in zip(hy, hx):
-        a, b = int(top[y, x]), int(shown[y, x])
-        hidden[(owner(polys[a][0], names, cars), owner(polys[b][0], names, cars) if b >= 0 else 'nothing')] += 1
-    soft_top = top
-    top = shown
-    # where the game's top polygon is not the nearest, and is farther than it by more than the tolerance
-    ys, xs = np.nonzero((top != near) & (near >= 0) & (top >= 0))
+    if gone.any():
+        under, over = np.unique(np.stack([top[gone], shown[gone]], axis=1), axis=0, return_counts=True)
+        for (a, b), n in zip(under, over):
+            hidden[(owner(polys[a][0], names, cars), owner(polys[b][0], names, cars) if b >= 0 else 'nothing')] += \
+                int(n)
+    # where the polygon shown is not the nearest, and is farther than it by more than the tolerance
+    ys, xs = np.nonzero((shown != near) & (near >= 0) & (shown >= 0))
     pairs = defaultdict(int)
     for y, x in zip(ys, xs):
-        a, b = int(top[y, x]), int(near[y, x])
+        a, b = int(shown[y, x]), int(near[y, x])
         if a not in planes:
             continue
         px, py = (x + 0.5) / SCALE, (y + 0.5) / SCALE
@@ -328,14 +328,14 @@ def analyse_scene(path, names, only=None, card=True):
                       'over_index': a, 'covered_index': b, 'over_depth': round(za, 1), 'covered_depth': round(zb, 1),
                       'at': [int(v) for v in np.mean(polys[b][1], axis=0)]})
         if only is None or only in group(na, nb):
-            sel = (top == a) & (near == b)
+            sel = (shown == a) & (near == b)
             wrong[sel] = 1 if crossing else 2
     hides = [{'hidden': a, 'under': b, 'pixels': n} for (a, b), n in sorted(hidden.items(), key=lambda kv: -kv[1])]
     if card and gone.any():
         # the pixels the test hides (of the groups holding {@code only}, when given), marked
         held = np.array([only is None or only in owner(t, names, cars) for t, _, _, _, _, _ in polys] + [False])
-        wrong[gone & held[soft_top] & (wrong == 0)] = 3
-    return found, colour, wrong, len(polys), hides
+        wrong[gone & held[top] & (wrong == 0)] = 3
+    return found, colour, wrong, len(polys), hides, flag_check(polys, flags)
 
 
 def crosses(pa, ma, pb, mb):
@@ -371,19 +371,18 @@ def picture(colour, wrong, path):
     Image.fromarray(img).resize((W, H), Image.NEAREST).save(path)
 
 
-def flag_check(path):
+def flag_check(polys, flags):
     """Whether the card gives each of the scene's polygons the depth flag its corners' depths say (1 no depth: a
     corner with none; 2 a mark laid on a surface; 0 its depth written): how many were checked, how many differ and
     the first that does (where its corners start, the flag wanted, the card's); None for a probe without them."""
-    data, depths, flags = read(path)
     if flags is None:
         return None
     checked = differ = 0
     first = None
-    for _, _, z, _, marked, at in polygons(data, depths):
+    for _, _, z, _, marked, at in polys:
         if at is None or z is None:
             continue  # not in the recording: no depth here, none on the card (all its corners worked out there)
-        want = 1 if np.isnan(z).any() else 2 if marked else 0
+        want = NO_DEPTH if np.isnan(z).any() else MARKED if marked else 0
         got = flags.get(at)
         checked += 1
         if got != want:
@@ -398,9 +397,9 @@ def analyse(folder, names, pictures=None, only=None, scenes=None, card=True):
         paths = [p for p in paths if any(s in os.path.basename(p) for s in scenes)]
     report = []
     for path in paths:
-        found, colour, wrong, count, hides = analyse_scene(path, names, only, card)
+        found, colour, wrong, count, hides, flags = analyse_scene(path, names, only, card)
         name = re.sub(r'^order-|\.bin$', '', os.path.basename(path))
-        report.append({'scene': name, 'polygons': count, 'pairs': found, 'hidden': hides, 'flags': flag_check(path)})
+        report.append({'scene': name, 'polygons': count, 'pairs': found, 'hidden': hides, 'flags': flags})
         if pictures and wrong.any():
             os.makedirs(pictures, exist_ok=True)
             picture(colour, wrong, os.path.join(pictures, name + '.png'))
@@ -437,6 +436,33 @@ def summary_hidden(report):
     return groups
 
 
+SOURCES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'nfm', 'lit')
+
+
+def mirrored():
+    """The numbers this script takes from the game, each with the one in its sources: (name, here, there; None
+    where the sources do not say), or None where the sources are not beside this script."""
+    if not os.path.isdir(SOURCES):
+        return None
+
+    def find(rel, pattern):
+        with open(os.path.join(SOURCES, *rel.split('/')), encoding='utf-8') as f:
+            m = re.search(pattern, f.read())
+        return float(m.group(1)) if m else None
+
+    ops = [('FILL_POLYGON', FILL), ('DRAW_POLYGON', DRAW), ('FILL_RECT', FILL_RECT), ('FILL_POLYGON_EXACT', FILL_X),
+           ('DRAW_POLYGON_EXACT', DRAW_X), ('TAG', TAG), ('PANE', PANE), ('MARK', MARK)]
+    found = [('SceneList.' + name, here, find('gpu/SceneList.java', rf'static final int {name} = (\d+);'))
+             for name, here in ops]
+    found.append(('Medium.cz', NEAR_Z, find('Medium.java', r'public static int cz = (\d+);')))
+    found.append(('DEPTH_FS push back', 1 + TOLERANCE,
+                  find('gpu/Shaders.java', r'\(([\d.]+) \* depth\.y \+ pos\.z\)')))
+    no_depth = find('gpu/SceneGeometry.java', r'ROLE_NO_DEPTH = (\d+);')
+    mark = find('gpu/SceneGeometry.java', r'ROLE_MARK = (\d+);')
+    found.append(('ROLE_MARK / ROLE_NO_DEPTH', MARKED, mark / no_depth if mark and no_depth else None))
+    return found
+
+
 def self_test():
     """Three pairs of squares, in made-up scenes written as the probe writes them: one nearer square drawn first
     and a farther one over it (an order bug, wholly in front), two squares crossing each other in depth drawn in
@@ -457,7 +483,7 @@ def self_test():
             data += [struct.unpack('>i', struct.pack('>f', float(v)))[0] for v in ys]
             data += [MARK, 0] if marked else []
             depth_rows.append((start, zs))
-            flags.append((start, (2 if marked else 0) ^ (1 if len(flags) == flip else 0)))
+            flags.append((start, (MARKED if marked else 0) ^ (NO_DEPTH if len(flags) == flip else 0)))
         raw = struct.pack('>i', len(data)) + struct.pack(f'>{len(data)}i', *data)
         raw += struct.pack('>i', len(depth_rows))
         for start, zs in depth_rows:
@@ -512,16 +538,28 @@ def self_test():
               + (('; hidden: ' + ', '.join(f'{k} {v} px' for k, v in hidden.items())) if hidden else '') + ')')
     # the card's depth flags as the corners' depths say, then with one wrong (the mark's)
     shapes = near_first + crossing + right + marks + shadows
-    with tempfile.TemporaryDirectory() as d:
-        path = os.path.join(d, 'order-test.bin')
-        open(path, 'wb').write(scene(shapes, flip=-1))
-        right_flags = flag_check(path)
-        open(path, 'wb').write(scene(shapes, flip=11))
-        wrong_flags = flag_check(path)
+    def flags_of(raw):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'order-test.bin')
+            open(path, 'wb').write(raw)
+            data, depths, flags = read(path)
+        return flag_check(polygons(data, depths), flags)
+
+    right_flags = flags_of(scene(shapes, flip=-1))
+    wrong_flags = flags_of(scene(shapes, flip=11))
     good = right_flags[:2] == (len(shapes), 0) and wrong_flags[:2] == (len(shapes), 1)
     ok &= good
     print(f'self test (depth flags): {"ok" if good else "FAILED"} (as they should be: {right_flags[1]} of '
           f'{right_flags[0]} differ; one wrong: {wrong_flags[1]} of {wrong_flags[0]})')
+    found = mirrored()
+    if found is None:
+        print('self test (numbers from the game): left out, its sources are not beside this script')
+    else:
+        wrong = [f'{name} {here:g} here, {"none" if there is None else f"{there:g}"} there'
+                 for name, here, there in found if there is None or abs(here - there) > 1e-9]
+        ok &= not wrong
+        print(f'self test (numbers from the game): {"FAILED" if wrong else "ok"} ({len(found) - len(wrong)} of '
+              f'{len(found)} as the sources have them' + ('; ' + '; '.join(wrong) if wrong else '') + ')')
     return ok
 
 

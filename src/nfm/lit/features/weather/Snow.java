@@ -809,6 +809,11 @@ final class Snow {
      * car, so the bed does not cover it.
      */
     static final float SHADOW_OVER = 1F;
+    /**
+     * A flat mark laid on the snow lies this far over it: the road's ruts,
+     * a trail and a car's imprint drawn flat far off.
+     */
+    static final float MARK_OVER = 0.3F;
 
     /** How far over the ground car {@code c}'s shadow lies, on the snow it stood on after the last tick (0: on the ground). */
     float shadowAbove(int c) {
@@ -827,7 +832,7 @@ final class Snow {
             int at = c * RaceView.WHEELS + w;
             most = Math.max(most, field.height(r.wheelX[at], r.wheelZ[at]));
         }
-        return field.road(r.x[c], r.z[c]) ? Math.max(most, SnowField.level(SnowBed.deep(depth)) + 0.3F) : most;
+        return field.road(r.x[c], r.z[c]) ? Math.max(most, SnowField.level(SnowBed.deep(depth)) + MARK_OVER) : most;
     }
 
     private static boolean onRamp(RaceView r, int c) {
@@ -1549,7 +1554,7 @@ final class Snow {
                 float over = Math.abs(rutY[i] - GROUND) < 1F ? Math.max(rutTop[i], bedDeep) : rutTop[i];
                 for (int k = 0; k < 4; k++) {
                     cx[k] = rutX[i * 4 + k];
-                    cy[k] = rutY[i] - over - 0.3F;
+                    cy[k] = rutY[i] - over - MARK_OVER;
                     cz[k] = rutZ[i * 4 + k];
                 }
                 canvas.color(field.show(canvas, far, cx[0], cy[0], cz[0]));
@@ -1614,40 +1619,18 @@ final class Snow {
     private int cutCount;
     private final boolean[] openStart = new boolean[RUTS + HEADS];
     private final boolean[] openEnd = new boolean[RUTS + HEADS];
-    /* the ends of the pieces near enough for their relief, to find which run on into which */
-    private final long[] startKeys = new long[RUTS + HEADS];
-    private final long[] endKeys = new long[RUTS + HEADS];
+    /* the ends of the pieces near enough for their relief, sorted, to find which run on into which */
     private final long[] startsSorted = new long[RUTS + HEADS];
     private final long[] endsSorted = new long[RUTS + HEADS];
     private final float[] holeX = new float[4];
     private final float[] holeZ = new float[4];
-    /** For the checks: holes cut, faces drawn across open ends and backings drawn in the last frame. */
-    int drawnHoles;
-    int drawnEnds;
 
     /**
-     * Whether trail piece {@code i} is drawn as a cut this frame, as
-     * {@link #drawGround} picks it: live and not yet filled in, near enough
-     * for its relief and not behind the eye, wide enough at both ends to
-     * draw, a channel or a wheel's cut into the flat ground's bed (a rut
-     * pressed into a channel's floor is not drawn).
-     */
-    private boolean cutsHere(int i) {
-        if (!rutLive[i] || tick - rutTick[i] >= RUT_FILLS && i < RUTS || !rutWide[i] && rutPressed[i]) {
-            return false;
-        }
-        int at = i * 4;
-        float dx = rutX[at] - eyeX;
-        float dz = rutZ[at] - eyeZ;
-        float relief = rutWide[i] ? RELIEF : WHEEL_RELIEF;
-        return dx * dx + dz * dz < relief * relief && dx * eye.look[0] + dz * eye.look[2] >= -RUT_STEP_MOST * 2F
-                && (rutWide[i] || Math.abs(rutY[i] - GROUND) < 1F)
-                && dist(rutX[at], rutZ[at], rutX[at + 1], rutZ[at + 1]) >= 1F
-                && dist(rutX[at + 3], rutZ[at + 3], rutX[at + 2], rutZ[at + 2]) >= 1F;
-    }
-
-    /**
-     * The pieces drawn as cuts this frame, and which of them start or end
+     * The pieces drawn as cuts this frame, as {@link #drawGround} and
+     * {@link #relief} pick them (live and not yet filled in, near enough for
+     * their relief and not behind the eye, wide enough at both ends to draw,
+     * a channel or a wheel's cut into the flat ground's bed; a rut pressed
+     * into a channel's floor is not drawn), and which of them start or end
      * open: no live piece of the same kind (a channel's, a wheel's) near
      * enough for its relief runs on there, so the trench stops (where a
      * trail starts, where a car stopped cutting, at the car's nose, where the
@@ -1674,14 +1657,15 @@ final class Snow {
                 continue;
             }
             // a piece's start is the end before it, corner for corner (piece copies them); a kind's keys its own
-            startKeys[near] = edgeKey(at, at + 1, rutWide[i]);
-            endKeys[near++] = edgeKey(at + 3, at + 2, rutWide[i]);
-            if (cutsHere(i)) {
+            startsSorted[near] = edgeKey(at, at + 1, rutWide[i]);
+            endsSorted[near++] = edgeKey(at + 3, at + 2, rutWide[i]);
+            if (dx * eye.look[0] + dz * eye.look[2] >= -RUT_STEP_MOST * 2F
+                    && (rutWide[i] || Math.abs(rutY[i] - GROUND) < 1F)
+                    && dist(rutX[at], rutZ[at], rutX[at + 1], rutZ[at + 1]) >= 1F
+                    && dist(rutX[at + 3], rutZ[at + 3], rutX[at + 2], rutZ[at + 2]) >= 1F) {
                 cutNow[cutCount++] = i;
             }
         }
-        System.arraycopy(startKeys, 0, startsSorted, 0, near);
-        System.arraycopy(endKeys, 0, endsSorted, 0, near);
         java.util.Arrays.sort(startsSorted, 0, near);
         java.util.Arrays.sort(endsSorted, 0, near);
         for (int n = 0; n < cutCount; n++) {
@@ -1713,6 +1697,7 @@ final class Snow {
                 continue;
             }
             // inside the piece's outline, a little in from its edges and ends (the ends shared with i are its edges)
+            float turn = winding(k);
             boolean inside = true;
             for (int e = 0; e < 4 && inside; e++) {
                 int a = k + e;
@@ -1720,7 +1705,7 @@ final class Snow {
                 float side = (rutX[b] - rutX[a]) * (z - rutZ[a]) - (rutZ[b] - rutZ[a]) * (x - rutX[a]);
                 float len = dist(rutX[a], rutZ[a], rutX[b], rutZ[b]);
                 // the corners turn one way (0, 1, 2, 3): inside is on the same side of every edge, by 2 units
-                inside = len > 0F && side * winding(k) > 2F * len;
+                inside = len > 0F && side * turn > 2F * len;
             }
             if (inside) {
                 return true;
@@ -1750,7 +1735,6 @@ final class Snow {
      * floor's colour.
      */
     private void holes(Canvas canvas) {
-        drawnHoles = 0;
         if (cutCount == 0) {
             return;
         }
@@ -1761,7 +1745,6 @@ final class Snow {
             float out = rutWide[i] ? HOLE_OUT : 0F;
             outline(i, out, 0F, 0F);
             field.hole(holeX, holeZ);
-            drawnHoles++;
             outline(i, out + BACKING_OUT, openStart[i] ? BACKING_PAST_END : 0F, openEnd[i] ? BACKING_PAST_END : 0F);
             float y = rutY[i] - BACKING_UP;
             for (int k = 0; k < 4; k++) {
@@ -1817,7 +1800,6 @@ final class Snow {
      * its foot.
      */
     private void endFaces(Canvas canvas, long[] near, int count, int white) {
-        drawnEnds = 0;
         int lit = SnowField.lit(white);
         canvas.dither(1F);
         for (int n = count - 1; n >= 0; n--) {
@@ -1863,7 +1845,6 @@ final class Snow {
         float ol = (float) Math.sqrt(ox * ox + oz * oz) + 1e-6F;
         blockFace(canvas, END_FACE, mx + ox / ol * 50F, (footY + topY) / 2F, mz + oz / ol * 50F, lit, TRENCH,
                 WALL_OPEN, 0F);
-        drawnEnds++;
     }
 
     /** The corners of a face across a trench's open end, as {@link #endFace} sets them. */
@@ -2049,7 +2030,7 @@ final class Snow {
         // the wall's foot a little in from the edge
         float foot = Math.min(WALL_FOOT, Math.min(al, bl) * 0.1F);
         if ((parts & CUT_FLOOR) != 0) {
-            channelFloor(canvas, i, at, al, bl, floorY, white);
+            channelFloor(canvas, i, at, floorY, white);
         }
         if ((parts & CUT_SIDES) == 0 || sides == 0) {
             return;
@@ -2126,21 +2107,20 @@ final class Snow {
 
     /**
      * Channel piece {@code i}'s floor at {@code floorY}, from one edge to the
-     * other ({@code al} and {@code bl} wide at its ends), under the walls'
+     * other, under the walls'
      * feet, so wall and floor overlap instead of meeting at a line: packed
      * snow, and along it where the rear tyres ran a V-shaped groove
      * {@link #GROOVE_DEEP} deep (not through to the ground), its faces lit by
      * their slope. The pieces of a channel share their ends, so its floor
      * and grooves run on unbroken.
      */
-    private void channelFloor(Canvas canvas, int i, int at, float al, float bl, float floorY, int white) {
+    private void channelFloor(Canvas canvas, int i, int at, float floorY, int white) {
         int n = 0;
-        float f0 = 0F;
         float g = rutGroove[i];
         float h = rutGrooveHalf[i];
-        across[n] = f0;
+        across[n] = 0F;
         sunk[n++] = 0F;
-        if (g - h > 0.02F && 0.5F - g - h > f0 + 0.01F) {
+        if (g - h > 0.02F && 0.5F - g - h > 0.01F) {
             float deep = Math.min(GROOVE_DEEP, Math.max(0F, rutY[i] - floorY - 0.5F));
             for (int k = -1; k <= 1; k += 2) {
                 float c = 0.5F + k * g;
@@ -2157,7 +2137,7 @@ final class Snow {
                 }
             }
         }
-        across[n] = 1F - f0;
+        across[n] = 1F;
         sunk[n++] = 0F;
         int floor = Rgb.mix(white, SnowField.SHADOW, FLOOR_SHADE);
         int grooveLit = Rgb.mix(white, SnowField.SHADOW, FLOOR_SHADE * 0.5F);

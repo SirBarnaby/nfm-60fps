@@ -437,7 +437,7 @@ final class SnowRoads {
         float y = GROUND - SnowField.level(deep);
         canvas.dither(1F);
         for (int b = 0; b < boxes; b++) {
-            ruts(canvas, b, y - 0.3F, packed);
+            ruts(canvas, b, y - Snow.MARK_OVER, packed);
         }
         canvas.dither(1F);
     }

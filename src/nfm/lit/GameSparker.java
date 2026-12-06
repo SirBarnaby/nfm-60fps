@@ -4758,25 +4758,14 @@ public class GameSparker extends Panel implements Runnable {
          * and how far between its ticks it was placed ({@code alpha}).
          */
         private void testProjection(Kept k, boolean bands, float alpha) {
-            nfm.lit.gpu.SceneList list = k.shown().list();
-            if (!showOnGpu(true, list, null, k.hud, -1L, -1L, false, null, true, FrameLog.NO_MOTION, 0L)) {
+            if (!showOnGpu(true, k.shown().list(), null, k.hud, -1L, -1L, false, null, true, FrameLog.NO_MOTION,
+                    0L)) {
                 return;
             }
             BufferedImage here = capturedGpuScene;
             // placed here, the scene is drawn in the game's order alone: the card's the same, without its depth test
-            GpuDisplay card = gpu;
-            card.depthTest(false);
-            try {
-                if (!showOnGpu(true, list, k.cardScenes(), k.hud, k.version, -1L, false, null, true,
-                        FrameLog.NO_MOTION, 0L)) {
-                    return;
-                }
-            } finally {
-                card.depthTest(true);
-            }
-            BufferedImage onCard = capturedGpuScene;
-            if (here == null || onCard == null || here.getWidth() != onCard.getWidth()
-                    || here.getHeight() != onCard.getHeight()) {
+            BufferedImage onCard = cardShot(k, false);
+            if (!comparable(here, onCard)) {
                 HLogger.warn("Projection test: no pictures to compare");
                 return;
             }
@@ -4784,19 +4773,89 @@ public class GameSparker extends Panel implements Runnable {
             int h = here.getHeight();
             int[] a = here.getRGB(0, 0, w, h, null, 0, w);
             int[] b = onCard.getRGB(0, 0, w, h, null, 0, w);
-            int differ = 0;
+            Rectangle[] areas = k.split ? k.panes().areas : null;
+            Difference d = difference(a, b, w, h, areas);
+            double share = 100D * d.count() / a.length;
+            int n = ++projectionCompared;
+            HLogger.info(String.format("Projection test %d: %d of %d pixels differ (%.4f%%), at most by %d%s%s;"
+                    + " bands %s, alpha %.3f; points by kind %s", n, d.count(), a.length, share, d.worst(), d.box(),
+                    areas == null ? "" : ", by pane " + Arrays.toString(d.byPane()), bands ? "stencilled" : "plain",
+                    alpha, pointKinds(k)));
+            boolean keep = share > PROJECTION_KEEP;
+            if (share > projectionWorst || keep) {
+                try {
+                    java.io.File folder = autotestFolder();
+                    if (share > projectionWorst) {
+                        projectionWorst = share;
+                        ImageIO.write(here, "png", new java.io.File(folder, "projection-here.png"));
+                        ImageIO.write(onCard, "png", new java.io.File(folder, "projection-card.png"));
+                    }
+                    if (keep) {
+                        String name = String.format("projection-%03d-", n);
+                        ImageIO.write(here, "png", new java.io.File(folder, name + "here.png"));
+                        ImageIO.write(onCard, "png", new java.io.File(folder, name + "card.png"));
+                        ImageIO.write(changes(a, b, w, h), "png", new java.io.File(folder, name + "changes.png"));
+                    }
+                } catch (java.io.IOException ex) {
+                    HLogger.warn("Projection test: " + ex);
+                }
+            }
+        }
+
+        /** This frame placed and drawn on the card, with its depth test or without, and read back; null if not drawn. */
+        private BufferedImage cardShot(Kept k, boolean depth) {
+            GpuDisplay card = gpu;
+            card.depthTest(depth);
+            try {
+                return showOnGpu(true, k.shown().list(), k.cardScenes(), k.hud, k.version, -1L, false, null, true,
+                        FrameLog.NO_MOTION, 0L) ? capturedGpuScene : null;
+            } finally {
+                card.depthTest(true);
+            }
+        }
+
+        /** True if both pictures are there and the same size. */
+        private static boolean comparable(BufferedImage a, BufferedImage b) {
+            return a != null && b != null && a.getWidth() == b.getWidth() && a.getHeight() == b.getHeight();
+        }
+
+        /** The autotest folder, where the tests keep their pictures, made if it is not there. */
+        private static java.io.File autotestFolder() {
+            java.io.File folder = new java.io.File(System.getProperty("nfm.autotest", "autotest"));
+            folder.mkdirs();
+            return folder;
+        }
+
+        /**
+         * Where two pictures differ: how many pixels, by how much at most (in
+         * any of red, green and blue), the box they lie in and how many lie in
+         * each split-screen pane.
+         */
+        private record Difference(int count, int worst, int left, int top, int right, int bottom, int[] byPane) {
+            /** The box the pixels that differ lie in, for the log; nothing if none does. */
+            String box() {
+                return count == 0 ? "" : String.format(", within x %d-%d, y %d-%d", left, right, top, bottom);
+            }
+        }
+
+        /**
+         * Where pictures {@code a} and {@code b}, {@code w} by {@code h}
+         * pixels, differ; with {@code areas} (null for none), how many of the
+         * pixels that differ lie in each, as placed in the race's picture.
+         */
+        private static Difference difference(int[] a, int[] b, int w, int h, Rectangle[] areas) {
+            int count = 0;
             int worst = 0;
             int left = w;
             int top = h;
             int right = -1;
             int bottom = -1;
-            Rectangle[] areas = k.split ? k.panes().areas : null;
             int[] byPane = new int[areas == null ? 0 : areas.length];
             for (int i = 0; i < a.length; i++) {
                 int x = a[i];
                 int y = b[i];
                 if (x != y) {
-                    differ++;
+                    count++;
                     int d = Math.max(Math.abs((x >> 16 & 0xff) - (y >> 16 & 0xff)), Math.max(
                             Math.abs((x >> 8 & 0xff) - (y >> 8 & 0xff)), Math.abs((x & 0xff) - (y & 0xff))));
                     worst = Math.max(worst, d);
@@ -4815,33 +4874,7 @@ public class GameSparker extends Panel implements Runnable {
                     }
                 }
             }
-            double share = 100D * differ / a.length;
-            int n = ++projectionCompared;
-            HLogger.info(String.format("Projection test %d: %d of %d pixels differ (%.4f%%), at most by %d%s%s;"
-                    + " bands %s, alpha %.3f; points by kind %s", n, differ, a.length, share, worst,
-                    differ == 0 ? "" : String.format(", within x %d-%d, y %d-%d", left, right, top, bottom),
-                    areas == null ? "" : ", by pane " + Arrays.toString(byPane), bands ? "stencilled" : "plain",
-                    alpha, pointKinds(k)));
-            boolean keep = share > PROJECTION_KEEP;
-            if (share > projectionWorst || keep) {
-                try {
-                    java.io.File folder = new java.io.File(System.getProperty("nfm.autotest", "autotest"));
-                    folder.mkdirs();
-                    if (share > projectionWorst) {
-                        projectionWorst = share;
-                        ImageIO.write(here, "png", new java.io.File(folder, "projection-here.png"));
-                        ImageIO.write(onCard, "png", new java.io.File(folder, "projection-card.png"));
-                    }
-                    if (keep) {
-                        String name = String.format("projection-%03d-", n);
-                        ImageIO.write(here, "png", new java.io.File(folder, name + "here.png"));
-                        ImageIO.write(onCard, "png", new java.io.File(folder, name + "card.png"));
-                        ImageIO.write(changes(a, b, w, h), "png", new java.io.File(folder, name + "changes.png"));
-                    }
-                } catch (java.io.IOException ex) {
-                    HLogger.warn("Projection test: " + ex);
-                }
-            }
+            return new Difference(count, worst, left, top, right, bottom, byPane);
         }
 
         /** Where {@code a} and {@code b} (w by h) differ, in magenta over {@code a} darkened. */
@@ -4865,30 +4898,14 @@ public class GameSparker extends Panel implements Runnable {
          * ({@code depth-NNN-off.png}, {@code -on.png}, {@code -changes.png}).
          */
         private void depthShot(Kept k) {
-            GpuDisplay card = gpu;
-            if (!card.depthTesting()) {
+            if (!gpu.depthTesting()) {
                 HLogger.warn("Depth test shot: the card draws without its depth test");
                 depthShots = 0;
                 return;
             }
-            nfm.lit.gpu.SceneList list = k.shown().list();
-            BufferedImage off;
-            card.depthTest(false);
-            try {
-                if (!showOnGpu(true, list, k.cardScenes(), k.hud, k.version, -1L, false, null, true,
-                        FrameLog.NO_MOTION, 0L)) {
-                    return;
-                }
-                off = capturedGpuScene;
-            } finally {
-                card.depthTest(true);
-            }
-            if (!showOnGpu(true, list, k.cardScenes(), k.hud, k.version, -1L, false, null, true,
-                    FrameLog.NO_MOTION, 0L)) {
-                return;
-            }
-            BufferedImage on = capturedGpuScene;
-            if (off == null || on == null || off.getWidth() != on.getWidth() || off.getHeight() != on.getHeight()) {
+            BufferedImage off = cardShot(k, false);
+            BufferedImage on = off == null ? null : cardShot(k, true);
+            if (!comparable(off, on)) {
                 HLogger.warn("Depth test shot: no pictures to compare");
                 return;
             }
@@ -4896,30 +4913,15 @@ public class GameSparker extends Panel implements Runnable {
             int h = off.getHeight();
             int[] a = off.getRGB(0, 0, w, h, null, 0, w);
             int[] b = on.getRGB(0, 0, w, h, null, 0, w);
-            int differ = 0;
-            int left = w;
-            int top = h;
-            int right = -1;
-            int bottom = -1;
-            for (int i = 0; i < a.length; i++) {
-                if (a[i] != b[i]) {
-                    differ++;
-                    left = Math.min(left, i % w);
-                    right = Math.max(right, i % w);
-                    top = Math.min(top, i / w);
-                    bottom = Math.max(bottom, i / w);
-                }
-            }
+            Difference d = difference(a, b, w, h, null);
             int n = ++depthShotsTaken;
-            HLogger.info(String.format("Depth test shot %d: %d of %d pixels differ (%.4f%%)%s", n, differ, a.length,
-                    100D * differ / a.length,
-                    differ == 0 ? "" : String.format(", within x %d-%d, y %d-%d", left, right, top, bottom)));
-            if (differ == 0) {
+            HLogger.info(String.format("Depth test shot %d: %d of %d pixels differ (%.4f%%)%s", n, d.count(),
+                    a.length, 100D * d.count() / a.length, d.box()));
+            if (d.count() == 0) {
                 return;
             }
             try {
-                java.io.File folder = new java.io.File(System.getProperty("nfm.autotest", "autotest"));
-                folder.mkdirs();
+                java.io.File folder = autotestFolder();
                 String name = String.format("depth-%03d-", n);
                 ImageIO.write(off, "png", new java.io.File(folder, name + "off.png"));
                 ImageIO.write(on, "png", new java.io.File(folder, name + "on.png"));

@@ -46,13 +46,6 @@ public final class ProjectedScene {
     }
 
     /**
-     * Builds the scene for the card from {@code list}, whose corners have
-     * been placed for one moment of it (how polygons are cut into triangles
-     * is decided there), and the recording {@link #points()} was given; with
-     * a {@code pane}, a split-screen pane's, recorded in its own coordinates,
-     * drawn there and clipped to it.
-     */
-    /**
      * For the draw-order check (test/order.py): builds the scene from
      * {@code list} as {@link #build} does, without anything for the card,
      * and gives the depth flags its polygons go to the card with, a pair
@@ -70,6 +63,13 @@ public final class ProjectedScene {
         return g.depthFlags();
     }
 
+    /**
+     * Builds the scene for the card from {@code list}, whose corners have
+     * been placed for one moment of it (how polygons are cut into triangles
+     * is decided there), and the recording {@link #points()} was given; with
+     * a {@code pane}, a split-screen pane's, recorded in its own coordinates,
+     * drawn there and clipped to it.
+     */
     public void build(SceneList list, Rectangle pane) {
         long start = System.nanoTime();
         this.pane = pane == null ? null : new Rectangle(pane);
