@@ -1,0 +1,73 @@
+PC checks of a684404, 2026-12-06, Tallinn local time (FLE Standard Time). Headless and silent runs only.
+
+FAILURES AND DOUBTS FIRST
+- No outright failure. The depth shader compiles: the bake reports "Baked 9 shaders.", and no run says "depth test is off".
+- pd1 (stage 14) passes on the brief's rule (exit 0, reaches "finishing", 12 "Depth test shot N:" lines), but its
+  race ended early: INGAME -> POSTGAMEFADEOUT at 16:51:54, 38 s (419 ticks) after the start, with no reason in the
+  log. So the autotest's pause menu, settings, instant replay, repair hoop and post-race highlight steps did not
+  run, and it printed 31 of the 40 projection tests asked for. On 5c0780a the same command went through every step.
+  Ticks were handed over 41.9 ms after due (worst 154 ms) in this run, so the hidden driving may have gone
+  differently under load. That is not proven.
+- Max Payne 3 was running during the checks (PlayMaxPayne3 at the end; MaxPayne3 and PlayMaxPayne3 earlier this
+  afternoon). I did not start or stop it. No Contract Wars process was seen.
+
+1. Worktree and build (16:49:55 - 16:50:54, 59 s)
+   git fetch origin staging; git worktree add --detach out\turn-1206h origin/staging -> HEAD a684404; out\ created first
+   build.ps1 -Quick: exit 0, "Baked 9 shaders.", "Done. Start the game with madness64.exe."
+   Build lines mentioning a shader, an error or a warning:
+     RadicalMod.java:93: warning: (and :166, :207 warning: [removal]); "3 warnings"
+     Baked 9 shaders.
+   No shader failure.
+
+2. Hidden runs: runtime\bin\java --enable-native-access=ALL-UNNAMED <options> -jar madness.jar, every -D quoted
+   pd1 '-Dnfm.renderer=gpu' '-Dnfm.weather=snow' '-Dnfm.autotest.stage=14' '-Dnfm.autotest=out\pd1' '-Dnfm.projectiontest=40' '-Dnfm.depthshots=12'
+       exit 0, 154 s, end 16:53:28; "[autotest] finishing" from POSTGAME (race ended early, see above)
+       31 projection lines, largest 0.0131%; 12 "Depth test shot N:" lines
+       no Exception, [Error], SEVERE, [Warn, "depth test is off" or "stopped drawing" line
+   pd2 as pd1, stage 16, out\pd2
+       exit 0, 126 s, end 16:55:34; "[autotest] done (highlight ended in GAMEHIGHLIGHT)"
+       40 projection lines, largest 0.0216%; 12 "Depth test shot N:" lines
+       no Exception, [Error], SEVERE, [Warn, "depth test is off" or "stopped drawing" line
+   ps1 '-Dnfm.renderer=gpu' '-Dnfm.weather=snow' '-Dnfm.autotest=out\ps1' '-Dnfm.autotest.split=auto,3' '-Dnfm.projectiontest=100' '-Dnfm.depthshots=6'
+       exit 0, 162 s, end 16:58:16; "[autotest] split test done"
+       83 projection lines, largest 0.0064%; 6 "Depth test shot N:" lines
+       no Exception, [Error], SEVERE, [Warn, "depth test is off" or "stopped drawing" line
+   Every projection share is under 0.1%.
+   Every "Depth test shot" line:
+   pd1
+     [+26.0s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 1: 2798 of 921600 pixels differ (0.3036%), within x 114-1279, y 61-626
+     [+28.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 2: 4272 of 921600 pixels differ (0.4635%), within x 5-1279, y 63-719
+     [+30.8s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 3: 4413 of 921600 pixels differ (0.4788%), within x 0-1199, y 32-480
+     [+32.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 4: 55467 of 921600 pixels differ (6.0186%), within x 0-1275, y 30-719
+     [+34.6s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 5: 5082 of 921600 pixels differ (0.5514%), within x 26-1279, y 118-635
+     [+36.0s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 6: 4420 of 921600 pixels differ (0.4796%), within x 5-1269, y 53-660
+     [+37.4s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 7: 4158 of 921600 pixels differ (0.4512%), within x 15-1200, y 170-562
+     [+39.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 8: 86097 of 921600 pixels differ (9.3421%), within x 0-1271, y 30-719
+     [+41.3s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 9: 1411 of 921600 pixels differ (0.1531%), within x 3-1020, y 0-569
+     [+42.8s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 10: 2196 of 921600 pixels differ (0.2383%), within x 58-1279, y 143-621
+     [+44.3s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 11: 7787 of 921600 pixels differ (0.8449%), within x 137-1186, y 132-714
+     [+45.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 12: 19538 of 921600 pixels differ (2.1200%), within x 0-1214, y 290-719
+   pd2
+     [+27.1s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 1: 3110 of 921600 pixels differ (0.3375%), within x 145-1279, y 61-559
+     [+29.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 2: 2203 of 921600 pixels differ (0.2390%), within x 34-1279, y 93-620
+     [+32.3s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 3: 4914 of 921600 pixels differ (0.5332%), within x 0-1279, y 87-719
+     [+33.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 4: 5883 of 921600 pixels differ (0.6383%), within x 0-1279, y 135-480
+     [+35.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 5: 5863 of 921600 pixels differ (0.6362%), within x 0-1279, y 135-480
+     [+36.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 6: 21083 of 921600 pixels differ (2.2877%), within x 0-1275, y 134-719
+     [+38.5s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 7: 26259 of 921600 pixels differ (2.8493%), within x 0-1279, y 131-719
+     [+39.8s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 8: 7734 of 921600 pixels differ (0.8392%), within x 0-1277, y 122-719
+     [+41.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 9: 24270 of 921600 pixels differ (2.6335%), within x 0-1279, y 115-719
+     [+42.9s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 10: 3643 of 921600 pixels differ (0.3953%), within x 0-1279, y 143-718
+     [+44.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 11: 6458 of 921600 pixels differ (0.7007%), within x 0-1279, y 141-697
+     [+45.8s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 12: 6446 of 921600 pixels differ (0.6994%), within x 0-1154, y 133-719
+   ps1
+     [+16.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 1: 47240 of 3686400 pixels differ (1.2815%), within x 137-2373, y 0-1145
+     [+21.8s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 2: 5938 of 3686400 pixels differ (0.1611%), within x 346-2319, y 20-1254
+     [+26.9s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 3: 13747 of 3686400 pixels differ (0.3729%), within x 343-2559, y 60-1434
+     [+30.1s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 4: 36107 of 3686400 pixels differ (0.9795%), within x 0-2559, y 115-1423
+     [+32.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 5: 36150 of 3686400 pixels differ (0.9806%), within x 0-2559, y 115-1375
+     [+34.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 6: 60123 of 3686400 pixels differ (1.6309%), within x 0-2559, y 114-1439
+
+3. PNGs: 36 from out\pd1, 36 from out\pd2 and 18 from out\ps1 (depth-001..012 or 001..006, each -off, -on and
+   -changes) copied into C:\Users\barna\Desktop\nfm-lit-latest\logs\depth-shots-1206\pd1, \pd2 and \ps1.
+   pd1 totals 3,463,062 bytes, pd2 3,665,000 bytes and ps1 7,312,363 bytes. Nothing else in nfm-lit-latest changed.
