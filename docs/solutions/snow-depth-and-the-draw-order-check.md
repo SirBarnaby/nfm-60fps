@@ -46,7 +46,10 @@ smooth and the sky is the stage's; the owner has not yet looked):
 The check fills every polygon of a probed scene twice, in the game's order and nearest first,
 and lists where the game left a farther polygon on top. In snow, after the fixes below, it
 listed 20,090 pairs wholly in front (617,142 half-size pixels) in 80 scenes. How many of them
-a player notices was not measured. By kind, as shares of those pixels:
+a player notices was not measured. Run again with the berms in blocks (59e46eb): 20,107 pairs,
+596,379 pixels; cuts over the bed's top 70% (the trench 63%, its blocks' wider tops), snow among
+itself 13%, snow against the stage and the cars 9%, no snow 9%. By kind, as shares of the first
+run's pixels:
 
 - **Cuts painted over the snow, 61%.** The trench, the bed's imprints, the wheels' marks and
   the car's shadow on the trench floor are drawn over the bed's top, as a painter cuts a hole

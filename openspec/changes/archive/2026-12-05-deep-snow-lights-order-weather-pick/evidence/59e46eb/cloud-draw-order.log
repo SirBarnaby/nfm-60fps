@@ -1,0 +1,82 @@
+The draw-order check (picture spec, "Nothing is drawn over what is in front of it") run again
+on 59e46eb, the berms in blocks. madness.jar built in the cloud from 59e46eb (cloud/build.sh);
+the 20 recorded races replayed with the looks under xvfb, each probed scene written by the
+order probe into a fresh golden folder:
+  java -Dnfm.verify=test/races -Dnfm.features=looks -Dnfm.verify.golden=<fresh dir>
+       -Dnfm.motiontest=<dir> -Dnfm.motiontest.order=golden ... nfm.lit.RunApp
+  [verify] 20 matched, 0 differed, 0 could not be run (the fresh folder saves its frames)
+  python3 test/order.py <dir> --top 60 --json order.json   (exit 1: pairs wholly in front left)
+
+Against the run on 17ec43b (20,090 pairs, 617,142 half-size pixels), by the lesson's kinds, as
+shares of the pixels:
+  17ec43b: cuts over the bed's top 60% (the trench 54%), snow among itself 20%, snow against
+           the stage and the cars 11%, no snow 8%
+  59e46eb: 20,107 pairs, 596,379 px: cuts over the bed's top 70% (the trench 63%), snow among
+           itself 13%, snow against the stage and the cars 9%, no snow 9%
+The lower berms in blocks halved most of the snow-among-itself pairs (trench over trench
+17,137 -> 8,427 px, the bed over the trench 13,523 -> 5,067, the stage over the trench 11,002 ->
+2,485); their wider tops paint more of the bed's top they stand on (trench over the field
+325,078 -> 367,225 px). The requirement stays unmet: real holes in the bed are still the fix.
+
+test/order.py's output:
+== draw order: 80 scenes, 20107 pairs drawn over what lies wholly in front of them, 2292 crossing
+  weather snow trench over weather snow field: 9480 in front (367225 px), 227 crossing (4354 px), in 45 scenes; worst race-20261116-045309-625-stage09-0526: 3474 px at [272, 648], depth 376.0 over 415.7
+  ground over ground: 1455 in front (39428 px), 81 crossing (1763 px), in 79 scenes; worst race-20261116-045328-617-stage11-0650: 579 px at [416, 91], depth 4121.7 over 3760.4
+  car shadow over weather snow field: 1157 in front (28417 px), 1 crossing (6 px), in 59 scenes; worst race-20261116-045325-819-stage17-0040: 381 px at [606, 573], depth 779.8 over 679.3
+  weather snow puff over weather snow puff: 178 in front (17110 px), 0 crossing (0 px), in 18 scenes; worst race-20261116-045352-343-stage08-1013: 892 px at [892, 708], depth 328.1 over 309.0
+  weather snow puff over stage: 165 in front (15016 px), 5 crossing (368 px), in 13 scenes; worst race-20261116-045251-248-stage04-1013: 1318 px at [1801, 491], depth 367.1 over 456.8
+  weather snow bed over weather snow field: 318 in front (9411 px), 7 crossing (91 px), in 31 scenes; worst race-20261116-045315-492-stage14-1500: 780 px at [672, 574], depth 842.5 over 652.5
+  weather snow trench over weather snow trench: 656 in front (8427 px), 39 crossing (404 px), in 37 scenes; worst race-20261116-045325-819-stage17-0526: 120 px at [90, 478], depth 1719.4 over 1764.2
+  weather snow field over weather snow field: 740 in front (7832 px), 501 crossing (4719 px), in 54 scenes; worst race-20261116-045359-938-stage16-1500: 43 px at [155, 330], depth 2330.9 over 2380.0
+  weather snow by wheel over weather snow field: 445 in front (7149 px), 2 crossing (90 px), in 43 scenes; worst race-20261116-045322-653-stage06-1500: 195 px at [731, 790], depth 392.4 over 309.2
+  stage over weather snow field: 183 in front (7124 px), 436 crossing (8577 px), in 31 scenes; worst race-20261116-045548-547-stage16-0880: 282 px at [890, 585], depth 1330.1 over 1177.1
+  weather snow trench over weather snow road: 265 in front (6735 px), 3 crossing (29 px), in 12 scenes; worst race-20261116-045309-625-stage09-1500: 294 px at [119, 665], depth 538.2 over 602.7
+  weather snow bank over weather snow bank: 630 in front (6182 px), 90 crossing (690 px), in 52 scenes; worst race-20261116-045328-617-stage11-0650: 75 px at [83, 452], depth 677.9 over 656.7
+  physx over weather snow field: 208 in front (5294 px), 2 crossing (72 px), in 38 scenes; worst race-20261116-045258-734-stage01-1467: 371 px at [526, 627], depth 389.4 over 489.5
+  weather snow bed over weather snow trench: 287 in front (5067 px), 17 crossing (260 px), in 25 scenes; worst race-20261116-045347-543-stage15-1500: 100 px at [1221, 637], depth 553.8 over 534.6
+  weather snow puff over weather snow field: 141 in front (3133 px), 118 crossing (4236 px), in 45 scenes; worst race-20261116-045322-653-stage06-0526: 362 px at [453, 599], depth 469.4 over 474.0
+  weather snow heap over weather snow field: 177 in front (3084 px), 3 crossing (27 px), in 18 scenes; worst race-20261116-045423-904-stage01-2601: 116 px at [1012, 678], depth 442.6 over 445.8
+  weather snow drift over stage: 252 in front (3083 px), 0 crossing (0 px), in 15 scenes; worst race-20261116-045325-819-stage17-1013: 96 px at [632, 618], depth 1496.8 over 402.4
+  weather snow bank over stage: 209 in front (2965 px), 2 crossing (13 px), in 7 scenes; worst race-20261116-045548-547-stage16-0880: 51 px at [412, 403], depth 1660.4 over 1342.8
+  weather snow puff over weather snow trench by car: 111 in front (2850 px), 51 crossing (1462 px), in 17 scenes; worst race-20261116-045251-248-stage04-1013: 322 px at [1000, 625], depth 421.8 over 397.2
+  stage over weather snow trench: 106 in front (2485 px), 0 crossing (0 px), in 14 scenes; worst race-20261116-045322-653-stage06-1500: 142 px at [91, 368], depth 1080.9 over 994.5
+  weather snow drift over weather snow bank: 173 in front (2336 px), 19 crossing (955 px), in 25 scenes; worst race-20261116-045251-248-stage04-0526: 138 px at [84, 534], depth 537.6 over 522.4
+  skidmarks over weather snow field: 90 in front (2153 px), 60 crossing (1968 px), in 26 scenes; worst race-20261116-045331-245-stage07-0134: 186 px at [642, 718], depth 336.6 over 370.0
+  car body over stage: 83 in front (1934 px), 14 crossing (407 px), in 6 scenes; worst race-20261116-045331-245-stage07-0323: 175 px at [518, 391], depth 1236.9 over 1149.9
+  weather snow drift over weather snow trench: 54 in front (1934 px), 9 crossing (172 px), in 9 scenes; worst race-20261116-045322-653-stage06-0526: 283 px at [1178, 706], depth 347.0 over 339.7
+  weather snow trench by car over weather snow trench: 54 in front (1864 px), 3 crossing (26 px), in 16 scenes; worst race-20261116-045548-547-stage16-1300: 121 px at [456, 702], depth 367.1 over 342.1
+  car body over car body (same car): 110 in front (1580 px), 73 crossing (712 px), in 35 scenes; worst race-20261116-045548-547-stage16-1300: 75 px at [639, 428], depth 989.1 over 793.1
+  weather snow field over stage: 18 in front (1391 px), 2 crossing (108 px), in 2 scenes; worst race-20261116-045305-063-stage03-1500: 234 px at [1303, 480], depth 954.2 over 862.1
+  weather snow heap over weather snow trench: 89 in front (1381 px), 1 crossing (6 px), in 10 scenes; worst race-20261116-045251-248-stage04-1013: 92 px at [899, 766], depth 308.8 over 274.2
+  car shadow over weather snow bed: 88 in front (1355 px), 0 crossing (0 px), in 30 scenes; worst race-20261116-045322-653-stage06-0040: 96 px at [615, 493], depth 759.2 over 679.8
+  weather snow puff over car body: 65 in front (1286 px), 1 crossing (6 px), in 6 scenes; worst race-20261116-045251-248-stage04-1500: 90 px at [897, 440], depth 921.1 over 862.8
+  car body over weather snow field: 67 in front (1227 px), 44 crossing (788 px), in 19 scenes; worst race-20261116-045258-734-stage01-1467: 69 px at [695, 486], depth 880.5 over 734.3
+  stage over stage: 67 in front (1201 px), 40 crossing (405 px), in 37 scenes; worst race-20261116-045548-547-stage16-0880: 149 px at [680, 233], depth 1294.9 over 1144.7
+  weather snow trench by car over car body: 107 in front (1115 px), 3 crossing (32 px), in 15 scenes; worst race-20261116-045258-734-stage01-0991: 30 px at [623, 445], depth 832.7 over 740.2
+  realism over stage: 61 in front (1092 px), 3 crossing (61 px), in 6 scenes; worst race-20261116-045309-625-stage09-0526: 44 px at [769, 337], depth 944.4 over 948.4
+  skidmarks over stage: 37 in front (1074 px), 0 crossing (0 px), in 10 scenes; worst race-20261116-045335-898-stage05-1500: 201 px at [-128, 372], depth 1059.7 over 911.3
+  weather snow puff over weather snow trench: 45 in front (1043 px), 11 crossing (427 px), in 12 scenes; worst race-20261116-045251-248-stage04-1013: 145 px at [1115, 699], depth 361.4 over 333.1
+  car wheel over weather snow field: 90 in front (1017 px), 43 crossing (550 px), in 33 scenes; worst race-20261116-045315-492-stage14-1500: 47 px at [560, 507], depth 862.1 over 818.0
+  weather snow trench by car over stage: 42 in front (919 px), 5 crossing (54 px), in 4 scenes; worst race-20261116-045340-893-stage13-1500: 72 px at [650, 248], depth 2104.2 over 1681.0
+  weather snow heap over stage: 68 in front (912 px), 0 crossing (0 px), in 3 scenes; worst race-20261116-045234-684-stage12-0759: 48 px at [1117, 657], depth 628.0 over 496.8
+  skidmarks over weather snow trench by car: 45 in front (832 px), 0 crossing (0 px), in 4 scenes; worst race-20261116-045335-898-stage05-0526: 92 px at [943, 486], depth 647.3 over 586.1
+  weather snow puff over car shadow: 16 in front (830 px), 0 crossing (0 px), in 4 scenes; worst race-20261116-045305-063-stage03-1013: 211 px at [603, 486], depth 506.1 over 407.4
+  weather fall over stage: 117 in front (814 px), 0 crossing (0 px), in 8 scenes; worst race-20261116-045245-353-stage10-0526: 13 px at [720, 422], depth 2678.0 over 1989.8
+  untagged over weather snow field: 46 in front (767 px), 8 crossing (137 px), in 13 scenes; worst race-20261116-045234-684-stage12-0040: 51 px at [1082, 502], depth 2056.8 over 2023.8
+  car body over car shadow (same car): 22 in front (718 px), 1 crossing (63 px), in 7 scenes; worst race-20261116-045331-245-stage07-0134: 165 px at [690, 459], depth 880.4 over 543.7
+  car shadow over weather snow road: 48 in front (716 px), 0 crossing (0 px), in 15 scenes; worst race-20261116-045423-904-stage01-0040: 84 px at [594, 591], depth 739.7 over 624.6
+  weather snow heap over weather snow trench by car: 40 in front (703 px), 5 crossing (70 px), in 5 scenes; worst race-20261116-045309-625-stage09-0526: 42 px at [783, 507], depth 690.0 over 622.7
+  weather snow bank over weather snow trench: 58 in front (688 px), 6 crossing (63 px), in 5 scenes; worst race-20261116-045305-063-stage03-0526: 35 px at [741, 452], depth 806.7 over 806.1
+  stage over weather snow road: 23 in front (666 px), 9 crossing (72 px), in 5 scenes; worst race-20261116-045315-492-stage14-1013: 110 px at [884, 486], depth 959.3 over 918.8
+  car body over car wheel (same car): 45 in front (652 px), 0 crossing (0 px), in 15 scenes; worst race-20261116-045234-684-stage12-1119: 71 px at [539, 410], depth 880.7 over 839.2
+  stage over weather snow bed: 41 in front (647 px), 18 crossing (215 px), in 19 scenes; worst race-20261116-045234-684-stage12-1119: 67 px at [811, 405], depth 1606.7 over 1098.6
+  weather snow trench by car over car shadow: 25 in front (620 px), 0 crossing (0 px), in 6 scenes; worst race-20261116-045548-547-stage16-1300: 50 px at [566, 467], depth 730.8 over 671.8
+  skidmarks over car body: 45 in front (584 px), 0 crossing (0 px), in 12 scenes; worst race-20261116-045309-625-stage09-0526: 38 px at [631, 459], depth 815.4 over 712.5
+  weather snow bank over weather snow drift: 18 in front (572 px), 12 crossing (387 px), in 7 scenes; worst race-20261116-045353-295-stage02-0228: 129 px at [1100, 613], depth 355.5 over 375.1
+  weather lens over weather snow field: 41 in front (557 px), 0 crossing (0 px), in 20 scenes; worst race-20261116-045251-248-stage04-0040: 43 px at [1145, 616], depth 881.3 over 416.9
+  weather snow trench by car over weather snow field: 37 in front (546 px), 158 crossing (3701 px), in 18 scenes; worst race-20261116-045309-625-stage09-0526: 45 px at [229, 488], depth 756.3 over 707.4
+  weather snow trench by car over weather snow trench by car: 33 in front (496 px), 13 crossing (170 px), in 8 scenes; worst race-20261116-045309-625-stage09-0526: 49 px at [826, 457], depth 861.2 over 818.6
+  weather snow drift over weather snow drift: 55 in front (460 px), 22 crossing (148 px), in 42 scenes; worst race-20261116-045331-245-stage07-0040: 17 px at [65, 340], depth 2084.9 over 2065.4
+  stage over car body: 27 in front (451 px), 0 crossing (0 px), in 1 scenes; worst race-20261116-045309-625-stage09-1013: 63 px at [263, 419], depth 2139.4 over 1794.5
+  car wheel over car body (same car): 29 in front (372 px), 4 crossing (26 px), in 13 scenes; worst race-20261116-045322-653-stage06-1500: 33 px at [723, 517], depth 463.3 over 423.5
+  weather snow trench by car over skidmarks: 13 in front (370 px), 0 crossing (0 px), in 2 scenes; worst race-20261116-045309-625-stage09-0526: 148 px at [877, 467], depth 781.5 over 756.1
