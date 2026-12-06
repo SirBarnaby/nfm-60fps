@@ -129,6 +129,7 @@ public final class WeatherCheck {
             c.snowOverRaisedRoad();
             c.trench();
             c.carInTheSnow();
+            c.onTheSnow();
             c.banksAndRoads();
             c.manyBanks();
             c.carShapes();
@@ -2127,6 +2128,7 @@ public final class WeatherCheck {
         float eyeZ = v.z[0] - 500F;
         frame(0F, 100F, eyeZ, 0F, 0F);
         // the field alone, as that frame placed it
+        snow.field.clearHoles(); // the bed alone, with no trench cut out of it
         canvas.reset();
         canvas.keeping = true;
         snow.field.draw(canvas, snow.eye);
@@ -2187,6 +2189,7 @@ public final class WeatherCheck {
         snow.roads.start(v);
         snow.field.start(v, snow.roads, 0F, 1F);
         frame(0F, 100F, eyeZ, 0F, 0F);
+        snow.field.clearHoles(); // the bed alone, with no trench cut out of it
         canvas.reset();
         canvas.keeping = true;
         snow.field.draw(canvas, snow.eye);
@@ -2280,6 +2283,7 @@ public final class WeatherCheck {
         snow.roads.start(v);
         snow.field.start(v, snow.roads, 0F, 1F);
         frame(400F, 100F, eyeZ, 0F, 0F);
+        snow.field.clearHoles(); // the bed alone, with no trench cut out of it
         canvas.reset();
         canvas.keeping = true;
         snow.field.draw(canvas, snow.eye);
@@ -2545,6 +2549,104 @@ public final class WeatherCheck {
     }
 
     /**
+     * What lies on the snow is drawn on its top, not under it, so that a
+     * picture that measures depth shows it (the owner's pick of 2026-12-06,
+     * "Snow holes, then a depth test"): a car's shadow over its channel's
+     * floor while it ploughs and over the bed under it in the air; a trail
+     * far off as a mark over the bed's highest; the road's old ruts left out
+     * where a trench is cut through them.
+     */
+    private void onTheSnow() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        SnowRoads roads = snow.roads;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        float deep = SnowBed.deep(weather.depth);
+        // a long road across the way the car goes, on the flat ground
+        v.pieces = 1;
+        v.pieceX = new float[] {0F};
+        v.pieceY = new float[] {250F};
+        v.pieceZ = new float[] {0F};
+        v.pieceRadX = new float[] {4000F};
+        v.pieceRadY = new float[] {10F};
+        v.pieceRadZ = new float[] {700F};
+        v.pieceXY = new int[] {0};
+        v.pieceZY = new int[] {0};
+        roads.start(v);
+        snow.field.start(v, roads, 0F, 1F);
+        v.x[0] = 0F;
+        v.z[0] = -1400F;
+        for (int t = 0; t < 45; t++) {
+            drive(40F, 0F, true); // ploughing over the road and on
+        }
+        float ploughing = snow.shadowAbove(0);
+        drive(40F, 0F, false);
+        float flying = snow.shadowAbove(0);
+        float under = snow.field.height(v.x[0], v.z[0]);
+        for (int w = 0; w < RaceView.WHEELS; w++) {
+            under = Math.max(under, snow.field.height(v.wheelX[w], v.wheelZ[w]));
+        }
+        if (snow.field.road(v.x[0], v.z[0])) {
+            under = Math.max(under, SnowField.level(deep) + 0.3F); // the road's ruts
+        }
+        // in a crater: its wheels below the ground, where the snow lies thin and the bed stands over it
+        drive(40F, 0F, true);
+        for (int w = 0; w < RaceView.WHEELS; w++) {
+            v.wheelY[w] = 262F;
+        }
+        ticks(1);
+        float crater = snow.shadowAbove(0);
+        check(F, "a car's shadow lies on the snow: over its channel's floor while it ploughs, over the bed in the air "
+                + "and in a crater", Math.abs(ploughing - (Snow.PACK + Snow.SHADOW_OVER)) < 0.01F
+                        && Math.abs(flying - (under + Snow.SHADOW_OVER)) < 0.01F && flying <= deep + Snow.SHADOW_OVER
+                        && crater >= SnowField.level(deep),
+                "ploughing " + ploughing + " over the ground (floor " + Snow.PACK + "), in the air " + flying
+                        + " (the snow under it " + under + ", " + deep + " at its deepest), in a crater " + crater);
+        drive(40F, 0F, true);
+        // the trench across the road, seen from behind the car: the road's ruts are left out over its hole
+        frame(0F, 120F, v.z[0] - 1500F, 0F, 6F);
+        int holes = snow.field.cutHoles;
+        int leftOut = roads.leftOut;
+        canvas.reset();
+        canvas.keeping = true;
+        roads.drawLayer(canvas);
+        canvas.keeping = false;
+        int ruts = canvas.kept.size();
+        int over = 0;
+        for (float[] c : canvas.kept) {
+            float mx = 0F;
+            float mz = 0F;
+            for (int k = 0; k < c.length; k += 3) {
+                mx += c[k] * 3F / c.length;
+                mz += c[k + 2] * 3F / c.length;
+            }
+            over += snow.field.inHole(mx, mz) ? 1 : 0;
+        }
+        check(F, "the road's ruts are left out where a trench is cut through them", holes > 0 && leftOut > 0
+                && ruts > 0 && over == 0, holes + " holes, " + leftOut + " steps of ruts left out, " + ruts
+                        + " rut polygons drawn, " + over + " over a hole");
+        // far off: every trail a flat mark over the bed's highest
+        frame(0F, 120F, v.z[0] - 4600F, 0F, 2F);
+        canvas.reset();
+        canvas.keeping = true;
+        snow.drawGround(canvas);
+        canvas.keeping = false;
+        int marks = 0;
+        int under0 = 0;
+        float lowest = 0F;
+        for (float[] c : canvas.kept) {
+            marks++;
+            for (int k = 1; k < c.length; k += 3) {
+                lowest = Math.max(lowest, c[k]);
+                under0 += c[k] > 250F - deep - 0.29F ? 1 : 0;
+            }
+        }
+        check(F, "far off, a trail's mark lies over the bed's highest", marks > 0 && under0 == 0, marks
+                + " marks, " + under0 + " corners below the bed's highest (" + (250F - deep) + "), lowest at "
+                + lowest);
+    }
+
+    /**
      * A car sits down in the snow (the owner, 2026-12-05: "give the snow
      * actual depth"): the berms beside and behind it are drawn among its
      * polygons after them all, over its lower body and wheels, seen from
@@ -2662,6 +2764,7 @@ public final class WeatherCheck {
         }
         // the road's snow: the bed's own facets, packed down on it about the bed's top
         float deep = SnowBed.deep(weather.depth);
+        snow.field.clearHoles(); // the bed alone, with no trench cut out of it
         canvas.reset();
         canvas.keeping = true;
         snow.field.draw(canvas, snow.eye);
@@ -2825,6 +2928,37 @@ public final class WeatherCheck {
         int prints = bed.drawnPrints;
         int walls = bed.drawnWalls;
         int turned = bed.turnedWalls;
+        // near the eye its floor is cut out of the bed: no facet of the bed's top lies over a point well inside it,
+        // while the bed lies all round it
+        int cutOut = bed.cutPrints;
+        canvas.reset();
+        canvas.keeping = true;
+        weather.snow.field.draw(canvas, weather.snow.eye);
+        canvas.keeping = false;
+        float midX = 0F;
+        float midZ = 0F;
+        for (int k = 0; k < corners; k++) {
+            midX += xs[k] / corners;
+            midZ += zs[k] / corners;
+        }
+        int overFloor = 0;
+        int roundIt = 0;
+        for (int k = 0; k <= corners; k++) {
+            float ox = k == corners ? 0F : xs[k] - midX;
+            float oz = k == corners ? 0F : zs[k] - midZ;
+            float o = (float) Math.sqrt(ox * ox + oz * oz) + 1e-3F;
+            overFloor += bedOver(canvas.kept, midX + ox * 0.5F, midZ + oz * 0.5F) ? 1 : 0;
+            roundIt += k < corners && bedOver(canvas.kept, xs[k] + ox / o * 60F, zs[k] + oz / o * 60F) ? 1 : 0;
+        }
+        // far off it is not cut out: a flat mark over the bed's highest
+        frame(v.x[0] - 300F, 80F, v.z[0] - 3200F, 0F, 2F);
+        int farCut = bed.cutPrints;
+        float bedTop = 250F - SnowBed.deep(weather.depth);
+        canvas.reset();
+        canvas.keeping = true;
+        bed.drawGround(canvas);
+        canvas.keeping = false;
+        float farFloor = canvas.kept.isEmpty() ? Float.NaN : canvas.kept.get(0)[1];
         // on its roof, at rest
         v.xz[0] = 0;
         for (int t = 0; t < 10; t++) {
@@ -2848,9 +2982,37 @@ public final class WeatherCheck {
                         + walls + " walls seen and " + turned + " turned from the eye; " + filled
                         + " left once the snowfall has filled it in ("
                         + SnowBed.IMPRINT_FILLS / 19 + " s)");
+        check(F, "a car's shape pressed into the bed is a hole in it near the eye, a mark over it far off",
+                cutOut == 1 && overFloor == 0 && roundIt == corners && farCut == 0 && farFloor <= bedTop - 0.29F,
+                cutOut + " imprint cut out of the bed near the eye: the bed over " + overFloor + " of "
+                        + (corners + 1) + " points inside its floor, and over " + roundIt + " of " + corners
+                        + " just outside it; far off " + farCut + " cut out, its floor at " + farFloor
+                        + " (the bed's highest " + bedTop + ")");
         check(F, "a car at rest on its roof leaves its shape", sliding == landed && rested == landed + 1,
                 (rested - sliding) + " more imprint where it came to rest, " + (sliding - landed)
                         + " while it still slid");
+    }
+
+    /** True if a kept polygon (x, y, z of each corner in turn, convex) lies over {@code (x, z)} seen from above. */
+    private static boolean bedOver(java.util.List<float[]> kept, float x, float z) {
+        for (float[] c : kept) {
+            int n = c.length / 3;
+            float twice = 0F;
+            for (int k = 0; k < n; k++) {
+                int m = (k + 1) % n;
+                twice += c[k * 3] * c[m * 3 + 2] - c[m * 3] * c[k * 3 + 2];
+            }
+            boolean inside = Math.abs(twice) > 1e-3F;
+            for (int k = 0; k < n && inside; k++) {
+                int m = (k + 1) % n;
+                float side = (c[m * 3] - c[k * 3]) * (z - c[k * 3 + 2]) - (c[m * 3 + 2] - c[k * 3 + 2]) * (x - c[k * 3]);
+                inside = twice > 0F ? side >= 0F : side <= 0F;
+            }
+            if (inside) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The bed gets deeper with the snowfall, and so do the marks pressed into it. */

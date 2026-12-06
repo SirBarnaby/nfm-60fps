@@ -155,6 +155,7 @@ public final class WeatherFeature implements Feature {
     @Override
     public void raceStarted(RaceView race) {
         kind = FeatureSettings.get(ID);
+        Features.hooks().shadowLift(-1, 0F); // the shadows on the ground until the snow says where they lie
         if (kind == Weather.DRY) {
             Weather.set(Weather.DRY);
             return;
@@ -270,6 +271,10 @@ public final class WeatherFeature implements Feature {
         rainLight.tick(race);
         if (snow) {
             this.snow.tick(race, depth);
+            GameHooks hooks = Features.hooks();
+            for (int c = 0; c < race.cars; c++) {
+                hooks.shadowLift(c, this.snow.shadowAbove(c)); // on the snow it stands on, not the ground under it
+            }
             for (int p = 0; p < players && p < race.cars && p < this.snow.atScreen.length; p++) {
                 lens[p].splash(this.snow.atScreen[p]); // a powerslide or a ram throws flakes at the screen
             }
@@ -348,6 +353,7 @@ public final class WeatherFeature implements Feature {
         WeatherSounds.silence(hooks);
         hooks.cover(0, 0F, 0F);
         hooks.shadow(-1);
+        hooks.shadowLift(-1, 0F);
         Weather.set(Weather.DRY);
         kind = Weather.DRY;
         java.util.Arrays.fill(rolls, 0F);

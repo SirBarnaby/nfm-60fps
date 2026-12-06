@@ -75,6 +75,15 @@ public interface GameHooks {
     }
 
     /**
+     * Car {@code car}'s shadow lies {@code above} units over the stage's
+     * ground from now on, on the snow it stands on (0: on the ground, as the
+     * game lays it); a car of -1 lays every car's on the ground again. A
+     * shadow on a raised piece stays on the piece.
+     */
+    default void shadowLift(int car, float above) {
+    }
+
+    /**
      * The 3D sound's bed {@code slot} (0 to 5): clip {@code clip} looping
      * around the listener at {@code gain}, as rain is all around; the gain
      * follows over a third of a second, and 0 or a null clip ends it.

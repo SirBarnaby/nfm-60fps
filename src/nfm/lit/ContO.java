@@ -21,6 +21,8 @@ public class ContO {
     public int carSlot = -1;
     /** One of the race's cars (set after each real tick while an extra is on): what lies on the world lies thinner on it. */
     boolean raceCar;
+    /** How far over the ground its shadow lies, on the snow it stands on (set after each real tick by FeatureBridge). Drawing only. */
+    float shadowAbove;
     public int x = 0;
     public int y = 0;
     public int z = 0;
@@ -682,6 +684,7 @@ public class ContO {
             if (shadow) {
                 // the unseen step a race tick draws casts no shadows: they leave nothing behind (Plane.s)
                 boolean cast = !FeatureBridge.stepDraw;
+                Plane.shadowAbove = shadowAbove;
                 if (!Medium.crs) {
                     if (depth < 2000) {
                         boolean overPiece = false;
@@ -1017,6 +1020,9 @@ public class ContO {
             red += ((shade >> 16 & 0xff) - red) * cover >> 8;
             green += ((shade >> 8 & 0xff) - green) * cover >> 8;
             blue += ((shade & 0xff) - blue) * cover >> 8;
+        }
+        if (level) {
+            Plane.lift(cornerY, 4, shadowAbove); // on the snow it stands on, as Plane.s lays it
         }
 
         Utility.rot(cornerX, cornerZ, Medium.cx, Medium.cz, Medium.xz, 4);

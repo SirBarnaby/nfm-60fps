@@ -56,6 +56,12 @@ final class SnowBed {
     static final int IMPRINT_FILLS = 19 * 90;
     /** A landing after this many ticks in the air presses the car's shape into the bed. */
     static final int LANDING = 8;
+    /**
+     * A car's shape pressed within this of the stage's ground lies in the bed
+     * on it: the wheels it landed on may stand a unit or two off the ground
+     * in the tick it lands.
+     */
+    static final float ON_GROUND = 4F;
     /** A car that stood this long leaves its shape where the snow fell around it. */
     static final int STOOD = 19 * 3;
     private static final float GROUND = 250F;
@@ -172,7 +178,20 @@ final class SnowBed {
     private final float[] pz = new float[16];
     private final float[] hx = new float[16];
     private final float[] hz = new float[16];
+    /* the top of each wall of the imprint being drawn at each corner of its edge */
+    private final float[] wallTop = new float[CORNERS];
+    /* four corners of an imprint's floor cut out of the bed */
+    private final float[] qx = new float[4];
+    private final float[] qz = new float[4];
+    /* the imprint being drawn or cut ({@link #floor}): its middle, the bed's top at its edge, its floor's height, how deep it is now */
+    private float printMidX;
+    private float printMidZ;
+    private float printTop;
+    private float printFloor;
+    private float printCutNow;
 
+    /** Imprints near the eye cut out of the bed in the last frame. */
+    int cutPrints;
     /** Drawn in the last frame: imprints, their walls, drifts, their faces, mounds about wheels, waves at noses, streamers. */
     int drawnPrints;
     int drawnWalls;
@@ -488,7 +507,7 @@ final class SnowBed {
         }
         printLive[i] = true;
         printN[i] = n;
-        printY[i] = y;
+        printY[i] = Math.abs(y - GROUND) < ON_GROUND ? GROUND : y;
         printCut[i] = cut;
         printTick[i] = tick;
         System.arraycopy(xs, 0, printX, i * CORNERS, n);
@@ -762,47 +781,142 @@ final class SnowBed {
         canvas.dither(1F);
     }
 
+    /** How far past a car's outline the backing under its imprint's hole reaches. */
+    static final float PRINT_BACKING_OUT = 30F;
+
+    /** How much of imprint {@code i} is not yet snowed in, 1 to 0. */
+    private float left(int i) {
+        return 1F - (tick - printTick[i]) / (float) IMPRINT_FILLS;
+    }
+
+    /**
+     * Imprint {@code i}'s floor, {@code left} of it not yet snowed in, as
+     * {@link #imprint} draws it and {@link #holes} cuts it out of the bed:
+     * its corners into {@link #cx}, {@link #cy}, {@link #cz}, inside each
+     * edge by the wall's slope, and its middle, top, floor and depth into
+     * {@link #printMidX} and on; returns its corners.
+     */
+    private int floor(int i, float left) {
+        int at = i * CORNERS;
+        int n = printN[i];
+        printTop = printY[i] - snow.lift(printY[i]) - 0.35F;
+        printCutNow = Math.min(printCut[i] * (0.35F + 0.65F * left), snow.lift(printY[i]) + 0.35F);
+        printFloor = printTop + Math.max(printCutNow, 0.6F);
+        printMidX = 0F;
+        printMidZ = 0F;
+        for (int k = 0; k < n; k++) {
+            printMidX += printX[at + k] / n;
+            printMidZ += printZ[at + k] / n;
+        }
+        // the walls slope in by this much from the edge to the floor
+        float wall = Math.min(Math.max(printCutNow * 0.4F, 3F), 16F);
+        for (int k = 0; k < n; k++) {
+            float ox = printMidX - printX[at + k];
+            float oz = printMidZ - printZ[at + k];
+            float o = (float) Math.sqrt(ox * ox + oz * oz) + 1e-3F;
+            cx[k] = printX[at + k] + ox / o * wall;
+            cy[k] = printFloor;
+            cz[k] = printZ[at + k] + oz / o * wall;
+        }
+        return n;
+    }
+
+    /**
+     * Cuts each imprint near the eye, the car's outline, out of the bed's top
+     * (the owner, 2026-12-06: "Snow holes, then a depth test"), so that the
+     * bed does not lie over the hollow drawn after it, and draws under each
+     * first a backing in the snow's white, {@link #PRINT_BACKING_OUT} past
+     * the outline, so a pixel the floor and walls leave as the hollow snows
+     * in shows snow, as it did over the bed. Its walls, drawn where the eye
+     * sees them, stand from the floor up to the bed at the outline. Past
+     * {@link Snow#RELIEF} an imprint has no walls and is not cut out: it
+     * is drawn as a flat mark over the bed ({@link #imprint}).
+     */
+    void holes(Canvas canvas) {
+        cutPrints = 0;
+        if (imprints == 0) {
+            return;
+        }
+        canvas.dither(1F);
+        for (int i = 0; i < IMPRINTS; i++) {
+            if (!printLive[i] || tick - printTick[i] >= IMPRINT_FILLS || snow.lift(printY[i]) <= 0F) {
+                continue; // filled in, or not on the flat ground: on a stage's piece, or in a crater's thin snow
+            }
+            int n = floor(i, left(i));
+            if (!near(printMidX, printMidZ, Snow.RELIEF)) {
+                continue;
+            }
+            // the car's outline in fours from its first corner (it is convex), a last three with a fourth corner
+            // halfway along its side back to the first: the walls stand inside it, from its edges down to the floor
+            int at = i * CORNERS;
+            for (int k = 1; k + 1 < n; k += 2) {
+                qx[0] = printX[at];
+                qz[0] = printZ[at];
+                qx[1] = printX[at + k];
+                qz[1] = printZ[at + k];
+                qx[2] = printX[at + k + 1];
+                qz[2] = printZ[at + k + 1];
+                qx[3] = k + 2 < n ? printX[at + k + 2] : (printX[at + k + 1] + printX[at]) / 2F;
+                qz[3] = k + 2 < n ? printZ[at + k + 2] : (printZ[at + k + 1] + printZ[at]) / 2F;
+                snow.field.hole(qx, qz);
+            }
+            cutPrints++;
+            float y = printY[i] - Snow.BACKING_UP;
+            for (int k = 0; k < n; k++) {
+                float ox = printX[at + k] - printMidX;
+                float oz = printZ[at + k] - printMidZ;
+                float o = (float) Math.sqrt(ox * ox + oz * oz) + 1e-3F;
+                px[k] = printX[at + k] + ox / o * PRINT_BACKING_OUT;
+                py[k] = y;
+                pz[k] = printZ[at + k] + oz / o * PRINT_BACKING_OUT;
+            }
+            canvas.color(snow.field.show(canvas, snow.field.white(), printMidX, y, printMidZ));
+            snow.eye.world(canvas, px, py, pz, n);
+        }
+    }
+
     /**
      * Imprint {@code i}, {@code left} of it not yet snowed in: a hollow cut
      * into the bed's top, its floor as deep as the car pressed, and near the
-     * eye a wall from the top down to the floor inside each edge (those
-     * turned from the eye left out).
+     * eye a wall from the bed's top down to the floor inside each edge
+     * (those turned from the eye left out). Far off it has no walls and is
+     * not cut out of the bed ({@link #holes}): a flat mark over the bed's
+     * highest, which its facets reach here and there.
      */
     private void imprint(Canvas canvas, Ahead eye, int i, float left) {
         int at = i * CORNERS;
-        int n = printN[i];
-        float top = printY[i] - snow.lift(printY[i]) - 0.35F;
-        float cut = Math.min(printCut[i] * (0.35F + 0.65F * left), snow.lift(printY[i]) + 0.35F);
-        float floor = top + Math.max(cut, 0.6F);
-        float midX = 0F;
-        float midZ = 0F;
-        for (int k = 0; k < n; k++) {
-            midX += printX[at + k] / n;
-            midZ += printZ[at + k] / n;
-        }
-        // the walls slope in by this much from the edge to the floor
-        float wall = Math.min(Math.max(cut * 0.4F, 3F), 16F);
-        for (int k = 0; k < n; k++) {
-            float ox = midX - printX[at + k];
-            float oz = midZ - printZ[at + k];
-            float o = (float) Math.sqrt(ox * ox + oz * oz) + 1e-3F;
-            cx[k] = printX[at + k] + ox / o * wall;
-            cy[k] = floor;
-            cz[k] = printZ[at + k] + oz / o * wall;
+        int n = floor(i, left);
+        float midX = printMidX;
+        float midZ = printMidZ;
+        float top = printTop;
+        float floor = printFloor;
+        boolean near = near(midX, midZ, Snow.RELIEF);
+        if (!near && snow.lift(printY[i]) > 0F) {
+            floor = printY[i] - deep - 0.3F;
+            for (int k = 0; k < n; k++) {
+                cy[k] = floor;
+            }
         }
         int white = snow.field.white();
-        float deepness = Math.min(1F, cut / SnowField.level(THIN + DEEPENS));
+        float deepness = Math.min(1F, printCutNow / SnowField.level(THIN + DEEPENS));
         canvas.color(snow.field.show(canvas, Rgb.mix(snow.roads.packed(), SnowRoads.DEEP_SHADOW, 0.1F + 0.3F * deepness), midX,
                 floor, midZ));
         canvas.dither(Math.min(1F, 0.85F * (0.25F + 0.75F * left)));
         eye.world(canvas, cx, cy, cz, n);
         drawnPrints++;
-        if (!near(midX, midZ, Snow.RELIEF)) {
+        if (!near) {
             return;
         }
         int lit = SnowField.lit(white);
         int shade = Rgb.mix(white, SnowRoads.DEEP_SHADOW, 0.85F);
         canvas.dither(Math.min(1F, 0.3F + 0.7F * left));
+        // the walls' tops: the bed's top at each corner of the edge where it stands higher, so a wall meets the bed
+        // cut away round the hollow ({@link #holes}) and nothing under the bed shows between them
+        boolean bedAbout = snow.lift(printY[i]) > 0F;
+        for (int k = 0; k < n; k++) {
+            wallTop[k] = bedAbout ? Math.min(top, GROUND - snow.field.height(printX[at + k], printZ[at + k]) - 0.35F)
+                    : top;
+        }
         for (int k = 0; k < n; k++) {
             int next = (k + 1) % n;
             float x0 = printX[at + k];
@@ -816,10 +930,10 @@ final class SnowBed {
             }
             // from the edge on the bed's top down to the floor's edge: seen only from over the hollow
             mx[0] = x0;
-            my[0] = top;
+            my[0] = wallTop[k];
             mz[0] = z0;
             mx[1] = x1;
-            my[1] = top;
+            my[1] = wallTop[next];
             mz[1] = z1;
             mx[2] = cx[next];
             my[2] = floor;

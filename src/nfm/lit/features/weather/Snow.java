@@ -344,6 +344,8 @@ final class Snow {
     /** How high the walls around the open back stand over its floor (0 for a flat deck). */
     private float[] trunkWall = new float[0];
     private int[] lastAir = new int[0];
+    /** How far over the ground each car's shadow lies after the last tick: on the snow it stands on ({@link #shadowAbove}). */
+    private float[] shadowOn = new float[0];
     /* each car's place and axes after the last tick, and its velocity */
     private float[] pose = new float[0];
     private float[] carV = new float[0];
@@ -440,6 +442,7 @@ final class Snow {
             trunkLong = new float[cars];
             trunkWall = new float[cars];
             lastAir = new int[cars];
+            shadowOn = new float[cars];
             thumpedAt = new int[cars];
             pose = new float[cars * 12];
             carV = new float[cars * 3];
@@ -464,6 +467,7 @@ final class Snow {
             pushed[c] = 0F;
             arch[c] = 0F;
             lastAir[c] = 0;
+            shadowOn[c] = 0F;
             thumpedAt[c] = tick - THUMP_EVERY;
             CarShape s = r.shape[c];
             halfWide[c] = s != null && s.maxX > s.minX ? (s.maxX - s.minX) / 2F : 40F;
@@ -662,6 +666,9 @@ final class Snow {
         // the body ploughs its channel; the wheels press their ruts into its floor
         boolean ploughs = down >= 2 && trails && rise > OFF_GROUND && !onRamp(r, c);
         pressedNow = ploughs;
+        // its shadow on the snow it stands on (the game lays it on the stage's ground, under the bed, even in a
+        // crater; on a raised piece it stays on the piece)
+        shadowOn[c] = ploughs ? PACK + SHADOW_OVER : bedUnder(r, c, trails) + SHADOW_OVER;
         double yaw = Math.toRadians(r.xz[c]);
         float acrossX = (float) Math.cos(yaw);
         float acrossZ = (float) Math.sin(yaw);
@@ -794,6 +801,33 @@ final class Snow {
             flatten(r, c);
         }
         lastAir[c] = r.airTicks[c];
+    }
+
+    /**
+     * A car's shadow lies this far over the snow it falls on: over its
+     * channel's packed floor, or over the highest the bed stands under the
+     * car, so the bed does not cover it.
+     */
+    static final float SHADOW_OVER = 1F;
+
+    /** How far over the ground car {@code c}'s shadow lies, on the snow it stood on after the last tick (0: on the ground). */
+    float shadowAbove(int c) {
+        return on && c >= 0 && c < shadowOn.length ? shadowOn[c] : 0F;
+    }
+
+    /**
+     * The highest the snow's top stands under car {@code c}: the bed's at
+     * its middle, and under its wheels too if it is near a player (the bed's
+     * facets lean between their corners); on a road at least the road's
+     * ruts, which lie over the bed's level.
+     */
+    private float bedUnder(RaceView r, int c, boolean near) {
+        float most = field.height(r.x[c], r.z[c]);
+        for (int w = 0; near && w < RaceView.WHEELS; w++) {
+            int at = c * RaceView.WHEELS + w;
+            most = Math.max(most, field.height(r.wheelX[at], r.wheelZ[at]));
+        }
+        return field.road(r.x[c], r.z[c]) ? Math.max(most, SnowField.level(SnowBed.deep(depth)) + 0.3F) : most;
     }
 
     private static boolean onRamp(RaceView r, int c) {
@@ -1469,6 +1503,7 @@ final class Snow {
         drawnBack = 0;
         int white = groundShown();
         int far = Rgb.mix(white, SnowRoads.DEEP_SHADOW, 0.7F);
+        float bedDeep = SnowBed.deep(depth);
         // the faces across the trenches' open ends first: the floors cover their feet
         cuts();
         for (int n = 0; n < cutCount; n++) {
@@ -1510,9 +1545,11 @@ final class Snow {
                     continue;
                 }
                 float left = 1F - age / (float) RUT_FILLS;
+                // far off, a trail is a flat mark: over the bed's highest, which its facets reach here and there
+                float over = Math.abs(rutY[i] - GROUND) < 1F ? Math.max(rutTop[i], bedDeep) : rutTop[i];
                 for (int k = 0; k < 4; k++) {
                     cx[k] = rutX[i * 4 + k];
-                    cy[k] = rutY[i] - rutTop[i] - 0.3F;
+                    cy[k] = rutY[i] - over - 0.3F;
                     cz[k] = rutZ[i * 4 + k];
                 }
                 canvas.color(field.show(canvas, far, cx[0], cy[0], cz[0]));
@@ -1557,6 +1594,8 @@ final class Snow {
      * trench, and nothing of the bed is in front of the trench's floor and
      * walls. Under each hole first a backing in the floor's colour, so a
      * pixel left between the trench's parts shows the floor, not the stage.
+     * The cars' shapes pressed into the bed near the eye are cut out of it
+     * the same way ({@link SnowBed#holes}).
      */
     void drawField(Canvas canvas) {
         field.clearHoles();
@@ -1564,8 +1603,8 @@ final class Snow {
             cuts();
             holes(canvas);
         }
-        field.draw(canvas, eye);
-        field.clearHoles();
+        bed.holes(canvas);
+        field.draw(canvas, eye); // the holes stay for the frame: the road's ruts, drawn next, are not over them
     }
 
     /** Whether {@link #cuts} has been worked out for the frame being drawn ({@link #queue} starts each). */

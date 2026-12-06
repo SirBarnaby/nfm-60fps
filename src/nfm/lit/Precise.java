@@ -382,7 +382,7 @@ final class Precise {
      * into {@code ex/ey}; kept where they are if they belong to nothing.
      */
     static void screen(int[] sx, int[] sy, int n, float[] ex, float[] ey) {
-        int anchor = anchor();
+        int anchor = fixedOnScreen ? -1 : anchor();
         boolean trail = trailCount == n;
         trailCount = 0;
         for (int v = 0; v < n; v++) {
@@ -396,6 +396,12 @@ final class Precise {
             }
         }
     }
+
+    /**
+     * While true, a polygon worked out on screen moves with nothing: kept in
+     * its whole pixels in every frame, with no depth (a drop on the lens).
+     */
+    static boolean fixedOnScreen;
 
     /* where the next polygon worked out on screen was shown a tick ago (smooth effects) */
     private static int[] trailX;

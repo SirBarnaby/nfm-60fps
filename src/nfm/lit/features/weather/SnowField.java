@@ -763,6 +763,51 @@ final class SnowField {
     void clearHoles() {
         holes = 0;
         cutHoles = 0;
+        holesX0 = holesZ0 = Float.MAX_VALUE;
+        holesX1 = holesZ1 = -Float.MAX_VALUE;
+    }
+
+    /* the box about every hole cut this frame */
+    private float holesX0 = Float.MAX_VALUE;
+    private float holesZ0 = Float.MAX_VALUE;
+    private float holesX1 = -Float.MAX_VALUE;
+    private float holesZ1 = -Float.MAX_VALUE;
+
+    /** True if a hole cut this frame may reach into the box from {@code (x0, z0)} to {@code (x1, z1)}. */
+    boolean holesNear(float x0, float z0, float x1, float z1) {
+        if (holesX0 > x1 || holesX1 < x0 || holesZ0 > z1 || holesZ1 < z0) {
+            return false;
+        }
+        for (int h = 0; h < holes; h++) {
+            int at = h * 4;
+            if (holeBox[at] <= x1 && holeBox[at + 2] >= x0 && holeBox[at + 1] <= z1 && holeBox[at + 3] >= z0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True if {@code (x, z)} lies in a hole cut this frame (what lies over the bed there, as the road's ruts, is not there). */
+    boolean inHole(float x, float z) {
+        if (x < holesX0 || x > holesX1 || z < holesZ0 || z > holesZ1) {
+            return false;
+        }
+        for (int h = 0; h < holes; h++) {
+            int at = h * 4;
+            if (x < holeBox[at] || x > holeBox[at + 2] || z < holeBox[at + 1] || z > holeBox[at + 3]) {
+                continue;
+            }
+            boolean inside = true;
+            for (int k = 0; k < 4 && inside; k++) {
+                int a = at + k;
+                int b = at + ((k + 1) & 3);
+                inside = (holeX[b] - holeX[a]) * (z - holeZ[a]) - (holeZ[b] - holeZ[a]) * (x - holeX[a]) >= 0F;
+            }
+            if (inside) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -804,6 +849,10 @@ final class SnowField {
         holeBox[at + 1] = Math.min(Math.min(holeZ[at], holeZ[at + 1]), Math.min(holeZ[at + 2], holeZ[at + 3]));
         holeBox[at + 2] = Math.max(Math.max(holeX[at], holeX[at + 1]), Math.max(holeX[at + 2], holeX[at + 3]));
         holeBox[at + 3] = Math.max(Math.max(holeZ[at], holeZ[at + 1]), Math.max(holeZ[at + 2], holeZ[at + 3]));
+        holesX0 = Math.min(holesX0, holeBox[at]);
+        holesZ0 = Math.min(holesZ0, holeBox[at + 1]);
+        holesX1 = Math.max(holesX1, holeBox[at + 2]);
+        holesZ1 = Math.max(holesZ1, holeBox[at + 3]);
         holes++;
         cutHoles++;
     }

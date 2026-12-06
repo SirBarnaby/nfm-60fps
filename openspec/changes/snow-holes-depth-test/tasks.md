@@ -27,9 +27,9 @@
 
 ## 4. Marks laid on a surface kept on top of it
 
-- [ ] 4.1 The far trail marks drawn over the bed's highest point; check: probe card mode, their hidden pixels gone
-- [ ] 4.2 The car's shadow in snow laid on what is under it (the trench floor, the bed); check: probe card mode, the shadow's hidden pixels gone; races 20 matched
-- [ ] 4.3 Every other mark found in 3.2 lifted the same way; check: probe card mode lists no hidden pixels of a mark meant to show
+- [x] 4.1 The far trail marks drawn over the bed's highest point; check: probe card mode, their hidden pixels gone (the road's ruts left out over the holes too: trench under the road 7,627 → 946 px)
+- [x] 4.2 The car's shadow in snow laid on what is under it (the trench floor, the bed); check: probe card mode, the shadow's hidden pixels gone; races 20 matched (under the field 25,796 → 6,366 px, under the trench 3,928 → 70: what is left lies behind a nearer ridge of the field)
+- [x] 4.3 Every other mark found in 3.2 lifted the same way; check: probe card mode lists no hidden pixels of a mark meant to show (the lens's drops fixed on screen with no depth: 599 → 0; the cars' shapes pressed in the bed cut out of it near the eye, a mark over it far off, `ExtrasCheck weather` "a car's shape pressed into the bed is a hole in it near the eye")
 
 ## 5. The depth test on the card
 

@@ -20,6 +20,8 @@ public class Plane {
     boolean flatTop;
     /** Part of a race car (set as the car is drawn), which holds less of what falls than the stage's pieces do. */
     static boolean carPart;
+    /** How far over the ground the shadows {@link #s} lays now lie: on the snow the car stands on (ContO sets it per object). */
+    static float shadowAbove;
     public int light;
     public int master;
     public int wx;
@@ -1498,6 +1500,24 @@ public class Plane {
     }
 
 
+    /**
+     * Raises the corners of a shadow that lie on the ground ({@code y} the
+     * camera-relative heights, {@code Medium.ground} for the ground) by
+     * {@code above}, rounded up, onto deep snow: a shadow on a raised piece
+     * stays on it.
+     */
+    static void lift(int[] y, int n, float above) {
+        if (above <= 0F) {
+            return;
+        }
+        int up = (int) Math.ceil(above);
+        for (int corner = 0; corner < n; corner++) {
+            if (y[corner] == Medium.ground) {
+                y[corner] -= up;
+            }
+        }
+    }
+
     public void s(Graphics2D rd, int x, int y, int z, int yaw, int roll, int pitch, int kind) {
         int[][] slots = SCRATCH.get();
         if (Precise.on) {
@@ -1607,6 +1627,9 @@ public class Plane {
             red += ((shade >> 16 & 0xff) - red) * cover >> 8;
             green += ((shade >> 8 & 0xff) - green) * cover >> 8;
             blue += ((shade & 0xff) - blue) * cover >> 8;
+        }
+        if (level && kind != 2) {
+            lift(py, n, shadowAbove);
         }
         boolean visible = true;
         int screenX[] = scratch(slots, 3, n);

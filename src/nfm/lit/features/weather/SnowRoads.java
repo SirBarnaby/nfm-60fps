@@ -131,6 +131,8 @@ final class SnowRoads {
 
     /** Drawn in the last frame: stretches of ruts, bank pieces and their faces, faces turned away. */
     int drawnRuts;
+    /** Steps of the ruts left out in the last frame where a trench's hole lies under them. */
+    int leftOut;
     int drawnBanks;
     int drawnFaces;
     int drawnBack;
@@ -365,6 +367,7 @@ final class SnowRoads {
         eye.from(queue);
         queuedBanks = 0;
         drawnRuts = 0;
+        leftOut = 0;
         drawnBanks = 0;
         drawnFaces = 0;
         drawnBack = 0;
@@ -484,11 +487,14 @@ final class SnowRoads {
         }
     }
 
+    /** Where a trench's hole may cross a stretch of a rut, the rut is looked at in steps this long. */
+    static final float HOLE_STEP = 16F;
+
     /** One stretch of a rut, {@code lane} across, from {@code sa} to {@code sb} along. */
     private void stretch(Canvas canvas, boolean alongZ, float lane, float sa, float sb, float phase, float y,
             int floor, int lip, int shadeLip) {
-        float ma = lane + WEAVE * (float) Math.sin(sa / WEAVE_LONG * 6.2831855F + phase);
-        float mb = lane + WEAVE * (float) Math.sin(sb / WEAVE_LONG * 6.2831855F + phase);
+        float ma = weave(lane, sa, phase);
+        float mb = weave(lane, sb, phase);
         float sm = (sa + sb) / 2F;
         float lm = (ma + mb) / 2F;
         float rx = (alongZ ? lm : sm) - eye.eyeX;
@@ -498,6 +504,51 @@ final class SnowRoads {
                 || snow.field.overBump(alongZ ? lm : sm, alongZ ? sm : lm)) {
             return; // out of sight, or where the snow lies over a hump of the road, above the ruts' level
         }
+        drawnRuts++;
+        float reach = RUT_WIDE / 2F + WEAVE;
+        float l0 = lane - reach;
+        float l1 = lane + reach;
+        if (!snow.field.holesNear(alongZ ? l0 : sa, alongZ ? sa : l0, alongZ ? l1 : sb, alongZ ? sb : l1)) {
+            part(canvas, alongZ, ma, mb, sa, sb, far, y, floor, lip, shadeLip);
+            return;
+        }
+        // a trench cut through the rut: the rut is left out where the bed is cut away for the trench
+        int steps = Math.max(1, (int) Math.ceil((sb - sa) / HOLE_STEP));
+        float from = Float.NaN;
+        for (int k = 0; k <= steps; k++) {
+            float s0 = sa + (sb - sa) * k / steps;
+            boolean clear = k < steps && clear(alongZ, lane, (s0 + sa + (sb - sa) * (k + 1) / steps) / 2F, phase);
+            leftOut += k < steps && !clear ? 1 : 0;
+            if (clear && Float.isNaN(from)) {
+                from = s0;
+            } else if (!clear && !Float.isNaN(from)) {
+                part(canvas, alongZ, weave(lane, from, phase), weave(lane, s0, phase), from, s0, far, y, floor, lip,
+                        shadeLip);
+                from = Float.NaN;
+            }
+        }
+    }
+
+    /** Where rut {@code lane} lies across at {@code s} along: it weaves from side to side. */
+    private static float weave(float lane, float s, float phase) {
+        return lane + WEAVE * (float) Math.sin(s / WEAVE_LONG * 6.2831855F + phase);
+    }
+
+    /** True if no trench's hole lies under rut {@code lane} at {@code s} along: its middle and both its edges. */
+    private boolean clear(boolean alongZ, float lane, float s, float phase) {
+        float m = weave(lane, s, phase);
+        for (int side = -1; side <= 1; side++) {
+            float l = m + side * RUT_WIDE / 2F;
+            if (snow.field.inHole(alongZ ? l : s, alongZ ? s : l)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** The rut from {@code sa} to {@code sb} along, its middle {@code ma} and {@code mb} across there, {@code far} from the eye. */
+    private void part(Canvas canvas, boolean alongZ, float ma, float mb, float sa, float sb, float far, float y,
+            int floor, int lip, int shadeLip) {
         float w = RUT_WIDE / 2F;
         if (far < RUT_RELIEF) {
             // its two walls, one in the light and one in shade, and the floor between them
@@ -509,7 +560,6 @@ final class SnowRoads {
             strip(canvas, alongZ, ma - w * 0.7F, mb - w * 0.7F, RUT_WIDE * 0.7F, sa, sb, y, floor,
                     Math.min(1F, 1.4F * (1F - far / RUTS_SEEN)));
         }
-        drawnRuts++;
     }
 
     /** A strip {@code wide} across from {@code la} (at {@code sa}) and {@code lb} (at {@code sb}). */

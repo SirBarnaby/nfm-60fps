@@ -109,6 +109,7 @@ final class FeatureBridge {
         coverRoads = 0;
         coverCars = 0;
         coverShadow = -1;
+        java.util.Arrays.fill(shadowAbove, 0F);
         Medium.shownFade = 1F;
         Medium.shownFogd = 0;
         if (Features.anySwitchedOn()) {
@@ -190,6 +191,8 @@ final class FeatureBridge {
     static int coverBlue;
     /** The colour a shadow takes on the cover (0xRRGGBB as shown), or -1 for the game's own. */
     static int coverShadow = -1;
+    /** How far over the ground each race car's shadow lies (deep snow), as an extra last said; 0 on the ground. */
+    private static final float[] shadowAbove = new float[FramePose.SLOTS];
 
     /* ------------------------------------------------------------ the race */
 
@@ -502,6 +505,9 @@ final class FeatureBridge {
             scene[c].raceCar = true;
         }
         Features.afterTick(view);
+        for (int c = 0; c < cars && c < shadowAbove.length; c++) {
+            scene[c].shadowAbove = shadowAbove[c];
+        }
         clearTick();
     }
 
@@ -1299,6 +1305,15 @@ final class FeatureBridge {
         @Override
         public void shadow(int rgb) {
             coverShadow = rgb < 0 ? -1 : rgb & 0xffffff;
+        }
+
+        @Override
+        public void shadowLift(int car, float above) {
+            if (car < 0) {
+                java.util.Arrays.fill(shadowAbove, 0F);
+            } else if (car < shadowAbove.length) {
+                shadowAbove[car] = Math.max(0F, above);
+            }
         }
 
         @Override

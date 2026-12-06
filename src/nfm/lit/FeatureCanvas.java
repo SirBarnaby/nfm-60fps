@@ -186,10 +186,17 @@ final class FeatureCanvas implements Canvas {
             fixedX[k] = Medium.iw + Math.round(x[k] * wide);
             fixedY[k] = Medium.ih + Math.round(y[k] * high);
         }
-        if (recorder != null) {
-            recorder.unbind(); // whole pixels, kept where they are in every frame
+        if (recorder == null) {
+            g.fillPolygon(fixedX, fixedY, n);
+            return;
         }
-        g.fillPolygon(fixedX, fixedY, n);
+        recorder.unbind(); // whole pixels, kept where they are in every frame: moving with no object drawn before
+        Precise.fixedOnScreen = true;
+        try {
+            g.fillPolygon(fixedX, fixedY, n);
+        } finally {
+            Precise.fixedOnScreen = false;
+        }
     }
 
     @Override
