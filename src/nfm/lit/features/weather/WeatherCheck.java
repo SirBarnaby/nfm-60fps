@@ -2325,6 +2325,50 @@ public final class WeatherCheck {
         // no gap: each block stands on the trench floor where the next block or the one before does (a block's
         // top may stand higher or lower than its neighbour's, a step between them): each corner of its inner face
         // on the floor is one of another block's, but at a berm's two ends (one corner each, two berms)
+        int lone = lone(feet);
+        // and on the bed outside: seen from beside each berm, each corner of a block's side down to the bed is one
+        // of another block's, but at the berm's two ends
+        java.util.List<float[]> bed = new java.util.ArrayList<>();
+        int outside = 0;
+        for (float side : new float[] {-1F, 1F}) {
+            frame(v.x[0] + side * 300F, 100F, v.z[0] - 500F, 0F, 0F);
+            trail(snow);
+            for (int j = 0; j < canvas.kept.size(); j++) {
+                float[] c = canvas.kept.get(j);
+                float y0 = Float.MAX_VALUE;
+                float y1 = -Float.MAX_VALUE;
+                for (int k = 1; k < c.length; k += 3) {
+                    y0 = Math.min(y0, c[k]);
+                    y1 = Math.max(y1, c[k]);
+                }
+                if (c.length != 12 || y0 > bedTop - 1F || Math.abs(y1 - bedTop) > 1F || (c[0] - v.x[0]) * side < 0F) {
+                    continue; // a block's side down to the bed outside: its foot on the bed, on the eye's side
+                }
+                for (int k = 0; k < c.length; k += 3) {
+                    if (Math.abs(c[k + 1] - y1) < 0.01F) {
+                        bed.add(new float[] {c[k], c[k + 2], outside});
+                    }
+                }
+                outside++;
+            }
+        }
+        int loneBed = lone(bed);
+        check(F, "a channel's berms stand in blocks beside the ruts in its floor, as in the picture", ruts >= 10
+                && rutDeep >= Math.min(Snow.GROOVE_DEEP, Snow.PACK - 0.5F) * 0.8F && rutIn > 2F && rutOut < floorOut - 1F
+                && lastRut < firstBerm && white >= 10 && blue >= 10 && heights.size() >= 8 && tops.size() >= 20
+                && inner.size() >= 20 && lone <= 4 && outside >= 20 && loneBed <= 4,
+                ruts + " faces of grooves in the channel's floor, " + n(rutDeep) + " deep, " + n(rutIn) + " to "
+                        + n(rutOut) + " out of its " + n(floorOut)
+                        + (lastRut < firstBerm ? ", all drawn before the berms" : ", some drawn after a berm") + "; "
+                        + white + " white faces and " + blue + " blue ones on its berms, their tops at "
+                        + heights.size() + " heights; " + tops.size() + " blocks' tops; " + inner.size()
+                        + " blocks standing on the floor, " + lone + " of their feet no other block's, and seen from"
+                        + " beside each berm " + outside + " blocks' sides down to the bed, " + loneBed + " of their"
+                        + " feet no other block's (a gap, or one of the two berms' ends)");
+    }
+
+    /** Of feet (x, z and which face each is of), how many lie where no other face's foot does. */
+    private static int lone(java.util.List<float[]> feet) {
         int lone = 0;
         for (float[] a : feet) {
             boolean shared = false;
@@ -2334,17 +2378,7 @@ public final class WeatherCheck {
             }
             lone += shared ? 0 : 1;
         }
-        check(F, "a channel's berms stand in blocks beside the ruts in its floor, as in the picture", ruts >= 10
-                && rutDeep >= Math.min(Snow.GROOVE_DEEP, Snow.PACK - 0.5F) * 0.8F && rutIn > 2F && rutOut < floorOut - 1F
-                && lastRut < firstBerm && white >= 10 && blue >= 10 && heights.size() >= 8 && tops.size() >= 20
-                && inner.size() >= 20 && lone <= 8,
-                ruts + " faces of grooves in the channel's floor, " + n(rutDeep) + " deep, " + n(rutIn) + " to "
-                        + n(rutOut) + " out of its " + n(floorOut)
-                        + (lastRut < firstBerm ? ", all drawn before the berms" : ", some drawn after a berm") + "; "
-                        + white + " white faces and " + blue + " blue ones on its berms, their tops at "
-                        + heights.size() + " heights; " + tops.size() + " blocks' tops; " + inner.size()
-                        + " blocks standing on the floor, " + lone
-                        + " of their feet no other block's (a gap, or a berm's end)");
+        return lone;
     }
 
     /** Draws the trails of the last frame as it did, keeping them: those on the ground, then those by the cars. */

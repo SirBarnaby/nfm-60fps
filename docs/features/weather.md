@@ -497,17 +497,17 @@ it sits in the snow.
 - **The body's channel** (since 5 Dec 2026 as in the first picture: "give
   the snow actual depth"): every car with two wheels or more on the flat
   ground, off the ramps, ploughs a channel as wide as its body (94%)
-  through the bed and the road's snow down to a floor packed 5 units over
-  the ground (a computer car's within 9000 units of a player). A car whose
+  through the bed and the road's snow down to its packed floor (a
+  computer car's within 9000 units of a player). A car whose
   middle comes within half a channel's half-width of the middle of one cut
   before (another car's, or its own going back) runs on in it instead of
   cutting another, so a pack leaves one trench where it ran in line; and a
   piece from the channel's last one to where the car is now runs it right
-  up to the car. Its floor, pressed down to 7 units over the ground,
+  up to the car. Its floor, pressed down to 8.5 units over the ground,
   carries the rear tyres' ruts as V-shaped grooves, each face lit by its
   slope: 45% of the way out from its middle to where the wheels run, each
   11% of the channel wide to either side and down to half a unit over the
-  ground (6.7 deep at the cap). Each side stands a berm of the pushed-aside
+  ground (8.3 deep at the cap). Each side stands a berm of the pushed-aside
   snow, up to 2.2 times as high over the bed as the channel is cut into it
   (26 at most: 24 at the cap) and reaching out 3.6 times as far (18 to
   44), in chunky blocks as in the picture: within 1300 units of the eye
@@ -518,9 +518,12 @@ it sits in the snow.
   to the chase camera, as in the picture; its inner face up from the floor
   leaning out 0.42 of its height, give or take 30%, and rounded off into
   its top by a bevel from 80% of its height; a top 0.7 to 1 of the reach
-  wide, falling a little outwards; a steep side down to the bed. Each
-  block stands on the floor and the bed where the next one does, so they
-  meet with no gap. The channel's colours are the picture's: its walls the
+  wide, falling a little outwards; a steep side down to the bed. How far
+  out each corner lies (the lean, the top's reach) is the berm's at each
+  end of a block, worked out as for the berm's full height, so where one
+  block ends the next starts at the same places across, on the floor and
+  on the bed outside, and only their heights differ: they meet with no
+  gap. The channel's colours are the picture's: its walls the
   trench's deep blue (`Snow.TRENCH`, a little deeper than the picture's,
   which the falling snow's haze brings back to it), the steps half-way
   from that to white, the tops white, its floor 36% of the way to the

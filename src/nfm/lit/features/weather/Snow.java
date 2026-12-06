@@ -94,7 +94,7 @@ final class Snow {
      * as deep as the picture's tyre ruts.
      */
     static final float CHANNEL_WIDE = 0.94F;
-    static final float PACK = 7F;
+    static final float PACK = 8.5F;
     /**
      * A channel's berm stands this many times as high above the bed as the
      * channel is cut into it, at most {@link #BERM_MOST} units, and its white
@@ -1867,25 +1867,19 @@ final class Snow {
      * its top, falling a little outwards, white; a short steep side down to
      * the bed's top {@code top} outside; and at each end a face, the step to
      * the next block, in the trench's blue part of the way to white
-     * ({@link #STEP_LIT}). Its height, lean and reach are its own place's
-     * (the same every frame); it stands on the floor and the bed where the
-     * next block does, so there is no gap. A block is convex, so of its
+     * ({@link #STEP_LIT}). Its height is its own place's, and how far out
+     * each of its corners lies the berm's at each end (the same every
+     * frame), so at each end it stands on the floor and the bed where the
+     * next block does, and there is no gap. A block is convex, so of its
      * faces only those turned to the eye are drawn and none covers another.
      */
     private void bermBlock(Canvas canvas, int p, int q, float way, float t0, float t1, float ax, float az, float bx,
             float bz, float top, float floorY, float foot, float berm, float bermWide, int lit, int shade) {
-        // the block's own shape, from where it starts (the same every frame, while the piece grows too)
+        // the block's own height, from where it starts (the same every frame, while the piece grows too)
         float sx = rutX[p] + (rutX[q] - rutX[p]) * t0;
         float sz = rutZ[p] + (rutZ[q] - rutZ[p]) * t0;
         float h = berm * (BLOCK_LEAST + (1F - BLOCK_LEAST) * Fall.hash(Math.round(sx), Math.round(sz), 51));
-        float lean = WALL_LEAN * (0.7F + 0.6F * alongBerm(sx, sz, 53));
-        float topWide = bermWide * (TOP_LEAST + TOP_MORE * alongBerm(sx, sz, 52));
-        float low = 0.75F + 0.2F * alongBerm(sx, sz, 54);
         float wall = floorY - top;
-        float from = (wall + h) * lean - foot; // where its top would start without the bevel
-        float bevel = (wall + h * BEVEL_FROM) * lean - foot;
-        float inner = from + topWide * BEVEL_WIDE;
-        float outer = from + topWide;
         // its top falls from its back to its front, the farther the longer it is
         float span = dist(rutX[p], rutZ[p], rutX[q], rutZ[q]) * (t1 - t0);
         float front = h * (1F - (1F - FRONT_LOW) * Math.min(1F, span / CHUNK));
@@ -1897,7 +1891,17 @@ final class Snow {
             // out from the trail, across it, as it turns from one end to the other
             float ox = -way * (ax + (bx - ax) * t);
             float oz = -way * (az + (bz - az) * t);
-            float reach = outer + he * low * OUTER_LEAN;
+            // how far out each corner lies is the berm's at this end, as tall as it gets, not the block's: the
+            // next block's end here lies just as far out, so the two stand on the floor and the bed together and
+            // only their heights differ (the step between them)
+            float lean = WALL_LEAN * (0.7F + 0.6F * alongBerm(x, z, 53));
+            float topWide = bermWide * (TOP_LEAST + TOP_MORE * alongBerm(x, z, 52));
+            float low = 0.75F + 0.2F * alongBerm(x, z, 54);
+            float from = (wall + berm) * lean - foot; // where the top would start without the bevel
+            float bevel = (wall + berm * BEVEL_FROM) * lean - foot;
+            float inner = from + topWide * BEVEL_WIDE;
+            float outer = from + topWide;
+            float reach = outer + berm * low * OUTER_LEAN;
             int b = e * BLOCK_ACROSS;
             bermCorner(b, x - ox * foot, floorY, z - oz * foot);
             bermCorner(b + 1, x + ox * bevel, top - he * BEVEL_FROM, z + oz * bevel);
