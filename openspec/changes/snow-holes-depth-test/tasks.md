@@ -1,0 +1,52 @@
+# Tasks
+
+## 1. The trench made seamless
+
+- [ ] 1.1 The channel floor reaches the edge lines, under the walls' feet (`Snow.channelFloor`); check: `ExtrasCheck weather` passes and a render at the picture's size shows no line between floor and wall
+- [ ] 1.2 The head piece runs to the car's nose (`Snow.head`, the car's front from its shape); check: in a render behind a ploughing car the trench reaches past its front wheels
+- [ ] 1.3 A face across the trench at each open end of a run of cut pieces, from the floor up to the bed's top, turned to the eye or left out; check: renders of a trail's start and of the head show a blue face, no floor edge seen against the bed
+
+## 2. Real holes in the snow
+
+- [ ] 2.1 `SnowField` cuts holes out of its triangles, crack-free (the prototype's tiling); each channel piece drawn as a cut and each wheel's cut into the bed makes a hole, widened under the walls; check: draw-order probe in software: the trench-over-bed pairs fall, no new group appears
+- [ ] 2.2 A backing under each holed piece, drawn just before the bed's facets; check: renders of 40 probed frames show no stage pixel inside a trench (diff against the frames before, crops looked at)
+- [ ] 2.3 Races and weather: `test/verify-races.ps1` (or the cloud's run of the recorded races) 20 matched, golden frames the same, `ExtrasCheck weather` passes
+
+## 3. The probe works out the card's picture
+
+- [ ] 3.1 `test/order.py` emulates the depth test by default (nearest of the polygons with depth, then the game's order keeping a polygon within the tolerance or with no depth), `--software` for the old reading; it lists per group the pixels the test hides; `--self-test` covers both; check: self test ok, the 80 probed scenes run
+- [ ] 3.2 From the card mode's hidden pixels, every mark meant to show that the test would hide is found: listed in the lesson with its group and pixels
+
+## 4. Marks laid on a surface kept on top of it
+
+- [ ] 4.1 The far trail marks drawn over the bed's highest point; check: probe card mode, their hidden pixels gone
+- [ ] 4.2 The car's shadow in snow laid on what is under it (the trench floor, the bed); check: probe card mode, the shadow's hidden pixels gone; races 20 matched
+- [ ] 4.3 Every other mark found in 3.2 lifted the same way; check: probe card mode lists no hidden pixels of a mark meant to show
+
+## 5. The depth test on the card
+
+- [ ] 5.1 `PROJECTED_VS` gives each corner its depth `cz / max(z, cz)`, 1 for a polygon with no depth, and a flag for a corner nearer than `cz`; `DEPTH_FS` writes the nearest depth pushed back by the tolerance (conservative), drops no-depth polygons, near triangles and dithered pixels as the colour pass does; check: the shaders compile on the PC (`build.ps1`)
+- [ ] 5.2 `SceneGeometry` flags polygons with no depth (the probe's rule) in the vertex's role; check: a unit check in the cloud that the flags match `RetainedScene.writeDepths`' NaN corners on a probed scene
+- [ ] 5.3 `GpuDisplay` clears depth with the stencil and submits each kept scene twice (depth, then colour with GEQUAL), fans with the stencil in both; `-Dnfm.depthtest=false` turns it off; check: on the PC, `-Dnfm.projectiontest=40 -Dnfm.depthtest=false` well under 0.1%, and a hidden autotest race on the card with the test on draws every phase
+- [ ] 5.4 Split screen on the card with the test (each pane its own pre-pass in its rectangle); check: on the PC, `-Dnfm.autotest.split=auto,3` with and without `-Dnfm.renderer=gpu`
+
+## 6. Before/after pictures
+
+- [ ] 6.1 The same race moments drawn by the card with and without the test (hidden autotest on the PC, `-Dnfm.renderer=gpu`, `-Dnfm.depthtest` on and off), set side by side, with the probe's count for each; check: the pictures are in the project files and shown to the owner
+
+## 7. Docs and cleanup
+
+- [ ] 7.1 `docs/features/weather.md` (holes, faces, the trench to the nose), the README (the card's depth test, `-Dnfm.depthtest`, the software renderer keeps the game's order), `docs/solutions/snow-depth-and-the-draw-order-check.md` (what the holes and the test did, by group); check: read through
+- [ ] 7.2 Cleanup pass over the change (`/simplify`); check: races and weather checks as in 2.3 after it
+
+## 8. Gates
+
+- [ ] 8.1 The four gates in AGENTS.md (build, races 20 matched and golden frames the same, perf, spec check), in the cloud where they run and on the PC; check: their last lines as AGENTS.md gives them
+- [ ] 8.2 `test\live.ps1` and `-Split` on the owner's PC: held by the owner's rule of 2026-12-05 ("Dont do live tests. Just do headless."); the hidden runs above stand in for it, and the report says so
+- [ ] 8.3 `test\spec-check.ps1`: every requirement checked
+- [ ] 8.4 `test\blind-review.ps1 -Base 51fc477` last (by hand if Codex cannot run); findings that show a requirement unmet or a bug fixed and reviewed once more; the report gives the verdict and the findings left
+
+## Workflow follow-up
+
+- Archive the change (`/openspec-archive-change snow-holes-depth-test`), merging the two spec edits into `openspec/specs`, and refresh the specs' copy in the project files.
+- The play copy is updated only when the owner says "update the play copy".
