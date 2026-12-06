@@ -176,6 +176,26 @@ lies over a bump (bed under field, 14,618 px in 43 scenes, most in stage 14 at t
 a crater's imprint, which lies at the crater's floor under the field; and the software
 picture, which keeps the game's order alone.
 
+## On the PC: Direct3D 11 and the depth pass (6 Dec)
+
+The shaders are compiled only on Windows, when the game is built, so the cloud could check
+the depth pass's HLSL for syntax (glslangValidator) but not for Direct3D's own rules. The
+first PC build (5c0780a) could not bake it: Direct3D 11 refuses a pixel shader that writes a
+depth no farther than its polygon's (`SV_DepthLessEqual`, which keeps the card's early depth
+test) while it reads its position at the pixel's centre, "Interpolation mode for PS input
+position must be linear_noperspective_centroid or linear_noperspective_sample" (X8000),
+unless the shader runs once a sample. The game did what it should with a shader that will
+not compile: it said so in its log ("The graphics card's depth test is off: its shader did
+not compile") and drew in the game's order alone. Declaring the position `noperspective
+centroid` (372ccee) is all it takes: the depth written is still the polygon's own there,
+and at a pixel on its edge it is read in the middle of the part the polygon covers instead of
+at the pixel's centre, so it never comes from beyond the polygon.
+
+On the PC at a684404 the test then ran in every hidden run: frames drawn with and without it
+at the same moment (`-Dnfm.depthshots`) differ by 0.15% to 9.3% of their pixels on stage 14
+at night, 0.24% to 2.8% on stage 16 and 0.16% to 1.6% in split screen. The projection test,
+which draws the card's picture without the depth test, stayed under 0.022%.
+
 ## How to use the check
 
 Run the probe with a fresh golden folder each time (it saves frames), then
