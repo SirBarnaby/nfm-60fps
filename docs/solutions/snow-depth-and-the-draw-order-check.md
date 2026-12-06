@@ -39,15 +39,22 @@ picture's sky are not; the owner has not yet looked):
 ## What the draw-order check found
 
 The check fills every polygon of a probed scene twice, in the game's order and nearest first,
-and lists where the game left a farther polygon on top. In snow it listed about 20,000 pairs in
-80 scenes. Most are not bugs a player sees:
+and lists where the game left a farther polygon on top. In snow, after the fixes below, it
+listed 20,090 pairs wholly in front (617,142 half-size pixels) in 80 scenes. How many of them
+a player notices was not measured. By kind, as shares of those pixels:
 
-- **Cuts painted over the snow.** The trench, the bed's imprints and the car's shadow on the
-  trench floor are drawn over the bed's top, as a painter cuts a hole by painting what is in
-  it. The bed's surface over the trench is nearer than the trench's floor, so every such pixel
-  counts (about half of the pixels listed). Cutting real holes in the bed would remove them.
-- **The game's own sorting.** The game draws its flat road pieces first and every object by
-  its middle's distance; a long bank or a drift queued at one point is sorted the same way.
+- **Cuts painted over the snow, 61%.** The trench, the bed's imprints, the wheels' marks and
+  the car's shadow on the trench floor are drawn over the bed's top, as a painter cuts a hole
+  by painting what is in it (the trench alone 53%, the car's shadow 4.4%). The bed's surface
+  over the trench is nearer than the trench's floor, so every such pixel counts. Cutting real
+  holes in the bed would remove them.
+- **Snow among itself, 20%.** Trench walls over trench walls, puffs over puffs, the bed over
+  the trench, drifts and banks over each other (none above 2.8%).
+- **Snow against the stage and the cars, 11%.** Puffs over the stage's objects (2.4%), the
+  stage's objects over the trench (1.8%) and over the bed (1.1%).
+- **No snow in them, 8%.** The game's own sorting: it draws its flat road pieces first and
+  every object by its middle's distance, so road over road is 6.4%. A long bank or a drift
+  queued at one point is sorted the same way, which is part of the two kinds above.
 
 Three were real and are fixed:
 
