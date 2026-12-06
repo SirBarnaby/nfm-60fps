@@ -37,23 +37,31 @@ import nfm.lit.features.realism.RealismFeature;
 final class RainLight {
 
     /**
-     * How far a headlight's beam reaches, units; how wide it opens to each
-     * side and how tall up and down, both over its length; and how far its
-     * middle falls along it (it is aimed at the road ahead).
+     * How far a headlight's beam reaches, units; how wide it is to each side
+     * and how tall up and down, at the lamp and for each unit of its length;
+     * and how far its middle falls along it (it is aimed at the road ahead).
+     * Its end and its edges lie where its light has faded to nothing
+     * ({@link #BEAM_FADES}): inside, the light is as it was when the beam
+     * stopped at 2,700 units with a twelfth of its light left there, and at
+     * edges 0.5 of its length to each side with a tenth left; only the
+     * stretch where that light dims out is added.
      */
-    static final float BEAM_LONG = 2700F;
-    static final float BEAM_OPENS = 0.5F;
-    static final float BEAM_TALL = 0.16F;
+    static final float BEAM_LONG = 3060F;
+    static final float LAMP_WIDE = 14.2F;
+    static final float BEAM_OPENS = 0.59F;
+    static final float LAMP_TALL = 7.1F;
+    static final float BEAM_TALL = 0.19F;
     static final float BEAM_DIPS = 0.015F;
     /**
      * How a beam's light fades: along it as {@code exp(-BEAM_FADES u²)}, u
-     * the share of its length (full at the lamps, a twelfth of it left at
-     * its end), and across it as {@code exp(-BEAM_EDGES off)}, off 0 on its
-     * middle and 1 at its edge (a tenth left there): smoothly, as light
-     * does, with no edge to be seen where the lit streaks stop.
+     * the share of its length, and across it as {@code exp(-BEAM_FADES r²)},
+     * r 0 on its middle and 1 at its edge: smoothly, as light does, down to
+     * {@link Fall#GLITTERS}, the faintest light a drop still glitters in, at
+     * its end and at its edges, so the lit streaks thin out and dim to
+     * nothing there and none stop at a line (the owner, 2026-12-05: "too
+     * harsh at the ends ... smoother at the ends").
      */
-    static final float BEAM_FADES = 2.5F;
-    static final float BEAM_EDGES = 2.3F;
+    static final float BEAM_FADES = (float) Math.log(1.0 / Fall.GLITTERS);
     /** A beam is looked at in this many boxes along it, as the light's own pattern of drops is narrower than a beam is long. */
     static final int BEAM_PARTS = 3;
     /** How far round a tail light what falls glows red, and while the car brakes; and how brightly at most. */
@@ -392,8 +400,8 @@ final class RainLight {
             for (int n = 0; n <= 4; n++) {
                 float along = BEAM_LONG * (part + n / 4F) / BEAM_PARTS;
                 float seen = lit(along);
-                float wide = (12F + along * BEAM_OPENS) * seen;
-                float tall = (6F + along * BEAM_TALL) * seen;
+                float wide = (LAMP_WIDE + along * BEAM_OPENS) * seen;
+                float tall = (LAMP_TALL + along * BEAM_TALL) * seen;
                 for (int k = 0; k < 2; k++) {
                     int at = (c * LAMPS + k) * 3;
                     take(lamp[at] + nx * along, lamp[at + 1] + (ny + BEAM_DIPS) * along, lamp[at + 2] + nz * along,
@@ -404,7 +412,7 @@ final class RainLight {
         }
     }
 
-    /** How brightly a beam lights its middle {@code along} it from the lamp, 0 to 1. */
+    /** How brightly a beam lights its middle {@code along} it from the lamp, 0 to 1 ({@link Fall#GLITTERS} at its end). */
     private static float fade(float along) {
         float u = along / BEAM_LONG;
         return (float) Math.exp(-BEAM_FADES * u * u);
@@ -412,15 +420,14 @@ final class RainLight {
 
     /**
      * How much of a beam's width (and height) {@code along} it is lit
-     * brightly enough to be seen ({@link Fall#GLITTERS}), 0 to 1: all of it
-     * near the lamps, less where its light has faded.
+     * brightly enough to be seen ({@link Fall#GLITTERS}), 0 to 1: as its
+     * light falls the same way along it and across it, where u² + r² is
+     * below 1 (u the share of its length, r of its width), so all of it at
+     * the lamp and none at its end.
      */
     private static float lit(float along) {
-        float fade = fade(along);
-        if (fade <= Fall.GLITTERS) {
-            return 0F;
-        }
-        return (float) Math.sqrt(Math.min(1F, Math.log(fade / Fall.GLITTERS) / BEAM_EDGES));
+        float u = along / BEAM_LONG;
+        return u >= 1F ? 0F : (float) Math.sqrt(1F - u * u);
     }
 
     /** Car {@code c}'s tail lights' glow, reaching {@code glow} round each, as a region. */
@@ -503,8 +510,8 @@ final class RainLight {
                 if (off >= 1F) {
                     continue;
                 }
-                // brightest on the beam's middle and near the lamp, fading smoothly towards its edges and its end
-                level = bright ? fade(along) * (float) Math.exp(-BEAM_EDGES * off) : 1F;
+                // brightest on the beam's middle and near the lamp, fading smoothly to nothing at its edges and its end
+                level = bright ? fade(along) * (float) Math.exp(-BEAM_FADES * off) : 1F;
             } else {
                 // a tail light lights only what is behind the car
                 float glow = regionGlow[r];
@@ -563,8 +570,9 @@ final class RainLight {
 
     /**
      * For the checks: how far off car {@code c}'s headlight beams a point
-     * lies (below 1 inside, 0 on a beam's middle, as {@link #off}), the
-     * nearer of its two; how far along that beam into {@link #beamAlong}.
+     * lies (below 1 inside, 0 on a beam's middle, as {@link #off}; past a
+     * beam's end, as if the beam went on), the nearer of its two; how far
+     * along that beam into {@link #beamAlong}.
      */
     float beamOff(int c, float x, float y, float z) {
         float best = Float.MAX_VALUE;
@@ -574,7 +582,7 @@ final class RainLight {
             float dy = y - lamp[at + 1];
             float dz = z - lamp[at + 2];
             float along = dx * nose[c * 3] + dy * nose[c * 3 + 1] + dz * nose[c * 3 + 2];
-            float off = along <= 0F || along >= BEAM_LONG ? Float.MAX_VALUE : offAt(dx, dy, dz, along, c, false);
+            float off = along <= 0F ? Float.MAX_VALUE : offAt(dx, dy, dz, along, c, false);
             if (off < best || k == 0) {
                 best = off;
                 beamAlong = along;
@@ -609,12 +617,12 @@ final class RainLight {
         float ry = dy - nose[c * 3 + 1] * along - BEAM_DIPS * along;
         float rz = dz - nose[c * 3 + 2] * along;
         float side = rx * across[c * 2] + rz * across[c * 2 + 1];
-        float wide = 12F + along * BEAM_OPENS;
+        float wide = LAMP_WIDE + along * BEAM_OPENS;
         if (soon && side * side >= wide * wide) {
             return 1F;
         }
         float upDown2 = Math.max(0F, rx * rx + ry * ry + rz * rz - side * side);
-        float tall = 6F + along * BEAM_TALL;
+        float tall = LAMP_TALL + along * BEAM_TALL;
         return side * side / (wide * wide) + upDown2 / (tall * tall);
     }
 

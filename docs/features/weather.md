@@ -99,30 +99,38 @@ taillights."
   lights are, and faintly (the owner, 2026-12-05: "too pronounced during
   daytime stages. Should be more faint"): a fifth as many of the light's
   drops as at night (`RainLight.DAY_SHARE`), each at 0.4 of a night's
-  brightness (`DAY_LEVEL`). Wrecked cars' lamps are dead. Only cars within
-  3,500 units of the eye are looked at.
+  brightness (`DAY_LEVEL`). Wrecked cars' lamps are dead. Only cars whose
+  beams can reach the picture are looked at: within 5,260 units of the eye
+  (`SEEN` and `BEAM_LONG`).
 - **What the lamps light** (the owner, 2026-12-05: at night "the cone seems
   too small, and too harsh at the ends. It should be more natural. Further
-  out, and smoother at the ends"): a headlight's beam is a cone 2,700 units
-  long (`BEAM_LONG`; 1,300 before), opening 0.5 of its length to each side
-  and 0.16 up and down, its middle falling 0.015 along it. Its light fades
-  smoothly, as light does, with no edge where the lit streaks stop: along
-  it as `exp(-2.5 u²)` (u the share of its length: full at the lamps, a
-  twelfth left at its end, `BEAM_FADES`) and across it as `exp(-2.3 off)`
-  (off 0 on its middle, 1 at its edge: a tenth left there, `BEAM_EDGES`);
-  it is looked at in three boxes along it. A tail light lights what is behind the car within
+  out, and smoother at the ends"): a headlight's beam is a cone 3,060 units
+  long (`BEAM_LONG`; 1,300 before), 14.2 wide to each side and 7.1 up and
+  down at the lamp, opening 0.59 of its length to each side and 0.19 up and
+  down, its middle falling 0.015 along it. Its light fades smoothly, as
+  light does, down to nothing at its end and its edges, with no edge where
+  the lit streaks stop: along it as `exp(-3.22 u²)` (u the share of its
+  length) and across it as `exp(-3.22 r²)` (r 0 on its middle, 1 at its
+  edge), both reaching `Fall.GLITTERS`, the faintest light a drop still
+  glitters in, at the end and the edge (`BEAM_FADES`), so it is seen where
+  u² + r² is below 1. Inside, the light is as it was when the beam stopped
+  at 2,700 units with a twelfth of its light left there and at edges a
+  tenth lit (the blind review of 2026-12-06 found those edges); only the
+  stretch where it dims out was added. The beam is looked at in three
+  boxes along it. A tail light lights what is behind the car within
   170 units (260 while the car brakes; coasting it glows at 0.7 of a
   braking one's, `TAIL_LEVEL`). A drop or flake there
-  glitters by how near the beam's middle and the lamp it is: drawn at least
-  35% of the way to the lamp's colour (warm white ahead, red behind), all of
-  it from half-lit, solid from a third lit (`LIT_COVERS`), twice as thick
-  at most, with a glow; a flake at least 70% of the way and up to 4.2 times
-  as wide, still as long as it is wide, so it never becomes a streak.
+  glitters by how near the beam's middle and the lamp it is: drawn twice its
+  share of light of the way to the lamp's colour (warm white ahead, red
+  behind), from none, so all of it from half-lit (`LIT_TINT`), solid from
+  about a third lit (`LIT_COVERS`), twice as thick at most, with a glow; a
+  flake up to 4.2 times as wide (`FLAKE_LIT_WIDER`), still as long as it
+  is wide, so it never becomes a streak.
 - **Many in the light, few in the dark**: the layers' drops lie 500 to
   1,400 units from the chase camera where the beams are, and there they are
   sparse, so the light has a pattern of its own (`Fall.BEAM_DROPS`, 12,000
   drops over a square 2,600 wide and 300 high, falling and blowing as the
-  layers' do, drawn out to 3,600 units from the eye, `LIT_FAR`, so a beam's
+  layers' do, drawn out to 4,000 units from the eye, `LIT_FAR`, so a beam's
   far end is in the picture), looked at round each lit place
   (`RainLight.regions`: three boxes along a car's beams, one round its tail
   lights) and shown only where a lamp lights it, each drop once where two

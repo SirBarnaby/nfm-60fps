@@ -64,8 +64,8 @@ final class Fall {
     private static final float BEAM_HIGH = 300F;
     /** Each tick that pattern is sorted into this many cells each way, so a lit place looks only at the drops near it. */
     private static final int CELLS = 24;
-    /** The light's own drops are drawn this far from the eye: a beam's far end is in the picture from the chase camera. */
-    static final float LIT_FAR = 3600F;
+    /** The light's own drops are drawn this far from the eye: a beam's far end ({@link RainLight#BEAM_LONG}) is in the picture from the chase camera, and from farther back. */
+    static final float LIT_FAR = 4000F;
     private static final float CELL = BEAM_SIDE / CELLS;
 
     /** How fast rain and snow fall, units a tick, and how many times the wind's speed they drift. */
