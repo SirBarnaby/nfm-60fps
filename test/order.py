@@ -23,7 +23,25 @@ car's body or wheels, the stage, an extra), and each pair is told apart:
   crossing  each is nearer in part of where they overlap (they pass through
             each other or touch): no order of the two is right everywhere
 
-Usage: order.py <dir> [--top 12] [--json out.json] [--pictures <dir> [--only <group>]] [--scenes <name>...]
+The graphics card draws a race with a depth test (GpuDisplay, Shaders'
+DEPTH_FS): it first finds the nearest surface at every pixel, then draws in
+the game's order only what is not behind it by more than the same 1% and a
+unit. By default this script works that out too, as the player sees it on
+the card: the nearest of the polygons with depth (all corners placed, none
+nearer than the camera's own 50 units: those write no depth), then the
+game's order, a polygon kept at a pixel where it lies within the tolerance
+of the nearest there or has no depth (a sky or ground band, a corner the
+game worked out on the screen; a polygon reaching the eye is tested on its
+corners as placed, clamped at 50). It lists the pairs left, and by what
+drew them the pixels the test hides that the game's order showed: a mark
+laid on a surface but under it (a shadow, a far trail) shows there, to be
+lifted onto it. With --software it reads the picture in the game's order
+alone, as the software renderer (and the hidden runs) draw it. Left out on
+both: see-through polygons count as solid (the card leaves their dithered
+pixels out of the depth too), and pixels are judged at half size.
+
+Usage: order.py <dir> [--software] [--top 12] [--json out.json] [--pictures <dir> [--only <group>]]
+                [--scenes <name>...]
        order.py --self-test
 Exit code 1 when a pair lying wholly in front is left (the picture spec's
 "Nothing is drawn over what is in front of it").
@@ -188,9 +206,18 @@ def group(over, covered):
     return f'{kind(over)} over {kind(covered)}' + (' (same car)' if same_car else '')
 
 
-def analyse_scene(path, names, only=None):
-    """One scene: the pairs drawn in the wrong order, and the pictures' buffers (marking only the pairs of groups
-    holding {@code only}, when given)."""
+def kept(w, near_w):
+    """Where a polygon at 1/depth w is kept by the card's depth test, the nearest surface there at near_w: not
+    behind it by more than the tolerance (no nearest surface: kept)."""
+    with np.errstate(divide='ignore', invalid='ignore'):
+        limit = np.where(np.isfinite(near_w), near_w / ((1 + TOLERANCE) + near_w), -np.inf)
+    return w >= limit
+
+
+def analyse_scene(path, names, only=None, card=True):
+    """One scene: the pairs drawn in the wrong order, as the card draws it with its depth test (or in the game's
+    order alone, {@code card} false), the pixels the test hides by what drew them, and the pictures' buffers
+    (marking only the pairs of groups holding {@code only}, when given)."""
     data, depths = read(path)
     cars = load_cars(os.path.join(os.path.dirname(path), re.sub(r'^order-(.*)\.bin$', r'cars-\1.txt',
                                                                 os.path.basename(path))))
@@ -202,6 +229,7 @@ def analyse_scene(path, names, only=None):
     colour = np.zeros((h, w, 3), dtype=np.uint8)
     planes = {}
     masks = {}
+    tested = {}  # a polygon reaching the eye: 1/depth on its corners as placed (clamped), for the card's test
     for k, (tag, xy, z, rgb) in enumerate(polys):
         m = mask(xy)
         if m is None:
@@ -210,11 +238,14 @@ def analyse_scene(path, names, only=None):
         sl = (slice(y0, y0 + mm.shape[0]), slice(x0, x0 + mm.shape[1]))
         colour[sl][mm] = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
         top[sl][mm] = k
-        if z is None or len(z) != len(xy) or np.isnan(z).any() or (z < NEAR_Z).any():
-            continue  # no depth (a sky or ground band, a corner kept as drawn) or reaching the eye
+        masks[k] = m
+        if z is None or len(z) != len(xy) or np.isnan(z).any():
+            continue  # no depth (a sky or ground band, a corner kept as drawn)
+        if (z < NEAR_Z).any():
+            tested[k] = plane(xy, np.maximum(z, NEAR_Z))  # reaching the eye: writes no depth
+            continue
         coef = plane(xy, z)
         planes[k] = coef
-        masks[k] = m
         ys, xs = np.nonzero(mm)
         px = (xs + x0 + 0.5) / SCALE
         py = (ys + y0 + 0.5) / SCALE
@@ -223,6 +254,34 @@ def analyse_scene(path, names, only=None):
         nearer = wv > cur
         near_w[ys[nearer] + y0, xs[nearer] + x0] = wv[nearer]
         near[ys[nearer] + y0, xs[nearer] + x0] = k
+    shown = top  # the game's order alone
+    if card:
+        # the card: the game's order again, each polygon kept where the depth test lets it through
+        shown = np.full((h, w), -1, dtype=np.int32)
+        colour = np.zeros((h, w, 3), dtype=np.uint8)
+        for k, (tag, xy, z, rgb) in enumerate(polys):
+            m = masks.get(k)
+            if m is None:
+                continue
+            x0, y0, mm = m
+            ys, xs = np.nonzero(mm)
+            coef = planes.get(k, tested.get(k))
+            if coef is not None:
+                px = (xs + x0 + 0.5) / SCALE
+                py = (ys + y0 + 0.5) / SCALE
+                keep = kept(coef[0] * px + coef[1] * py + coef[2], near_w[ys + y0, xs + x0])
+                ys, xs = ys[keep], xs[keep]
+            shown[ys + y0, xs + x0] = k
+            colour[ys + y0, xs + x0] = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
+    # what the depth test hides that the game's order showed, by what drew it and what shows instead
+    hidden = defaultdict(int)
+    gone = (top != shown) & (top >= 0)
+    hy, hx = np.nonzero(gone)
+    for y, x in zip(hy, hx):
+        a, b = int(top[y, x]), int(shown[y, x])
+        hidden[(owner(polys[a][0], names, cars), owner(polys[b][0], names, cars) if b >= 0 else 'nothing')] += 1
+    soft_top = top
+    top = shown
     # where the game's top polygon is not the nearest, and is farther than it by more than the tolerance
     ys, xs = np.nonzero((top != near) & (near >= 0) & (top >= 0))
     pairs = defaultdict(int)
@@ -251,7 +310,12 @@ def analyse_scene(path, names, only=None):
         if only is None or only in group(na, nb):
             sel = (top == a) & (near == b)
             wrong[sel] = 1 if crossing else 2
-    return found, colour, wrong, len(polys)
+    hides = [{'hidden': a, 'under': b, 'pixels': n} for (a, b), n in sorted(hidden.items(), key=lambda kv: -kv[1])]
+    if card and gone.any():
+        # the pixels the test hides (of the groups holding {@code only}, when given), marked
+        held = np.array([only is None or only in owner(t, names, cars) for t, _, _, _ in polys] + [False])
+        wrong[gone & held[soft_top] & (wrong == 0)] = 3
+    return found, colour, wrong, len(polys), hides
 
 
 def crosses(pa, ma, pb, mb):
@@ -277,23 +341,25 @@ def crosses(pa, ma, pb, mb):
 
 
 def picture(colour, wrong, path):
-    """The scene as the game drew it, every wrongly covered pixel marked: magenta where the polygon on top lies
-    wholly behind the one it covers, yellow where the two cross."""
+    """The scene as drawn, every wrongly covered pixel marked: magenta where the polygon on top lies wholly behind
+    the one it covers, yellow where the two cross; cyan where the card's depth test hides what the game's order
+    showed."""
     img = colour.copy()
     img[wrong == 2] = (255, 0, 255)
     img[wrong == 1] = (255, 220, 0)
+    img[wrong == 3] = (0, 230, 255)
     Image.fromarray(img).resize((W, H), Image.NEAREST).save(path)
 
 
-def analyse(folder, names, pictures=None, only=None, scenes=None):
+def analyse(folder, names, pictures=None, only=None, scenes=None, card=True):
     paths = sorted(glob.glob(os.path.join(folder, 'order-*.bin')))
     if scenes:
         paths = [p for p in paths if any(s in os.path.basename(p) for s in scenes)]
     report = []
     for path in paths:
-        found, colour, wrong, count = analyse_scene(path, names, only)
+        found, colour, wrong, count, hides = analyse_scene(path, names, only, card)
         name = re.sub(r'^order-|\.bin$', '', os.path.basename(path))
-        report.append({'scene': name, 'polygons': count, 'pairs': found})
+        report.append({'scene': name, 'polygons': count, 'pairs': found, 'hidden': hides})
         if pictures and wrong.any():
             os.makedirs(pictures, exist_ok=True)
             picture(colour, wrong, os.path.join(pictures, name + '.png'))
@@ -313,6 +379,20 @@ def summary(report):
             g['scenes'].add(scene['scene'])
             if not p['crossing'] and (g['worst'] is None or p['pixels'] > g['worst'][1]['pixels']):
                 g['worst'] = (scene['scene'], p)
+    return groups
+
+
+def summary_hidden(report):
+    """The pixels the card's depth test hides that the game's order showed, by what drew them and what shows
+    instead, added up over the scenes."""
+    groups = defaultdict(lambda: {'pixels': 0, 'scenes': set(), 'worst': None})
+    for scene in report:
+        for h in scene.get('hidden', []):
+            g = groups[f"{kind(h['hidden'])} under {kind(h['under'])}"]
+            g['pixels'] += h['pixels']
+            g['scenes'].add(scene['scene'])
+            if g['worst'] is None or h['pixels'] > g['worst'][1]:
+                g['worst'] = (scene['scene'], h['pixels'])
     return groups
 
 
@@ -340,21 +420,43 @@ def self_test():
             raw += struct.pack('>ii', start, len(zs)) + struct.pack(f'>{len(zs)}f', *zs)
         return raw
 
-    near_first = [(1000, square(100, 100, 200, [300] * 4)), (2000, square(200, 200, 200, [600] * 4))]
+    def extra(n):  # an extra's tag, so each shape is named by what drew it
+        return (n << 22) - 2**31
+
+    names = {1: 'near', 2: 'far', 3: 'cross', 4: 'lean', 5: 'back', 6: 'front', 7: 'surface', 8: 'mark', 9: 'sunk'}
+    near_first = [(extra(1), square(100, 100, 200, [300] * 4)), (extra(2), square(200, 200, 200, [600] * 4))]
     # the second square leans: nearer than the first on its left, farther on its right
-    crossing = [(3000, square(600, 100, 200, [500] * 4)), (4000, square(650, 150, 200, [300, 900, 900, 300]))]
-    right = [(5000, square(900, 300, 200, [800] * 4)), (6000, square(950, 350, 200, [400] * 4))]
-    with tempfile.TemporaryDirectory() as d:
-        open(os.path.join(d, 'order-test.bin'), 'wb').write(scene(near_first + crossing + right))
-        report = analyse(d, {})
-    pairs = report[0]['pairs']
-    wholly = [p for p in pairs if not p['crossing']]
-    cross = [p for p in pairs if p['crossing']]
-    ok = (len(wholly) == 1 and wholly[0]['over_index'] == 1 and wholly[0]['covered_index'] == 0
-          and len(cross) == 1 and {cross[0]['over_index'], cross[0]['covered_index']} == {2, 3} and len(pairs) == 2)
-    print(f'self test: {"ok" if ok else "FAILED"} ({len(wholly)} wholly in front, {len(cross)} crossing; '
-          + '; '.join(f"{p['over_index']} over {p['covered_index']} {p['pixels']} px "
-                      + ('crossing' if p['crossing'] else 'in front') for p in pairs) + ')')
+    crossing = [(extra(3), square(600, 100, 200, [500] * 4)), (extra(4), square(650, 150, 200, [300, 900, 900, 300]))]
+    right = [(extra(5), square(900, 300, 200, [800] * 4)), (extra(6), square(950, 350, 200, [400] * 4))]
+    # marks laid on a surface: one within the tolerance of it, one under it by more
+    marks = [(extra(7), square(100, 450, 250, [500] * 4)), (extra(8), square(120, 470, 60, [503] * 4)),
+             (extra(9), square(220, 470, 60, [520] * 4))]
+    ok = True
+    for card in (False, True):
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, 'order-test.bin'), 'wb').write(scene(near_first + crossing + right + marks))
+            report = analyse(d, names, card=card)
+        pairs = report[0]['pairs']
+        wholly = [p for p in pairs if not p['crossing']]
+        cross = [p for p in pairs if p['crossing']]
+        hidden = {h['hidden']: h['pixels'] for h in report[0]['hidden']}
+        if card:
+            # the card draws each pixel's nearest: no pair left; the far square hidden where the near one is (a
+            # 100 square, 50 at half size), the leaning one where it is behind, the sunk mark wholly, nothing else
+            good = (not pairs and abs(hidden.get('far', 0) - 2500) <= 150 and hidden.get('lean', 0) > 500
+                    and abs(hidden.get('sunk', 0) - 900) <= 70 and set(hidden) == {'far', 'lean', 'sunk'})
+        else:
+            # the far square over the near one and the sunk mark over its surface, wholly in front; the two
+            # leaning squares crossing; the right order and the mark within the tolerance not listed
+            good = ({(p['over_index'], p['covered_index']) for p in wholly} == {(1, 0), (8, 6)}
+                    and len(cross) == 1 and {cross[0]['over_index'], cross[0]['covered_index']} == {2, 3}
+                    and len(pairs) == 3 and not hidden)
+        ok &= good
+        print(f'self test ({"card" if card else "software"}): {"ok" if good else "FAILED"} ({len(wholly)} wholly '
+              f'in front, {len(cross)} crossing; '
+              + '; '.join(f"{p['over_index']} over {p['covered_index']} {p['pixels']} px "
+                          + ('crossing' if p['crossing'] else 'in front') for p in pairs)
+              + (('; hidden: ' + ', '.join(f'{k} {v} px' for k, v in hidden.items())) if hidden else '') + ')')
     return ok
 
 
@@ -367,6 +469,8 @@ def main():
     ap.add_argument('--only', help='mark only the pairs of groups holding this in the pictures')
     ap.add_argument('--scenes', nargs='*', help='only the scenes whose names hold one of these')
     ap.add_argument('--self-test', action='store_true')
+    ap.add_argument('--software', action='store_true',
+                    help='the game\'s order alone, as the software renderer draws it (no depth test)')
     args = ap.parse_args()
     if args.self_test:
         sys.exit(0 if self_test() else 1)
@@ -378,11 +482,13 @@ def main():
         for line in open(fp):
             k, v = line.split()
             names[int(k)] = v
-    report = analyse(args.dir, names, args.pictures, args.only, args.scenes)
+    card = not args.software
+    report = analyse(args.dir, names, args.pictures, args.only, args.scenes, card)
     groups = summary(report)
     scenes = len(report)
     wholly = sum(g['in front'] for g in groups.values())
-    print(f'== draw order: {scenes} scenes, {wholly} pairs drawn over what lies wholly in front of them, '
+    print(f'== draw order ({"the card, with its depth test" if card else "the game\'s order alone"}): {scenes} '
+          f'scenes, {wholly} pairs drawn over what lies wholly in front of them, '
           f'{sum(g["crossing"] for g in groups.values())} crossing')
     for name, g in sorted(groups.items(), key=lambda kv: -kv[1]['in front px'])[:args.top]:
         line = (f'  {name}: {g["in front"]} in front ({g["in front px"]} px), '
@@ -392,10 +498,16 @@ def main():
             line += (f'; worst {s}: {p["pixels"]} px at {p["at"]}, depth {p["over_depth"]} over '
                      f'{p["covered_depth"]}')
         print(line)
+    hidden = summary_hidden(report)
+    if card:
+        print(f'== the depth test hides {sum(g["pixels"] for g in hidden.values())} px the game\'s order showed')
+        for name, g in sorted(hidden.items(), key=lambda kv: -kv[1]['pixels'])[:args.top]:
+            print(f'  {name}: {g["pixels"]} px in {len(g["scenes"])} scenes; most in {g["worst"][0]}: '
+                  f'{g["worst"][1]} px')
     if args.json:
-        for g in groups.values():
+        for g in list(groups.values()) + list(hidden.values()):
             g['scenes'] = sorted(g['scenes'])
-        json.dump({'scenes': report, 'groups': groups},
+        json.dump({'scenes': report, 'groups': groups, 'hidden': hidden},
                   open(args.json, 'w'), indent=1, default=str)
     sys.exit(1 if wholly else 0)
 

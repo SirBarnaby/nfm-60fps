@@ -121,6 +121,29 @@ would hide them under its top); but the software picture, which the golden frame
 projection test compare the card's against, would then differ from it wherever the test does
 its work, and the game's own look changes in every race. That is the owner's to decide.
 
+## What the card's depth test would hide (6 Dec, after the holes)
+
+The probe now works out the card's picture by default: the nearest polygon with depth at each
+pixel, pushed back by the tolerance, then the game's order among those kept and those with
+no depth (`--software` gives the old reading). Over the 80 scenes of the run on 10694fb it
+finds no pair left and 547,382 px that the game's order showed and the test would hide.
+Most are things behind other things, the test doing its work: far hills behind nearer ones
+(47,608), the bed's bumps behind nearer bumps (42,224), the stage under the bed (27,311),
+puffs and falling snow behind walls, skidmarks, debris and wheels sunk in the bed. Broken
+down by depth, the trench's own hidden pixels lie mostly 300 to 1,000 away (13,300 of
+22,436 in 13 snow scenes): a berm's foot under a higher facet, one trench's wall in front of
+another's floor.
+
+Four marks meant to show would vanish, because each lies under the surface it is drawn on:
+
+- **The car's shadow in snow**: drawn at the stage's ground, under the bed (25,796 px under
+  the field, 3,928 under the trench, 1,756 under the bed, about 1,100 under the road's ruts).
+- **The far trail marks**: the flat strip a trench becomes past `RELIEF`, drawn at the
+  trench's floor with no hole under it (about 1,500 px).
+- **The lens's drops**: drawn on the screen with a depth (599 px behind the car and the bed).
+- **The road's ruts over a trench**: the ruts lie at the bed's level across a trench's hole,
+  over its floor (7,627 px of trench under the road).
+
 ## How to use the check
 
 Run the probe with a fresh golden folder each time (it saves frames), then

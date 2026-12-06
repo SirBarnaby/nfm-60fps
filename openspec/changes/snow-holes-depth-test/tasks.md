@@ -2,15 +2,15 @@
 
 ## 1. The trench made seamless
 
-- [ ] 1.1 The channel floor reaches the edge lines, under the walls' feet (`Snow.channelFloor`); check: `ExtrasCheck weather` passes and a render at the picture's size shows no line between floor and wall
-- [ ] 1.2 The head piece runs to the car's nose (`Snow.head`, the car's front from its shape); check: in a render behind a ploughing car the trench reaches past its front wheels
-- [ ] 1.3 A face across the trench at each open end of a run of cut pieces, from the floor up to the bed's top, turned to the eye or left out; check: renders of a trail's start and of the head show a blue face, no floor edge seen against the bed
+- [x] 1.1 The channel floor reaches the edge lines, under the walls' feet (`Snow.channelFloor`); check: `ExtrasCheck weather` passes and a render at the picture's size shows no line between floor and wall
+- [x] 1.2 The head piece runs to the car's nose (`Snow.head`, the car's front from its shape); check: in a render behind a ploughing car the trench reaches past its front wheels
+- [x] 1.3 A face across the trench at each open end of a run of cut pieces, from the floor up to the bed's top, turned to the eye or left out; check: renders of a trail's start and of the head show a blue face, no floor edge seen against the bed
 
 ## 2. Real holes in the snow
 
-- [ ] 2.1 `SnowField` cuts holes out of its triangles, crack-free (the prototype's tiling); each channel piece drawn as a cut and each wheel's cut into the bed makes a hole, widened under the walls; check: draw-order probe in software: the trench-over-bed pairs fall, no new group appears
-- [ ] 2.2 A backing under each holed piece, drawn just before the bed's facets; check: renders of 40 probed frames show no stage pixel inside a trench (diff against the frames before, crops looked at)
-- [ ] 2.3 Races and weather: `test/verify-races.ps1` (or the cloud's run of the recorded races) 20 matched, golden frames the same, `ExtrasCheck weather` passes
+- [x] 2.1 `SnowField` cuts holes out of its triangles, crack-free (the prototype's tiling); each channel piece drawn as a cut and each wheel's cut into the bed makes a hole, widened under the walls; check: draw-order probe in software: the trench-over-bed pairs fall, no new group appears
+- [x] 2.2 A backing under each holed piece, drawn just before the bed's facets; check: renders of 40 probed frames show no stage pixel inside a trench (diff against the frames before, crops looked at)
+- [x] 2.3 Races and weather: `test/verify-races.ps1` (or the cloud's run of the recorded races) 20 matched, golden frames the same, `ExtrasCheck weather` passes
 
 ## 2b. Snow deep across the whole map
 
@@ -22,8 +22,8 @@
 
 ## 3. The probe works out the card's picture
 
-- [ ] 3.1 `test/order.py` emulates the depth test by default (nearest of the polygons with depth, then the game's order keeping a polygon within the tolerance or with no depth), `--software` for the old reading; it lists per group the pixels the test hides; `--self-test` covers both; check: self test ok, the 80 probed scenes run
-- [ ] 3.2 From the card mode's hidden pixels, every mark meant to show that the test would hide is found: listed in the lesson with its group and pixels
+- [x] 3.1 `test/order.py` emulates the depth test by default (nearest of the polygons with depth, then the game's order keeping a polygon within the tolerance or with no depth), `--software` for the old reading; it lists per group the pixels the test hides; `--self-test` covers both; check: self test ok, the 80 probed scenes run
+- [x] 3.2 From the card mode's hidden pixels, every mark meant to show that the test would hide is found: listed in the lesson with its group and pixels
 
 ## 4. Marks laid on a surface kept on top of it
 
