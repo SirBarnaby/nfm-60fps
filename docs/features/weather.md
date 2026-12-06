@@ -519,11 +519,12 @@ it sits in the snow.
   leaning out 0.42 of its height, give or take 30%, and rounded off into
   its top by a bevel from 80% of its height; a top 0.7 to 1 of the reach
   wide, falling a little outwards; a steep side down to the bed. How far
-  out each corner lies (the lean, the top's reach) is the berm's at each
-  end of a block, worked out as for the berm's full height, so where one
-  block ends the next starts at the same places across, on the floor and
-  on the bed outside, and only their heights differ: they meet with no
-  gap. The channel's colours are the picture's: its walls the
+  out each corner lies is worked out at each end of a block for the berm's
+  full height, the lean changing smoothly along the berm and the top's
+  reach each joint's own, so where one block ends the next starts at the
+  same places across, on the floor and on the bed outside, and only their
+  heights differ: they meet with no gap, and the berm's outline stays
+  uneven, as the picture's. The channel's colours are the picture's: its walls the
   trench's deep blue (`Snow.TRENCH`, a little deeper than the picture's,
   which the falling snow's haze brings back to it), the steps half-way
   from that to white, the tops white, its floor 36% of the way to the

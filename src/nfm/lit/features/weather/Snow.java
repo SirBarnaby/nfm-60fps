@@ -125,9 +125,11 @@ final class Snow {
      * its inner face up from the trench floor, a flat white top between
      * these shares of the berm's reach wide, falling a little outwards, and
      * a short side down to the bed outside, leaning this share of its height.
-     * How far in and out each lies changes smoothly along the berm, over
-     * about {@link #BERM_CELL} units of ground, and where one block ends the
-     * next starts, on the floor and on the bed, with no gap.
+     * How far the top reaches out is each joint's own (where one block ends
+     * and the next starts), and the lean changes smoothly along the berm,
+     * over about {@link #BERM_CELL} units of ground; so two blocks meet at the
+     * same places on the floor and on the bed, with no gap, and the berm's
+     * outline stays uneven.
      */
     static final float TOP_LEAST = 0.7F;
     static final float TOP_MORE = 0.3F;
@@ -1868,10 +1870,11 @@ final class Snow {
      * the bed's top {@code top} outside; and at each end a face, the step to
      * the next block, in the trench's blue part of the way to white
      * ({@link #STEP_LIT}). Its height is its own place's, and how far out
-     * each of its corners lies the berm's at each end (the same every
-     * frame), so at each end it stands on the floor and the bed where the
-     * next block does, and there is no gap. A block is convex, so of its
-     * faces only those turned to the eye are drawn and none covers another.
+     * each of its corners lies each end's own (the same every frame, and
+     * the same for the next block there), so at each end it stands on the
+     * floor and the bed where the next block does, and there is no gap. A
+     * block is convex, so of its faces only those turned to the eye are
+     * drawn and none covers another.
      */
     private void bermBlock(Canvas canvas, int p, int q, float way, float t0, float t1, float ax, float az, float bx,
             float bz, float top, float floorY, float foot, float berm, float bermWide, int lit, int shade) {
@@ -1886,17 +1889,22 @@ final class Snow {
         for (int e = 0; e < 2; e++) {
             float t = e == 0 ? t0 : t1;
             float he = e == 0 ? h : front;
-            float x = rutX[p] + (rutX[q] - rutX[p]) * t;
-            float z = rutZ[p] + (rutZ[q] - rutZ[p]) * t;
+            // at the edge's ends its corners themselves, which the pieces before and after share, so a joint
+            // there is the same place to the last bit for both blocks (its top's reach below is drawn from it)
+            float x = t <= 0F ? rutX[p] : t >= 1F ? rutX[q] : rutX[p] + (rutX[q] - rutX[p]) * t;
+            float z = t <= 0F ? rutZ[p] : t >= 1F ? rutZ[q] : rutZ[p] + (rutZ[q] - rutZ[p]) * t;
             // out from the trail, across it, as it turns from one end to the other
             float ox = -way * (ax + (bx - ax) * t);
             float oz = -way * (az + (bz - az) * t);
-            // how far out each corner lies is the berm's at this end, as tall as it gets, not the block's: the
-            // next block's end here lies just as far out, so the two stand on the floor and the bed together and
-            // only their heights differ (the step between them)
+            // how far out each corner lies is this end's, worked out for the berm as tall as it gets, not for the
+            // block: the next block's end here lies just as far out, so the two stand on the floor and the bed
+            // together and only their heights differ (the step between them). The lean changes smoothly along the
+            // berm, the top's reach is each joint's own, so the berm's outline stays as uneven as the picture's
+            int jx = Math.round(x);
+            int jz = Math.round(z);
             float lean = WALL_LEAN * (0.7F + 0.6F * alongBerm(x, z, 53));
-            float topWide = bermWide * (TOP_LEAST + TOP_MORE * alongBerm(x, z, 52));
-            float low = 0.75F + 0.2F * alongBerm(x, z, 54);
+            float topWide = bermWide * (TOP_LEAST + TOP_MORE * Fall.hash(jx, jz, 52));
+            float low = 0.75F + 0.2F * Fall.hash(jx, jz, 54);
             float from = (wall + berm) * lean - foot; // where the top would start without the bevel
             float bevel = (wall + berm * BEVEL_FROM) * lean - foot;
             float inner = from + topWide * BEVEL_WIDE;
