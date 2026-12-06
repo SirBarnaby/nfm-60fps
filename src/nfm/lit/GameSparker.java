@@ -2636,8 +2636,9 @@ public class GameSparker extends Panel implements Runnable {
      * for this tick, tagged by what drew each polygon, placed {@code t} of
      * the way through the tick, its list and every corner's depth into
      * {@code order-<name>.bin} (the list's length and commands, then
-     * RetainedScene#writeDepths), with the cars' tags beside it in
-     * {@code cars-<name>.txt}. One player's race only.
+     * RetainedScene#writeDepths, then the depth flags the card gives each
+     * polygon, see {@link #writeDepthFlags}), with the cars' tags beside it
+     * in {@code cars-<name>.txt}. One player's race only.
      */
     private void orderProbe(String name, float t) {
         if (!RETAINED || SplitRace.inPicture() != null) {
@@ -2662,6 +2663,7 @@ public class GameSparker extends Panel implements Runnable {
                     new java.io.BufferedOutputStream(new java.io.FileOutputStream(file)))) {
                 writeList(out, retainedRecorder.list());
                 retainedScene.writeDepths(out);
+                writeDepthFlags(out);
             }
             writeTagNames(true);
             java.nio.file.Files.copy(new java.io.File(MOTION_TEST, "cars.txt").toPath(),
@@ -2672,6 +2674,26 @@ public class GameSparker extends Panel implements Runnable {
         } finally {
             SceneRecorder.tagging = tagging;
             gpuSceneFrame = wasScene;
+        }
+    }
+
+    /** The kept scene built as the card gets it, for {@link #writeDepthFlags}. */
+    private nfm.lit.gpu.ProjectedScene orderCard;
+
+    /**
+     * For the order check: the depth flags the card's depth test gives the
+     * kept scene's polygons (ProjectedScene#depthFlags), their count and then
+     * the pairs, for test/order.py to match with the corners' depths.
+     */
+    private void writeDepthFlags(java.io.DataOutputStream out) throws java.io.IOException {
+        if (orderCard == null) {
+            orderCard = new nfm.lit.gpu.ProjectedScene();
+        }
+        retainedScene.export(orderCard.points());
+        int[] flags = orderCard.depthFlags(retainedRecorder.list());
+        out.writeInt(flags.length / 2);
+        for (int v : flags) {
+            out.writeInt(v);
         }
     }
 
@@ -4734,9 +4756,16 @@ public class GameSparker extends Panel implements Runnable {
                 return;
             }
             BufferedImage here = capturedGpuScene;
-            if (!showOnGpu(true, list, k.cardScenes(), k.hud, k.version, -1L, false, null, true, FrameLog.NO_MOTION,
-                    0L)) {
-                return;
+            // placed here, the scene is drawn in the game's order alone: the card's the same, without its depth test
+            GpuDisplay card = gpu;
+            card.depthTest(false);
+            try {
+                if (!showOnGpu(true, list, k.cardScenes(), k.hud, k.version, -1L, false, null, true,
+                        FrameLog.NO_MOTION, 0L)) {
+                    return;
+                }
+            } finally {
+                card.depthTest(true);
             }
             BufferedImage onCard = capturedGpuScene;
             if (here == null || onCard == null || here.getWidth() != onCard.getWidth()

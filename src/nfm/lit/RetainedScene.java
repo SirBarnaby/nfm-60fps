@@ -329,8 +329,9 @@ final class RetainedScene {
      * each polygon's corners' depths from the camera as {@link #realize} last
      * placed them. The polygon count, then per polygon where its exact x
      * corners start in the scene's data, its corner count and each corner's
-     * depth: NaN for a corner kept as recorded or on a sky or ground band's
-     * edge, which have no depth of their own.
+     * depth: NaN for a corner kept as recorded, on a sky or ground band's
+     * edge or worked out on screen only, which have no depth of their own
+     * (ScenePoints#hasDepth, as the card's depth test has it).
      */
     void writeDepths(java.io.DataOutputStream out) throws java.io.IOException {
         out.writeInt(polygonCount);
@@ -343,7 +344,8 @@ final class RetainedScene {
                 int x = codes[code + k];
                 int y = codes[code + n + k];
                 int point = x >= 0 ? x >> 1 : y >= 0 ? y >> 1 : -1;
-                out.writeFloat(point < 0 || kinds[point] == HORIZON ? Float.NaN : placedZ[point]);
+                out.writeFloat(point < 0 || !nfm.lit.gpu.ScenePoints.hasDepth(kinds[point]) ? Float.NaN
+                        : placedZ[point]);
             }
         }
     }

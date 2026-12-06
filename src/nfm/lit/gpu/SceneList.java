@@ -48,6 +48,14 @@ public final class SceneList {
      * opaque. Software draws it see-through instead.
      */
     public static final int DITHER = 11;
+    /**
+     * 1 = on, 0 = off: the next polygons are a mark laid on a surface (a
+     * car's shadow), until the next MARK. The graphics card's depth test
+     * hides a mark behind what is in front of it, but a mark writes no depth
+     * of its own, so it never hides anything (see Shaders.DEPTH_FS); drawn
+     * as nothing else anywhere else.
+     */
+    public static final int MARK = 12;
 
     private int[] data = new int[1 << 16];
     private int size;
@@ -120,6 +128,12 @@ public final class SceneList {
         ensure(2);
         data[size++] = GLOW;
         data[size++] = Math.max(0, Math.min(255, level));
+    }
+
+    public void mark(boolean on) {
+        ensure(2);
+        data[size++] = MARK;
+        data[size++] = on ? 1 : 0;
     }
 
     public void dither(int coverage) {

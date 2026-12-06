@@ -685,6 +685,11 @@ public class ContO {
                 // the unseen step a race tick draws casts no shadows: they leave nothing behind (Plane.s)
                 boolean cast = !FeatureBridge.stepDraw;
                 Plane.shadowAbove = shadowAbove;
+                // a mark on the ground: the card's depth test never lets it hide the car (SceneList.MARK)
+                SceneRecorder marks = Precise.on ? Precise.recorder : null;
+                if (marks != null) {
+                    marks.mark(true);
+                }
                 if (!Medium.crs) {
                     if (depth < 2000) {
                         boolean overPiece = false;
@@ -725,6 +730,9 @@ public class ContO {
                     for (int poly = 0; cast && poly < npl; poly++) {
                         p[poly].s(rd, x - Medium.x, y - Medium.y, z - Medium.z, xz, xy, zy, 2);
                     }
+                }
+                if (marks != null) {
+                    marks.mark(false);
                 }
             }
             int viewY = Medium.cy + (int) ((y - Medium.y - Medium.cy) * RadicalMath.cos(Medium.zy) - (viewZ - Medium.cz) * RadicalMath.sin(Medium.zy));

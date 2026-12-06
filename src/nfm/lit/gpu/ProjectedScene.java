@@ -52,6 +52,24 @@ public final class ProjectedScene {
      * a {@code pane}, a split-screen pane's, recorded in its own coordinates,
      * drawn there and clipped to it.
      */
+    /**
+     * For the draw-order check (test/order.py): builds the scene from
+     * {@code list} as {@link #build} does, without anything for the card,
+     * and gives the depth flags its polygons go to the card with, a pair
+     * each: where its exact corners start in the list, then 1 (no depth of
+     * its own), 2 (a mark laid on a surface) or 0.
+     */
+    public int[] depthFlags(SceneList list) {
+        SceneGeometry g = geometry;
+        g.collectDepthFlags = true;
+        try {
+            g.buildProjected(list, points, 1, 1);
+        } finally {
+            g.collectDepthFlags = false;
+        }
+        return g.depthFlags();
+    }
+
     public void build(SceneList list, Rectangle pane) {
         long start = System.nanoTime();
         this.pane = pane == null ? null : new Rectangle(pane);

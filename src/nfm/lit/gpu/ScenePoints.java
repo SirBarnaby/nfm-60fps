@@ -27,6 +27,18 @@ public final class ScenePoints {
     public static final int TURNING = 9;
     /** Floats per point in {@link #points}. */
     public static final int STRIDE = 8;
+
+    /**
+     * True if a corner at a point of {@code kind} has a depth of its own
+     * for the card's depth test (see Shaders.DEPTH_FS): not the edge of a
+     * sky or ground band, nor a corner the game worked out on screen only
+     * (a dust puff, a burning wreck's shape), which is kept about what it
+     * belongs to but has none of its own depth. The draw-order probe reads
+     * depths by the same rule (RetainedScene.writeDepths).
+     */
+    public static boolean hasDepth(int kind) {
+        return kind != HORIZON && kind != SCREEN && kind != SCREEN_TRAIL;
+    }
     /** Car slots the shader has constants for: as many as a race can have. */
     public static final int CAR_SLOTS = 51;
     /** float4s of camera constants, and of constants per car. */

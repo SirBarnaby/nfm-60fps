@@ -94,6 +94,15 @@ public final class GpuDisplay {
     /* placing kept scenes on the card: see Shaders.PROJECTED_VS and SceneGeometry#buildProjected */
     private final boolean projectionWanted = !"off".equalsIgnoreCase(System.getProperty("nfm.projection"));
     private short projectedProgram = BGFX_INVALID_HANDLE;
+    /*
+     * the depth test of kept scenes placed on the card (Shaders.DEPTH_FS): far things never cover near ones;
+     * -Dnfm.depthtest=off draws them in the game's order alone
+     */
+    private final boolean depthWanted = !"off".equalsIgnoreCase(System.getProperty("nfm.depthtest"))
+            && !"false".equalsIgnoreCase(System.getProperty("nfm.depthtest"));
+    private short depthProgram = BGFX_INVALID_HANDLE;
+    /** False while the projection test draws the card's placing to match one with no depth, see {@link #depthTest}. */
+    private boolean depthOn = true;
     private short cameraUniform = BGFX_INVALID_HANDLE;
     private short carUniform = BGFX_INVALID_HANDLE;
     private short pointsSampler = BGFX_INVALID_HANDLE;
@@ -325,11 +334,19 @@ public final class GpuDisplay {
         byte[] hdrFs = hlsl.bytecode(Shaders.HDR_FRAGMENT);
         byte[] vignetteFs = hlsl.bytecode(Shaders.VIGNETTE_FRAGMENT);
         byte[] projectedVs = null;
+        byte[] depthFs = null;
         if (projectionWanted) {
             try {
                 projectedVs = hlsl.bytecode(Shaders.PROJECTED_VERTEX);
             } catch (RuntimeException ex) {
                 HLogger.warn("Placing scenes on the graphics card is off: its shader did not compile: " + ex);
+            }
+        }
+        if (projectedVs != null && depthWanted) {
+            try {
+                depthFs = hlsl.bytecode(Shaders.DEPTH_FRAGMENT);
+            } catch (RuntimeException ex) {
+                HLogger.warn("The graphics card's depth test is off: its shader did not compile: " + ex);
             }
         }
         if (hlsl.compiled() > 0) {
@@ -384,7 +401,7 @@ public final class GpuDisplay {
                 BgfxShaderBinary.fragment(vignetteFs, null));
         sampler = bgfx_create_uniform("s_picture", BGFX_UNIFORM_TYPE_SAMPLER, 1);
         if (projectedVs != null) {
-            startProjection(projectedVs, colorFs);
+            startProjection(projectedVs, colorFs, depthFs);
         }
         hdrProgram = program(BgfxShaderBinary.vertex(pictureVs, pictureAttributes),
                 BgfxShaderBinary.fragment(hdrFs, "s_picture", new BgfxShaderBinary.Vec4("u_hdr", 1), down));
@@ -416,8 +433,11 @@ public final class GpuDisplay {
         bgfx_set_view_clear(CAPTURE_VIEW, BGFX_CLEAR_COLOR, BLACK, 1F, 0);
     }
 
-    /** Makes what placing kept scenes on the card needs; leaves it off if the card will not have it. */
-    private void startProjection(byte[] projectedVs, byte[] colorFs) {
+    /**
+     * Makes what placing kept scenes on the card needs, with the depth test
+     * if {@code depthFs} is given; leaves it off if the card will not have it.
+     */
+    private void startProjection(byte[] projectedVs, byte[] colorFs, byte[] depthFs) {
         int floatFormats = bgfx_get_caps().formats(BGFX_TEXTURE_FORMAT_RGBA32F);
         if ((floatFormats & BGFX_CAPS_FORMAT_TEXTURE_VERTEX) == 0 && (floatFormats & BGFX_CAPS_FORMAT_TEXTURE_2D) == 0) {
             HLogger.warn("Placing scenes on the graphics card is off: it cannot read float textures");
@@ -430,15 +450,20 @@ public final class GpuDisplay {
         BgfxShaderBinary.Vec4[] constants = {
             new BgfxShaderBinary.Vec4("u_cam", ScenePoints.CAMERA_VEC4S),
             new BgfxShaderBinary.Vec4("u_car", ScenePoints.CAR_VEC4S * ScenePoints.CAR_SLOTS)};
+        byte[] vertex = BgfxShaderBinary.vertex(projectedVs, "s_points", constants, BgfxShaderBinary.ATTRIB_POSITION,
+                BgfxShaderBinary.ATTRIB_COLOR0, BgfxShaderBinary.ATTRIB_TEXCOORD0, BgfxShaderBinary.ATTRIB_TEXCOORD1);
         try {
-            projectedProgram = program(
-                    BgfxShaderBinary.vertex(projectedVs, "s_points", constants, BgfxShaderBinary.ATTRIB_POSITION,
-                            BgfxShaderBinary.ATTRIB_COLOR0, BgfxShaderBinary.ATTRIB_TEXCOORD0,
-                            BgfxShaderBinary.ATTRIB_TEXCOORD1),
-                    BgfxShaderBinary.fragment(colorFs, null));
+            projectedProgram = program(vertex, BgfxShaderBinary.fragment(colorFs, null));
         } catch (IllegalStateException ex) {
             HLogger.warn("Placing scenes on the graphics card is off: " + ex.getMessage());
             return;
+        }
+        if (depthFs != null) {
+            try {
+                depthProgram = program(vertex, BgfxShaderBinary.fragment(depthFs, null));
+            } catch (IllegalStateException ex) {
+                HLogger.warn("The graphics card's depth test is off: " + ex.getMessage());
+            }
         }
         projectedLayout = BGFXVertexLayout.calloc();
         bgfx_vertex_layout_begin(projectedLayout, backend);
@@ -466,6 +491,20 @@ public final class GpuDisplay {
     /** True if kept scenes are placed on the card, not here. */
     public boolean projecting() {
         return isValid(projectedProgram);
+    }
+
+    /** True if kept scenes placed on the card are drawn with the depth test, see {@link #submitScene}. */
+    public boolean depthTesting() {
+        return depthOn && isValid(depthProgram);
+    }
+
+    /**
+     * Turns the depth test of kept scenes placed on the card off (or on
+     * again): the projection test matches the card's placing with this
+     * one's, which draws in the game's order alone.
+     */
+    public void depthTest(boolean on) {
+        depthOn = on;
     }
 
     private static boolean isValid(short handle) {
@@ -827,8 +866,9 @@ public final class GpuDisplay {
         }
         bgfx_set_view_frame_buffer(SCENE_VIEW, sceneBuffer);
         bgfx_set_view_mode(SCENE_VIEW, BGFX_VIEW_MODE_SEQUENTIAL);
-        // the scene paints every pixel, as it does in software; only the stencil starts empty
-        bgfx_set_view_clear(SCENE_VIEW, BGFX_CLEAR_STENCIL, 0, 1F, 0);
+        // the scene paints every pixel, as it does in software; only the stencil starts empty, and the depth at
+        // the farthest (0: the depth test keeps the nearness, see Shaders.DEPTH_FS)
+        bgfx_set_view_clear(SCENE_VIEW, BGFX_CLEAR_STENCIL | BGFX_CLEAR_DEPTH, 0, 0F, 0);
     }
 
     /**
@@ -859,14 +899,16 @@ public final class GpuDisplay {
     /**
      * Submits {@code g}'s draws: from the transient buffer, each clipped to
      * its own split-screen pane, or from a kept scene the card {@code held}
-     * places, clipped to {@code pane} (null for none).
+     * places, clipped to {@code pane} (null for none). A kept scene placed
+     * here is drawn with the depth test ({@link #depthTesting}): first the
+     * nearest surface at every pixel, then the game's order, each polygon
+     * only where it is not behind that (Shaders.DEPTH_FS); polygons with no
+     * depth of their own (a sky band, a corner worked out on the screen)
+     * pass everywhere, as everything does in the game's order alone.
      */
     private void submitScene(SceneGeometry g, CardScene held, Rectangle pane) {
         short program = held != null ? projectedProgram : colorProgram;
-        int stencilFlip = BGFX_STENCIL_TEST_ALWAYS | BGFX_STENCIL_FUNC_REF(0) | BGFX_STENCIL_FUNC_RMASK(0xff)
-                | BGFX_STENCIL_OP_FAIL_S_KEEP | BGFX_STENCIL_OP_FAIL_Z_KEEP | BGFX_STENCIL_OP_PASS_Z_INVERT;
-        int stencilOdd = BGFX_STENCIL_TEST_NOTEQUAL | BGFX_STENCIL_FUNC_REF(0) | BGFX_STENCIL_FUNC_RMASK(0xff)
-                | BGFX_STENCIL_OP_FAIL_S_KEEP | BGFX_STENCIL_OP_FAIL_Z_KEEP | BGFX_STENCIL_OP_PASS_Z_ZERO;
+        boolean depth = held != null && depthTesting();
         clipCached = NO_CLIP; // bgfx keeps scissors for one frame
         short heldClip = NO_CLIP;
         if (pane != null) {
@@ -876,29 +918,66 @@ public final class GpuDisplay {
             paneArea[3] = pane.height;
             heldClip = scissor(paneArea);
         }
+        if (depth) {
+            // the nearest: a polygon writes its nearness where it is nearer than what is there (the depth starts
+            // at 0, the farthest); a fan only where it covers an odd number of times, as it is coloured
+            for (int d = 0; d < g.draws(); d++) {
+                submitDraw(g, d, held, heldClip, depthProgram, NEAREST, NEAREST, 0, STENCIL_ODD_NEAREST);
+            }
+        }
+        long test = depth ? BGFX_STATE_DEPTH_TEST_GEQUAL : 0L;
+        int odd = depth ? STENCIL_ODD_TESTED : STENCIL_ODD;
         for (int d = 0; d < g.draws(); d++) {
-            int start = g.start(d);
-            int count = g.count(d);
-            if (count == 0) {
-                continue;
-            }
-            int glow = g.glow(d); // the blend factor's alpha
-            short clip = held != null ? heldClip : paneScissor(g, d);
-            if (g.kind(d) == SceneGeometry.PLAIN) {
-                bindScene(held, start, count, clip);
-                bgfx_set_state(OPAQUE | SCENE_BLEND, glow); // only antialiased lines are not opaque
-                bgfx_submit(SCENE_VIEW, program, 0, BGFX_DISCARD_ALL);
-            } else {
-                // flip the stencil where the fan covers, then colour where it is odd and clear it again
-                bindScene(held, start, count, clip);
-                bgfx_set_stencil(stencilFlip, BGFX_STENCIL_NONE);
-                bgfx_set_state(0L, 0);
-                bgfx_submit(SCENE_VIEW, program, 0, BGFX_DISCARD_ALL);
-                bindScene(held, start, count, clip);
-                bgfx_set_stencil(stencilOdd, BGFX_STENCIL_NONE);
-                bgfx_set_state(OPAQUE | COVER_BLEND, glow);
-                bgfx_submit(SCENE_VIEW, program, 0, BGFX_DISCARD_ALL);
-            }
+            // only antialiased lines are not opaque; the blend factor's alpha is the glow
+            submitDraw(g, d, held, heldClip, program, OPAQUE | SCENE_BLEND | test, OPAQUE | COVER_BLEND | test,
+                    g.glow(d), odd);
+        }
+    }
+
+    /* a fan's stencil: flipped where it covers, so it is odd where the even-odd rule fills */
+    private static final int STENCIL_FLIP = BGFX_STENCIL_TEST_ALWAYS | BGFX_STENCIL_FUNC_REF(0)
+            | BGFX_STENCIL_FUNC_RMASK(0xff) | BGFX_STENCIL_OP_FAIL_S_KEEP | BGFX_STENCIL_OP_FAIL_Z_KEEP
+            | BGFX_STENCIL_OP_PASS_Z_INVERT;
+    /* then drawn where it is odd, clearing it again */
+    private static final int STENCIL_ODD = BGFX_STENCIL_TEST_NOTEQUAL | BGFX_STENCIL_FUNC_REF(0)
+            | BGFX_STENCIL_FUNC_RMASK(0xff) | BGFX_STENCIL_OP_FAIL_S_KEEP | BGFX_STENCIL_OP_FAIL_Z_KEEP
+            | BGFX_STENCIL_OP_PASS_Z_ZERO;
+    /* the same with the depth test: cleared where the test hides it too */
+    private static final int STENCIL_ODD_TESTED = BGFX_STENCIL_TEST_NOTEQUAL | BGFX_STENCIL_FUNC_REF(0)
+            | BGFX_STENCIL_FUNC_RMASK(0xff) | BGFX_STENCIL_OP_FAIL_S_KEEP | BGFX_STENCIL_OP_FAIL_Z_ZERO
+            | BGFX_STENCIL_OP_PASS_Z_ZERO;
+    /* finding the nearest: written where nearer than what is there, cleared either way */
+    private static final int STENCIL_ODD_NEAREST = STENCIL_ODD_TESTED;
+    /* the state finding the nearest surface draws with: its nearness, no colour */
+    private static final long NEAREST = BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_GREATER;
+
+    /**
+     * Submits draw {@code d} of {@code g} with {@code program}: a plain
+     * draw in state {@code plain}, a fan's stencil flipped and then drawn in
+     * state {@code cover} where {@code odd} lets it through.
+     */
+    private void submitDraw(SceneGeometry g, int d, CardScene held, short heldClip, short program, long plain,
+            long cover, int glow, int odd) {
+        int start = g.start(d);
+        int count = g.count(d);
+        if (count == 0) {
+            return;
+        }
+        short clip = held != null ? heldClip : paneScissor(g, d);
+        if (g.kind(d) == SceneGeometry.PLAIN) {
+            bindScene(held, start, count, clip);
+            bgfx_set_state(plain, glow);
+            bgfx_submit(SCENE_VIEW, program, 0, BGFX_DISCARD_ALL);
+        } else {
+            // flip the stencil where the fan covers, then draw where it is odd and clear it again
+            bindScene(held, start, count, clip);
+            bgfx_set_stencil(STENCIL_FLIP, BGFX_STENCIL_NONE);
+            bgfx_set_state(0L, 0);
+            bgfx_submit(SCENE_VIEW, program, 0, BGFX_DISCARD_ALL);
+            bindScene(held, start, count, clip);
+            bgfx_set_stencil(odd, BGFX_STENCIL_NONE);
+            bgfx_set_state(cover, glow);
+            bgfx_submit(SCENE_VIEW, program, 0, BGFX_DISCARD_ALL);
         }
     }
 
@@ -1458,7 +1537,7 @@ public final class GpuDisplay {
                 }
             }
             for (short program : new short[] {pictureProgram, overlayProgram, colorProgram, hdrProgram,
-                    projectedProgram, vignetteProgram}) {
+                    projectedProgram, depthProgram, vignetteProgram}) {
                 if (isValid(program)) {
                     bgfx_destroy_program(program);
                 }
@@ -1480,6 +1559,7 @@ public final class GpuDisplay {
         colorProgram = BGFX_INVALID_HANDLE;
         vignetteProgram = BGFX_INVALID_HANDLE;
         projectedProgram = BGFX_INVALID_HANDLE;
+        depthProgram = BGFX_INVALID_HANDLE;
         cameraUniform = BGFX_INVALID_HANDLE;
         carUniform = BGFX_INVALID_HANDLE;
         pointsSampler = BGFX_INVALID_HANDLE;

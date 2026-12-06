@@ -45,6 +45,8 @@ final class SceneRecorder extends NullGraphics {
     private int glow;
     /** How much of each pixel the polygons being recorded cover, see {@link #dither}. */
     private int coverage = 255;
+    /** Whether the polygons being recorded are a mark laid on a surface, see {@link #mark}. */
+    private boolean mark;
 
     /** Starts recording a frame that would have been drawn into {@code target}. */
     SceneRecorder begin(Graphics2D target) {
@@ -54,6 +56,7 @@ final class SceneRecorder extends NullGraphics {
         unbind();
         glow = 0;
         coverage = 255;
+        mark = false;
         startColor = target.getColor();
         startAntialias = target.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
         super.setColor(startColor);
@@ -160,7 +163,7 @@ final class SceneRecorder extends NullGraphics {
                     g.fillRect(data[i + 1], data[i + 2], data[i + 3], data[i + 4]);
                     i += 5;
                 }
-                case SceneList.TAG, SceneList.GLOW -> i += 2;
+                case SceneList.TAG, SceneList.GLOW, SceneList.MARK -> i += 2;
                 case SceneList.FILL_POLYGON, SceneList.DRAW_POLYGON,
                         SceneList.FILL_POLYGON_EXACT, SceneList.DRAW_POLYGON_EXACT -> {
                     int op = data[i];
@@ -332,6 +335,18 @@ final class SceneRecorder extends NullGraphics {
         if (level != coverage) {
             coverage = level;
             list.dither(level);
+        }
+    }
+
+    /**
+     * Whether the polygons from now on are a mark laid on a surface, as a
+     * car's shadow (see SceneList#MARK): the card's depth test never lets
+     * one hide anything; software draws them as before.
+     */
+    void mark(boolean on) {
+        if (on != mark) {
+            mark = on;
+            list.mark(on);
         }
     }
 

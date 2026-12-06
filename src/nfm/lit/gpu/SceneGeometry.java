@@ -171,6 +171,7 @@ final class SceneGeometry {
         abgr = 0xff000000;
         coverage = 255;
         glow = 0;
+        mark = false;
         paneCount = 0;
         pane = -1;
         paneX = 0F;
@@ -196,6 +197,10 @@ final class SceneGeometry {
                     i += 2;
                 }
                 case SceneList.TAG -> i += 2;
+                case SceneList.MARK -> {
+                    mark = data[i + 1] != 0;
+                    i += 2;
+                }
                 case SceneList.GLOW -> {
                     glow = data[i + 1];
                     i += 2;
@@ -1510,6 +1515,21 @@ final class SceneGeometry {
     static final int ROLE_CROSS = 3;
     static final int ROLE_SEGMENT = 10;
     static final int ROLE_SMOOTH = 20;
+    /**
+     * Added to the role of each vertex of a polygon with no depth, which the
+     * card's depth test draws over what is there, as the game does (see
+     * Shaders.DEPTH_FS): one with a corner whose depth would come from a
+     * value or a point worked out on screen or from a point on the horizon
+     * ({@link ScenePoints#hasDepth}), as RetainedScene.writeDepths tells the
+     * draw-order probe.
+     */
+    static final int ROLE_NO_DEPTH = 100;
+    /**
+     * Added to the role of each vertex of a mark laid on a surface (see
+     * SceneList.MARK): the depth test hides it behind what is in front of
+     * it, but it writes no depth of its own.
+     */
+    static final int ROLE_MARK = 200;
 
     /** Bytes per vertex placed on the card: the fixed position, the colour, four point numbers and the role. */
     static final int PROJECTED_STRIDE = 32;
@@ -1523,6 +1543,15 @@ final class SceneGeometry {
     /* the points the corners of the polygon being built take x and y from */
     private int[] refX = new int[16];
     private int[] refY = new int[16];
+    /** Whether the polygon being built has no depth ({@link #ROLE_NO_DEPTH}). */
+    private boolean depthless;
+    /** Whether the polygons being built are a mark laid on a surface ({@link #ROLE_MARK}). */
+    private boolean mark;
+    /** While true, {@link #buildProjected} notes each recorded polygon's depth flags, see {@link #depthFlags}. */
+    boolean collectDepthFlags;
+    /* where each recorded polygon's exact corners start in the list, then its depth flags, a pair each */
+    private int[] depthFlags = new int[0];
+    private int depthFlagCount;
     /* points made for values the game worked out itself, after the recording's own */
     private float[] extra = new float[ScenePoints.STRIDE * 1024];
     private int extraCount;
@@ -1562,6 +1591,7 @@ final class SceneGeometry {
         scenePoints = points;
         listPolygon = 0;
         extraCount = 0;
+        depthFlagCount = 0;
         if (projected.length < PROJECTED_INTS * 65536) {
             projected = new int[PROJECTED_INTS * 65536];
         }
@@ -1704,9 +1734,13 @@ final class SceneGeometry {
                 }
             }
         }
+        depthless = false;
         for (int k = 0; k < n; k++) {
             int cx = code < 0 ? -1 : p.codes[code + k];
             int cy = code < 0 ? -1 : p.codes[code + n + k];
+            // its depth from the point its x comes from, else its y's (as RetainedScene.writeDepths)
+            int deep = cx >= 0 ? cx >> 1 : cy >= 0 ? cy >> 1 : -1;
+            depthless |= deep < 0 || !ScenePoints.hasDepth(p.kinds[deep]);
             if (cx >= 0 && cy >= 0) {
                 refX[k] = cx >> 1;
                 refY[k] = cy >> 1;
@@ -1716,6 +1750,30 @@ final class SceneGeometry {
                 refY[k] = cy >= 0 ? cy >> 1 : fixed;
             }
         }
+        if (collectDepthFlags && code >= 0) {
+            if (depthFlags.length < depthFlagCount * 2 + 2) {
+                depthFlags = Arrays.copyOf(depthFlags, Math.max(1024, depthFlags.length * 2));
+            }
+            depthFlags[depthFlagCount * 2] = exactAt;
+            depthFlags[depthFlagCount * 2 + 1] = depthless ? DEPTH_NONE : mark ? DEPTH_MARK : 0;
+            depthFlagCount++;
+        }
+    }
+
+    /** A recorded polygon's depth flag (see {@link #depthFlags}): no depth of its own, passing everywhere. */
+    static final int DEPTH_NONE = 1;
+    /** A recorded polygon's depth flag: a mark, tested but writing no depth. */
+    static final int DEPTH_MARK = 2;
+
+    /**
+     * For the draw-order check: the depth flags the last
+     * {@link #buildProjected} with {@link #collectDepthFlags} gave the
+     * recording's polygons, a pair each: where its exact corners start in the
+     * list, then {@link #DEPTH_NONE}, {@link #DEPTH_MARK} or 0 (its depth
+     * written), as its vertices' roles carry them to the card.
+     */
+    int[] depthFlags() {
+        return Arrays.copyOf(depthFlags, depthFlagCount * 2);
     }
 
     /** A point of its own for a position the game worked out on screen: the number it is drawn by. */
@@ -1778,6 +1836,7 @@ final class SceneGeometry {
         v[at + 4] = Float.floatToRawIntBits(ay);
         v[at + 5] = Float.floatToRawIntBits(bx);
         v[at + 6] = Float.floatToRawIntBits(by);
-        v[at + 7] = Float.floatToRawIntBits(role);
+        v[at + 7] = Float.floatToRawIntBits(role == ROLE_FIXED ? role
+                : depthless ? role + ROLE_NO_DEPTH : mark ? role + ROLE_MARK : role);
     }
 }

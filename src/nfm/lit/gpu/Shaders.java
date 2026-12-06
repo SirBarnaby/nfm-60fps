@@ -177,7 +177,7 @@ final class Shaders {
             Texture2D<float4> s_pointsTexture : register(t0);
             cbuffer Uniforms : register(b0) { float4 u_cam[5]; float4 u_car[204]; };
             struct In { float2 pos : POSITION; float4 col : COLOR0; float4 refs : TEXCOORD0; float role : TEXCOORD1; };
-            struct Out { float4 pos : SV_POSITION; float4 col : COLOR0; float2 edge : TEXCOORD0; };
+            struct Out { float4 pos : SV_POSITION; float4 col : COLOR0; float2 edge : TEXCOORD0; float2 depth : TEXCOORD1; };
 
             float4 texel(uint id, uint t)
             {
@@ -320,31 +320,62 @@ final class Shaders {
                 return float3(at.x + (x - b.x) * scale, at.y + (y - b.y) * scale, at.z);
             }
 
-            float2 corner(float refX, float refY)
+            // a corner: x from point refX, y from point refY, and its depth from refX, or from refY where refX is a value
+            // the game worked out on screen (RetainedScene.writeDepths)
+            float3 corner(float refX, float refY)
             {
                 float3 p = place((uint) refX);
-                return float2(p.x, refY == refX ? p.y : place((uint) refY).y);
+                if (refY == refX) {
+                    return p;
+                }
+                float3 q = place((uint) refY);
+                return float3(p.x, q.y, (int) texel((uint) refX, 0u).x == 6 ? q.z : p.z);
+            }
+
+            // how near a depth is, 1 at the nearest the game projects at (cz) and less farther off: as 1 / depth, it
+            // runs evenly across a flat polygon's picture
+            float nearness(float z)
+            {
+                return u_cam[0].z / max(z, u_cam[0].z);
             }
 
             Out main(In i)
             {
                 int role = (int) (i.role + 0.5);
+                // a polygon with no depth (role + 100: a corner on the horizon or worked out on screen) and a rectangle
+                // fixed in the picture are drawn over what is there, as the game draws them; a mark laid on a surface
+                // (role + 200: a car's shadow) is tested as anything is, but writes no depth (SceneList.MARK)
+                bool depthless = role / 100 == 1 || role == 1;
+                bool mark = role / 100 == 2;
+                role = role % 100;
+                float cz = u_cam[0].z;
                 float2 p = i.pos;
                 float2 edge = float2(0.0, 1.0);
+                float near = 1.0; // how near the vertex is (nearness)
+                bool clamped = false; // a corner nearer than the game projects at: no perspective there
                 if (role == 0) {
-                    p = corner(i.refs.x, i.refs.y) + 0.25;
+                    float3 c = corner(i.refs.x, i.refs.y);
+                    p = c.xy + 0.25;
+                    near = nearness(c.z);
+                    clamped = c.z < cz;
                 } else if (role == 2) {
                     // a share of the way along the edge between two corners (a polygon cut in bands)
-                    float2 a = corner(i.refs.x, i.refs.y);
-                    float2 b = corner(i.refs.z, i.refs.w);
-                    precise float2 d = b - a;
-                    p = a + d * i.pos.x + 0.25;
+                    float3 a = corner(i.refs.x, i.refs.y);
+                    float3 b = corner(i.refs.z, i.refs.w);
+                    precise float2 d = b.xy - a.xy;
+                    p = a.xy + d * i.pos.x + 0.25;
+                    near = lerp(nearness(a.z), nearness(b.z), i.pos.x);
+                    clamped = min(a.z, b.z) < cz;
                 } else if (role == 3) {
                     // where edges a-b and c-d cross now (a polygon cut in bands): the bands either side meet there
-                    float2 a = corner(i.refs.x, i.refs.x);
-                    float2 b = corner(i.refs.y, i.refs.y);
-                    float2 c = corner(i.refs.z, i.refs.z);
-                    float2 d = corner(i.refs.w, i.refs.w);
+                    float3 a3 = corner(i.refs.x, i.refs.x);
+                    float3 b3 = corner(i.refs.y, i.refs.y);
+                    float3 c3 = corner(i.refs.z, i.refs.z);
+                    float3 d3 = corner(i.refs.w, i.refs.w);
+                    float2 a = a3.xy;
+                    float2 b = b3.xy;
+                    float2 c = c3.xy;
+                    float2 d = d3.xy;
                     precise float2 ab = b - a;
                     precise float2 cd = d - c;
                     precise float2 ac = c - a;
@@ -353,10 +384,15 @@ final class Shaders {
                     precise float share = den != 0.0 ? clamp((ac.x * cd.y - ac.y * cd.x) / den, i.pos.x, i.pos.y)
                             : (i.pos.x + i.pos.y) * 0.5;
                     p = a + ab * share + 0.25;
+                    near = lerp(nearness(a3.z), nearness(b3.z), share);
+                    clamped = min(min(a3.z, b3.z), min(c3.z, d3.z)) < cz;
                 } else if (role >= 10) {
                     int k = role % 10;
-                    float2 a = corner(i.refs.x, i.refs.y);
-                    float2 b = corner(i.refs.z, i.refs.w);
+                    float3 a3 = corner(i.refs.x, i.refs.y);
+                    float3 b3 = corner(i.refs.z, i.refs.w);
+                    float2 a = a3.xy;
+                    float2 b = b3.xy;
+                    near = nearness(k == 0 || k == 3 ? a3.z : b3.z);
                     precise float2 d = b - a;
                     float len = sqrt(d.x * d.x + d.y * d.y);
                     if (role >= 20 && len != 0.0) {
@@ -383,10 +419,49 @@ final class Shaders {
                 }
                 Out o;
                 p += u_cam[4].yz;
-                o.pos = float4(p.x * u_cam[3].z - 1.0, 1.0 - p.y * u_cam[3].w, 0.0, 1.0);
+                // the depth test (DEPTH_FS, then this colour pass tested against it): how near the vertex is, 1 for a
+                // polygon with no depth, which nothing hides; only a polygon's own corners all placed in perspective
+                // hide what lies behind (depth.x 1), not a line or a mark, and depth.y carries cz to the depth pass
+                o.pos = float4(p.x * u_cam[3].z - 1.0, 1.0 - p.y * u_cam[3].w, depthless ? 1.0 : near, 1.0);
                 o.col = i.col;
                 o.edge = edge;
+                o.depth = float2(depthless || mark || clamped || role >= 10 ? 0.0 : 1.0, cz);
                 return o;
+            }
+            """;
+
+    /**
+     * The depth pass of a kept scene placed on the card, before its colours
+     * (the owner, 2026-12-06: "Snow holes, then a depth test"): each pixel a
+     * polygon covers keeps the nearest depth drawn there, pushed back by 1%
+     * and a unit, as the draw-order probe (test/order.py) tells what lies
+     * behind what; the colour pass then draws only what is no farther off
+     * than that, in the game's order, so nothing far is drawn over what is
+     * near it and what lies together keeps the game's order. Depths are as
+     * near as they are, 1 / depth (nearness): the pushed back one, cz / (1.01
+     * depth + 1), is cz n / (1.01 cz + n) for nearness n, never nearer than
+     * the polygon. A pixel the colour pass leaves out (COLOR_FS's pattern),
+     * a polygon with no depth, a line, a mark laid on a surface (a car's
+     * shadow, SceneList.MARK) and a polygon with a corner nearer than the
+     * game projects at keep nothing: depth 0, which never passes, so a
+     * polygon filled with the stencil still clears it there.
+     */
+    static final String DEPTH_FS = """
+            static const float BAYER[16] = { 0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0,
+                                             3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0 };
+            float main(float4 pos : SV_POSITION, float4 col : COLOR0, float2 edge : TEXCOORD0,
+                       float2 depth : TEXCOORD1) : SV_DepthLessEqual
+            {
+                if (depth.x < 0.9999) {
+                    return 0.0;
+                }
+                if (col.a < 0.999) {
+                    uint2 cell = uint2(pos.xy) & 3u;
+                    if (col.a * 16.0 <= BAYER[cell.y * 4u + cell.x] + 0.5) {
+                        return 0.0;
+                    }
+                }
+                return depth.y * pos.z / (1.01 * depth.y + pos.z);
             }
             """;
 
@@ -414,9 +489,10 @@ final class Shaders {
     static final Source COLOR_FRAGMENT = new Source("color_fs", COLOR_FS, "ps_5_0");
     static final Source HDR_FRAGMENT = new Source("hdr_fs", HDR_FS, "ps_5_0");
     static final Source PROJECTED_VERTEX = new Source("projected_vs", PROJECTED_VS, "vs_5_0");
+    static final Source DEPTH_FRAGMENT = new Source("depth_fs", DEPTH_FS, "ps_5_0");
     static final Source VIGNETTE_FRAGMENT = new Source("vignette_fs", VIGNETTE_FS, "ps_5_0");
 
     /** Every shader, for baking. */
     static final List<Source> ALL = List.of(PICTURE_VERTEX, PICTURE_FRAGMENT, OVERLAY_FRAGMENT, COLOR_VERTEX,
-            COLOR_FRAGMENT, HDR_FRAGMENT, PROJECTED_VERTEX, VIGNETTE_FRAGMENT);
+            COLOR_FRAGMENT, HDR_FRAGMENT, PROJECTED_VERTEX, VIGNETTE_FRAGMENT, DEPTH_FRAGMENT);
 }
