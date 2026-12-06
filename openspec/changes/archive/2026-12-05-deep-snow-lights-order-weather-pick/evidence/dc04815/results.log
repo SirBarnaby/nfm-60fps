@@ -1,0 +1,17 @@
+PC checks of dc04815 (staging: the split test presses Enter again while a player is not ready), headless and functionality only, 2026-12-06 05:37-05:48 Tallinn time (the PC's clock). No speed test (no perf.ps1, no live.ps1, nothing timed), as the owner asked. Every run hidden and silent; I didn't wait for the PC to be idle or for any other run. No baseline was updated and no code was changed.
+Worktree: C:\Users\barna\Desktop\nfm-lit-master\out\turn-1206f (git worktree add --detach at origin/staging, HEAD dc04815). Logs in this folder; the out\pt* and out\gate-logs folders (screenshots, whole consoles) are kept there, not committed.
+
+GAPS: none. Every step passed. Not one split run printed "[autotest] Enter again in the split car select (a press was lost)" (0 in each of the five), so no press was lost in these runs and the new retry was not called on; pt10's stall (evidence\50d3c81) did not come back in three runs of it. Notes, not pass criteria: the card held frames up (pt10c 10 times, pt10d 5, pt10e 3, pt7b 25; pt9b is software, 0). The PC was on AC (battery status 2). No MaxPayne3.exe or Contract Wars process was running at the start or end of any run, and the Contract Wars queue's last line was "2026-12-05 22:12:50  finished 143 (0)" throughout.
+
+1. git fetch origin staging; git worktree add --detach out\turn-1206f origin/staging: HEAD dc04815. build.ps1 -Quick: "Done. Start the game with madness64.exe.", exit 0, 31 s (from 05:37:49). PASS
+2. test\verify-races.ps1: "20 matched, 0 differed, 0 could not be run", "golden frames: 95 same, 0 changed, 0 saved", exit 0, 53 s (05:38:32-05:39:26). PASS
+3. Split runs, each ending in "[autotest] split test done", exit 0, no "ran out of time", no Exception, [Error], SEVERE or [Warn line:
+   pt10c, split on the card: 98 s (05:39:26-05:41:04), "Enter again" lines 0. PASS
+   pt10d, split on the card: 95 s (05:41:04-05:42:40), "Enter again" lines 0. PASS
+   pt10e, split on the card: 95 s (05:42:40-05:44:15), "Enter again" lines 0. PASS
+   pt7b, split on the card, PhysX, snow, projection test: 113 s (05:44:16-05:46:09), "Enter again" lines 0; 85 comparisons, worst 0.0066%, kinds 0 1 2 3 4 7 9 (kind 9 in 77, their worst 0.0039%), over 0.1%: none. PASS
+      worst: Projection test 3: 242 of 3686400 pixels differ (0.0066%), at most by 60, within x 68-2555, y 123-1439, by pane [143, 99]; bands stencilled, alpha 0.668; points by kind 0:24614 1:6956 2:6936 3:102 4:48 7:12480
+   pt9b, split in software, PhysX, snow: 96 s (05:46:09-05:47:45), "Enter again" lines 0. PASS
+4. Commits: this folder on its own.
+5. Play copy: in play-copy.log in this folder, committed on its own after this one.
+6. Blind review: in evidence\<short head>\blind-review.log, with the review file in docs\reviews\, committed together.
