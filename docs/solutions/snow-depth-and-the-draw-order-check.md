@@ -64,7 +64,8 @@ run's pixels:
   every object by its middle's distance, so road over road is 6.4%. A long bank or a drift
   queued at one point is sorted the same way, which is part of the two kinds above.
 
-Three were real and are fixed:
+Three are fixed; the rest are left, the report's gap (above all the cuts, which only real holes
+in the bed would remove):
 
 - **The snow hid the stage's raised road.** Some flat road pieces stand up in places (the
   humps of `sideoff` and `bsideoff`, up to 105 units; the bumps of `bumproad` and `froad`).
@@ -77,6 +78,23 @@ Three were real and are fixed:
   a puff beside a car went before or after the whole car. `Particles.nearCars` queues it with
   `near`, among the car's own polygons when it is beside one.
 - **The trench over the raised road** went with the first.
+
+## The beam and the blocks, after the fourth review
+
+- **Counting per slice of a widening cone counts its size.** The lit drops in each eighth of
+  the beam rose for half its length, as the slices farther out are bigger. For the room the
+  light's own drops have in each slice (they lie evenly through it, `Fall.inLitRoom`), how many
+  are lit falls step by step from the lamp to the end, as the light does.
+- **A step at the threshold is an edge.** A lit drop's extra cover started at the threshold at
+  about a fifth of its pixels, so the streaks stopped at a line the counts could not see. From
+  none there (`Fall.litLook`), and measured as drawn (how much of their pixels the lit drops of
+  each slice cover), the last slice holds 2% of the first's; the look before held 6 to 8%.
+- **A joint is shared only if both sides work it out from the same place.** Blocks whose lean
+  and reach came from where each starts met on the floor (its corners are the edge's) but not
+  on the bed outside: seen from beside the berm, 42 of their corners there were no other
+  block's. Working out every corner's reach from the berm at each end, for its full height,
+  puts both blocks' corners at the same places, and only their heights differ (4 lone: the
+  berms' ends).
 
 ## How to use the check
 
