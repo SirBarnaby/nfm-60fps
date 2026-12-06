@@ -1,0 +1,47 @@
+== run pt10
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu -Dnfm.autotest=out\pt10 -Dnfm.autotest.split=auto,3 -jar madness.jar
+[exit code 0, 202 s, 05:15:06-05:18:27]
+[at the start: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+[at the end: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+-- the graphics card held a frame up: 45 times
+-- Exception, [Error], SEVERE or [Warn lines:
+(end)
+-- weather lines:
+-- autotest phases and end:
+[autotest] phase null -> AWAITLOADDISMISSAL at 05:15:07.696867400
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 05:15:12.987692100
+[autotest] phase MAINMENU -> SPLITCARSELECT at 05:15:14.029977200
+[autotest] phase SPLITCARSELECT -> SETTINGS at 05:15:15.469386
+[autotest] phase SETTINGS -> SPLITCARSELECT at 05:15:16.987019300
+[autotest] split test ran out of time in SPLITCARSELECT
+-- last 30 lines of the console:
+[+1.3min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 488 ms in splitcarselect
+[+1.3min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 464 ms in splitcarselect
+[+1.5min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 500 ms in splitcarselect
+[+1.8min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 491 ms in splitcarselect
+[+2.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 451 ms in splitcarselect
+[+2.2min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 504 ms in splitcarselect
+[+2.2min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 471 ms in splitcarselect
+[+2.3min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 450 ms in splitcarselect
+[+2.4min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 452 ms in splitcarselect
+[+2.5min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 489 ms in splitcarselect
+[+2.5min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 464 ms in splitcarselect
+[+2.5min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 494 ms in splitcarselect
+[+2.5min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 518 ms in splitcarselect
+[+2.6min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 495 ms in splitcarselect
+[+2.6min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 476 ms in splitcarselect
+[+2.6min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 497 ms in splitcarselect
+[+2.6min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 509 ms in splitcarselect
+[+2.6min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 478 ms in splitcarselect
+[+2.7min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 460 ms in splitcarselect
+[+2.8min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 498 ms in splitcarselect
+[+3.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 489 ms in splitcarselect
+[+3.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 483 ms in splitcarselect
+[+3.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 500 ms in splitcarselect
+[+3.2min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 503 ms in splitcarselect
+[autotest] split test ran out of time in SPLITCARSELECT
+
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu -Dnfm.autotest=out\pt10 -Dnfm.autotest.split=auto,3 -jar madness.jar
+[exit code 0, 202 s, 05:15:06-05:18:27]
+[at the start: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+[at the end: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]

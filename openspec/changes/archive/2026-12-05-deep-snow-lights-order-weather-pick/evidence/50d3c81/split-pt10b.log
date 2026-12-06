@@ -1,0 +1,57 @@
+== run pt10b
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu -Dnfm.autotest=out\pt10b -Dnfm.autotest.split=auto,3 -jar madness.jar
+[exit code 0, 96 s, 05:22:42-05:24:18]
+[at the start: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+[at the end: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+-- the graphics card held a frame up: 16 times
+-- Exception, [Error], SEVERE or [Warn lines:
+(end)
+-- weather lines:
+-- autotest phases and end:
+[autotest] phase null -> AWAITLOADDISMISSAL at 05:22:44.224063900
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 05:22:49.545431200
+[autotest] phase MAINMENU -> SPLITCARSELECT at 05:22:50.555304100
+[autotest] phase SPLITCARSELECT -> SETTINGS at 05:22:51.810261
+[autotest] phase SETTINGS -> SPLITCARSELECT at 05:22:53.720846
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 05:22:55.234125900
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 05:22:55.335069200
+[autotest] phase STAGESELECT -> PREGAME at 05:22:56.122577900
+[autotest] phase PREGAME -> INGAME at 05:22:56.874260
+[autotest] phase INGAME -> PAUSEMENU at 05:23:29.392750
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 05:23:30.360431200
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 05:23:46.374736200
+[autotest] phase PAUSEMENU -> INGAME at 05:23:47.333491100
+[autotest] phase INGAME -> SPLITRESULTS at 05:24:15.254018200
+[autotest] phase SPLITRESULTS -> MAINMENU at 05:24:17.942235200
+[autotest] split test done
+-- last 30 lines of the console:
+[autotest] phase PREGAME -> INGAME at 05:22:56.874260
+[+14.5s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 434 ms in split countdown (after the scene after a picture)
+[+21.5s] [Info] [nfm.lit.FrameLog] Frames in split countdown: 56 a second over 7.4 s, half within 16.2 ms, 99% within 33.9 ms, longest 45 ms, 50 late, card 5.8 ms, the card held 1 up (longest 435 ms), 10 screenshot frames left out, motion: 99% within 18.6 ms of even, 81 frames off by over 4 ms (worst 429.1 ms, longest 123 ms in a row), kept scene 99%, recorded scene 1%, ticks: handed over 25.2 ms after due (worst 69 ms, 125 of 126 over 15 ms; longest tick 10.9 ms, tick ahead 0.0 ms, kept scene 24.7 ms, for the card 20.3 ms)
+[+29.3s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 506 ms in split race
+[+46.6s] [Info] [nfm.lit.FrameLog] Frames in split race: 54 a second over 25.1 s, half within 15.9 ms, 99% within 33.5 ms, longest 511 ms, 210 late, card 6.4 ms, the card held 1 up (longest 507 ms), 24 screenshot frames left out, motion: 99% within 17.2 ms of even, 213 frames off by over 4 ms (worst 496.0 ms, longest 657 ms in a row), kept scene 99%, recorded scene under 1%, ticks: handed over 13.1 ms after due (worst 53 ms, 129 of 462 over 15 ms; longest tick 10.4 ms, tick ahead 0.0 ms, kept scene 12.4 ms, for the card 15.5 ms)
+[autotest] phase INGAME -> PAUSEMENU at 05:23:29.392750
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 05:23:30.360431200
+[+52.5s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 521 ms in instantreplay
+[+53.6s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 522 ms in instantreplay
+[+58.2s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 514 ms in instantreplay
+[+1.0min] [Info] [nfm.lit.FrameLog] Frames in instantreplay: 49 a second over 15.9 s, half within 16.1 ms, 99% within 45.7 ms, longest 528 ms, 112 late, card 6.0 ms, the card held 3 up (longest 523 ms), 34 screenshot frames left out, motion: 99% within 26.9 ms of even, 123 frames off by over 4 ms (worst 510.9 ms, longest 657 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 14.9 ms after due (worst 59 ms, 91 of 285 over 15 ms; longest tick 8.6 ms, tick ahead 0.0 ms, kept scene 12.9 ms, for the card 10.7 ms)
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 05:23:46.374736200
+[autotest] phase PAUSEMENU -> INGAME at 05:23:47.333491100
+[autotest] ending the race
+[+1.3min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 501 ms in split race
+[+1.3min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 541 ms in split race
+[+1.5min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 520 ms in split race
+[+1.5min] [Info] [nfm.lit.FrameLog] Frames in split race: 53 a second over 28.0 s, half within 15.8 ms, 99% within 33.2 ms, longest 546 ms, 190 late, card 6.0 ms, the card held 3 up (longest 541 ms), 30 screenshot frames left out, motion: 99% within 17.8 ms of even, 198 frames off by over 4 ms (worst 529.3 ms, longest 580 ms in a row), kept scene 99%, recorded scene 1%, ticks: handed over 12.0 ms after due (worst 248 ms, 58 of 511 over 15 ms; longest tick 9.1 ms, tick ahead 0.0 ms, kept scene 11.9 ms, for the card 12.3 ms)
+[autotest] phase INGAME -> SPLITRESULTS at 05:24:15.254018200
+[+1.5min] [Info] [nfm.lit.GameSparker] Pictures now: menus 1280x720 shown 1x, race 1280x720 drawn at 1280x720
+[+1.5min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 470 ms in splitresults
+[+1.5min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 475 ms in splitresults
+[+1.5min] [Info] [nfm.lit.FrameLog] Frames in splitresults: 18 a second over 2.7 s, half within 40.3 ms, 99% within 507.2 ms, longest 507 ms, 2 late, card 1.2 ms, the card held 2 up (longest 476 ms), 2 screenshot frames left out, motion: 99% within 0.0 ms of even, 0 frames off by over 4 ms (worst 0.0 ms, longest 0 ms in a row), kept scene 2%, picture 98%
+[autotest] phase SPLITRESULTS -> MAINMENU at 05:24:17.942235200
+[autotest] split test done
+
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -Dnfm.renderer=gpu -Dnfm.autotest=out\pt10b -Dnfm.autotest.split=auto,3 -jar madness.jar
+[exit code 0, 96 s, 05:22:42-05:24:18]
+[at the start: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
+[at the end: processes: no MaxPayne3 or Contract Wars process; CW queue last line: 2026-12-05 22:12:50  finished 143 (0)]
