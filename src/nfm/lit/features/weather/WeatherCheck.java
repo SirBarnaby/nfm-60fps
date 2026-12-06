@@ -2294,7 +2294,9 @@ public final class WeatherCheck {
                 y0 = Math.min(y0, c[k]);
                 y1 = Math.max(y1, c[k]);
             }
-            if (y1 - y0 > 1F && y0 > bedTop + 0.5F && y1 <= 250.01F) { // a face of a groove, down from the floor
+            // a face of a groove, down from the floor (a face across the trench's open end stands upright: seen
+            // from above it covers nothing)
+            if (y1 - y0 > 1F && y0 > bedTop + 0.5F && y1 <= 250.01F && Math.abs(areaFromAbove(c)) > 1F) {
                 ruts++;
                 rutDeep = Math.max(rutDeep, y1 - y0);
                 for (int k = 0; k < c.length; k += 3) {
@@ -2365,6 +2367,17 @@ public final class WeatherCheck {
                         + " blocks standing on the floor, " + lone + " of their feet no other block's, and seen from"
                         + " beside each berm " + outside + " blocks' sides down to the bed, " + loneBed + " of their"
                         + " feet no other block's (a gap, or one of the two berms' ends)");
+    }
+
+    /** Twice the area a kept polygon (x, y, z per corner) covers seen from above: none for an upright face. */
+    private static float areaFromAbove(float[] c) {
+        float twice = 0F;
+        int n = c.length / 3;
+        for (int k = 0; k < n; k++) {
+            int m = (k + 1) % n;
+            twice += c[k * 3] * c[m * 3 + 2] - c[m * 3] * c[k * 3 + 2];
+        }
+        return twice;
     }
 
     /** Of feet (x, z and which face each is of), how many lie where no other face's foot does. */

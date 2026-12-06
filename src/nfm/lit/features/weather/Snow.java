@@ -348,6 +348,9 @@ final class Snow {
     private float[] pose = new float[0];
     private float[] carV = new float[0];
     private float[] halfWide = new float[0];
+    /** How far each car's body reaches ahead of its middle and behind it (its tail, below 0). */
+    private float[] nose = new float[0];
+    private float[] tail = new float[0];
     private float[] tyre = new float[0];
 
     private int seenBlasts;
@@ -441,6 +444,8 @@ final class Snow {
             pose = new float[cars * 12];
             carV = new float[cars * 3];
             halfWide = new float[cars];
+            nose = new float[cars];
+            tail = new float[cars];
             tyre = new float[cars];
             clearance = new float[cars];
             // a trail for each wheel, and after those one for each body
@@ -462,6 +467,9 @@ final class Snow {
             thumpedAt[c] = tick - THUMP_EVERY;
             CarShape s = r.shape[c];
             halfWide[c] = s != null && s.maxX > s.minX ? (s.maxX - s.minX) / 2F : 40F;
+            boolean sized = s != null && s.maxZ > s.minZ;
+            nose[c] = sized ? Math.max(0F, s.maxZ) : 80F;
+            tail[c] = sized ? Math.min(0F, s.minZ) : -80F;
             tyre[c] = s != null && s.wheelHalfWidth[2] > 0F ? Math.max(8F, s.wheelHalfWidth[2] * 2F) : 14F;
             trunk[c] = openBack(r.modelName[c]) && findBack(c, s) ? TRUNK_START : -1F;
             clearance[c] = s != null && s.wheelRadius[2] > 0F ? Math.max(4F, s.hubY[2] + s.wheelRadius[2] - s.maxY)
@@ -747,7 +755,11 @@ final class Snow {
                 rut(body, r.x[c], under, r.z[c], halfWide[c] * 2F * CHANNEL_WIDE,
                         Math.max(RUT_STEP_LEAST * 2F, Math.min(RUT_STEP_MOST, speed * 2F)), cut, rise, true);
             }
-            head(c, body, r.x[c], under, r.z[c], halfWide[c] * CHANNEL_WIDE, cut, rise);
+            // the newest piece runs on to the car's nose (its tail, backing up), so it stands in the trench
+            boolean forward = r.vx[c] * -acrossZ + r.vz[c] * acrossX >= 0F;
+            float reach = forward ? nose[c] : tail[c];
+            head(c, body, r.x[c] - acrossZ * reach, under, r.z[c] + acrossX * reach, halfWide[c] * CHANNEL_WIDE,
+                    cut, rise);
             if (speed > 10F && dice.next() < 0.06F + 0.006F * cut) {
                 // ploughing: now and then a lump breaks off the wave at its nose
                 float side = dice.between(-1F, 1F) * halfWide[c];
@@ -894,11 +906,12 @@ final class Snow {
 
     /**
      * Car {@code c}'s newest piece of channel (body trail {@code at}): from
-     * its last piece to its middle at {@code (x, y, z)}, {@code half} to
-     * either side, so the channel runs right up to the car; none while it
-     * cuts none ({@code half} 0) or runs on in one cut before. It is the
-     * piece the trail lays down when it gets there, so nothing jumps when it
-     * does.
+     * its last piece to {@code (x, y, z)}, its nose, {@code half} to either
+     * side, so the channel runs on past the car's front wheels and the car
+     * stands in the hole cut for it; none while it cuts none ({@code half} 0)
+     * or runs on in one cut before. When the trail lays its next piece (to
+     * the car's middle) this one starts from there, its blocks laid from the
+     * same start as that piece's.
      */
     private void head(int c, int at, float x, float y, float z, float half, float cut, float top) {
         if (c >= HEADS) {
@@ -1284,6 +1297,7 @@ final class Snow {
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
         eye.from(queue);
+        cutsKnown = false;
         drawnHeaps = 0;
         drawnSides = 0;
         drawnPushed = 0;
@@ -1451,6 +1465,16 @@ final class Snow {
         drawnBack = 0;
         int white = groundShown();
         int far = Rgb.mix(white, SnowRoads.DEEP_SHADOW, 0.7F);
+        // the faces across the trenches' open ends first: the floors cover their feet
+        cuts();
+        for (int n = 0; n < cutCount; n++) {
+            int i = cutNow[n];
+            float dx = rutX[i * 4] - eyeX;
+            float dz = rutZ[i * 4] - eyeZ;
+            endOrder[n] = (long) Float.floatToIntBits(dx * dx + dz * dz) << 32 | i;
+        }
+        java.util.Arrays.sort(endOrder, 0, cutCount);
+        endFaces(canvas, endOrder, cutCount, white);
         int cuts = 0;
         for (int pass = 0; pass < 2; pass++) {
             long[] near = pass == 0 ? cutOrder : order;
@@ -1503,6 +1527,319 @@ final class Snow {
         canvas.dither(1F);
     }
 
+    /* ------------------------------------------------------------ holes */
+
+    /**
+     * How far out past each edge a channel's hole in the bed reaches, under
+     * its walls: they lean out from the floor and cross the bed's level 1 to
+     * 3 units outside the edge, so with the bed cut this far they stand clear
+     * of it from the floor up, and the bed meets each wall where the wall
+     * comes up through it.
+     */
+    static final float HOLE_OUT = 4F;
+    /** How far past a hole's sides its backing reaches, and past an open end of the trench (along it). */
+    static final float BACKING_OUT = 1F;
+    static final float BACKING_PAST_END = 30F;
+    /** How high a hole's backing lies over the ground: the grooves' bottom. */
+    static final float BACKING_UP = 0.5F;
+    /** How far over the bed's top where it meets a trench's open end the face across the end reaches. */
+    static final float END_OVER = 0.5F;
+
+    /**
+     * Draws the bed's top round the eye with the trench pieces near it cut
+     * out of it (the owner, 2026-12-06: "Snow holes, then a depth test"):
+     * every channel piece and every wheel's cut into the bed drawn as a cut
+     * this frame makes a hole ({@link #cuts}), so no bed lies under a
+     * trench, and nothing of the bed is in front of the trench's floor and
+     * walls. Under each hole first a backing in the floor's colour, so a
+     * pixel left between the trench's parts shows the floor, not the stage.
+     */
+    void drawField(Canvas canvas) {
+        field.clearHoles();
+        if (ruts > 0) {
+            cuts();
+            holes(canvas);
+        }
+        field.draw(canvas, eye);
+        field.clearHoles();
+    }
+
+    /** Whether {@link #cuts} has been worked out for the frame being drawn ({@link #queue} starts each). */
+    private boolean cutsKnown;
+    /* the trail pieces drawn as cuts this frame, and whether each starts or ends open (no cut piece runs on there) */
+    private final int[] cutNow = new int[RUTS + HEADS];
+    private int cutCount;
+    private final boolean[] openStart = new boolean[RUTS + HEADS];
+    private final boolean[] openEnd = new boolean[RUTS + HEADS];
+    /* the ends of the pieces near enough for their relief, to find which run on into which */
+    private final long[] startKeys = new long[RUTS + HEADS];
+    private final long[] endKeys = new long[RUTS + HEADS];
+    private final long[] startsSorted = new long[RUTS + HEADS];
+    private final long[] endsSorted = new long[RUTS + HEADS];
+    private final float[] holeX = new float[4];
+    private final float[] holeZ = new float[4];
+    /** For the checks: holes cut, faces drawn across open ends and backings drawn in the last frame. */
+    int drawnHoles;
+    int drawnEnds;
+
+    /**
+     * Whether trail piece {@code i} is drawn as a cut this frame, as
+     * {@link #drawGround} picks it: live and not yet filled in, near enough
+     * for its relief and not behind the eye, wide enough at both ends to
+     * draw, a channel or a wheel's cut into the flat ground's bed (a rut
+     * pressed into a channel's floor is not drawn).
+     */
+    private boolean cutsHere(int i) {
+        if (!rutLive[i] || tick - rutTick[i] >= RUT_FILLS && i < RUTS || !rutWide[i] && rutPressed[i]) {
+            return false;
+        }
+        int at = i * 4;
+        float dx = rutX[at] - eyeX;
+        float dz = rutZ[at] - eyeZ;
+        float relief = rutWide[i] ? RELIEF : WHEEL_RELIEF;
+        return dx * dx + dz * dz < relief * relief && dx * eye.look[0] + dz * eye.look[2] >= -RUT_STEP_MOST * 2F
+                && (rutWide[i] || Math.abs(rutY[i] - GROUND) < 1F)
+                && dist(rutX[at], rutZ[at], rutX[at + 1], rutZ[at + 1]) >= 1F
+                && dist(rutX[at + 3], rutZ[at + 3], rutX[at + 2], rutZ[at + 2]) >= 1F;
+    }
+
+    /**
+     * The pieces drawn as cuts this frame, and which of them start or end
+     * open: no live piece of the same kind (a channel's, a wheel's) near
+     * enough for its relief runs on there, so the trench stops (where a
+     * trail starts, where a car stopped cutting, at the car's nose, where the
+     * cuts go on as flat marks farther out). Pieces behind the eye still run
+     * the trench on. An open end inside another car's channel is not one:
+     * the trench runs on in that one.
+     */
+    private void cuts() {
+        if (cutsKnown) {
+            return;
+        }
+        cutsKnown = true;
+        cutCount = 0;
+        int near = 0;
+        for (int i = 0; i < RUTS + HEADS; i++) {
+            if (!rutLive[i] || tick - rutTick[i] >= RUT_FILLS && i < RUTS || !rutWide[i] && rutPressed[i]) {
+                continue;
+            }
+            int at = i * 4;
+            float dx = rutX[at] - eyeX;
+            float dz = rutZ[at] - eyeZ;
+            float relief = rutWide[i] ? RELIEF : WHEEL_RELIEF;
+            if (dx * dx + dz * dz >= relief * relief) {
+                continue;
+            }
+            // a piece's start is the end before it, corner for corner (piece copies them); a kind's keys its own
+            startKeys[near] = edgeKey(at, at + 1, rutWide[i]);
+            endKeys[near++] = edgeKey(at + 3, at + 2, rutWide[i]);
+            if (cutsHere(i)) {
+                cutNow[cutCount++] = i;
+            }
+        }
+        System.arraycopy(startKeys, 0, startsSorted, 0, near);
+        System.arraycopy(endKeys, 0, endsSorted, 0, near);
+        java.util.Arrays.sort(startsSorted, 0, near);
+        java.util.Arrays.sort(endsSorted, 0, near);
+        for (int n = 0; n < cutCount; n++) {
+            int i = cutNow[n];
+            int at = i * 4;
+            boolean wide = rutWide[i];
+            openStart[i] = java.util.Arrays.binarySearch(endsSorted, 0, near, edgeKey(at, at + 1, wide)) < 0
+                    && !inOtherChannel(i, (rutX[at] + rutX[at + 1]) / 2F, (rutZ[at] + rutZ[at + 1]) / 2F);
+            openEnd[i] = java.util.Arrays.binarySearch(startsSorted, 0, near, edgeKey(at + 3, at + 2, wide)) < 0
+                    && !inOtherChannel(i, (rutX[at + 3] + rutX[at + 2]) / 2F, (rutZ[at + 3] + rutZ[at + 2]) / 2F);
+        }
+    }
+
+    /**
+     * True if {@code (x, z)}, an end of piece {@code i}, lies inside a channel
+     * piece drawn as a cut this frame that is not {@code i} and does not share
+     * that end with it: the end opens into that channel.
+     */
+    private boolean inOtherChannel(int i, float x, float z) {
+        for (int n = 0; n < cutCount; n++) {
+            int j = cutNow[n];
+            if (j == i || !rutWide[j]) {
+                continue;
+            }
+            int k = j * 4;
+            float fx = x - rutX[k];
+            float fz = z - rutZ[k];
+            if (fx * fx + fz * fz > 400F * 400F) {
+                continue;
+            }
+            // inside the piece's outline, a little in from its edges and ends (the ends shared with i are its edges)
+            boolean inside = true;
+            for (int e = 0; e < 4 && inside; e++) {
+                int a = k + e;
+                int b = k + (e + 1 & 3);
+                float side = (rutX[b] - rutX[a]) * (z - rutZ[a]) - (rutZ[b] - rutZ[a]) * (x - rutX[a]);
+                float len = dist(rutX[a], rutZ[a], rutX[b], rutZ[b]);
+                // the corners turn one way (0, 1, 2, 3): inside is on the same side of every edge, by 2 units
+                inside = len > 0F && side * winding(k) > 2F * len;
+            }
+            if (inside) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Which way trail piece {@code k}'s corners turn in (x, z): 1 or -1. */
+    private float winding(int k) {
+        float twice = 0F;
+        for (int e = 0; e < 4; e++) {
+            int a = k + e;
+            int b = k + (e + 1 & 3);
+            twice += rutX[a] * rutZ[b] - rutX[b] * rutZ[a];
+        }
+        return twice >= 0F ? 1F : -1F;
+    }
+
+    /**
+     * Cuts the holes of this frame's cut pieces out of the bed ({@link #cuts}),
+     * and draws the backing under each: a channel's outline widened
+     * {@link #HOLE_OUT} past each edge, under its walls; a wheel's cut its
+     * own outline (its walls lie inside its edges). Each backing lies
+     * {@link #BACKING_UP} over the ground, {@link #BACKING_OUT} wider than
+     * its hole and {@link #BACKING_PAST_END} longer past an open end, in the
+     * floor's colour.
+     */
+    private void holes(Canvas canvas) {
+        drawnHoles = 0;
+        if (cutCount == 0) {
+            return;
+        }
+        int floor = Rgb.mix(groundShown(), SnowField.SHADOW, FLOOR_SHADE);
+        canvas.dither(1F);
+        for (int n = 0; n < cutCount; n++) {
+            int i = cutNow[n];
+            float out = rutWide[i] ? HOLE_OUT : 0F;
+            outline(i, out, 0F, 0F);
+            field.hole(holeX, holeZ);
+            drawnHoles++;
+            outline(i, out + BACKING_OUT, openStart[i] ? BACKING_PAST_END : 0F, openEnd[i] ? BACKING_PAST_END : 0F);
+            float y = rutY[i] - BACKING_UP;
+            for (int k = 0; k < 4; k++) {
+                cx[k] = holeX[k];
+                cy[k] = y;
+                cz[k] = holeZ[k];
+            }
+            canvas.color(field.show(canvas, floor, cx[0], y, cz[0]));
+            eye.world(canvas, cx, cy, cz, 4);
+        }
+    }
+
+    /**
+     * Trail piece {@code i}'s outline into {@link #holeX}, {@link #holeZ}
+     * (its corners in their order), each edge moved {@code out} outwards
+     * across it, its start {@code back} back along it and its end
+     * {@code past} on.
+     */
+    private void outline(int i, float out, float back, float past) {
+        int at = i * 4;
+        float ax = rutX[at + 1] - rutX[at];
+        float az = rutZ[at + 1] - rutZ[at];
+        float bx = rutX[at + 2] - rutX[at + 3];
+        float bz = rutZ[at + 2] - rutZ[at + 3];
+        float al = (float) Math.sqrt(ax * ax + az * az);
+        float bl = (float) Math.sqrt(bx * bx + bz * bz);
+        ax /= al;
+        az /= al;
+        bx /= bl;
+        bz /= bl;
+        // along the piece, from the middle of its start to the middle of its end
+        float ux = (rutX[at + 3] + rutX[at + 2] - rutX[at] - rutX[at + 1]) / 2F;
+        float uz = (rutZ[at + 3] + rutZ[at + 2] - rutZ[at] - rutZ[at + 1]) / 2F;
+        float ul = (float) Math.sqrt(ux * ux + uz * uz) + 1e-6F;
+        ux /= ul;
+        uz /= ul;
+        holeX[0] = rutX[at] - ax * out - ux * back;
+        holeZ[0] = rutZ[at] - az * out - uz * back;
+        holeX[1] = rutX[at + 1] + ax * out - ux * back;
+        holeZ[1] = rutZ[at + 1] + az * out - uz * back;
+        holeX[2] = rutX[at + 2] + bx * out + ux * past;
+        holeZ[2] = rutZ[at + 2] + bz * out + uz * past;
+        holeX[3] = rutX[at + 3] - bx * out + ux * past;
+        holeZ[3] = rutZ[at + 3] - bz * out + uz * past;
+    }
+
+    /**
+     * Draws the faces across the open ends of this frame's cut pieces, the
+     * farthest first: each the snow the trench stops at, from under the
+     * floor (the grooves' bottom) up to the bed's top where it meets the end,
+     * as wide as the hole, in the trench's blue, turned into the trench; one
+     * turned from the eye is left out. Drawn before the floors, which cover
+     * its foot.
+     */
+    private void endFaces(Canvas canvas, long[] near, int count, int white) {
+        drawnEnds = 0;
+        int lit = SnowField.lit(white);
+        canvas.dither(1F);
+        for (int n = count - 1; n >= 0; n--) {
+            int i = (int) near[n];
+            if (openEnd[i]) {
+                endFace(canvas, i, true, lit);
+            }
+            if (openStart[i]) {
+                endFace(canvas, i, false, lit);
+            }
+        }
+    }
+
+    /** The face across piece {@code i}'s end ({@code end}) or its start, as {@link #endFaces} draws it. */
+    private void endFace(Canvas canvas, int i, boolean end, int lit) {
+        float out = rutWide[i] ? HOLE_OUT : 0F;
+        outline(i, out, 0F, 0F);
+        // across the end: from its first corner to its second; into the trench: back along it from the end
+        int p = end ? 3 : 0;
+        int q = end ? 2 : 1;
+        float x0 = holeX[p];
+        float z0 = holeZ[p];
+        float x1 = holeX[q];
+        float z1 = holeZ[q];
+        float mx = (x0 + x1) / 2F;
+        float mz = (z0 + z1) / 2F;
+        float bed = Math.max(field.height(x0, z0), Math.max(field.height(x1, z1), field.height(mx, mz)));
+        float topY = GROUND - bed - END_OVER;
+        float footY = rutY[i] - BACKING_UP;
+        if (footY <= topY) {
+            return;
+        }
+        bermCorner(0, x0, footY, z0);
+        bermCorner(1, x1, footY, z1);
+        bermCorner(2, x1, topY, z1);
+        bermCorner(3, x0, topY, z0);
+        // a point beyond the face, out of the trench, so the face turns away from it: into the trench
+        int at = i * 4;
+        float ox = end ? (rutX[at + 3] + rutX[at + 2] - rutX[at] - rutX[at + 1]) : (rutX[at] + rutX[at + 1] - rutX[at + 3]
+                - rutX[at + 2]);
+        float oz = end ? (rutZ[at + 3] + rutZ[at + 2] - rutZ[at] - rutZ[at + 1]) : (rutZ[at] + rutZ[at + 1] - rutZ[at + 3]
+                - rutZ[at + 2]);
+        float ol = (float) Math.sqrt(ox * ox + oz * oz) + 1e-6F;
+        blockFace(canvas, END_FACE, mx + ox / ol * 50F, (footY + topY) / 2F, mz + oz / ol * 50F, lit, TRENCH,
+                WALL_OPEN, 0F);
+        drawnEnds++;
+    }
+
+    /** The corners of a face across a trench's open end, as {@link #endFace} sets them. */
+    private static final int[] END_FACE = {0, 1, 2, 3};
+
+    /**
+     * A key for the edge of a trail piece from corner {@code p} to corner
+     * {@code q} of a channel ({@code wide}) or a wheel's trail: the same for
+     * the same corners to the bit.
+     */
+    private long edgeKey(int p, int q, boolean wide) {
+        long h = Float.floatToIntBits(rutX[p]);
+        h = h * 0x9E3779B97F4A7C15L + Float.floatToIntBits(rutZ[p]);
+        h = h * 0x9E3779B97F4A7C15L + Float.floatToIntBits(rutX[q]);
+        h = h * 0x9E3779B97F4A7C15L + Float.floatToIntBits(rutZ[q]);
+        h = h * 0x9E3779B97F4A7C15L + (wide ? 1 : 2);
+        return h ^ h >>> 29;
+    }
+
     /** Draws parts {@code parts} of the {@code count} trail pieces in {@code near}, the farthest first. */
     private void relief(Canvas canvas, long[] near, int count, int white, int parts) {
         for (int n = count - 1; n >= 0; n--) {
@@ -1518,6 +1855,7 @@ final class Snow {
     /** The trail pieces near the eye, by their distance from it, for the frame being drawn: the wheels', the channels'. */
     private final long[] order = new long[RUTS + HEADS];
     private final long[] cutOrder = new long[RUTS + HEADS];
+    private final long[] endOrder = new long[RUTS + HEADS];
     /** Parts of a trail piece drawn as a cut: its floor, its walls and berms. */
     private static final int CUT_FLOOR = 1;
     private static final int CUT_SIDES = 2;
@@ -1668,7 +2006,7 @@ final class Snow {
         // the wall's foot a little in from the edge
         float foot = Math.min(WALL_FOOT, Math.min(al, bl) * 0.1F);
         if ((parts & CUT_FLOOR) != 0) {
-            channelFloor(canvas, i, at, al, bl, floorY, foot, white);
+            channelFloor(canvas, i, at, al, bl, floorY, white);
         }
         if ((parts & CUT_SIDES) == 0 || sides == 0) {
             return;
@@ -1744,16 +2082,17 @@ final class Snow {
     private final float[] sunk = new float[8];
 
     /**
-     * Channel piece {@code i}'s floor at {@code floorY}, from {@code foot}
-     * in from one edge to as far in from the other ({@code al} and
-     * {@code bl} wide at its ends): packed snow, and along it where the rear
-     * tyres ran a V-shaped groove {@link #GROOVE_DEEP} deep (not through to
-     * the ground), its faces lit by their slope. The pieces of a channel
-     * share their ends, so its floor and grooves run on unbroken.
+     * Channel piece {@code i}'s floor at {@code floorY}, from one edge to the
+     * other ({@code al} and {@code bl} wide at its ends), under the walls'
+     * feet, so wall and floor overlap instead of meeting at a line: packed
+     * snow, and along it where the rear tyres ran a V-shaped groove
+     * {@link #GROOVE_DEEP} deep (not through to the ground), its faces lit by
+     * their slope. The pieces of a channel share their ends, so its floor
+     * and grooves run on unbroken.
      */
-    private void channelFloor(Canvas canvas, int i, int at, float al, float bl, float floorY, float foot, int white) {
+    private void channelFloor(Canvas canvas, int i, int at, float al, float bl, float floorY, int white) {
         int n = 0;
-        float f0 = foot / Math.min(al, bl);
+        float f0 = 0F;
         float g = rutGroove[i];
         float h = rutGrooveHalf[i];
         across[n] = f0;

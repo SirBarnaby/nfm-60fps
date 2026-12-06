@@ -410,7 +410,7 @@ public final class WeatherFeature implements Feature {
         } else if (item == SNOW_BED_ITEM) {
             snow.bed.drawGround(canvas);
         } else if (item == SNOW_FIELD_ITEM) {
-            snow.field.draw(canvas, snow.eye);
+            snow.drawField(canvas);
         } else if (item == SNOW_ROAD_ITEM) {
             snow.roads.drawLayer(canvas);
         } else if (item == REFLECT_ITEM) {

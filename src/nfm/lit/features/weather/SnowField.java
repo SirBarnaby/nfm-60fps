@@ -327,6 +327,66 @@ final class SnowField {
         return bump == null ? h : Math.max(h, bump + deep * OVER_BUMP);
     }
 
+    /* a facet's corners for {@link #height}: x, z and height of 00, 10, 01, 11 */
+    private final float[] hx = new float[4];
+    private final float[] hz = new float[4];
+    private final float[] hh = new float[4];
+
+    /**
+     * How high the bed's top stands at {@code (x, z)} as its facets are
+     * drawn: on the facet over that place, so what must meet the bed there
+     * (a face across a trench's end) does; the drift's own height if no facet
+     * is found.
+     */
+    float height(float x, float z) {
+        int a0 = (int) Math.floor(along(x, z) / ALONG);
+        int b0 = (int) Math.floor(across(x, z) / ACROSS);
+        // the corners lie up to a quarter of a facet off the grid: the facet over a place is this one or a neighbour
+        for (int ia = a0 - 1; ia <= a0 + 1; ia++) {
+            for (int ib = b0 - 1; ib <= b0 + 1; ib++) {
+                for (int k = 0; k < 4; k++) {
+                    int a = ia + (k & 1);
+                    int b = ib + (k >> 1);
+                    float ca = (a + JITTER * 2F * (Fall.hash(a, b, 43) - 0.5F)) * ALONG;
+                    float cb = (b + JITTER * 2F * (Fall.hash(a, b, 44) - 0.5F)) * ACROSS;
+                    hx[k] = ca * alongX - cb * alongZ;
+                    hz[k] = ca * alongZ + cb * alongX;
+                    hh[k] = corner(a, b, hx[k], hz[k], !roads.isEmpty() && roads.contains(key(a, b)));
+                }
+                // its two triangles, split as facet() splits it
+                boolean split = Fall.hash(ia, ib, 42) < 0.5F;
+                float h = split ? onTriangle(x, z, 0, 1, 3) : onTriangle(x, z, 0, 1, 2);
+                if (Float.isNaN(h)) {
+                    h = split ? onTriangle(x, z, 0, 3, 2) : onTriangle(x, z, 1, 3, 2);
+                }
+                if (!Float.isNaN(h)) {
+                    return h;
+                }
+            }
+        }
+        return Math.max(0F, Math.min(deep, top(x, z, deep)));
+    }
+
+    /** The height at {@code (x, z)} on the triangle through {@link #height}'s corners {@code a, b, q}; NaN if it lies outside. */
+    private float onTriangle(float x, float z, int a, int b, int q) {
+        float ex = hx[b] - hx[a];
+        float ez = hz[b] - hz[a];
+        float fx = hx[q] - hx[a];
+        float fz = hz[q] - hz[a];
+        float d = ex * fz - ez * fx;
+        if (Math.abs(d) < 1e-6F) {
+            return Float.NaN;
+        }
+        float px = x - hx[a];
+        float pz = z - hz[a];
+        float s = (px * fz - pz * fx) / d;
+        float t = (ex * pz - ez * px) / d;
+        if (s < -1e-4F || t < -1e-4F || s + t > 1F + 1e-4F) {
+            return Float.NaN;
+        }
+        return hh[a] + (hh[b] - hh[a]) * s + (hh[q] - hh[a]) * t;
+    }
+
     /** The bed's top as it lies on the whole in a bed {@code deepNow} deep: where the roads' ruts lie and the trails are cut from. */
     static float level(float deepNow) {
         return deepNow * LEVEL_UP;
@@ -404,6 +464,10 @@ final class SnowField {
             sz[k] = ca * alongZ + cb * alongX;
             sh[k] = corner(a, b, sx[k], sz[k], !roads.isEmpty() && roads.contains(key(a, b)));
         }
+        // no holes over the stage's raised road: the bed lies over it there, and no channel is cut on it
+        mayHole = holes > 0 && (bumped.isEmpty() || !bumped.containsKey(key(ia, ib))
+                && !bumped.containsKey(key(ia + 1, ib)) && !bumped.containsKey(key(ia, ib + 1))
+                && !bumped.containsKey(key(ia + 1, ib + 1)));
         canvas.dither(Math.min(1F, (SEEN - far) / FADE));
         if (Fall.hash(ia, ib, 42) < 0.5F) {
             // split from corner 00 to 11
@@ -415,7 +479,7 @@ final class SnowField {
         }
     }
 
-    /** A facet through corners {@code a, b, q} of the square, lit by its slope (made steeper). */
+    /** A facet through corners {@code a, b, q} of the square, lit by its slope (made steeper); the holes cut out of it. */
     private void triangle(Canvas canvas, Ahead eye, int a, int b, int q, int lit, int shade) {
         cx[0] = sx[a];
         cy[0] = GROUND - sh[a];
@@ -428,9 +492,321 @@ final class SnowField {
         cz[2] = sz[q];
         canvas.color(show(canvas, Rgb.mix(shade, lit, facing(sx[a], sh[a], sz[a], sx[b], sh[b], sz[b], sx[q], sh[q],
                 sz[q])), (sx[a] + sx[b] + sx[q]) / 3F, GROUND, (sz[a] + sz[b] + sz[q]) / 3F));
-        if (eye.world(canvas, cx, cy, cz, 3)) {
+        if (mayHole && holed(a, b, q)) {
+            if (drawLeft(canvas, eye, a, b, q)) {
+                drawnFacets++;
+            }
+        } else if (eye.world(canvas, cx, cy, cz, 3)) {
             drawnFacets++;
         }
+    }
+
+    /* ------------------------------------------------------------ holes */
+
+    /** Holes cut in one frame at most; past them the trenches are drawn over the bed, as with no holes. */
+    private static final int MOST_HOLES = 1024;
+    /** A piece of a facet with less than this twice its area (square units) is left out: a sliver along an edge, none of it seen. */
+    private static final float SLIVER = 1F;
+    /**
+     * The holes the trenches cut in the bed this frame ({@link #hole}):
+     * four corners each, turning anticlockwise in (x, z), and the box round
+     * each (least x, least z, most x, most z).
+     */
+    private final float[] holeX = new float[MOST_HOLES * 4];
+    private final float[] holeZ = new float[MOST_HOLES * 4];
+    private final float[] holeBox = new float[MOST_HOLES * 4];
+    private int holes;
+    /** Whether holes may be cut in the facet being drawn. */
+    private boolean mayHole;
+    /** Holes cut this frame (for a check). */
+    int cutHoles;
+    /* the holes over the facet being drawn */
+    private int[] over = new int[64];
+    private int overs;
+    /* the triangles left of the facet being drawn as the holes are cut out of it (x, z of three corners each), and the next round's */
+    private float[] left = new float[6 * 16];
+    private int lefts;
+    private float[] next = new float[6 * 16];
+    private int nexts;
+    /* a triangle being cut: its corners, the part of it under the hole (twice, for the clipping), and each edge's corner across */
+    private final float[] tx = new float[3];
+    private final float[] tz = new float[3];
+    private final float[] ux = new float[8];
+    private final float[] uz = new float[8];
+    private final float[] vx = new float[8];
+    private final float[] vz = new float[8];
+    private final int[] farOut = new int[8];
+    private final float[] px = new float[3];
+    private final float[] py = new float[3];
+    private final float[] pz = new float[3];
+
+    /** No holes in the bed (as the checks draw it, and as each frame starts). */
+    void clearHoles() {
+        holes = 0;
+        cutHoles = 0;
+    }
+
+    /**
+     * Cuts the bed away this frame inside the outline through
+     * {@code (x[k], z[k])}, k from 0 to 3, in either turning order: a
+     * trench's floor, so that the bed does not lie under the trench drawn
+     * after it, as the snow dug out of a trench is not there. None if the
+     * outline is not convex (a trail turned too sharply), has no area, or a
+     * frame has cut {@link #MOST_HOLES} already: the trench is drawn over
+     * the bed there, as it always was.
+     */
+    void hole(float[] x, float[] z) {
+        if (holes == MOST_HOLES) {
+            return;
+        }
+        float twice = 0F;
+        for (int k = 0; k < 4; k++) {
+            int n = (k + 1) & 3;
+            twice += x[k] * z[n] - x[n] * z[k];
+        }
+        if (Math.abs(twice) < 2F) {
+            return;
+        }
+        int at = holes * 4;
+        for (int k = 0; k < 4; k++) {
+            int from = twice < 0F ? 3 - k : k;
+            holeX[at + k] = x[from];
+            holeZ[at + k] = z[from];
+        }
+        for (int k = 0; k < 4; k++) {
+            int a = at + k;
+            int b = at + ((k + 1) & 3);
+            int c = at + ((k + 2) & 3);
+            if ((holeX[b] - holeX[a]) * (holeZ[c] - holeZ[b]) - (holeZ[b] - holeZ[a]) * (holeX[c] - holeX[b]) < 0F) {
+                return; // a corner turns the other way: not convex
+            }
+        }
+        holeBox[at] = Math.min(Math.min(holeX[at], holeX[at + 1]), Math.min(holeX[at + 2], holeX[at + 3]));
+        holeBox[at + 1] = Math.min(Math.min(holeZ[at], holeZ[at + 1]), Math.min(holeZ[at + 2], holeZ[at + 3]));
+        holeBox[at + 2] = Math.max(Math.max(holeX[at], holeX[at + 1]), Math.max(holeX[at + 2], holeX[at + 3]));
+        holeBox[at + 3] = Math.max(Math.max(holeZ[at], holeZ[at + 1]), Math.max(holeZ[at + 2], holeZ[at + 3]));
+        holes++;
+        cutHoles++;
+    }
+
+    /** True if a hole lies over the facet through corners {@code a, b, q}: they are listed in {@link #over}. */
+    private boolean holed(int a, int b, int q) {
+        float x0 = Math.min(sx[a], Math.min(sx[b], sx[q]));
+        float x1 = Math.max(sx[a], Math.max(sx[b], sx[q]));
+        float z0 = Math.min(sz[a], Math.min(sz[b], sz[q]));
+        float z1 = Math.max(sz[a], Math.max(sz[b], sz[q]));
+        overs = 0;
+        for (int h = 0; h < holes; h++) {
+            int at = h * 4;
+            if (holeBox[at] <= x1 && holeBox[at + 2] >= x0 && holeBox[at + 1] <= z1 && holeBox[at + 3] >= z0) {
+                if (overs == over.length) {
+                    over = Arrays.copyOf(over, overs * 2);
+                }
+                over[overs++] = h;
+            }
+        }
+        return overs > 0;
+    }
+
+    /**
+     * Draws what is left of the facet through corners {@code a, b, q} once
+     * the holes over it ({@link #over}) are cut out, in triangles at the
+     * facet's own slope; true if any of it was drawn. The triangles meet
+     * corner to corner, among themselves and with the next facet's (each
+     * point where a hole's side crosses an edge is worked out from the edge
+     * the same way from either side), so no pixel between them is left
+     * unfilled.
+     */
+    private boolean drawLeft(Canvas canvas, Ahead eye, int a, int b, int q) {
+        float ex = sx[b] - sx[a];
+        float ez = sz[b] - sz[a];
+        float fx = sx[q] - sx[a];
+        float fz = sz[q] - sz[a];
+        float d = ex * fz - ez * fx;
+        if (Math.abs(d) < 1F) {
+            return eye.world(canvas, cx, cy, cz, 3); // edge on from above: left whole
+        }
+        // the facet's height over the ground at (x, z): sh[a] + slopeX (x - sx[a]) + slopeZ (z - sz[a])
+        float slopeX = ((sh[b] - sh[a]) * fz - (sh[q] - sh[a]) * ez) / d;
+        float slopeZ = ((sh[q] - sh[a]) * ex - (sh[b] - sh[a]) * fx) / d;
+        lefts = 0;
+        int first = d > 0F ? b : q; // anticlockwise
+        int second = d > 0F ? q : b;
+        left = put(left, lefts++, sx[a], sz[a], sx[first], sz[first], sx[second], sz[second]);
+        for (int o = 0; o < overs && lefts > 0; o++) {
+            nexts = 0;
+            for (int t = 0; t < lefts; t++) {
+                cut(t, over[o] * 4);
+            }
+            float[] swap = left;
+            left = next;
+            next = swap;
+            lefts = nexts;
+        }
+        boolean drawn = false;
+        for (int t = 0; t < lefts; t++) {
+            for (int k = 0; k < 3; k++) {
+                px[k] = left[t * 6 + k * 2];
+                pz[k] = left[t * 6 + k * 2 + 1];
+                py[k] = GROUND - (sh[a] + slopeX * (px[k] - sx[a]) + slopeZ * (pz[k] - sz[a]));
+            }
+            drawn |= eye.world(canvas, px, py, pz, 3);
+        }
+        return drawn;
+    }
+
+    /** {@code to} with triangle {@code t} set to these corners (grown if it has no room). */
+    private static float[] put(float[] to, int t, float x0, float z0, float x1, float z1, float x2, float z2) {
+        float[] o = t * 6 + 6 > to.length ? Arrays.copyOf(to, to.length * 2) : to;
+        o[t * 6] = x0;
+        o[t * 6 + 1] = z0;
+        o[t * 6 + 2] = x1;
+        o[t * 6 + 3] = z1;
+        o[t * 6 + 4] = x2;
+        o[t * 6 + 5] = z2;
+        return o;
+    }
+
+    /**
+     * Cuts the hole whose corners start at {@code hat} out of triangle
+     * {@code t} of {@link #left} (anticlockwise), adding what is left of it
+     * to {@link #next}: the part of it under the hole worked out, then the
+     * ring round that part tiled by triangles from their corners alone,
+     * each side of the part under the hole with the triangle's corner
+     * farthest out across it, and between two such corners the triangle's
+     * edges with the part's corner between. If the tiling does not come out
+     * (a sliver of a triangle, a point where the numbers fail), the
+     * triangle is kept whole: the trench is drawn over it, as with no hole.
+     */
+    private void cut(int t, int hat) {
+        for (int k = 0; k < 3; k++) {
+            tx[k] = left[t * 6 + k * 2];
+            tz[k] = left[t * 6 + k * 2 + 1];
+        }
+        float x0 = Math.min(tx[0], Math.min(tx[1], tx[2]));
+        float x1 = Math.max(tx[0], Math.max(tx[1], tx[2]));
+        float z0 = Math.min(tz[0], Math.min(tz[1], tz[2]));
+        float z1 = Math.max(tz[0], Math.max(tz[1], tz[2]));
+        if (holeBox[hat] > x1 || holeBox[hat + 2] < x0 || holeBox[hat + 1] > z1 || holeBox[hat + 3] < z0) {
+            keep();
+            return;
+        }
+        // the part of the triangle under the hole: the triangle clipped to each of the hole's sides
+        int n = 3;
+        System.arraycopy(tx, 0, ux, 0, 3);
+        System.arraycopy(tz, 0, uz, 0, 3);
+        for (int e = 0; e < 4 && n >= 3; e++) {
+            n = inside(ux, uz, n, holeX[hat + e], holeZ[hat + e], holeX[hat + ((e + 1) & 3)],
+                    holeZ[hat + ((e + 1) & 3)], vx, vz);
+            System.arraycopy(vx, 0, ux, 0, n);
+            System.arraycopy(vz, 0, uz, 0, n);
+        }
+        float whole = twiceArea(tx, tz, 3);
+        float under = n >= 3 ? twiceArea(ux, uz, n) : 0F;
+        if (under < SLIVER) {
+            keep(); // the hole only touches it
+            return;
+        }
+        if (under > whole - SLIVER) {
+            return; // all under the hole
+        }
+        // each side of the part under the hole, and the triangle's corner farthest out across it
+        for (int j = 0; j < n; j++) {
+            int k = j + 1 == n ? 0 : j + 1;
+            float nx = uz[k] - uz[j]; // out of the part, to the right of its anticlockwise side
+            float nz = ux[j] - ux[k];
+            int best = 0;
+            float most = tx[0] * nx + tz[0] * nz;
+            for (int c = 1; c < 3; c++) {
+                float o = tx[c] * nx + tz[c] * nz;
+                if (o > most) {
+                    most = o;
+                    best = c;
+                }
+            }
+            farOut[j] = best;
+        }
+        int start = nexts;
+        float tiled = 0F;
+        int turns = 0;
+        boolean fails = false;
+        for (int j = 0; j < n && !fails; j++) {
+            int k = j + 1 == n ? 0 : j + 1;
+            // the side with its corner across
+            float s = tile(ux[k], uz[k], ux[j], uz[j], tx[farOut[j]], tz[farOut[j]]);
+            // at the part's corner k, the triangle's edges from the corner across side j to the one across side k
+            for (int c = farOut[j]; c != farOut[k] && !fails; c = c == 2 ? 0 : c + 1) {
+                int c2 = c == 2 ? 0 : c + 1;
+                float s2 = tile(tx[c], tz[c], tx[c2], tz[c2], ux[k], uz[k]);
+                fails = s2 < -SLIVER || ++turns > 3;
+                tiled += Math.max(0F, s2);
+            }
+            fails |= s < -SLIVER;
+            tiled += Math.max(0F, s);
+        }
+        if (fails || turns != 3 || Math.abs(tiled - (whole - under)) > 0.01F * whole + 2F * SLIVER) {
+            nexts = start; // it did not come out: kept whole
+            keep();
+        }
+    }
+
+    /** Keeps triangle corners {@link #tx}, {@link #tz} whole in {@link #next}. */
+    private void keep() {
+        next = put(next, nexts++, tx[0], tz[0], tx[1], tz[1], tx[2], tz[2]);
+    }
+
+    /** Adds the triangle through these corners to {@link #next} unless it is a sliver; twice its area (anticlockwise positive). */
+    private float tile(float x0, float z0, float x1, float z1, float x2, float z2) {
+        float twice = (x1 - x0) * (z2 - z0) - (z1 - z0) * (x2 - x0);
+        if (twice >= SLIVER) {
+            next = put(next, nexts++, x0, z0, x1, z1, x2, z2);
+        }
+        return twice;
+    }
+
+    /** Twice the area of the polygon through the first {@code n} corners (anticlockwise positive). */
+    private static float twiceArea(float[] x, float[] z, int n) {
+        float twice = 0F;
+        for (int i = 0; i < n; i++) {
+            int j = i + 1 == n ? 0 : i + 1;
+            twice += x[i] * z[j] - x[j] * z[i];
+        }
+        return twice;
+    }
+
+    /**
+     * The first {@code n} corners of a convex polygon clipped to the left of
+     * the line from {@code (ax, az)} to {@code (bx, bz)}, into {@code ox},
+     * {@code oz}; how many corners are left. Where an edge crosses the line
+     * the point is worked out from the edge's lesser corner (by x, then z),
+     * so the polygon on the edge's other side finds it to the bit.
+     */
+    private static int inside(float[] x, float[] z, int n, float ax, float az, float bx, float bz, float[] ox,
+            float[] oz) {
+        float ex = bx - ax;
+        float ez = bz - az;
+        int m = 0;
+        for (int i = 0; i < n; i++) {
+            int j = i + 1 == n ? 0 : i + 1;
+            float si = ex * (z[i] - az) - ez * (x[i] - ax);
+            float sj = ex * (z[j] - az) - ez * (x[j] - ax);
+            if (si >= 0F) {
+                ox[m] = x[i];
+                oz[m] = z[i];
+                m++;
+            }
+            if (si >= 0F != sj >= 0F) {
+                boolean swap = x[j] < x[i] || x[j] == x[i] && z[j] < z[i];
+                int p = swap ? j : i;
+                int q = swap ? i : j;
+                float sp = swap ? sj : si;
+                float f = sp / (sp - (swap ? si : sj));
+                ox[m] = x[p] + (x[q] - x[p]) * f;
+                oz[m] = z[p] + (z[q] - z[p]) * f;
+                m++;
+            }
+        }
+        return m;
     }
 
     /**
