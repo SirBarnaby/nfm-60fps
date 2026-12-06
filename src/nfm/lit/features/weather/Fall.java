@@ -96,15 +96,16 @@ final class Fall {
     /** A drop catching a light at least this much is drawn lit. */
     static final float GLITTERS = 0.04F;
     /**
-     * A lit drop or flake: this many times its share of light towards the
-     * light's colour (all of it when lit by half), from none, so the lit
-     * fade out with the light and no edge shows where they stop; covering
-     * this much more of each pixel for each share of light (its brightness
-     * is in its colour, so a streak is never broken into dots); this much
-     * wider; and glowing this much for each share.
+     * A lit drop or flake, by the light it catches over the faintest it
+     * glitters in ({@link #litLook}, from none at {@link #GLITTERS}, so the
+     * lit fade out with the light and no edge shows where they stop): this
+     * many times that towards the light's colour; covering this much more of
+     * each pixel for it (its brightness is in its colour, so a streak is
+     * never broken into dots; the light's own drops, not seen in the dark,
+     * covering only that); this much wider; and glowing this much for it.
      */
     static final float LIT_TINT = 2F;
-    static final float LIT_COVERS = 3.8F;
+    static final float LIT_COVERS = 7F;
     static final float LIT_WIDER = 1F;
     static final float LIT_GLOW = 0.8F;
     /**
@@ -578,7 +579,7 @@ final class Fall {
         if (snow) {
             // a flake a few pixels across at any distance. It stays a flake however fast the camera passes
             // it: as long as it is standing still in the snowfall, never drawn out into a streak
-            half[i] = (0.25F + 0.32F * (size - 0.86F) / 0.28F) * (1F + d / 190F) * (1F + FLAKE_LIT_WIDER * lit);
+            half[i] = (0.25F + 0.32F * (size - 0.86F) / 0.28F) * (1F + d / 190F) * (1F + FLAKE_LIT_WIDER * litLook(lit));
             length = Math.max(2F * half[i], Math.min(FLAKE_LONG, speed * 0.45F) * (1F + d / 1400F));
         } else {
             half[i] = Math.max(0.22F, d * 0.0014F) * (1F + 0.5F * gust);
@@ -588,7 +589,7 @@ final class Fall {
             float ez = z - eyeZ;
             float up = -ey / Math.max(1F, (float) Math.sqrt(ex * ex + ey * ey + ez * ez));
             backing[i] = Math.max(0F, Math.min(1F, (up + 0.015F) / 0.06F));
-            half[i] *= 1F + LIT_WIDER * lit;
+            half[i] *= 1F + LIT_WIDER * litLook(lit);
             // what a drop moves in a short exposure: at speed only a little longer than standing (the owner,
             // 2026-12-01: "the streaks extend a lot when driving")
             length = Math.max(14F, Math.min(RAIN_LONG, speed * 0.24F)) * (1F + d / 1100F);
@@ -635,10 +636,12 @@ final class Fall {
             streak(i);
             float s = shine[i];
             if (s > GLITTERS) {
-                // it glitters in the light it falls through, as brightly as that light
-                canvas.color(Rgb.mix(colour, shineRgb[i], Math.min(1F, LIT_TINT * s)));
-                canvas.glow(LIT_GLOW * s);
-                canvas.dither(Math.min(1F, cover + LIT_COVERS * s));
+                // it glitters in the light it falls through, as brightly as that light; at the faintest it glitters
+                // in, it looks as in the dark (the light's own drops, not seen in the dark, not at all)
+                float look = litLook(s);
+                canvas.color(Rgb.mix(colour, shineRgb[i], Math.min(1F, LIT_TINT * look)));
+                canvas.glow(LIT_GLOW * look);
+                canvas.dither(Math.min(1F, (i < litOnly ? 0F : cover) + LIT_COVERS * look));
                 litLast = true;
                 glittering++;
                 if (shineRgb[i] == RainLight.TAIL_RGB) {
@@ -811,6 +814,11 @@ final class Fall {
     private static float mod(float v, float side) {
         float m = v % side;
         return m < 0F ? m + side : m;
+    }
+
+    /** How lit a drop catching light {@code s} looks: none at {@link #GLITTERS} and below, 1 in a light's full. */
+    static float litLook(float s) {
+        return Math.max(0F, (s - GLITTERS) / (1F - GLITTERS));
     }
 
     /** A number from 0 to 1 from three whole numbers, the same every time. */

@@ -121,12 +121,15 @@ taillights."
   looked at in three boxes along it. A tail light lights what is behind the car within
   170 units (260 while the car brakes; coasting it glows at 0.7 of a
   braking one's, `TAIL_LEVEL`). A drop or flake there
-  glitters by how near the beam's middle and the lamp it is: drawn twice its
-  share of light of the way to the lamp's colour (warm white ahead, red
-  behind), from none, so all of it from half-lit (`LIT_TINT`), solid from
-  about a quarter lit (`LIT_COVERS`), twice as thick at most, with a glow; a
-  flake up to 4.2 times as wide (`FLAKE_LIT_WIDER`), still as long as it
-  is wide, so it never becomes a streak.
+  glitters by how near the beam's middle and the lamp it is, by the light
+  it catches over the faintest a drop glitters in (`Fall.litLook`: none
+  there, so at the beam's end and edges the lit streaks dim to nothing and
+  none stop at a line): drawn twice that of the way to the lamp's colour
+  (warm white ahead, red behind), so all of it from about half-lit
+  (`LIT_TINT`), solid from about a sixth lit (`LIT_COVERS`; the light's own
+  drops, not seen in the dark, covering only that), twice as thick at
+  most, with a glow; a flake up to 4.2 times as wide (`FLAKE_LIT_WIDER`),
+  still as long as it is wide, so it never becomes a streak.
 - **Many in the light, few in the dark**: the layers' drops lie 500 to
   1,400 units from the chase camera where the beams are, and there they are
   sparse, so the light has a pattern of its own (`Fall.BEAM_DROPS`, 12,000
