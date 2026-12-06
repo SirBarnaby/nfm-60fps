@@ -1,0 +1,11 @@
+﻿Codex is reviewing 4760661..d70110d (a few minutes)...
+Codex gave no review (You hit your spend cap set by the owner of your workspace. Ask an owner to increase your spend cap to continue.). Is it signed in? Run: codex login status
+blind review: could not run
+powershell : error: failed to delete 'C:/Users/barna/AppData/Local/Temp/nfm-review-672d23766c5b': Permission denied
+At line:1 char:371
++ ... view-1206f; powershell -NoProfile -ExecutionPolicy Bypass -File test\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: failed t...rmission denied:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+note: the review checkout C:\Users\barna\AppData\Local\Temp\nfm-review-672d23766c5b is still there; delete it and run git worktree prune.
