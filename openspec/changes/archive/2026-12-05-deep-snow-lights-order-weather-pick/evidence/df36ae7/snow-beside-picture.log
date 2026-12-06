@@ -1,0 +1,41 @@
+The snow beside the first picture, at the picture's size (weather, "Snow has depth, as in the
+first picture", Check: the game beside the picture). Asked for by blind review 2
+(docs/reviews/2026-12-06-0154-223e953.md, finding 2).
+
+Picture: nfm-lit/weather-1202/variants/snow-A-deep-bed.png in the project files, 1672x941.
+Game:    madness.jar built in the cloud from df36ae7 (cloud/build.sh); the snow's code is as
+         it was at 88b5b57. A hidden autotest race: -Dnfm.window=1672x941
+         -Dnfm.autotest.stage=1 -Dnfm.features=weather -Dnfm.weather=3
+         -Dnfm.weather.depth=1 (snow at its cap) -Dnfm.autotest.keys=0:U (throttle held),
+         the game's own chase camera, frame 21-ingame-8700ms-window.png: behind the cars on
+         stage 1's first straight, the ramp ahead.
+Sheet:   nfm-lit/weather-1205/snow-at-picture-size.png in the project files: the picture and
+         the frame side by side at full size; below, the same two crops of each (the car in
+         its trench, and the berm on its right at twice the size).
+
+What the Check names, one by one, as seen on the sheet:
+
+- The bed in wind-cut drifts lit from one side: PARTLY. The bed is in facets of many shades,
+  lit from one side, with drifts; but from the start grid every car cuts its own channel, so
+  ahead of the camera the bed is crossed by many long parallel channels, where the picture has
+  two or three and smooth wind-cut drifts between them.
+- Each car in a trench between continuous berms: YES. The car runs in a channel as wide as its
+  body with a berm on each side, unbroken along it.
+- Berms of chunky white blocks: NOT AS IN THE PICTURE. The berms are in blocks with flat white
+  tops, but seen from the chase camera, lower and nearer the berm than the picture's eye, the
+  tops are long slanted slabs whose ends read as jagged teeth, not the picture's rounded chunky
+  blocks seen from above.
+- Over tall blue walls: YES. The channel's walls are blue, standing well above its floor.
+- With no gap between the blocks: YES. Neighbouring blocks meet (Snow.alongBerm).
+- Down to a packed floor with deep tyre ruts: PARTLY. The floor is packed and has ruts, drawn
+  as darker grooves; they read shallower than the picture's.
+- The road's snow meeting the bed with no seam: YES on the snow (no step where the packed road
+  meets the bed); stage 1's ramp stands bare and grey ahead, where the picture has no ramp.
+- The picture's colours: PARTLY. The snow's whites and blues are the picture's; the sky stays
+  stage 1's own pale one (every weather colour is worked out from the stage's), not the
+  picture's sunset orange.
+
+Verdict: not 1:1. Met: the trench, its continuous berms and blue walls, the packed floor with
+ruts, the seamless road, the snow's colours. Not met: the chunky rounded block tops, the
+smooth drifts between few channels, the depth of the ruts, the sky's colour. The owner's
+sign-off ("Check: the owner looks") is waiting.

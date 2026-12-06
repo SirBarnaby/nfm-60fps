@@ -7,7 +7,10 @@ races in snow.*
 ## What happened
 
 Two builds of deep snow had the bed, the banks and a trench behind every car, and still did
-not read as deep beside the picture. The third did, once these were found:
+not read as deep beside the picture. The third came closer once these were found, though it is
+still not the picture 1:1 (set beside it at its size, the trench, its continuous berms and blue
+walls and the ruts are there; the berms' chunky rounded tops, the smooth drifts and the
+picture's sky are not; the owner has not yet looked):
 
 - **A trench per wheel is not a trench.** Ruts the width of a tyre in a 24-unit bed are a few
   blue lines from the chase camera. The picture has one channel as wide as the body, with tall

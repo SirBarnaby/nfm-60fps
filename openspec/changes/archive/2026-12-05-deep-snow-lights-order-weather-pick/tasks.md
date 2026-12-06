@@ -5,9 +5,9 @@
 
 ## 2. Car lights
 
-- [x] 2.1 `RainLight`: the beam 2,700 long, smooth fall-off to its end and edges, three boxes a beam; by day the tail lights faint
+- [x] 2.1 `RainLight`: the beam 2,700 long, smooth fall-off to its end and edges, three boxes a beam; by day the tail lights faint. After blind review 2 (2026-12-06): the beam still stopped at its end and edges with a twelfth and a tenth of its light left; the light inside is kept and the end and edges move out to where it reaches the faintest glitter (3,060 long, 1.18 times as wide and tall)
 - [x] 2.2 `Fall`: the light's own drops shown by their share against the light, lit colour in step with the light (no floor), lit flakes grow less by day
-- [x] 2.3 `WeatherCheck`: a longer beam that fades out smoothly; faint by day; the checks of before still pass
+- [x] 2.3 `WeatherCheck`: a longer beam that fades out smoothly; faint by day; the checks of before still pass. After blind review 2: a slice past the beam's end and a ring past its edge; the check as worded (no slice under half the one before it) fails at the last slice, as any beam that fades to nothing does, so its wording waits for the owner; the owner's sign-offs (lights, beam, snow's depth) print as waiting for the owner
 - [x] 2.4 Night shots of stage 10 and a braking car by day, beside the build before
 
 ## 3. Draw-order check
@@ -22,7 +22,7 @@
 - [x] 4.2 `Snow`: berms in blocks that meet, tall inner walls in facets, white tops, V-shaped ruts; heights as in the picture
 - [x] 4.3 `Snow`: the channel near each car queued among its polygons, so the berms cover its lower body and wheels
 - [x] 4.4 `SnowRoads`: the road's snow in the bed's colours with no seam; its ruts as grooves
-- [x] 4.5 The game at the picture's moment beside the picture; `WeatherCheck` for the new looks (no gaps in a berm, the car in the snow)
+- [x] 4.5 The game at the picture's moment beside the picture; `WeatherCheck` for the new looks (no gaps in a berm, the car in the snow). After blind review 2: at the picture's size, feature by feature, in `evidence/df36ae7/snow-beside-picture.log` (not 1:1: the berms' chunky tops, the drifts between few channels, the ruts' depth and the sky are not the picture's)
 
 ## 5. Gates
 
