@@ -34,13 +34,13 @@
 ## 5. The depth test on the card
 
 - [ ] 5.1 `PROJECTED_VS` gives each corner its depth `cz / max(z, cz)`, 1 for a polygon with no depth, and a flag for a corner nearer than `cz`; `DEPTH_FS` writes the nearest depth pushed back by the tolerance (conservative), drops no-depth polygons, near triangles and dithered pixels as the colour pass does; check: the shaders compile on the PC (`build.ps1`)
-- [x] 5.2 `SceneGeometry` flags polygons with no depth (the probe's rule) in the vertex's role; check: a unit check in the cloud that the flags match `RetainedScene.writeDepths`' NaN corners on a probed scene (the probe writes the flags the card's vertices carry after the depths, `ProjectedScene#depthFlags`, and matches them on every probed scene: 526,236 polygons in 80 scenes, 0 differ; one rule on both sides, `ScenePoints.hasDepth`, which also gives a corner worked out on screen no depth; a car's shadow is a mark, role + 200, tested but writing none: car body hidden under the shadow 3,178 → 0 px)
+- [x] 5.2 `SceneGeometry` flags polygons with no depth (the probe's rule) in the vertex's role; check: a unit check in the cloud that the flags match `RetainedScene.writeDepths`' NaN corners on a probed scene (the probe writes the flags the card's vertices carry after the depths, `ProjectedScene#depthFlags`, and matches them on every probed scene: 526,236 polygons in 80 scenes, 0 differ; one rule on both sides, `ScenePoints.hasDepth`, which also gives a corner worked out on screen no depth; a car's shadow is a mark, role + 200, tested but writing none: car body hidden under the shadow 3,178 → 10 px, where something else in front hides it; a burning wreck's body, placed on screen, under the stage 2,608 → 580 px, cars behind a stage piece)
 - [ ] 5.3 `GpuDisplay` clears depth with the stencil and submits each kept scene twice (depth, then colour with GEQUAL), fans with the stencil in both; `-Dnfm.depthtest=false` turns it off; check: on the PC, `-Dnfm.projectiontest=40 -Dnfm.depthtest=false` well under 0.1%, and a hidden autotest race on the card with the test on draws every phase
 - [ ] 5.4 Split screen on the card with the test (each pane its own pre-pass in its rectangle); check: on the PC, `-Dnfm.autotest.split=auto,3` with and without `-Dnfm.renderer=gpu`
 
 ## 6. Before/after pictures
 
-- [ ] 6.1 The same race moments drawn by the card with and without the test (hidden autotest on the PC, `-Dnfm.renderer=gpu`, `-Dnfm.depthtest` on and off), set side by side, with the probe's count for each; check: the pictures are in the project files and shown to the owner
+- [ ] 6.1 The same race moments drawn by the card with and without the test (hidden autotest on the PC, `-Dnfm.renderer=gpu`, `-Dnfm.depthshots`: each frame drawn twice at the same moment, the test off and on), set side by side, with the probe's count for each; check: the pictures are in the project files and shown to the owner
 
 ## 7. Docs and cleanup
 

@@ -144,6 +144,38 @@ Four marks meant to show would vanish, because each lies under the surface it is
 - **The road's ruts over a trench**: the ruts lie at the bed's level across a trench's hole,
   over its floor (7,627 px of trench under the road).
 
+## What the holes, the lifts, the marks and the test did (6 Dec)
+
+Each of the four marks above was moved onto the surface it is drawn on rather than tested
+less, and the card then got the test (commits e7ca7ca and 532f34f, the probe over the same 80
+scenes, card mode, before and after):
+
+- **The car's shadow** lies a unit over the snow the car stands on (the channel's floor while
+  it ploughs, else the bed's highest point under it): under the field 25,796 px to 6,195,
+  under the trench 3,928 to 70, under the bed 1,756 to 702. What is left is the shadow
+  behind a nearer ridge of the field, the test doing its work.
+- **The far trail strips** lie over the bed's highest point where they are, and **the road's
+  ruts** are left out over the holes: trench under road 7,627 px to 946.
+- **The lens's drops** have no depth (worked out on the screen): 599 px to 0.
+- **The shadow hid the car's lower body** once lifted (3,178 px): a shadow is now a mark
+  (`SceneList.MARK`), tested against what is in front of it but writing no depth, so it never
+  hides what stands on it: 10 px left in 4 scenes, where something else in front hides the body.
+- **A burning wreck's body hid behind the stage** (2,608 px): its corners are worked out on
+  the screen, all at its middle's depth, so they keep the game's order (`ScenePoints.hasDepth`
+  is false for screen points, read by both the probe and the card): 580 px left in 5 scenes,
+  cars behind a stage piece (stage 13, tick 1500: a car 1,880 away behind a piece at 1,650).
+
+Over the 80 scenes the probe finds no pair drawn over what lies wholly in front of it, none
+crossing, and every one of the card's 526,236 polygons flagged as its corners' depths say. The
+test hides 501,270 px that the game's order showed (547,382 before), nearly all of it things
+behind other things: the snow's own ridges and trenches behind nearer ones, far hills behind
+nearer hills, falling snow behind walls.
+
+What is still open: an imprint under an airborne car, which the field covers where the car
+lies over a bump (bed under field, 14,618 px in 43 scenes, most in stage 14 at tick 1500);
+a crater's imprint, which lies at the crater's floor under the field; and the software
+picture, which keeps the game's order alone.
+
 ## How to use the check
 
 Run the probe with a fresh golden folder each time (it saves frames), then

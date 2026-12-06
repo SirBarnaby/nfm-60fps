@@ -429,9 +429,8 @@ it sits in the snow.
 
 - **The bed in drifts** (`SnowField`, "Snow lies as a faceted bed the trails
   are cut into"; since 5 Dec 2026 "as in the first picture"): out to 3800
-  units from the eye and fading into the stage's ground over the last 1500,
-  the bed's top is a grid of cells 300 units along the wind and 110 across
-  it, their corners up to a quarter of a cell off their places, each split
+  units from the eye the bed's top is a grid of cells 300 units along the
+  wind and 110 across it, their corners up to a quarter of a cell off their places, each split
   into two flat-shaded triangles. The corners stand on wind-cut drifts:
   ridges 300 apart across the wind (bending 70 units either way over 2600),
   each rising and dying away along itself over about 1500, from 0.35 of the
@@ -448,6 +447,19 @@ it sits in the snow.
   (`Canvas.shown`: the colours are the picture's as shown, so the stage's
   light is not laid on them a second time). None is drawn near a crater or
   from under the ground.
+- **Deep across the whole map** (the owner, 6 Dec 2026: "snow must have
+  depth across all the map, not just a texture on the ground"): past 3800
+  the bed goes on, as deep, as far as the game draws the stage's pieces
+  (4.5 times where the stage's fog starts, `SnowField.fogFrom`), in bands
+  of bigger facets: each band's facets twice as long and wide as the one
+  before, a facet split while its middle is nearer than 3800 times 1.41 a
+  band, so far facets look as big on the screen as near ones and the whole
+  map costs a few hundred more. Every corner is one of the near grid's, and
+  a smaller facet's corner on a bigger one's side is moved onto that side,
+  so no pixel between them is left open. Far off the drifts give way to a
+  plain whose corners stand at random heights within the bed's depth, as
+  the picture's far snow lies in patches, shaded less steep and softer
+  with distance.
 - **Over the raised road** (the draw-order check of 5 Dec 2026): some of
   the game's flat road pieces stand up from the ground in places (the humps
   beside `sideoff` and `bsideoff`, up to 105 units high, the bumps of
@@ -529,7 +541,16 @@ it sits in the snow.
   which the falling snow's haze brings back to it), the steps half-way
   from that to white, the tops white, its floor 36% of the way to the
   bed's shadow and its grooves' shaded faces `Snow.GROOVE`. Within 2600 units the channel is
-  drawn as a cut, the farthest first: all the near channels' floors, then
+  a real hole in the bed (since 6 Dec 2026, the owner's pick "Snow holes,
+  then a depth test"): each piece is cut out of the bed's facets
+  (`SnowField.hole`, widened 4 units under the walls' feet, the rest of a
+  facet tiled from its corners alone, so no crack shows), over a backing in
+  the floor's colour, and its floor reaches out under the walls' feet. A
+  face of snow closes each open end of a run of cut pieces (a trail's
+  start, where a car stopped cutting, the front of the piece the car is
+  in), from the floor up to the bed's top, and that last piece runs to the
+  car's nose (its tail when it backs up). The channel is drawn as a cut,
+  the farthest first: all the near channels' floors, then
   the ruts in them, then their berms (whose blocks' inner faces are the
   walls), the side farther from the eye first and in it the farther
   blocks first, so a berm covers the ruts behind it; faces turned from the
@@ -546,7 +567,13 @@ it sits in the snow.
   stage's light), mixed in as much as the snow lies on the roads, not the
   grey of the white made darker (`GameHooks.shadow`, read by `Plane.s` and
   `ContO.lowshadow`); on a slope such as a ramp, where no snow lies, it is
-  the game's own.
+  the game's own. On the flat ground it lies on the snow the car stands
+  on, a unit over it (`Snow.shadowAbove`, handed to the car by
+  `GameHooks.shadowLift`): on its channel's packed floor while it ploughs,
+  else over the highest the bed stands under it, so the snow does not
+  cover it. On the graphics card it is a mark: hidden behind what is in
+  front of it, it never hides the car (see the README on the card's depth
+  test).
 - **Trails are cut into the bed**: within 1300 units of the eye a wheel's
   trail is drawn as a cut into the bed's top (or into its channel's floor):
   a floor (darker, the ground showing through where the snow is thin) as
@@ -554,14 +581,21 @@ it sits in the snow.
   and outside each edge a berm up to 2.5 high (none in a channel's packed
   floor, where its walls are in the trench's shade), each face lit by its
   slope and left out when it is turned from the eye; farther off, out to
-  4500, a flat strip. A trail off the flat ground (on a piece above it, in
-  a crater) is cut into snow no deeper than 3 units.
+  4500, a flat strip lying over the bed's highest point there, so the
+  bed's bumps do not cover it. Near the eye each cut is a hole in the bed,
+  as the channel is, and the road's ruts are left out over the holes. A
+  trail off the flat ground (on a piece above it, in a crater) is cut into
+  snow no deeper than 3 units.
 - **The car's shape**: a car leaves its outline (the hull of its body's
   corners, at most twelve) pressed into the bed where it lands after eight
   ticks or more in the air (deeper the longer it flew), where it comes to
   rest on its side or roof, where it is wasted, and where it stood for
   three seconds or more. The 192 newest stay; the snowfall fills one in
-  within a minute and a half.
+  within a minute and a half. Within 2600 units of the eye a shape pressed
+  into the flat ground's bed is a hole in it (`SnowBed.holes`: its outline
+  cut out in fours, over a backing in the bed's white), its walls' tops at
+  the bed's top; farther off it is a mark over the bed. A shape pressed
+  within 4 units of the ground lies in the bed.
 - **Drifts**: low dunes lie over the open ground, one in about seven of
   ten cells of 900 units, 240 to 500 long and up to 18 high, lying across
   the wind; none on or beside the stage's pieces. A car through one
