@@ -16,14 +16,18 @@ import nfm.lit.features.RaceView;
  * The snow's bed as a faceted blanket round the eye (the owner, 2026-12-02,
  * picked "A: a deep faceted bed with ruts and berms"; 2026-12-03, "Deep like
  * the picture"; 2026-12-05, "give the snow actual depth. See the first image
- * you made. Try to make it 1:1"): out to {@link #SEEN} and fading there into
- * the stage's white ground, long flat-shaded facets in the picture's white
- * and blues. The wind has cut the bed into drifts along the way it blows:
+ * you made. Try to make it 1:1"; 2026-12-06, "snow must have depth across
+ * all the map"): long flat-shaded facets in the picture's white and blues
+ * over the whole map, out to where the stage is drawn to; past
+ * {@link #SEEN} in bands of bigger facets, joined with no crack. Near the
+ * eye the wind has cut the bed into drifts along the way it blows:
  * ridges {@link #DRIFT_GAP} apart, each a long gentle slope up from the
  * wind and a short steep one down from its crest, rising and dying away
  * along its length, and the low sun comes from across them, so the long
  * slopes lie white and the short ones blue, as in the picture. The facets
- * lie along the drifts. On the roads the traffic has packed it nearly
+ * lie along the drifts. Far off they give way to a plain of big facets in
+ * patches of white and blue, as the picture's far snow lies ({@link
+ * #PLAIN_NEAR}). On the roads the traffic has packed it nearly
  * level ({@link #ROAD_RELIEF}), with no seam where the road meets the bed.
  * Its top is {@link #top}, where the trails cut into it ({@link Snow});
  * the roads' ruts lie at its {@link #level} ({@link SnowRoads}). Where the
@@ -42,9 +46,56 @@ final class SnowField {
     static final float ALONG = 300F;
     static final float ACROSS = 110F;
     static final float JITTER = 0.25F;
-    /** How far out it is drawn, fading into the ground over the last {@link #FADE}. */
+    private static final float DIAGONAL = (float) Math.sqrt(ALONG * ALONG + ACROSS * ACROSS);
+    /**
+     * The facets are {@link #ALONG} by {@link #ACROSS} out to this far. Past
+     * it, each time {@link #REACH_GROWS} times as far, they are twice as long
+     * and as wide (bands 1, 2 and on, at most {@link #BANDS}): far off they
+     * are bigger on the screen, as the picture's far facets are, and the
+     * whole map takes a few hundred facets more.
+     */
     static final float SEEN = 3800F;
-    static final float FADE = 1500F;
+    static final float REACH_GROWS = 1.4142135F;
+    static final int BANDS = 7;
+    /** How far out each band's facets are drawn ({@link #SEEN} for band 0's). */
+    private static final float[] REACHES = new float[BANDS + 1];
+
+    static {
+        for (int band = 0; band <= BANDS; band++) {
+            REACHES[band] = SEEN * (float) Math.pow(REACH_GROWS, band);
+        }
+    }
+
+    /**
+     * Within this of the eye every facet is band 0's and meets the facets
+     * about it corner to corner: none has a corner moved onto a bigger
+     * facet's side, so each lies as its corners are (a road packed as its
+     * corners on it are).
+     */
+    static final float FINE = SEEN - 4F * DIAGONAL;
+
+    /** The game draws a stage's pieces out to this many times where its fog starts (the fog's eighth band, {@code Medium.fade[7]}): the bed goes as far. */
+    static final float FOG_ENDS = 4.5F;
+    /**
+     * Past this far from the eye the drifts give way, by {@link #PLAIN_FAR},
+     * to the far plain: each corner of a far facet as high as it falls,
+     * between the bed's lowest and its top, so the far facets lie in
+     * patches of white and blue, as the picture's do, not in rows.
+     */
+    static final float PLAIN_NEAR = 0.8F * SEEN;
+    static final float PLAIN_FAR = 2F * SEEN;
+    /** A far facet is shaded as if this share as steep as one of band 0's of its tilt (it is that many times bigger). */
+    static final float FAR_SHOWS = 0.5F;
+    /**
+     * Past {@link #SOFT_NEAR} the facets' shades lie nearer level snow's,
+     * down to {@link #SOFTEST} of the way at {@link #SOFT_FAR} and on, as
+     * the picture's far snow lies in soft patches: the air between.
+     */
+    static final float SOFT_NEAR = 1500F;
+    static final float SOFT_FAR = 2F * SEEN;
+    static final float SOFTEST = 0.5F;
+    /** Where the fog starts as drawn, units, while no stage has said: stage 1's in snow. */
+    private static final float FOG_FROM = 3000F;
     /** The facets' shading is worked out as if they were this many times steeper. */
     static final float SHOWS = 9F;
     /** A corner lies this share of the bed's depth up, or more, to all of it on a drift's crest. */
@@ -118,12 +169,36 @@ final class SnowField {
     private final float[] cx = new float[3];
     private final float[] cy = new float[3];
     private final float[] cz = new float[3];
-    /** Corners of the facet being drawn: x, z and height of 00, 10, 01, 11. */
-    private final float[] sx = new float[4];
-    private final float[] sz = new float[4];
-    private final float[] sh = new float[4];
-    /** The facets in view this frame, by their distance from the eye, the farthest drawn first. */
+    /** Corners of the facet being drawn: x, z and height of 00, 10, 01, 11 (and more to work with, {@link #drawn}). */
+    private final float[] sx = new float[8 + 2 * BANDS];
+    private final float[] sz = new float[8 + 2 * BANDS];
+    private final float[] sh = new float[8 + 2 * BANDS];
+    /** The facet being drawn is shaded as if it were this many times steeper ({@link #SHOWS}; a far one, bigger, more), and its shade this share of the way from level snow's ({@link #SOFTEST}). */
+    private float shows = SHOWS;
+    private float soft = 1F;
+    /** Where the eye is this frame, for where the drifts give way to the far plain ({@link #bedTop}). */
+    private float farX;
+    private float farZ;
+    /** The facets in view this frame, by their distance from the eye, the farthest drawn first: the distance's bits and the facet's place in {@link #viewBand} and on. */
     private long[] inView = new long[2048];
+    /* each facet in view: its band and its place in that band's grid (in facets of that band) */
+    private int[] viewBand = new int[2048];
+    private int[] viewA = new int[2048];
+    private int[] viewB = new int[2048];
+    private int count;
+    /** How far out the bed is drawn: as far as the stage is ({@link #fogFrom}). */
+    private float farthest = FOG_ENDS * FOG_FROM;
+    /* the frame being drawn: how far out, the band of its biggest facets, the eye in the drifts' frame, which way it looks */
+    private float reach;
+    private int top;
+    private float eyeA;
+    private float eyeB;
+    private float lookX;
+    private float lookZ;
+    private float rightX;
+    private float rightZ;
+    /** How far to either side of the way the eye looks a facet may be seen, per unit ahead (a little more than the picture's widest). */
+    private float sideways = 3F;
 
     /** Facets drawn in the last frame. */
     int drawnFacets;
@@ -315,9 +390,28 @@ final class SnowField {
         return h0 + (Fall.hash(i + 1, seed, 75) - h0) * f;
     }
 
+    /**
+     * How high the bed's top stands at band 0's grid corner {@code (ia, ib)}
+     * at {@code (x, z)}, as this frame draws it: on its drift near the eye,
+     * past {@link #PLAIN_NEAR} giving way to the far plain's height there
+     * ({@link #PLAIN_FAR}). A corner two bands share is as high in both.
+     */
+    private float bedTop(int ia, int ib, float x, float z) {
+        float drift = top(x, z, deep);
+        float dx = x - farX;
+        float dz = z - farZ;
+        float d = dx * dx + dz * dz;
+        if (d <= PLAIN_NEAR * PLAIN_NEAR) {
+            return drift;
+        }
+        float plain = deep * (LOWEST + (1F - LOWEST) * Fall.hash(ia, ib, 45));
+        float w = Math.min(1F, ((float) Math.sqrt(d) - PLAIN_NEAR) / (PLAIN_FAR - PLAIN_NEAR));
+        return drift + (plain - drift) * w;
+    }
+
     /** The bed's top at grid corner {@code (ia, ib)}: its drift's, a little off, packed down on a road, over the raised road. */
     private float corner(int ia, int ib, float x, float z, boolean packed) {
-        float h = top(x, z, deep) + deep * ROUGH * (Fall.hash(ia, ib, 41) - 0.5F) * 2F;
+        float h = bedTop(ia, ib, x, z) + deep * ROUGH * (Fall.hash(ia, ib, 41) - 0.5F) * 2F;
         if (packed) {
             float lvl = level(deep);
             h = lvl + (h - lvl) * ROAD_RELIEF;
@@ -403,12 +497,32 @@ final class SnowField {
 
     void queue(DrawQueue queue, int item) {
         drawnFacets = 0; // none if it is not queued
+        // the picture is 0.9 times its shape as wide as the eye looks ahead (the game's own focus), 1.3 with the widest view
+        sideways = 0.9F * queue.aspect() * 1.4F;
+        farX = queue.eyeX();
+        farZ = queue.eyeZ();
         if (queue.eyeY() < GROUND - 4F) {
             queue.ground(item); // not from under the ground (a camera in a crater's bowl)
         }
     }
 
-    /** Draws the facets round the eye seen from {@code eye}, the farthest first. */
+    /** The stage's fog starts {@code from} units off as drawn (0 or less: not known): the bed is drawn as far as the stage is. */
+    void fogFrom(int from) {
+        farthest = FOG_ENDS * (from > 0 ? from : FOG_FROM);
+    }
+
+    /** How far out the bed is drawn this race. */
+    float farthest() {
+        return Math.min(farthest, REACHES[BANDS]);
+    }
+
+    /**
+     * Draws the facets seen from {@code eye}, the farthest first: band 0 of
+     * them round it, and the bands of bigger facets past it out to where
+     * the stage is drawn to. Each band's facet is four of the band before's,
+     * split into them where its middle is within that band's reach: from
+     * the biggest facets down, each as big as its distance allows.
+     */
     void draw(Canvas canvas, Ahead eye) {
         drawnFacets = 0;
         int lit = lit(WHITE);
@@ -416,60 +530,122 @@ final class SnowField {
         float lx = eye.look[0];
         float lz = eye.look[2];
         float ll = (float) Math.sqrt(lx * lx + lz * lz);
-        lx = ll > 1e-3F ? lx / ll : 0F;
-        lz = ll > 1e-3F ? lz / ll : 0F;
-        float ea = along(eye.eyeX, eye.eyeZ);
-        float eb = across(eye.eyeX, eye.eyeZ);
-        int ia0 = (int) Math.floor((ea - SEEN) / ALONG);
-        int ia1 = (int) Math.floor((ea + SEEN) / ALONG);
-        int ib0 = (int) Math.floor((eb - SEEN) / ACROSS);
-        int ib1 = (int) Math.floor((eb + SEEN) / ACROSS);
-        int count = 0;
-        for (int ia = ia0; ia <= ia1; ia++) {
-            float ma = (ia + 0.5F) * ALONG;
-            for (int ib = ib0; ib <= ib1; ib++) {
-                float mb = (ib + 0.5F) * ACROSS;
-                float mx = ma * alongX - mb * alongZ;
-                float mz = ma * alongZ + mb * alongX;
-                float rx = mx - eye.eyeX;
-                float rz = mz - eye.eyeZ;
-                float d = rx * rx + rz * rz;
-                if (d > SEEN * SEEN || rx * lx + rz * lz < -ALONG || Craters.SEEN.near(mx, mz, ALONG / 2F)) {
-                    continue;
-                }
-                if (count == inView.length) {
-                    inView = Arrays.copyOf(inView, count * 2);
-                }
-                // its place in the grid in the low bits (each well inside 16 bits about the eye's)
-                inView[count++] = (long) Float.floatToIntBits(d) << 32 | (ia - ia0) << 16 | (ib - ib0);
+        lookX = ll > 1e-3F ? lx / ll : 0F;
+        lookZ = ll > 1e-3F ? lz / ll : 0F;
+        rightX = eye.look[3];
+        rightZ = eye.look[5];
+        eyeA = along(eye.eyeX, eye.eyeZ);
+        eyeB = across(eye.eyeX, eye.eyeZ);
+        farX = eye.eyeX;
+        farZ = eye.eyeZ;
+        reach = farthest();
+        top = 0;
+        while (top < BANDS && REACHES[top] < reach) {
+            top++;
+        }
+        float sa = ALONG * (1 << top);
+        float sb = ACROSS * (1 << top);
+        count = 0;
+        for (int a = (int) Math.floor((eyeA - reach) / sa); a <= (int) Math.floor((eyeA + reach) / sa); a++) {
+            for (int b = (int) Math.floor((eyeB - reach) / sb); b <= (int) Math.floor((eyeB + reach) / sb); b++) {
+                look(eye, top, a, b);
             }
         }
         Arrays.sort(inView, 0, count);
         for (int n = count - 1; n >= 0; n--) {
-            int ia = ia0 + (int) (inView[n] >>> 16 & 0xffff);
-            int ib = ib0 + (int) (inView[n] & 0xffff);
+            int v = (int) inView[n];
             float far = (float) Math.sqrt(Float.intBitsToFloat((int) (inView[n] >>> 32)));
-            facet(canvas, eye, ia, ib, far, lit, shade);
+            facet(canvas, eye, viewBand[v], viewA[v], viewB[v], far, lit, shade);
         }
         canvas.dither(1F);
     }
 
-    private void facet(Canvas canvas, Ahead eye, int ia, int ib, float far, int lit, int shade) {
-        for (int k = 0; k < 4; k++) {
-            int a = ia + (k & 1);
-            int b = ib + (k >> 1);
-            float ca = (a + JITTER * 2F * (Fall.hash(a, b, 43) - 0.5F)) * ALONG;
-            float cb = (b + JITTER * 2F * (Fall.hash(a, b, 44) - 0.5F)) * ACROSS;
-            sx[k] = ca * alongX - cb * alongZ;
-            sz[k] = ca * alongZ + cb * alongX;
-            sh[k] = corner(a, b, sx[k], sz[k], !roads.isEmpty() && roads.contains(key(a, b)));
+    /** Band {@code band}'s facet {@code (a, b)}: left out if it cannot be seen, split if it is near enough, else listed to be drawn. */
+    private void look(Ahead eye, int band, int a, int b) {
+        int step = 1 << band;
+        float ma = (a + 0.5F) * ALONG * step;
+        float mb = (b + 0.5F) * ACROSS * step;
+        float mx = ma * alongX - mb * alongZ;
+        float mz = ma * alongZ + mb * alongX;
+        float rx = mx - eye.eyeX;
+        float rz = mz - eye.eyeZ;
+        float d = rx * rx + rz * rz;
+        // as far as any of it lies from its middle: half its diagonal, and a corner a quarter of a band 0 facet off
+        float half = (0.5F * step + JITTER) * DIAGONAL;
+        float far = (float) Math.sqrt(d);
+        float ahead = rx * lookX + rz * lookZ;
+        if (far - half > reach || ahead < -Math.max(half, ALONG)
+                || Math.abs(rx * rightX + rz * rightZ) > Math.max(0F, ahead) * sideways + half * (1F + sideways)) {
+            return; // past where the bed ends, behind the eye, or off to the side of the picture
         }
-        // no holes over the stage's raised road: the bed lies over it there, and no channel is cut on it
-        mayHole = holes > 0 && (bumped.isEmpty() || !bumped.containsKey(key(ia, ib))
+        if (band > 0 && split(band, a, b)) {
+            for (int k = 0; k < 4; k++) {
+                look(eye, band - 1, 2 * a + (k & 1), 2 * b + (k >> 1));
+            }
+            return;
+        }
+        if (band == 0 && Craters.SEEN.near(mx, mz, ALONG / 2F)) {
+            return; // none over a crater's bowl near the eye (farther off, the snow over it hides it)
+        }
+        if (count == inView.length) {
+            inView = Arrays.copyOf(inView, count * 2);
+            viewBand = Arrays.copyOf(viewBand, count * 2);
+            viewA = Arrays.copyOf(viewA, count * 2);
+            viewB = Arrays.copyOf(viewB, count * 2);
+        }
+        viewBand[count] = band;
+        viewA[count] = a;
+        viewB[count] = b;
+        inView[count] = (long) Float.floatToIntBits(d) << 32 | count;
+        count++;
+    }
+
+    /** True if band {@code band}'s facet {@code (a, b)} is drawn as four of the band before's: its middle is within that band's reach. */
+    private boolean split(int band, int a, int b) {
+        int step = 1 << band;
+        float da = (a + 0.5F) * ALONG * step - eyeA;
+        float db = (b + 0.5F) * ACROSS * step - eyeB;
+        float within = REACHES[band - 1];
+        return da * da + db * db < within * within;
+    }
+
+    /** The band of the facet drawn over band 0's facet {@code (ia, ib)}: the first, from the biggest down, that is not split. */
+    private int bandAt(int ia, int ib) {
+        for (int band = top; band > 0; band--) {
+            if (!split(band, ia >> band, ib >> band)) {
+                return band;
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * Band {@code band}'s facet {@code (ia, ib)}, {@code far} from the eye.
+     * Its corners are band 0's, so a corner two bands share is the same in
+     * both; where a side of it lies along half a side of the next band's
+     * bigger facet, its corner at the middle of that side is moved onto it,
+     * so no pixel between them is left unfilled.
+     */
+    private void facet(Canvas canvas, Ahead eye, int band, int ia, int ib, float far, int lit, int shade) {
+        int step = 1 << band;
+        // well inside band 0 every facet about is band 0's: they meet corner to corner
+        boolean inside = band == 0 && far < FINE;
+        for (int k = 0; k < 4; k++) {
+            int a = (ia + (k & 1)) * step;
+            int b = (ib + (k >> 1)) * step;
+            if (inside) {
+                place(k, a, b);
+            } else {
+                drawn(k, a, b, 0);
+            }
+        }
+        // no holes past band 0 or over the stage's raised road: the bed lies over it there, and no channel is cut on it
+        mayHole = band == 0 && holes > 0 && (bumped.isEmpty() || !bumped.containsKey(key(ia, ib))
                 && !bumped.containsKey(key(ia + 1, ib)) && !bumped.containsKey(key(ia, ib + 1))
                 && !bumped.containsKey(key(ia + 1, ib + 1)));
-        canvas.dither(Math.min(1F, (SEEN - far) / FADE));
-        if (Fall.hash(ia, ib, 42) < 0.5F) {
+        shows = band == 0 ? SHOWS : SHOWS * FAR_SHOWS * step;
+        soft = 1F - (1F - SOFTEST) * Math.max(0F, Math.min(1F, (far - SOFT_NEAR) / (SOFT_FAR - SOFT_NEAR)));
+        if (Fall.hash(ia, ib, 42 + band) < 0.5F) {
             // split from corner 00 to 11
             triangle(canvas, eye, 0, 1, 3, lit, shade);
             triangle(canvas, eye, 0, 3, 2, lit, shade);
@@ -477,6 +653,48 @@ final class SnowField {
             triangle(canvas, eye, 0, 1, 2, lit, shade);
             triangle(canvas, eye, 1, 3, 2, lit, shade);
         }
+    }
+
+    /** Sets the facet's corner {@code k} to band 0's corner {@code (a, b)}: its place, a little off the grid, and its height. */
+    private void place(int k, int a, int b) {
+        float ca = (a + JITTER * 2F * (Fall.hash(a, b, 43) - 0.5F)) * ALONG;
+        float cb = (b + JITTER * 2F * (Fall.hash(a, b, 44) - 0.5F)) * ACROSS;
+        sx[k] = ca * alongX - cb * alongZ;
+        sz[k] = ca * alongZ + cb * alongX;
+        sh[k] = corner(a, b, sx[k], sz[k], !roads.isEmpty() && roads.contains(key(a, b)));
+    }
+
+    /**
+     * Sets corner {@code k} to band 0's corner {@code (a, b)} as every facet
+     * that has it draws it: where it lies on a side of a bigger facet about
+     * it, between that side's ends (a smaller facet's corner along a bigger
+     * one's side), on the side, at its place along it, so no pixel between
+     * the facets is left unfilled; else where it lies. The side's ends are
+     * worked out the same way ({@code depth} deeper, in the corners past
+     * the first five).
+     */
+    private void drawn(int k, int a, int b, int depth) {
+        for (int c = 0; c < 4; c++) {
+            int span = 1 << bandAt(a - 1 + (c & 1), b - 1 + (c >> 1));
+            int ra = Math.floorMod(a, span);
+            int rb = Math.floorMod(b, span);
+            if ((ra == 0) != (rb == 0)) {
+                int end = 5 + 2 * depth;
+                if (ra != 0) {
+                    drawn(end, a - ra, b, depth + 1);
+                    drawn(end + 1, a - ra + span, b, depth + 1);
+                } else {
+                    drawn(end, a, b - rb, depth + 1);
+                    drawn(end + 1, a, b - rb + span, depth + 1);
+                }
+                float t = (ra + rb) / (float) span;
+                sx[k] = sx[end] + (sx[end + 1] - sx[end]) * t;
+                sz[k] = sz[end] + (sz[end + 1] - sz[end]) * t;
+                sh[k] = sh[end] + (sh[end + 1] - sh[end]) * t;
+                return;
+            }
+        }
+        place(k, a, b);
     }
 
     /** A facet through corners {@code a, b, q} of the square, lit by its slope (made steeper); the holes cut out of it. */
@@ -490,8 +708,9 @@ final class SnowField {
         cx[2] = sx[q];
         cy[2] = GROUND - sh[q];
         cz[2] = sz[q];
-        canvas.color(show(canvas, Rgb.mix(shade, lit, facing(sx[a], sh[a], sz[a], sx[b], sh[b], sz[b], sx[q], sh[q],
-                sz[q])), (sx[a] + sx[b] + sx[q]) / 3F, GROUND, (sz[a] + sz[b] + sz[q]) / 3F));
+        float f = facing(shows, sx[a], sh[a], sz[a], sx[b], sh[b], sz[b], sx[q], sh[q], sz[q]);
+        canvas.color(show(canvas, Rgb.mix(shade, lit, LEVEL + (f - LEVEL) * soft), (sx[a] + sx[b] + sx[q]) / 3F, GROUND,
+                (sz[a] + sz[b] + sz[q]) / 3F));
         if (mayHole && holed(a, b, q)) {
             if (drawLeft(canvas, eye, a, b, q)) {
                 drawnFacets++;

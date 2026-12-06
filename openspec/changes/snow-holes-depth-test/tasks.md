@@ -12,6 +12,14 @@
 - [ ] 2.2 A backing under each holed piece, drawn just before the bed's facets; check: renders of 40 probed frames show no stage pixel inside a trench (diff against the frames before, crops looked at)
 - [ ] 2.3 Races and weather: `test/verify-races.ps1` (or the cloud's run of the recorded races) 20 matched, golden frames the same, `ExtrasCheck weather` passes
 
+## 2b. Snow deep across the whole map
+
+- [x] 2b.1 The bed drawn as far as the stage is (`SnowField.fogFrom` from `StageAir.END`, `FOG_ENDS`), in bands of bigger facets past `SEEN`, each corner one of band 0's; check: `ExtrasCheck weather` "the bed is deep across the whole map" passes
+- [x] 2b.2 No gap where facets change size (a smaller facet's corner moved onto the bigger one's side); check: that check counts 0 sides with no facet along them, and fails with the move taken out
+- [x] 2b.3 The far plain (random corner heights past `PLAIN_NEAR`) and softer far shading; check: renders at the picture's size show far facets in patches, no rows of stripes
+- [x] 2b.4 The road checks measure the packing where facets are band 0's (`SnowField.FINE`); check: `ExtrasCheck weather` passes
+- [x] 2b.5 A trench piece near a car keeps its walls when the cars' list is full (`Snow.byCars`); check: renders of trail starts show walls
+
 ## 3. The probe works out the card's picture
 
 - [ ] 3.1 `test/order.py` emulates the depth test by default (nearest of the polygons with depth, then the game's order keeping a polygon within the tolerance or with no depth), `--software` for the old reading; it lists per group the pixels the test hides; `--self-test` covers both; check: self test ok, the 80 probed scenes run
@@ -36,7 +44,7 @@
 
 ## 7. Docs and cleanup
 
-- [ ] 7.1 `docs/features/weather.md` (holes, faces, the trench to the nose), the README (the card's depth test, `-Dnfm.depthtest`, the software renderer keeps the game's order), `docs/solutions/snow-depth-and-the-draw-order-check.md` (what the holes and the test did, by group); check: read through
+- [ ] 7.1 `docs/features/weather.md` (holes, faces, the trench to the nose, the bed to the horizon), the README (the card's depth test, `-Dnfm.depthtest`, the software renderer keeps the game's order), `docs/solutions/snow-depth-and-the-draw-order-check.md` (what the holes and the test did, by group); check: read through
 - [ ] 7.2 Cleanup pass over the change (`/simplify`); check: races and weather checks as in 2.3 after it
 
 ## 8. Gates

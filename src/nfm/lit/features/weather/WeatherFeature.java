@@ -146,6 +146,9 @@ public final class WeatherFeature implements Feature {
             air.begin(FeatureSettings.get(ID));
             return;
         }
+        if (what == StageAir.END) {
+            snow.field.fogFrom(c[0]); // the snow's bed is drawn as far as the stage is
+        }
         air.grade(what, c);
     }
 

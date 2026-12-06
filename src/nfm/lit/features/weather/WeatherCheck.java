@@ -125,6 +125,7 @@ public final class WeatherCheck {
             c.faintByDay();
             c.bedAnywhere();
             c.snowField();
+            c.deepAcrossTheMap();
             c.snowOverRaisedRoad();
             c.trench();
             c.carInTheSnow();
@@ -1975,6 +1976,141 @@ public final class WeatherCheck {
     }
 
     /**
+     * The bed is deep across the whole map, as in the first picture: on a
+     * stage drawn far (stage 11's fog, 7000 in its file, from 4200 in snow),
+     * its facets reach as far as the stage is drawn, rise and fall within
+     * the bed's depth and are lit by their slopes all the way out, are
+     * bigger far off, and leave no gap where a band of bigger facets meets
+     * the nearer one: each side of a facet lies along another's.
+     */
+    private void deepAcrossTheMap() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        float deep = SnowBed.deep(weather.depth);
+        snow.field.fogFrom(4200);
+        float reach = snow.field.farthest();
+        float eyeZ = -2000F;
+        frame(0F, 100F, eyeZ, 0F, 0F);
+        canvas.reset();
+        canvas.keeping = true;
+        snow.field.clearHoles(); // the bed alone
+        snow.field.draw(canvas, snow.eye);
+        canvas.keeping = false;
+        snow.field.fogFrom(0);
+        int facets = canvas.kept.size();
+        float farthest = 0F;
+        int far = 0;
+        float farLow = Float.MAX_VALUE;
+        float farHigh = -Float.MAX_VALUE;
+        Set<Integer> farShades = new HashSet<>();
+        double nearArea = 0;
+        int nearCount = 0;
+        double farArea = 0;
+        int farCount = 0;
+        for (int j = 0; j < facets; j++) {
+            float[] c = canvas.kept.get(j);
+            for (int k = 0; k < c.length; k += 3) {
+                farthest = Math.max(farthest, (float) Math.hypot(c[k], c[k + 2] - eyeZ));
+            }
+            float d = (float) Math.hypot((c[0] + c[3] + c[6]) / 3F, (c[2] + c[5] + c[8]) / 3F - eyeZ);
+            float area = Math.abs(areaFromAbove(c)) / 2F;
+            if (d < SnowField.FINE) {
+                nearArea += area;
+                nearCount++;
+            } else if (d > 2F * SnowField.SEEN) {
+                farArea += area;
+                farCount++;
+            }
+            if (d > SnowField.SEEN) {
+                far++;
+                farShades.add(canvas.keptColor.get(j));
+                for (int k = 1; k < c.length; k += 3) {
+                    farLow = Math.min(farLow, 250F - c[k]);
+                    farHigh = Math.max(farHigh, 250F - c[k]);
+                }
+            }
+        }
+        float bigger = nearCount == 0 || farCount == 0 ? 0F : (float) ((farArea / farCount) / (nearArea / nearCount));
+        // each side of a facet well inside what is drawn lies along a side of another facet: no gap between them
+        int sides = 0;
+        int open = 0;
+        float cell = 600F;
+        java.util.Map<Long, java.util.List<Integer>> grid = new java.util.HashMap<>();
+        for (int j = 0; j < facets; j++) {
+            float[] c = canvas.kept.get(j);
+            int n = c.length / 3;
+            for (int k = 0; k < n; k++) {
+                int m = (k + 1) % n;
+                int x0 = (int) Math.floor(Math.min(c[k * 3], c[m * 3]) / cell);
+                int x1 = (int) Math.floor(Math.max(c[k * 3], c[m * 3]) / cell);
+                int z0 = (int) Math.floor(Math.min(c[k * 3 + 2], c[m * 3 + 2]) / cell);
+                int z1 = (int) Math.floor(Math.max(c[k * 3 + 2], c[m * 3 + 2]) / cell);
+                for (int gx = x0; gx <= x1; gx++) {
+                    for (int gz = z0; gz <= z1; gz++) {
+                        grid.computeIfAbsent(((long) gx << 32) ^ (gz & 0xffffffffL), g -> new java.util.ArrayList<>())
+                                .add(j * 8 + k);
+                    }
+                }
+            }
+        }
+        for (int j = 0; j < facets; j++) {
+            float[] c = canvas.kept.get(j);
+            int n = c.length / 3;
+            for (int k = 0; k < n; k++) {
+                int m = (k + 1) % n;
+                float mx = (c[k * 3] + c[m * 3]) / 2F;
+                float my = (c[k * 3 + 1] + c[m * 3 + 1]) / 2F;
+                float mz = (c[k * 3 + 2] + c[m * 3 + 2]) / 2F;
+                float ahead = mz - eyeZ;
+                if (ahead < 1000F || Math.hypot(mx, ahead) > reach || Math.abs(mx) > ahead * 1.6F) {
+                    continue; // near the eye, past what is drawn or out of the picture: no facet need lie beyond it
+                }
+                sides++;
+                boolean along = false;
+                long g = ((long) (int) Math.floor(mx / cell) << 32) ^ ((int) Math.floor(mz / cell) & 0xffffffffL);
+                for (int side : grid.getOrDefault(g, java.util.List.of())) {
+                    if (side / 8 == j) {
+                        continue;
+                    }
+                    float[] o = canvas.kept.get(side / 8);
+                    int a = side % 8;
+                    int b = (a + 1) % (o.length / 3);
+                    if (onSegment(mx, my, mz, o, a, b)) {
+                        along = true;
+                        break;
+                    }
+                }
+                open += along ? 0 : 1;
+            }
+        }
+        check(F, "the bed is deep across the whole map, as far as the stage is drawn", farthest >= reach && far >= 200
+                && farHigh - farLow >= 0.5F * deep && farShades.size() >= 8 && bigger >= 8F && sides >= 1000
+                && open == 0,
+                "on a stage drawn to " + n(reach) + ": " + facets + " facets, the farthest corner " + n(farthest)
+                        + " away; " + far + " past " + n(SnowField.SEEN) + ", their tops " + n(farLow) + " to "
+                        + n(farHigh) + " up in a bed " + n(deep) + " deep, in " + farShades.size() + " shades;"
+                        + " past " + n(2F * SnowField.SEEN) + " each " + n(bigger) + " times a near one's size; "
+                        + open + " of " + sides + " sides inside the picture with no facet along them");
+    }
+
+    /** True if {@code (x, y, z)} lies on the side of kept polygon {@code o} from its corner {@code a} to {@code b}, within a twentieth of a unit. */
+    private static boolean onSegment(float x, float y, float z, float[] o, int a, int b) {
+        float ax = o[a * 3];
+        float ay = o[a * 3 + 1];
+        float az = o[a * 3 + 2];
+        float dx = o[b * 3] - ax;
+        float dy = o[b * 3 + 1] - ay;
+        float dz = o[b * 3 + 2] - az;
+        float len = dx * dx + dy * dy + dz * dz;
+        float t = len == 0F ? 0F : Math.max(0F, Math.min(1F, ((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / len));
+        float ex = ax + dx * t - x;
+        float ey = ay + dy * t - y;
+        float ez = az + dz * t - z;
+        return ex * ex + ey * ey + ez * ez < 0.05F * 0.05F;
+    }
+
+    /**
      * The bed is a faceted blanket off the road, within its depth, never at
      * the eye, from under the ground or on a road; the trails are cut into
      * it: a floor below its top, walls down to it, berms above it, and faces
@@ -2064,6 +2200,9 @@ public final class WeatherCheck {
         java.util.List<float[]> roadFacets = new java.util.ArrayList<>();
         java.util.List<float[]> offFacets = new java.util.ArrayList<>();
         for (float[] c : canvas.kept) {
+            if (!fine(c, 0F, eyeZ)) {
+                continue; // farther, a facet is bigger than the road is wide: the road is packed where its corners are on it
+            }
             boolean on = snow.field.road((c[0] + c[3] + c[6]) / 3F, (c[2] + c[5] + c[8]) / 3F);
             onRoad += on ? 1 : 0;
             (on ? roadFacets : offFacets).add(c);
@@ -2453,6 +2592,13 @@ public final class WeatherCheck {
                 + "snow-A-deep-bed.png in the project files)");
     }
 
+    /** True if facet {@code c} (x, y, z of three corners) lies within {@link SnowField#FINE} of the eye at {@code (x, z)}: band 0's, each corner where it lies. */
+    private static boolean fine(float[] c, float x, float z) {
+        float dx = (c[0] + c[3] + c[6]) / 3F - x;
+        float dz = (c[2] + c[5] + c[8]) / 3F - z;
+        return dx * dx + dz * dz < SnowField.FINE * SnowField.FINE;
+    }
+
     private static float luma(int rgb) {
         return 0.299F * (rgb >> 16 & 0xff) + 0.587F * (rgb >> 8 & 0xff) + 0.114F * (rgb & 0xff);
     }
@@ -2524,7 +2670,7 @@ public final class WeatherCheck {
         float layer0 = Float.MAX_VALUE;
         float layer1 = -Float.MAX_VALUE;
         for (float[] c : canvas.kept) {
-            if (roads.on(c[0], c[2]) && roads.on(c[3], c[5]) && roads.on(c[6], c[8])) {
+            if (fine(c, 0F, 900F) && roads.on(c[0], c[2]) && roads.on(c[3], c[5]) && roads.on(c[6], c[8])) {
                 packed++;
                 for (int k = 1; k < c.length; k += 3) {
                     layer0 = Math.min(layer0, c[k]);
