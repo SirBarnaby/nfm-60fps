@@ -444,12 +444,15 @@ final class Shaders {
      * a polygon with no depth, a line, a mark laid on a surface (a car's
      * shadow, SceneList.MARK) and a polygon with a corner nearer than the
      * game projects at keep nothing: depth 0, which never passes, so a
-     * polygon filled with the stencil still clears it there.
+     * polygon filled with the stencil still clears it there. Its position is
+     * read at the centroid of the pixel's covered samples: Direct3D 11 takes
+     * a pixel shader that writes a depth no farther than the polygon's
+     * (SV_DepthLessEqual) only so, unless it runs once a sample.
      */
     static final String DEPTH_FS = """
             static const float BAYER[16] = { 0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0,
                                              3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0 };
-            float main(float4 pos : SV_POSITION, float4 col : COLOR0, float2 edge : TEXCOORD0,
+            float main(noperspective centroid float4 pos : SV_POSITION, float4 col : COLOR0, float2 edge : TEXCOORD0,
                        float2 depth : TEXCOORD1) : SV_DepthLessEqual
             {
                 if (depth.x < 0.9999) {
