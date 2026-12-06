@@ -1,0 +1,68 @@
+PC checks of 5c0780a, 2026-12-06, Tallinn local time (FLE Standard Time). Headless and silent runs only.
+
+FAILURES FIRST
+- The card's depth test does not run on this PC. The depth shader does not compile under Direct3D 11:
+    Compiling shader depth_fs failed (0x80004005): error X8000: D3D11 Internal Compiler Error: Invalid Bytecode:
+    Interpolation mode for PS input position must be linear_noperspective_centroid or linear_noperspective_sample
+    when outputting oDepthGE or oDepthLE and not running at sample frequency (which is forced by inputting
+    SV_SampleIndex or declaring an input linear_sample or linear_noperspective_sample).
+  The build's shader bake stops on it ("WARNING: Baking the shaders failed: the game will compile them when it
+  starts."), and so does each card run at start ("The graphics card's depth test is off: its shader did not
+  compile: ..."). So pd1, pd2 and ps1 print no "Depth test shot N:" line. Each prints the one warning
+  "Depth test shot: the card draws without its depth test" instead, and no depth-*.png is saved.
+  Against the brief's pass rule, pd1, pd2 and ps1 FAIL (no "Depth test shot N:" lines). pd3 passes.
+- Not a failure but noted: ps1 asked for -Dnfm.projectiontest=100 and printed 83 projection lines before the
+  split test ended.
+- Max Payne 3 (MaxPayne3, PlayMaxPayne3) was running when the evidence was written. I did not start or stop it.
+  No Contract Wars process was seen.
+- The first attempt at the five hidden runs (16:35:25) did not start java: the fresh worktree had no out\
+  folder, so the log redirection failed. I created out\ and ran them again from 16:35:51. Those runs are the
+  ones reported here.
+
+1. Worktree and build (16:32:16 - 16:33:47, 91 s)
+   git fetch origin staging; git worktree add --detach out\turn-1206g origin/staging -> HEAD 5c0780a
+   build.ps1 -Quick: exit 0, ends "Done. Start the game with madness64.exe."
+   Build lines mentioning a shader, an error or a warning:
+     RadicalMod.java:93: warning: (and :166, :207 warning: [removal]); "3 warnings"
+     Exception in thread "main" java.lang.IllegalStateException: Compiling shader depth_fs failed (0x80004005): error
+       X8000: D3D11 Internal Compiler Error: Invalid Bytecode: Interpolation mode for PS input position must be ...
+       at nfm.lit.gpu.ShaderBaker.main(ShaderBaker.java:25)
+     WARNING: Baking the shaders failed: the game will compile them when it starts.
+
+2. verify-races (16:33:47 - 16:35:23, 96 s): exit 0
+   [verify] 20 matched, 0 differed, 0 could not be run
+   [verify] golden frames: 95 same, 0 changed, 0 saved
+
+3. spec-check (16:35:23 - 16:35:25): exit 0
+   spec check: 21 areas, 187 requirements, every one checked
+
+4. Hidden runs: runtime\bin\java --enable-native-access=ALL-UNNAMED <options> -jar madness.jar, every -D quoted
+   pd1 '-Dnfm.renderer=gpu' '-Dnfm.weather=snow' '-Dnfm.autotest.stage=14' '-Dnfm.autotest=out\pd1' '-Dnfm.projectiontest=40' '-Dnfm.depthshots=12'
+       exit 0, 125 s, end 16:37:57; autotest done (highlight ended in GAMEHIGHLIGHT)
+       40 projection lines, largest 0.0082%
+       "The graphics card's depth test is off: its shader did not compile: ..." (above)
+       "Depth test shot: the card draws without its depth test" (once); no "Depth test shot N:" line
+       no other Exception, [Error] or SEVERE; no [Warn line
+   pd2 as pd1, stage 16, out\pd2
+       exit 0, 106 s, end 16:39:43; autotest done (highlight ended in GAMEHIGHLIGHT)
+       40 projection lines, largest 0.0179%
+       depth test off as pd1; "Depth test shot: the card draws without its depth test" (once); no "Depth test shot N:"
+       no other Exception, [Error] or SEVERE; no [Warn line
+   pd3 '-Dnfm.renderer=gpu' '-Dnfm.weather=snow' '-Dnfm.depthtest=off' '-Dnfm.autotest=out\pd3' '-Dnfm.projectiontest=10' '-Dnfm.depthshots=2'
+       exit 0, 107 s, end 16:41:30; autotest done (highlight ended in GAMEHIGHLIGHT)
+       10 projection lines, largest 0.0105%
+       exactly one "Depth test shot: the card draws without its depth test"; no "Depth test shot N:" -> PASS
+       no Exception, [Error] or SEVERE; no [Warn line
+   ps1 '-Dnfm.renderer=gpu' '-Dnfm.weather=snow' '-Dnfm.autotest=out\ps1' '-Dnfm.autotest.split=auto,3' '-Dnfm.projectiontest=100' '-Dnfm.depthshots=6'
+       exit 0, 111 s, end 16:43:21; "split test done"
+       83 projection lines, largest 0.0051%
+       depth test off as pd1; "Depth test shot: the card draws without its depth test" (once); no "Depth test shot N:"
+       no other Exception, [Error] or SEVERE; no [Warn line
+   ps2 '-Dnfm.weather=snow' '-Dnfm.autotest=out\ps2' '-Dnfm.autotest.split=auto,3'
+       exit 0, 108 s, end 16:45:08; "split test done"
+       no projection test (software); no Exception, [Error] or SEVERE; no [Warn line
+   Every projection share is under 0.1%.
+
+5. PNG copy: no depth-*.png exists in out\pd1, out\pd2 or out\ps1 (the depth test was off). The folders
+   C:\Users\barna\Desktop\nfm-lit-latest\logs\depth-shots-1206\pd1, \pd2 and \ps1 were created and are empty.
+   Nothing else in nfm-lit-latest was changed.
