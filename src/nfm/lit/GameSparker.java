@@ -4359,6 +4359,9 @@ public class GameSparker extends Panel implements Runnable {
         /** -Dnfm.projectiontest=N: compares N frames placed on the card with the same frames placed here. */
         private int projectionTests = Integer.getInteger("nfm.projectiontest", 0);
         private int projectionTestFrame;
+        /** -Dnfm.depthshots=N: draws N frames on the card without and then with its depth test. */
+        private int depthShots = Integer.getInteger("nfm.depthshots", 0);
+        private int depthShotFrame;
         /* the span frames are placed with, and the one before it for the profile */
         private final PoseSpan span = new PoseSpan();
         private final PoseSpan previousSpan = new PoseSpan();
@@ -4687,6 +4690,10 @@ public class GameSparker extends Panel implements Runnable {
                     projectionTests--;
                     testProjection(k, bandsFor != k.spanVersion, alpha);
                 }
+                if (depthShots > 0 && ++depthShotFrame % 30 == 0) {
+                    depthShots--;
+                    depthShot(k);
+                }
             }
             boolean flash = k.flash && k.version != flashedVersion;
             if (flash) {
@@ -4826,23 +4833,104 @@ public class GameSparker extends Panel implements Runnable {
                         ImageIO.write(onCard, "png", new java.io.File(folder, "projection-card.png"));
                     }
                     if (keep) {
-                        // where they differ in magenta over the picture placed here, darkened
-                        BufferedImage changes = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
-                        int[] c = new int[a.length];
-                        for (int i = 0; i < a.length; i++) {
-                            c[i] = a[i] != b[i] ? 0xff00ff : (a[i] >> 2) & 0x3f3f3f;
-                        }
-                        changes.setRGB(0, 0, w, h, c, 0, w);
                         String name = String.format("projection-%03d-", n);
                         ImageIO.write(here, "png", new java.io.File(folder, name + "here.png"));
                         ImageIO.write(onCard, "png", new java.io.File(folder, name + "card.png"));
-                        ImageIO.write(changes, "png", new java.io.File(folder, name + "changes.png"));
+                        ImageIO.write(changes(a, b, w, h), "png", new java.io.File(folder, name + "changes.png"));
                     }
                 } catch (java.io.IOException ex) {
                     HLogger.warn("Projection test: " + ex);
                 }
             }
         }
+
+        /** Where {@code a} and {@code b} (w by h) differ, in magenta over {@code a} darkened. */
+        private static BufferedImage changes(int[] a, int[] b, int w, int h) {
+            BufferedImage changes = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            int[] c = new int[a.length];
+            for (int i = 0; i < a.length; i++) {
+                c[i] = a[i] != b[i] ? 0xff00ff : (a[i] >> 2) & 0x3f3f3f;
+            }
+            changes.setRGB(0, 0, w, h, c, 0, w);
+            return changes;
+        }
+
+        /**
+         * Draws this frame on the card twice at the same moment, without its
+         * depth test and with it, and logs how many pixels the test changed
+         * and where: the before and after of far things never covering near
+         * ones (the owner, 6 December 2026). A frame the test changed keeps
+         * both pictures in the autotest folder, numbered as the log numbers
+         * the shots, with a third of where they differ
+         * ({@code depth-NNN-off.png}, {@code -on.png}, {@code -changes.png}).
+         */
+        private void depthShot(Kept k) {
+            GpuDisplay card = gpu;
+            if (!card.depthTesting()) {
+                HLogger.warn("Depth test shot: the card draws without its depth test");
+                depthShots = 0;
+                return;
+            }
+            nfm.lit.gpu.SceneList list = k.shown().list();
+            BufferedImage off;
+            card.depthTest(false);
+            try {
+                if (!showOnGpu(true, list, k.cardScenes(), k.hud, k.version, -1L, false, null, true,
+                        FrameLog.NO_MOTION, 0L)) {
+                    return;
+                }
+                off = capturedGpuScene;
+            } finally {
+                card.depthTest(true);
+            }
+            if (!showOnGpu(true, list, k.cardScenes(), k.hud, k.version, -1L, false, null, true,
+                    FrameLog.NO_MOTION, 0L)) {
+                return;
+            }
+            BufferedImage on = capturedGpuScene;
+            if (off == null || on == null || off.getWidth() != on.getWidth() || off.getHeight() != on.getHeight()) {
+                HLogger.warn("Depth test shot: no pictures to compare");
+                return;
+            }
+            int w = off.getWidth();
+            int h = off.getHeight();
+            int[] a = off.getRGB(0, 0, w, h, null, 0, w);
+            int[] b = on.getRGB(0, 0, w, h, null, 0, w);
+            int differ = 0;
+            int left = w;
+            int top = h;
+            int right = -1;
+            int bottom = -1;
+            for (int i = 0; i < a.length; i++) {
+                if (a[i] != b[i]) {
+                    differ++;
+                    left = Math.min(left, i % w);
+                    right = Math.max(right, i % w);
+                    top = Math.min(top, i / w);
+                    bottom = Math.max(bottom, i / w);
+                }
+            }
+            int n = ++depthShotsTaken;
+            HLogger.info(String.format("Depth test shot %d: %d of %d pixels differ (%.4f%%)%s", n, differ, a.length,
+                    100D * differ / a.length,
+                    differ == 0 ? "" : String.format(", within x %d-%d, y %d-%d", left, right, top, bottom)));
+            if (differ == 0) {
+                return;
+            }
+            try {
+                java.io.File folder = new java.io.File(System.getProperty("nfm.autotest", "autotest"));
+                folder.mkdirs();
+                String name = String.format("depth-%03d-", n);
+                ImageIO.write(off, "png", new java.io.File(folder, name + "off.png"));
+                ImageIO.write(on, "png", new java.io.File(folder, name + "on.png"));
+                ImageIO.write(changes(a, b, w, h), "png", new java.io.File(folder, name + "changes.png"));
+            } catch (java.io.IOException ex) {
+                HLogger.warn("Depth test shot: " + ex);
+            }
+        }
+
+        /** The depth test shots taken this run, numbered in the log and the pictures they keep. */
+        private static int depthShotsTaken;
 
         private double projectionWorst;
         /** The comparisons the projection test made this run, numbered in the log and the pictures it keeps. */
