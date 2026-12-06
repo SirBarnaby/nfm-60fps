@@ -1391,9 +1391,13 @@ final class Snow {
                 }
             }
         }
-        for (int n = 0; n < count && bySides + 2 <= BY_CARS; n++) {
+        for (int n = 0; n < count; n++) {
             int i = nearChannels[n];
             if (byCar[i] < 0) {
+                continue;
+            }
+            if (bySides + 2 > BY_CARS) {
+                byCar[i] = -1; // no room among the cars' polygons: its walls and berms are drawn with the trench's
                 continue;
             }
             int at = i * 4;
