@@ -1422,6 +1422,9 @@ public final class WeatherCheck {
                 && groundSky < down / 2,
                 crowns + " crowns on the cars; looking up " + sky + " of " + up + " drops against the sky, looking"
                         + " down " + groundSky + " of " + down);
+        ExtrasCheck.waiting(F, "the owner signs off the rain and snow in the car lights", "the owner drives a night"
+                + " race in the rain and one in the snow and says whether the streaks of rain and the flakes in the"
+                + " headlights and by the tail lights read clearly");
     }
 
     /**
@@ -1508,6 +1511,8 @@ public final class WeatherCheck {
                 + " half as brightly, and the last slice inside holding at most a quarter of the most, lit at most"
                 + " twice as brightly as the faintest glitter: " + (fadesOut ? "met" : "not met")
                 + " (the numbers above)");
+        ExtrasCheck.waiting(F, "the owner signs off the beams", "the owner drives a night race in the rain and one"
+                + " in the snow and says whether the beams reach far and fade out naturally");
     }
 
     /**
@@ -2290,6 +2295,9 @@ public final class WeatherCheck {
                 "seen from behind, " + behindOver + " of the " + behind + " sides of trench by the car drawn over it; "
                         + "from its side, " + nearOver + " of the " + near + " on the eye's side over it and "
                         + farOver + " of the " + far + " across the trench");
+        ExtrasCheck.waiting(F, "the owner signs off the snow's depth", "the owner drives a race in snow and says"
+                + " whether it reads as deep as in the first picture (nfm-lit/weather-1202/variants/"
+                + "snow-A-deep-bed.png in the project files)");
     }
 
     private static float luma(int rgb) {
