@@ -1,0 +1,4 @@
+﻿powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Quick | exit 0 | Quick build: no AOT cache. || Done. Start the game with madness64.exe.
+powershell -NoProfile -ExecutionPolicy Bypass -File test\verify-races.ps1 | exit 0 | [verify] car select car-12-1280x960 as at 1280x720: same || [verify] golden frames: 95 same, 0 changed, 0 saved
+powershell -NoProfile -ExecutionPolicy Bypass -File test\spec-check.ps1 | exit 0 | Totals: 21 passed, 0 failed (21 items) || spec check: 21 areas, 187 requirements, every one checked
+powershell -NoProfile -ExecutionPolicy Bypass -File test\extras-check.ps1 weather | exit 0 | [extras] weather: the weather only reads the race: ok (changes races: false; the race's copy untouched: true (the recorded races replayed in rain and snow prove the rest)) || [extras] checks: 64 passed, 0 failed, 4 waiting for the owner
