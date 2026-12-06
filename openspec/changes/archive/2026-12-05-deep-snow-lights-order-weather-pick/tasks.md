@@ -14,7 +14,7 @@
 
 - [x] 3.1 `RetainedScene`: each recorded corner's depth at the moment realized; `GameSparker`: `-Dnfm.motiontest.order` writes `order-<tick>.bin`
 - [x] 3.2 `test/order.py`: the game's order against the nearest at each pixel, pairs by tags, crossing or wholly in front, a picture of them; a self-test
-- [x] 3.3 Run it over the recorded races with the looks and the weather; fix the wrong orders it finds, one commit each; run it again (fixed: snow puffs and spray among the cars' polygons, the snow over the stage's raised road; the pairs left, mostly the snow's cuts painted over its top, are the report's gap). Run again on 59e46eb after blind review 3: 20,107 pairs, 596,379 px (`evidence/59e46eb/cloud-draw-order.log`); on 48145eb after blind review 4: 19,573 pairs, 572,899 px (`evidence/48145eb/cloud-draw-order.log`)
+- [x] 3.3 Run it over the recorded races with the looks and the weather; fix the wrong orders it finds, one commit each; run it again (fixed: snow puffs and spray among the cars' polygons, the snow over the stage's raised road; the pairs left, mostly the snow's cuts painted over its top, are the report's gap). Run again on 59e46eb after blind review 3: 20,107 pairs, 596,379 px (`evidence/59e46eb/cloud-draw-order.log`); on 48145eb after blind review 4: 19,573 pairs, 572,899 px (`evidence/48145eb/cloud-draw-order.log`). After blind review 5: the groups with no snow looked at, crop by crop (what each is, and that a depth test on the card is what would end them, the owner's call: `docs/solutions/snow-depth-and-the-draw-order-check.md`)
 
 ## 4. Snow with depth
 

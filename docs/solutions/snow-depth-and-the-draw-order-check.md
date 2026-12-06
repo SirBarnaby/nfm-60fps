@@ -97,6 +97,30 @@ in the bed would remove):
   puts both blocks' corners at the same places, and only their heights differ (4 lone: the
   berms' ends).
 
+## The pairs with no snow, after the fifth review
+
+Looked at as crops of each group's worst pairs beside the game's frame (the run on 48145eb):
+
+- **Ground over ground** (1,456 pairs, 39,435 px, in 79 of the 80 scenes): the stage's far
+  hills, fogged to nearly one colour, a farther hill's face over a nearer one's. Hard to see.
+- **A car over the stage** (83 pairs, 6 scenes): the game draws its flat road pieces first,
+  the raised ones too, so a car behind a raised road is drawn over it (stage 7, tick 323: a
+  car at the road's corner shows on the road, which lies in front of it). **The stage over a
+  car** (27 pairs, 1 scene) is the other way round: a car about 1,800 away under a farther
+  piece.
+- **A car's own parts** (its body over its own wheels 45, over its own body 111, over its
+  shadow 22) and **skidmarks over a car** (46): the pixels lie under the car, dark on dark; in
+  the crops the wheels and the body look right.
+- **Snow puffs over the stage** (164, the weather's own): faint puffs show through a nearer
+  road or wall.
+
+Every one comes from drawing whole things (a stage piece, a car, a puff) from far to near by
+one distance each, as the game always has. A depth test where the card draws would end
+nearly all of them (the snow's trenches would need real holes in the bed first, or the test
+would hide them under its top); but the software picture, which the golden frames and the
+projection test compare the card's against, would then differ from it wherever the test does
+its work, and the game's own look changes in every race. That is the owner's to decide.
+
 ## How to use the check
 
 Run the probe with a fresh golden folder each time (it saves frames), then
