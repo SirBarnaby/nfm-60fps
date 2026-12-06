@@ -1427,6 +1427,9 @@ public final class WeatherCheck {
                 + " headlights and by the tail lights read clearly");
     }
 
+    /** The frames the beam check counts the lit drops over. */
+    private static final int BEAM_FRAMES = 16;
+
     /**
      * A headlight's beam reaches far and fades out smoothly (weather, "A
      * headlight's beam reaches far and fades out smoothly"; the owner,
@@ -1439,9 +1442,11 @@ public final class WeatherCheck {
      * past their end and one ring past their edge, as if they went on. Lit
      * drops are seen at least twice as far as the beam reached before (1,300
      * units) and many beyond 2,000; none are lit past the end or the edge;
-     * and from the brightest slice to the end and to the edge no slice has
-     * fewer than half as many lit as the one before it, nor lit half as
-     * brightly.
+     * and from the brightest part to the end and to the edge both how many
+     * are lit and how brightly fall off step by step, no slice under half the
+     * one before it ({@link #fallsOff}). How many are lit is taken for the
+     * room each slice has: the slices farther out are bigger, as the cone
+     * widens, so they hold more drops in all however few of them are lit.
      */
     private void beamFades() {
         StringBuilder said = new StringBuilder();
@@ -1454,34 +1459,34 @@ public final class WeatherCheck {
             float[] alongLight = new float[9];
             int[] acrossLit = new int[9];
             float[] acrossLight = new float[9];
+            float[] alongDrawn = new float[9];
+            float[] acrossDrawn = new float[9];
             float farthest = 0F;
             int beyond = 0;
             for (int t = 0; t < 3; t++) {
                 drive(0F, 0F, true);
             }
-            for (int f = 0; f < 16; f++) {
+            canvas.keeping = true;
+            for (int f = 0; f < BEAM_FRAMES; f++) {
                 drive(0F, 0F, true);
                 frame(v.x[0], 40F, v.z[0] - 700F, 0F, 6F);
+                drawnIn(alongDrawn, acrossDrawn, kind == Weather.SNOW);
                 Fall fall = weather.fall;
                 for (int i = 0; i < fall.shown; i++) {
                     if (fall.shine[i] <= Fall.GLITTERS || fall.shineRgb[i] != RainLight.HEAD_RGB) {
                         continue;
                     }
-                    // where in the beams, or past their end or edge: 0 on a beam's middle, 1 at its edge
-                    float r = (float) Math.sqrt(weather.rainLight.beamOff(0, fall.sx[i], fall.sy[i], fall.sz[i]));
-                    float along = weather.rainLight.beamAlong;
-                    int a = (int) (along / (RainLight.BEAM_LONG / 8F));
-                    if (along <= 0F || a > 8 || r >= 9F / 8F) {
+                    float along = slices(fall.sx[i], fall.sy[i], fall.sz[i]);
+                    if (along < 0F) {
                         continue;
                     }
-                    if (r < 1F) {
-                        alongLit[a]++;
-                        alongLight[a] += fall.shine[i];
+                    if (slice[0] >= 0) {
+                        alongLit[slice[0]]++;
+                        alongLight[slice[0]] += fall.shine[i];
                     }
-                    if (along < RainLight.BEAM_LONG / 2F) {
-                        int b = (int) (r * 8F);
-                        acrossLit[b]++;
-                        acrossLight[b] += fall.shine[i];
+                    if (slice[1] >= 0) {
+                        acrossLit[slice[1]]++;
+                        acrossLight[slice[1]] += fall.shine[i];
                     }
                     farthest = Math.max(farthest, along);
                     if (along > 2000F) {
@@ -1489,12 +1494,18 @@ public final class WeatherCheck {
                     }
                 }
             }
-            Falloff alongIt = fallsOff(alongLit, alongLight);
-            Falloff acrossIt = fallsOff(acrossLit, acrossLight);
-            boolean far = farthest >= 2F * 1300F && beyond >= 16 * 8;
-            fades &= far && alongIt.halves() && acrossIt.halves();
+            canvas.keeping = false;
+            // the room the light's own drops have in each slice: they lie evenly through it
+            float[] alongRoom = new float[9];
+            float[] acrossRoom = new float[9];
+            litRoom(alongRoom, acrossRoom);
+            Falloff alongIt = fallsOff(alongLit, alongLight, alongDrawn, alongRoom);
+            Falloff acrossIt = fallsOff(acrossLit, acrossLight, acrossDrawn, acrossRoom);
+            boolean far = farthest >= 2F * 1300F && beyond >= BEAM_FRAMES * 8;
+            fades &= far && alongIt.falls() && acrossIt.falls();
             said.append(kind == Weather.RAIN ? "rain: " : "; snow: ").append("lit as far as ").append(n(farthest))
-                    .append(" units, ").append(beyond).append(" lit beyond 2,000 in 16 frames; along the beams ")
+                    .append(" units, ").append(beyond).append(" lit beyond 2,000 in ").append(BEAM_FRAMES)
+                    .append(" frames; along the beams ")
                     .append(alongIt.said()).append("; across them ").append(acrossIt.said());
         }
         night = false;
@@ -1505,37 +1516,159 @@ public final class WeatherCheck {
     }
 
     /**
-     * How slices of a beam fall off from the brightest one: {@code halves}
-     * whether none inside holds fewer than half as many lit as the one
-     * before it, nor is lit half as brightly, and none past the end is lit;
-     * and the numbers, for the check's line.
+     * Into {@code along} and {@code across}, slice by slice as
+     * {@link #beamFades} cuts car 0's beams: how much of their pixels the
+     * lit drops drawn in the frame cover, added up, each where it is (a
+     * streak's front, between its first two corners; a flake's first
+     * corner), as they are counted.
      */
-    private record Falloff(boolean halves, String said) {
+    private void drawnIn(float[] along, float[] across, boolean flakes) {
+        for (int j = 0; j < canvas.kept.size(); j++) {
+            float[] c = canvas.kept.get(j);
+            if (c.length != 12 || canvas.keptGlow.get(j) <= 0F) {
+                continue; // a lit drop is four corners, glowing
+            }
+            if (flakes) {
+                slices(c[0], c[1], c[2]);
+            } else {
+                slices((c[0] + c[3]) / 2F, (c[1] + c[4]) / 2F, (c[2] + c[5]) / 2F);
+            }
+            add(along, across, canvas.keptCoverage.get(j));
+        }
     }
 
-    /** The {@link Falloff} of slices that lit {@code lit} drops each, {@code light} their brightness added up, the last past the end. */
-    private static Falloff fallsOff(int[] lit, float[] light) {
+    /**
+     * Into {@code along} and {@code across}, slice by slice as
+     * {@link #beamFades} cuts car 0's beams: the room, cubic units, where
+     * the light's own drops may fall ({@link Fall#inLitRoom}).
+     */
+    private void litRoom(float[] along, float[] across) {
+        float step = 10F;
+        float cell = step * step * step;
+        float side = RainLight.LAMP_WIDE + RainLight.BEAM_LONG * RainLight.BEAM_OPENS + step;
+        for (float x = v.x[0] - side; x <= v.x[0] + side; x += step) {
+            for (float z = v.z[0]; z <= v.z[0] + RainLight.BEAM_LONG + 100F; z += step) {
+                for (float y = Fall.GROUND - 2F * Fall.BEAM_HIGH; y <= Fall.GROUND; y += step) {
+                    if (weather.fall.inLitRoom(x, y, z)) {
+                        slices(x, y, z);
+                        add(along, across, cell);
+                    }
+                }
+            }
+        }
+    }
+
+    /* the slice along car 0's beams and the ring across them that the last slices() found, -1 for none */
+    private final int[] slice = new int[2];
+
+    /**
+     * Where {@code (x, y, z)} lies in {@link #beamFades}' slices of car 0's
+     * beams, into {@link #slice}: the eighth of their length (or, 8, the
+     * slice past their end), if it is inside them, and the eighth of the way
+     * from their middle to their edge (or, 8, the ring past it), if it is in
+     * their first half. Returns how far along them it is, or -1 if it is
+     * behind the lamps, past the slice beyond their end or past the ring
+     * beyond their edge.
+     */
+    private float slices(float x, float y, float z) {
+        slice[0] = -1;
+        slice[1] = -1;
+        // 0 on a beam's middle, 1 at its edge
+        float r = (float) Math.sqrt(weather.rainLight.beamOff(0, x, y, z));
+        float along = weather.rainLight.beamAlong;
+        int a = (int) (along / (RainLight.BEAM_LONG / 8F));
+        if (along <= 0F || a > 8 || r >= 9F / 8F) {
+            return -1F;
+        }
+        if (r < 1F) {
+            slice[0] = a;
+        }
+        if (along < RainLight.BEAM_LONG / 2F) {
+            slice[1] = (int) (r * 8F);
+        }
+        return along;
+    }
+
+    /** Adds {@code amount} to the slice along and the ring across that {@link #slices} last found. */
+    private void add(float[] along, float[] across, float amount) {
+        if (slice[0] >= 0) {
+            along[slice[0]] += amount;
+        }
+        if (slice[1] >= 0) {
+            across[slice[1]] += amount;
+        }
+    }
+
+    /**
+     * How slices of a beam fall off from its brightest part: {@code falls}
+     * whether, from the slice with the most light for its room on, each
+     * slice lights no more of the drops its room holds than the one before,
+     * nor more brightly (give or take what chance allows: two standard
+     * deviations of its count), nor fewer than half as many or half as
+     * brightly; drawn, the lit drops of the last slice inside cover at most
+     * {@link #FADED} of what those of the brightest do for their room, so no
+     * edge shows where the lit streaks stop; and none past the end is lit.
+     * And the numbers, for the check's line.
+     */
+    private record Falloff(boolean falls, String said) {
+    }
+
+    /** At a beam's end and edge the lit drops drawn cover at most this share of what they cover at its brightest, for their room. */
+    private static final float FADED = 1F / 20F;
+
+    /**
+     * The {@link Falloff} of slices that lit {@code lit} drops each in
+     * {@link #BEAM_FRAMES} frames, {@code light} their brightness added up,
+     * drawn covering {@code drawn} of a pixel added up, where the light's own
+     * drops have {@code room} cubic units ({@link #litRoom}), the last past
+     * the end. The slices farther out are bigger, as the cone widens, so it
+     * is how many are lit for their room that falls off with the light, not
+     * how many in all.
+     */
+    private static Falloff fallsOff(int[] lit, float[] light, float[] drawn, float[] room) {
         int end = lit.length - 1;
+        float[] many = new float[end];
+        float[] mean = new float[end];
+        float[] covers = new float[end];
         int brightest = 0;
-        for (int k = 1; k < end; k++) {
-            if (lit[k] > 0 && light[k] / lit[k] > light[brightest] / Math.max(1, lit[brightest])) {
+        for (int k = 0; k < end; k++) {
+            // in each 100-unit cube of the slice's room, a frame
+            float cubes = room[k] * BEAM_FRAMES / 1e6F;
+            many[k] = room[k] > 0F ? lit[k] / cubes : 0F;
+            covers[k] = room[k] > 0F ? drawn[k] / cubes : 0F;
+            mean[k] = light[k] / Math.max(1, lit[k]);
+            if (many[k] * mean[k] > many[brightest] * mean[brightest]) {
                 brightest = k;
             }
         }
         StringBuilder slices = new StringBuilder();
-        String halved = null;
+        StringBuilder counted = new StringBuilder();
+        StringBuilder cover = new StringBuilder();
+        String wrong = null;
         for (int k = 0; k < end; k++) {
-            float mean = light[k] / Math.max(1, lit[k]);
-            slices.append(k == 0 ? "" : ", ").append(lit[k]).append(" at ").append(n(mean));
-            if (k > brightest && halved == null && (lit[k] * 2 < lit[k - 1] || lit[k] == 0
-                    || mean * 2F < light[k - 1] / Math.max(1, lit[k - 1]))) {
-                halved = "slice " + (k + 1) + " after slice " + k;
+            slices.append(k == 0 ? "" : ", ").append(n(many[k])).append(" at ").append(n(mean[k]));
+            counted.append(k == 0 ? "" : ", ").append(lit[k]);
+            cover.append(k == 0 ? "" : ", ").append(n(covers[k]));
+            if (k <= brightest || wrong != null) {
+                continue;
+            }
+            float chance = 1F + 2F / (float) Math.sqrt(Math.max(1, lit[k]));
+            if (lit[k] == 0 || many[k] * 2F < many[k - 1] || mean[k] * 2F < mean[k - 1]) {
+                wrong = "halving at slice " + (k + 1);
+            } else if (many[k] > many[k - 1] * chance || mean[k] > mean[k - 1] * chance) {
+                wrong = "rising at slice " + (k + 1);
             }
         }
-        boolean halves = halved == null && lit[end] == 0;
-        String said = (halves ? "halving nowhere" : halved != null ? "halving at " + halved : "lit beyond it")
-                + ", from slice " + (brightest + 1) + ": " + slices + "; beyond it " + lit[end];
-        return new Falloff(halves, said);
+        float last = covers[end - 1] / Math.max(1e-6F, covers[brightest]);
+        if (wrong == null && last > FADED) {
+            wrong = "still drawn plainly in the last slice";
+        }
+        boolean falls = wrong == null && lit[end] == 0;
+        String said = (falls ? "falling step by step" : wrong != null ? wrong : "lit beyond it") + " from slice "
+                + (brightest + 1) + ": " + slices + " lit in each 100-unit cube of their room a frame, at that"
+                + " brightness (" + counted + " in all), drawn covering " + cover + " of a pixel there (the last "
+                + n(last) + " of the brightest); beyond it " + lit[end];
+        return new Falloff(falls, said);
     }
 
     /**

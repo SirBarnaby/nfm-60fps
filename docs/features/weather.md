@@ -143,15 +143,18 @@ taillights."
   the snow at 45% in white greyed by it (`NIGHT_DROPS`, `NIGHT_FLAKES`). In
   the checks' scene a car standing at night shows about 140 lit drops a
   frame from ahead and 1,670 from behind, and 1,650 lit flakes, 5 times
-  the size of those in the dark; lit drops cover 0.71 of their pixels
+  the size of those in the dark; lit drops cover 0.68 of their pixels
   against 0.07 in the dark. Its beams light drops out to 3,060 units,
-  about 650 a frame beyond 2,000. Along them the number lit in each eighth
-  of their length grows as the cone widens and then falls, the last
-  holding half as many as the busiest, while their light falls from 0.51
-  in the first to 0.055 in the last, and none are lit past the end; across
-  them alike, from 0.62 on the middle to 0.058 at the edge and none past
-  it. By day a braking car lights about a sixth as many as at night, at
-  0.16 against 0.40 on average.
+  about 650 a frame beyond 2,000. Along them, for the room the light's own
+  drops have in each eighth of their length (the slices farther out are
+  bigger, as the cone widens, so they hold more lit drops in all), 3.1 in
+  each 100-unit cube are lit a frame in the first, falling step by step to
+  0.57 in the last, their light from 0.51 to 0.055; drawn, those of the
+  last cover 2% of what those of the first do; none are lit past the end.
+  Across them alike: 5.6 on the middle falling to 0.55 at the edge, their
+  light from 0.62 to 0.058, drawn 1.3% at the edge, and none past it. By
+  day a braking car lights about a sixth as many as at night, at 0.16
+  against 0.40 on average.
 - **Crowns on the cars**: twenty points on each car's upward faces (its
   roof, bonnet and boot, chosen by area, the same every race) take turns
   every two to five ticks to throw a crown, a spike of water that stands up

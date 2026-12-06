@@ -61,7 +61,7 @@ final class Fall {
      */
     static final int BEAM_DROPS = 12000;
     private static final float BEAM_SIDE = 2600F;
-    private static final float BEAM_HIGH = 300F;
+    static final float BEAM_HIGH = 300F;
     /** Each tick that pattern is sorted into this many cells each way, so a lit place looks only at the drops near it. */
     private static final int CELLS = 24;
     /** The light's own drops are drawn this far from the eye: a beam's far end ({@link RainLight#BEAM_LONG}) is in the picture from the chase camera, and from farther back. */
@@ -525,11 +525,34 @@ final class Fall {
     /** Whether a lit region before {@code r} holds the drop at {@code (x, y, z)} in its light: it was shown there. */
     private boolean litBefore(int r, float x, float y, float z) {
         for (int q = 0; q < r; q++) {
-            float topQ = litTop(lights.regionY[q]);
-            if (y >= topQ && y < topQ + BEAM_HIGH
-                    && Math.abs(x - lights.regionX[q]) <= Math.min(lights.regionHalfX[q], BEAM_SIDE / 2F - 1F)
-                    && Math.abs(z - lights.regionZ[q]) <= Math.min(lights.regionHalfZ[q], BEAM_SIDE / 2F - 1F)
-                    && Math.abs(y - lights.regionY[q]) <= lights.regionHalfY[q] && lights.reaches(q, x, y, z)) {
+            if (inRegion(q, x, y, z)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether lit region {@code q} looks at the light's own drops at {@code (x, y, z)}: in its box, in its band of the pattern, and in its light. */
+    private boolean inRegion(int q, float x, float y, float z) {
+        float topQ = litTop(lights.regionY[q]);
+        return y >= topQ && y < topQ + BEAM_HIGH
+                && Math.abs(x - lights.regionX[q]) <= Math.min(lights.regionHalfX[q], BEAM_SIDE / 2F - 1F)
+                && Math.abs(z - lights.regionZ[q]) <= Math.min(lights.regionHalfZ[q], BEAM_SIDE / 2F - 1F)
+                && Math.abs(y - lights.regionY[q]) <= lights.regionHalfY[q] && lights.reaches(q, x, y, z);
+    }
+
+    /**
+     * Whether one of the light's own drops may fall at {@code (x, y, z)}
+     * (above the ground, where a lit region looks at them, as
+     * {@link #lit} places them), so a check can tell how many are lit for
+     * the room they have.
+     */
+    boolean inLitRoom(float x, float y, float z) {
+        if (lights == null || y > GROUND) {
+            return false;
+        }
+        for (int q = 0; q < lights.regions; q++) {
+            if (inRegion(q, x, y, z)) {
                 return true;
             }
         }
