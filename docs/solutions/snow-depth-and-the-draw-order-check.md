@@ -7,20 +7,25 @@ races in snow.*
 ## What happened
 
 Two builds of deep snow had the bed, the banks and a trench behind every car, and still did
-not read as deep beside the picture. The third came closer once these were found, though it is
-still not the picture 1:1 (set beside it at its size, the trench, its continuous berms and blue
-walls and the ruts are there; the berms' chunky rounded tops, the smooth drifts and the
-picture's sky are not; the owner has not yet looked):
+not read as deep beside the picture. The third came closer once these were found, and a pass
+on its berms closer still, though it is still not the picture 1:1 (set beside it at its size,
+the trench, its continuous berms of chunky white blocks over blue walls and the ruts are there;
+the blocks near the camera are smaller than the picture's, the drifts between channels are not
+smooth and the sky is the stage's; the owner has not yet looked):
 
 - **A trench per wheel is not a trench.** Ruts the width of a tyre in a 24-unit bed are a few
   blue lines from the chase camera. The picture has one channel as wide as the body, with tall
   walls and chunky berms each side, and the ruts as grooves in its floor. One channel per car
   (and a car running in another's channel instead of cutting its own) gave the walls room to
   be seen.
-- **Blocks that do not meet read as piano keys.** Each berm block worked out its own lean and
-  reach, so neighbouring blocks stepped in and out, and their steps facing the camera were
-  shaded blue. Taking the lean and reach from smooth noise over the world (`Snow.alongBerm`),
-  shared by the blocks that meet, flat tops and lit steps made one continuous berm.
+- **Chunks read by the step below each top.** Up close, the picture's berm is a row of blocks
+  each about as long as a car is wide: a white top, and below it a shaded step facing the
+  camera. Blocks that met in one smooth line (flat tops, lit steps) read as a long low ridge,
+  and short ones as a fringe. Each block highest at its back and falling to its front, its own
+  height and length, standing on the floor where the next one does, with its step in the
+  trench's blue part-way to white and its top white, reads as the picture's chunks from the
+  chase camera. The colour the camera sees includes the falling snow's haze, so the walls are
+  set a little deeper than the picture's blue to show as it.
 - **A seam where the road's packed snow meets the bed's.** Packing whole facets whose middle
   is on a road left a step at the road's edge. Packing grid corners instead (`SnowField.roads`
   holds corners) lets the facet across the edge slope from the packed snow up to the bed's.

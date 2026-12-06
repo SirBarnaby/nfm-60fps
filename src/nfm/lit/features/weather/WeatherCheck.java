@@ -2136,6 +2136,8 @@ public final class WeatherCheck {
         float snowWhite = luma(snow.field.show(canvas, snow.field.white(), 0F, 250F, 0F)); // in the stage's light
         Set<Integer> heights = new HashSet<>();
         java.util.List<float[]> tops = new java.util.ArrayList<>();
+        java.util.List<float[]> inner = new java.util.ArrayList<>();
+        java.util.List<float[]> feet = new java.util.ArrayList<>();
         for (int j = 0; j < canvas.kept.size(); j++) {
             float[] c = canvas.kept.get(j);
             float y0 = Float.MAX_VALUE;
@@ -2177,32 +2179,39 @@ public final class WeatherCheck {
                 if (y1 < bedTop - 0.5F && c.length == 12) {
                     tops.add(c); // a block's top: all of it above the bed
                 }
+                if (c.length == 12 && Math.abs(y1 - floorY) < 0.5F) {
+                    for (int k = 0; k < c.length; k += 3) {
+                        if (Math.abs(c[k + 1] - floorY) < 0.5F) {
+                            feet.add(new float[] {c[k], c[k + 2], inner.size()}); // where it stands on the floor
+                        }
+                    }
+                    inner.add(c); // a block's inner face, up from the trench floor
+                }
             }
         }
-        // no gap: each corner of a block's top is a corner of the next block's or the one before's, but at a
-        // berm's two ends (two corners each, two berms)
+        // no gap: each block stands on the trench floor where the next block or the one before does (a block's
+        // top may stand higher or lower than its neighbour's, a step between them): each corner of its inner face
+        // on the floor is one of another block's, but at a berm's two ends (one corner each, two berms)
         int lone = 0;
-        for (float[] a : tops) {
-            for (int k = 0; k < 12; k += 3) {
-                boolean shared = false;
-                for (float[] b : tops) {
-                    for (int m = 0; b != a && !shared && m < 12; m += 3) {
-                        shared = Math.abs(a[k] - b[m]) < 0.5F && Math.abs(a[k + 2] - b[m + 2]) < 0.5F;
-                    }
-                }
-                lone += shared ? 0 : 1;
+        for (float[] a : feet) {
+            boolean shared = false;
+            for (int m = 0; !shared && m < feet.size(); m++) {
+                float[] b = feet.get(m);
+                shared = b[2] != a[2] && Math.abs(a[0] - b[0]) < 0.5F && Math.abs(a[1] - b[1]) < 0.5F;
             }
+            lone += shared ? 0 : 1;
         }
         check(F, "a channel's berms stand in blocks beside the ruts in its floor, as in the picture", ruts >= 10
                 && rutDeep >= Math.min(Snow.GROOVE_DEEP, Snow.PACK - 0.5F) * 0.8F && rutIn > 2F && rutOut < floorOut - 1F
                 && lastRut < firstBerm && white >= 10 && blue >= 10 && heights.size() >= 8 && tops.size() >= 20
-                && lone <= 8,
+                && inner.size() >= 20 && lone <= 8,
                 ruts + " faces of grooves in the channel's floor, " + n(rutDeep) + " deep, " + n(rutIn) + " to "
                         + n(rutOut) + " out of its " + n(floorOut)
                         + (lastRut < firstBerm ? ", all drawn before the berms" : ", some drawn after a berm") + "; "
                         + white + " white faces and " + blue + " blue ones on its berms, their tops at "
-                        + heights.size() + " heights; " + tops.size() + " blocks' tops, " + lone
-                        + " of their corners no other block's (a gap, or a berm's end)");
+                        + heights.size() + " heights; " + tops.size() + " blocks' tops; " + inner.size()
+                        + " blocks standing on the floor, " + lone
+                        + " of their feet no other block's (a gap, or a berm's end)");
     }
 
     /** Draws the trails of the last frame as it did, keeping them: those on the ground, then those by the cars. */

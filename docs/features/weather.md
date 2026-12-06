@@ -497,30 +497,33 @@ it sits in the snow.
   before (another car's, or its own going back) runs on in it instead of
   cutting another, so a pack leaves one trench where it ran in line; and a
   piece from the channel's last one to where the car is now runs it right
-  up to the car. Its floor carries the rear tyres' ruts as V-shaped
-  grooves, each face lit by its slope: 45% of the way out from its middle
-  to where the wheels run, each 9% of the channel wide to either side and
-  down to the ground (4.5 units at the cap). Each side stands a berm of the
-  pushed-aside snow up to 4.2 times as high as the channel is deep (56 at
-  most: 54 at the cap) and reaching out 3.4 times as far (16 to 50), in
-  flat-topped blocks (64 long within 1600 units of the eye, farther one a
-  piece): each 0.7 to 1 of the berm's height, rising 5% along the trail; a
-  face up from the channel's lip leaning out 0.42 of the berm's height,
-  give or take 30%; a top 0.7 to 1 of the reach wide falling a little
-  outwards; a steep side down to the bed. How far in and out a block's
-  corners lie changes smoothly along the berm (`Snow.BERM_CELL`: noise
-  over 90 units of ground), so each block meets the next in line with no
-  gap, and the steps between blocks catch at least 75% of the light, as
-  the front of a block of snow does in the picture. The channel's colours
-  are the picture's: its walls the deepest blue (`Snow.TRENCH`), the
-  berms' faces up from it the picture's wall blue (`Snow.WALL`), their tops
-  white as heaped snow's, its floor 36% of the way to the bed's shadow and
-  its grooves' shaded faces `Snow.GROOVE`. Within 2600 units the channel is
+  up to the car. Its floor, pressed down to 7 units over the ground,
+  carries the rear tyres' ruts as V-shaped grooves, each face lit by its
+  slope: 45% of the way out from its middle to where the wheels run, each
+  11% of the channel wide to either side and down to half a unit over the
+  ground (6.7 deep at the cap). Each side stands a berm of the pushed-aside
+  snow, up to 2.2 times as high over the bed as the channel is cut into it
+  (26 at most: 24 at the cap) and reaching out 3.6 times as far (18 to
+  44), in chunky blocks as in the picture: within 1300 units of the eye
+  each 0.6 to 1.4 times 64 long (about as long as a car is wide), farther
+  one a piece; each its own height at its back (the end the trail came
+  from), 0.55 to 1 of the berm's, its top falling to 45% of that at its
+  front, so that below each white top a step faces back along the trench
+  to the chase camera, as in the picture; its inner face up from the floor
+  leaning out 0.42 of its height, give or take 30%, and rounded off into
+  its top by a bevel from 80% of its height; a top 0.7 to 1 of the reach
+  wide, falling a little outwards; a steep side down to the bed. Each
+  block stands on the floor and the bed where the next one does, so they
+  meet with no gap. The channel's colours are the picture's: its walls the
+  trench's deep blue (`Snow.TRENCH`, a little deeper than the picture's,
+  which the falling snow's haze brings back to it), the steps half-way
+  from that to white, the tops white, its floor 36% of the way to the
+  bed's shadow and its grooves' shaded faces `Snow.GROOVE`. Within 2600 units the channel is
   drawn as a cut, the farthest first: all the near channels' floors, then
-  the ruts in them, then their walls (leaning out to a lip 0.42 times as
-  far past the edge as the channel is deep) and berms, the side farther
-  from the eye first, so a berm covers the ruts behind it; faces turned
-  from the eye are left out. A piece with a corner within 450 units of a
+  the ruts in them, then their berms (whose blocks' inner faces are the
+  walls), the side farther from the eye first and in it the farther
+  blocks first, so a berm covers the ruts behind it; faces turned from the
+  eye are left out. A piece with a corner within 450 units of a
   car near the eye has its walls and berms drawn among that car's polygons
   (`DrawQueue.within`): a side seen across the trench (the eye past its
   other edge) before them all, as the car in the trench is in front of it;

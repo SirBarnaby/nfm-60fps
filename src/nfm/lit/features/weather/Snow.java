@@ -90,40 +90,44 @@ final class Snow {
      * body wide (the owner, 2026-12-03, picked "Deep like the picture": a
      * channel as wide as the car, its tyres' ruts along the floor, berms
      * beside it); the car presses the snow left in it down to this many
-     * units over the ground.
+     * units over the ground, which leaves room under its floor for grooves
+     * as deep as the picture's tyre ruts.
      */
     static final float CHANNEL_WIDE = 0.94F;
-    static final float PACK = 5F;
+    static final float PACK = 7F;
     /**
-     * A channel's berms stand this many times as high above the bed as it is
-     * cut into it, at most {@link #BERM_MOST} units, so its wall from the
-     * floor to a berm's top is about as tall as in the picture (half again
-     * the bed's depth and more, about a third of a car's height), and their
-     * white tops reach out this many times as far, between
-     * {@link #BERM_LEAST_WIDE} and {@link #BERM_MOST_WIDE}: the snow pushed
-     * aside piled up beside it.
+     * A channel's berm stands this many times as high above the bed as the
+     * channel is cut into it, at most {@link #BERM_MOST} units, and its white
+     * tops reach out this many times as far, between {@link #BERM_LEAST_WIDE}
+     * and {@link #BERM_MOST_WIDE}: the snow pushed aside, piled up beside
+     * it. As in the picture, where the chunks along the cut's edge stand a
+     * little above the bed, their tops about as high as a car's tail lights,
+     * each top about half as wide as the car (set beside the car at the
+     * picture's size, 2026-12-06: from the trench floor to the tallest
+     * block's top about a third of the car's width).
      */
-    static final float BERM_HIGH = 4.2F;
-    static final float BERM_MOST = 56F;
-    static final float BERM_OUT = 3.4F;
-    static final float BERM_LEAST_WIDE = 16F;
-    static final float BERM_MOST_WIDE = 50F;
+    static final float BERM_HIGH = 2.2F;
+    static final float BERM_MOST = 26F;
+    static final float BERM_OUT = 3.6F;
+    static final float BERM_LEAST_WIDE = 18F;
+    static final float BERM_MOST_WIDE = 44F;
     /**
-     * A channel's wall stands from its floor, this far in from its edge, up
-     * to the top of its berm in one steep face, leaning out this share of its
-     * height, as in the picture: the trench's tall blue walls (leaning, so
-     * the game's chase camera, higher than the picture's, sees them).
+     * A channel's walls are its berms' blocks' inner faces, each standing
+     * from the floor, this far in from the channel's edge, up to the block's
+     * top, leaning out this share of its height, as in the picture: the
+     * trench's blue walls broken into the chunks of the cut (leaning, so the
+     * game's chase camera, higher than the picture's, sees them).
      */
     static final float WALL_FOOT = 2F;
     static final float WALL_LEAN = 0.42F;
     /**
      * A channel's berm stands in blocks that meet, as in the picture: each
-     * its wall's steep face up from the trench, a flat white top between
+     * its inner face up from the trench floor, a flat white top between
      * these shares of the berm's reach wide, falling a little outwards, and
      * a short side down to the bed outside, leaning this share of its height.
      * How far in and out each lies changes smoothly along the berm, over
-     * about {@link #BERM_CELL} units of ground, so where one block ends the
-     * next starts in line with it, with no gap.
+     * about {@link #BERM_CELL} units of ground, and where one block ends the
+     * next starts, on the floor and on the bed, with no gap.
      */
     static final float TOP_LEAST = 0.7F;
     static final float TOP_MORE = 0.3F;
@@ -131,33 +135,43 @@ final class Snow {
     static final float BERM_CELL = 90F;
     /**
      * A block stands between this share of the berm's height and all of it
-     * at the end towards the trail's newer end, and this share of that at
-     * the other: a row of flat-topped blocks, each its own height, as in
-     * the picture. The steps between them catch at least {@link #STEP_LIT}
-     * of the light, as the front of a block of snow does in the picture.
+     * at its back (the end the trail came from), each its own height, lean
+     * and reach, and its top falls from there to this share of that at its
+     * front over {@link #CHUNK} (less for a shorter block): a row of chunky
+     * blocks of snow that meet with no gap, as in the picture, where below
+     * each white top a step, facing back along the trench to the chase
+     * camera, falls to the top of the block behind, in the trench's blue
+     * this share of the way to white.
      */
-    static final float BLOCK_LEAST = 0.7F;
-    static final float SAW = 0.95F;
-    static final float STEP_LIT = 0.75F;
+    static final float BLOCK_LEAST = 0.55F;
+    static final float FRONT_LOW = 0.45F;
+    static final float STEP_LIT = 0.5F;
     /**
-     * How open to the sky a channel's walls and its berms' inner faces are
-     * (1 in the open): down in the trench little light reaches them, so they
-     * are its deep blue, as in the picture.
+     * A block's top is rounded off towards the trench: a bevel from this
+     * share of the block's height over the bed, across this share of its
+     * top's reach, between its inner face and its top, as the chunks in the
+     * picture are (white on top, lit by its slope on the bevel, the trench's
+     * blue below).
      */
-    static final float WALL_OPEN = 0.15F;
-    static final float INNER_OPEN = 0.3F;
+    static final float BEVEL_FROM = 0.8F;
+    static final float BEVEL_WIDE = 0.3F;
+    /**
+     * How open to the sky a channel's walls are (1 in the open): down in the
+     * trench little light reaches them, so they are its deep blue, as in the
+     * picture.
+     */
+    static final float WALL_OPEN = 0.1F;
     /**
      * A channel's colours, from the picture (before the stage's light): its
-     * walls its deepest blue {@link #TRENCH}; its berms' inner faces this far
-     * from the snow's white to the picture's wall blue {@link #WALL}, the
-     * steps between their blocks this far to the bed's shadow; its packed
-     * floor this far to the bed's shadow (the picture's level snow), the
-     * shaded faces of its grooves the picture's {@link #GROOVE}.
+     * walls its deep blue {@link #TRENCH} (a little deeper than the
+     * picture's, which the falling snow's haze brings back to it), its
+     * blocks' steps between that and white; its blocks' sides this far to
+     * the bed's shadow, their tops white; its packed floor this far to the
+     * bed's shadow (the picture's level snow), the shaded faces of its
+     * grooves the picture's {@link #GROOVE}.
      */
-    static final int TRENCH = 0x92b1d5;
-    static final int WALL = 0xa3bdde;
+    static final int TRENCH = 0x7d9fc8;
     static final int GROOVE = 0x87a7ca;
-    static final float INNER_SHADE = 1F;
     static final float BLOCK_SHADE = 0.55F;
     static final float FLOOR_SHADE = 0.36F;
     /**
@@ -166,7 +180,7 @@ final class Snow {
      * side of its middle, as in the picture.
      */
     static final float GROOVE_DEEP = 9F;
-    static final float GROOVE_WIDE = 0.09F;
+    static final float GROOVE_WIDE = 0.11F;
     /**
      * In a channel the tyres press their ruts into its packed floor this
      * share of the way out from its middle to where they run, as in the
@@ -175,9 +189,15 @@ final class Snow {
     static final float RUT_IN = 0.45F;
     /** At least this much of a channel's floor lies between a rut in it and the channel's edge (its wall leans in up to about 4.5). */
     static final float RUT_STRIP = 6F;
-    /** Nearer than this a channel's berms are drawn in chunks about {@link #CHUNK} long, each its own height. */
-    static final float CHUNKY = 1600F;
+    /**
+     * Nearer than this a channel's berms are drawn in blocks about
+     * {@link #CHUNK} long (as long as a car is wide, as in the picture),
+     * each between these shares of that long, and its own height.
+     */
+    static final float CHUNKY = 1300F;
     static final float CHUNK = 64F;
+    static final float CHUNK_LEAST = 0.6F;
+    static final float CHUNK_MOST = 1.4F;
     /** Off the flat ground (on a piece above it, in a crater) the snow lies no deeper than this, units. */
     static final float OFF_GROUND = 3F;
     /** Faster than this a car's rear wheels throw a plume of powder, units a tick, and the speed at which it is fullest. */
@@ -1619,14 +1639,14 @@ final class Snow {
      * (2026-12-05: "give the snow actual depth... Try to make it 1:1"): its
      * floor ({@link #CUT_FLOOR}) packed down below the bed's top, the rear
      * tyres' grooves along it, each a V of two faces, one turned to the light
-     * and one in shade; and ({@link #CUT_SIDES}) on each side one tall wall
-     * from the floor up to the top of its berm, leaning out a little
-     * ({@link #WALL_LEAN}), in the trench's blues, the berm standing on the
-     * bed in chunky blocks that meet with no gap, each its own height, white
-     * on top. It has {@link #CHUNK}-long blocks when it is {@code chunky}
-     * (near the eye), one a piece farther. The side farther from the eye
-     * first, so the nearer berm covers what lies behind it; a face turned
-     * from the eye is left out.
+     * and one in shade; and ({@link #CUT_SIDES}) on each side its berm, a row
+     * of chunky rounded blocks that meet with no gap, each its own height,
+     * white on top, whose inner faces, from the floor up and leaning out a
+     * little ({@link #WALL_LEAN}), are the trench's blue wall. It has
+     * {@link #CHUNK}-long blocks when it is {@code chunky} (near the eye),
+     * one a piece farther. The side farther from the eye first, so the
+     * nearer berm covers what lies behind it; a face turned from the eye is
+     * left out.
      */
     private void channel(Canvas canvas, int i, float left, int white, boolean chunky, int parts, int sides) {
         int at = i * 4;
@@ -1643,9 +1663,8 @@ final class Snow {
         float top = rutY[i] - rise - 0.2F;
         float cut = Math.min(rutCut[i] * (0.35F + 0.65F * left), rise);
         float floorY = top + Math.max(cut, 0.6F);
-        // the wall's foot a little in from the edge, its top where it meets the bed a little out
+        // the wall's foot a little in from the edge
         float foot = Math.min(WALL_FOOT, Math.min(al, bl) * 0.1F);
-        float lip = Math.max(0F, cut * WALL_LEAN - foot);
         if ((parts & CUT_FLOOR) != 0) {
             channelFloor(canvas, i, at, al, bl, floorY, foot, white);
         }
@@ -1658,7 +1677,6 @@ final class Snow {
         bz /= bl;
         canvas.dither(1F);
         int lit = SnowField.lit(white);
-        int inner = Rgb.mix(white, WALL, INNER_SHADE);
         int bermShade = Rgb.mix(white, SnowField.SHADOW, BLOCK_SHADE);
         float berm = Math.min(cut * BERM_HIGH, BERM_MOST);
         float bermWide = Math.min(Math.max(cut * BERM_OUT, BERM_LEAST_WIDE), BERM_MOST_WIDE);
@@ -1671,25 +1689,52 @@ final class Snow {
             float way = side == 0 ? 1F : -1F; // inwards across the trail from this edge
             int p = side == 0 ? at : at + 1;
             int q = side == 0 ? at + 3 : at + 2;
-            // the wall: from the floor's edge up to the bed's top, in the trench's deepest blue
-            face(canvas, rutX[p] - way * ax * lip, top, rutZ[p] - way * az * lip, rutX[p] + way * ax * foot, floorY,
-                    rutZ[p] + way * az * foot, rutX[q] + way * bx * foot, floorY, rutZ[q] + way * bz * foot,
-                    rutX[q] - way * bx * lip, top, rutZ[q] - way * bz * lip, lit, TRENCH, WALL_OPEN);
-            // the berm in blocks along it, each CHUNK long from the piece's start (so the piece a car is
-            // cutting keeps its blocks as it grows, and they are the same once it is laid down), the
-            // farther end's first
+            // the berm in blocks along it, each about CHUNK long, laid from the piece's start (so the piece
+            // a car is cutting keeps its blocks as it grows, and they are the same once it is laid down),
+            // the farther end's first
             float length = dist(rutX[p], rutZ[p], rutX[q], rutZ[q]);
-            int blocks = chunky ? Math.max(1, Math.min(8, (int) Math.ceil((length - 1F) / CHUNK))) : 1;
+            int blocks = chunky ? blocksAlong(p, length) : 1;
+            if (blocks == 1) {
+                blockAt[1] = 1F;
+            }
             float e0 = (rutX[p] - eyeX) * (rutX[p] - eyeX) + (rutZ[p] - eyeZ) * (rutZ[p] - eyeZ);
             float e1 = (rutX[q] - eyeX) * (rutX[q] - eyeX) + (rutZ[q] - eyeZ) * (rutZ[q] - eyeZ);
             for (int k = 0; k < blocks; k++) {
                 int b = e0 >= e1 ? k : blocks - 1 - k;
-                float t0 = blocks == 1 ? 0F : Math.min(1F, b * CHUNK / length);
-                float t1 = b == blocks - 1 ? 1F : Math.min(1F, (b + 1) * CHUNK / length);
-                bermBlock(canvas, p, q, way, t0, t1, ax, az, bx, bz, top, berm, bermWide, lip, lit, inner, bermShade);
+                bermBlock(canvas, p, q, way, blockAt[b], blockAt[b + 1], ax, az, bx, bz, top, floorY, foot, berm,
+                        bermWide, lit, bermShade);
             }
         }
         drawnRelief++;
+    }
+
+    /* where along a berm edge its blocks start and end, as shares of it (the first 0, the last 1) */
+    private final float[] blockAt = new float[MOST_BLOCKS + 1];
+    private static final int MOST_BLOCKS = 8;
+
+    /**
+     * Lays the blocks of the berm along the edge from corner {@code p},
+     * {@code length} long, into {@link #blockAt}, each between
+     * {@link #CHUNK_LEAST} and {@link #CHUNK_MOST} of {@link #CHUNK} long,
+     * its own (from the edge's start, the same every frame); returns how
+     * many.
+     */
+    private int blocksAlong(int p, float length) {
+        int rx = Math.round(rutX[p]);
+        int rz = Math.round(rutZ[p]);
+        blockAt[0] = 0F;
+        float d = 0F;
+        int n = 0;
+        while (n < MOST_BLOCKS) {
+            d += CHUNK * (CHUNK_LEAST + (CHUNK_MOST - CHUNK_LEAST) * Fall.hash(rx, rz + n, 57));
+            n++;
+            if (d >= length - 1F || n == MOST_BLOCKS) {
+                blockAt[n] = 1F;
+                break;
+            }
+            blockAt[n] = d / length;
+        }
+        return n;
     }
 
     /* a channel floor's points across, from wall foot to wall foot: shares of the width and how deep each lies */
@@ -1814,58 +1859,79 @@ final class Snow {
     /**
      * One block of a channel's berm along the edge from corner {@code p} to
      * {@code q}, from share {@code t0} to {@code t1} of it, as in the
-     * picture: standing on the snow's top from {@code lip} past the edge,
-     * as high, as steep and as wide as its own place says (the same every
-     * frame), a steep face up from the trench in its blue {@code inner}, a
-     * flat top falling a little outwards, white as heaped snow's, a short
-     * steep side down to the snow's top outside, and at each end a face, the
-     * step to the next block. A block is convex, so of its faces only those
-     * turned to the eye are drawn and none covers another.
+     * picture: a chunk of snow, the same across all along it, highest at
+     * its back ({@code t0}) and falling to {@link #FRONT_LOW} of that at its
+     * front. Across it, from the trench: its inner face, in the trench's
+     * blue, standing from the floor at {@code floorY}, {@code foot} in from
+     * the edge, leaning out; a bevel rounding it off ({@link #BEVEL_FROM});
+     * its top, falling a little outwards, white; a short steep side down to
+     * the bed's top {@code top} outside; and at each end a face, the step to
+     * the next block, in the trench's blue part of the way to white
+     * ({@link #STEP_LIT}). Its height, lean and reach are its own place's
+     * (the same every frame); it stands on the floor and the bed where the
+     * next block does, so there is no gap. A block is convex, so of its
+     * faces only those turned to the eye are drawn and none covers another.
      */
     private void bermBlock(Canvas canvas, int p, int q, float way, float t0, float t1, float ax, float az, float bx,
-            float bz, float top, float berm, float bermWide, float lip, int lit, int inner, int shade) {
-        float ex0 = rutX[p] + (rutX[q] - rutX[p]) * t0;
-        float ez0 = rutZ[p] + (rutZ[q] - rutZ[p]) * t0;
-        float ex1 = rutX[p] + (rutX[q] - rutX[p]) * t1;
-        float ez1 = rutZ[p] + (rutZ[q] - rutZ[p]) * t1;
-        // the block's own height, from where it starts (the same every frame, while the piece grows too)
-        float high = berm * (BLOCK_LEAST + (1F - BLOCK_LEAST) * Fall.hash(Math.round(ex0), Math.round(ez0), 51));
+            float bz, float top, float floorY, float foot, float berm, float bermWide, int lit, int shade) {
+        // the block's own shape, from where it starts (the same every frame, while the piece grows too)
+        float sx = rutX[p] + (rutX[q] - rutX[p]) * t0;
+        float sz = rutZ[p] + (rutZ[q] - rutZ[p]) * t0;
+        float h = berm * (BLOCK_LEAST + (1F - BLOCK_LEAST) * Fall.hash(Math.round(sx), Math.round(sz), 51));
+        float lean = WALL_LEAN * (0.7F + 0.6F * alongBerm(sx, sz, 53));
+        float topWide = bermWide * (TOP_LEAST + TOP_MORE * alongBerm(sx, sz, 52));
+        float low = 0.75F + 0.2F * alongBerm(sx, sz, 54);
+        float wall = floorY - top;
+        float from = (wall + h) * lean - foot; // where its top would start without the bevel
+        float bevel = (wall + h * BEVEL_FROM) * lean - foot;
+        float inner = from + topWide * BEVEL_WIDE;
+        float outer = from + topWide;
+        // its top falls from its back to its front, the farther the longer it is
+        float span = dist(rutX[p], rutZ[p], rutX[q], rutZ[q]) * (t1 - t0);
+        float front = h * (1F - (1F - FRONT_LOW) * Math.min(1F, span / CHUNK));
         for (int e = 0; e < 2; e++) {
             float t = e == 0 ? t0 : t1;
-            float ex = e == 0 ? ex0 : ex1;
-            float ez = e == 0 ? ez0 : ez1;
+            float he = e == 0 ? h : front;
+            float x = rutX[p] + (rutX[q] - rutX[p]) * t;
+            float z = rutZ[p] + (rutZ[q] - rutZ[p]) * t;
             // out from the trail, across it, as it turns from one end to the other
             float ox = -way * (ax + (bx - ax) * t);
             float oz = -way * (az + (bz - az) * t);
-            // its top rises a little towards the trail's newer end
-            float h = e == 0 ? high * SAW : high;
-            // in and out as the berm is at this place, so the block before or after meets it in line: the wall
-            // goes on up its inner face as steep, give or take a little
-            float in = berm * WALL_LEAN * (0.7F + 0.6F * alongBerm(ex, ez, 53));
-            float out = in + bermWide * (TOP_LEAST + TOP_MORE * alongBerm(ex, ez, 52));
-            float low = h * (0.75F + 0.2F * alongBerm(ex, ez, 54));
-            float foot = out + low * OUTER_LEAN;
-            int b = e * 4;
-            bermCorner(b, ex + ox * lip, top, ez + oz * lip);
-            bermCorner(b + 1, ex + ox * (lip + in), top - h, ez + oz * (lip + in));
-            bermCorner(b + 2, ex + ox * (lip + out), top - low, ez + oz * (lip + out));
-            bermCorner(b + 3, ex + ox * (lip + foot), top, ez + oz * (lip + foot));
+            float reach = outer + he * low * OUTER_LEAN;
+            int b = e * BLOCK_ACROSS;
+            bermCorner(b, x - ox * foot, floorY, z - oz * foot);
+            bermCorner(b + 1, x + ox * bevel, top - he * BEVEL_FROM, z + oz * bevel);
+            bermCorner(b + 2, x + ox * inner, top - he, z + oz * inner);
+            bermCorner(b + 3, x + ox * outer, top - he * low, z + oz * outer);
+            bermCorner(b + 4, x + ox * reach, top, z + oz * reach);
         }
         // its middle, for which way each face turns
-        float mx4 = 0F;
-        float my4 = 0F;
-        float mz4 = 0F;
-        for (int k = 0; k < 8; k++) {
-            mx4 += bx4[k] / 8F;
-            my4 += by4[k] / 8F;
-            mz4 += bz4[k] / 8F;
+        float mx = 0F;
+        float my = 0F;
+        float mz = 0F;
+        for (int k = 0; k < 2 * BLOCK_ACROSS; k++) {
+            mx += bx4[k] / (2 * BLOCK_ACROSS);
+            my += by4[k] / (2 * BLOCK_ACROSS);
+            mz += bz4[k] / (2 * BLOCK_ACROSS);
         }
-        blockFace(canvas, 0, 4, 5, 1, mx4, my4, mz4, lit, inner, INNER_OPEN, 0F); // up from the trench
-        blockFace(canvas, 1, 5, 6, 2, mx4, my4, mz4, lit, shade, 1F, 0F); // the top
-        blockFace(canvas, 2, 6, 7, 3, mx4, my4, mz4, lit, shade, 1F, 0F); // down to the snow outside
-        blockFace(canvas, 0, 1, 2, 3, mx4, my4, mz4, lit, shade, 1F, STEP_LIT); // the steps to the next blocks
-        blockFace(canvas, 4, 7, 6, 5, mx4, my4, mz4, lit, shade, 1F, STEP_LIT);
+        blockFace(canvas, BLOCK_FACES[0], mx, my, mz, lit, TRENCH, WALL_OPEN, 0F); // up from the trench floor
+        blockFace(canvas, BLOCK_FACES[1], mx, my, mz, lit, shade, 1F, 0F); // the bevel
+        blockFace(canvas, BLOCK_FACES[2], mx, my, mz, lit, shade, 1F, 1F); // the top
+        blockFace(canvas, BLOCK_FACES[3], mx, my, mz, lit, shade, 1F, 0F); // down to the snow outside
+        blockFace(canvas, BLOCK_FACES[4], mx, my, mz, lit, TRENCH, 0F, STEP_LIT); // the steps to the next blocks
+        blockFace(canvas, BLOCK_FACES[5], mx, my, mz, lit, TRENCH, 0F, STEP_LIT);
     }
+
+    /** A berm block's corners across it at each end: the floor, the bevel's foot, the top's two edges, the bed outside. */
+    private static final int BLOCK_ACROSS = 5;
+    /**
+     * A berm block's faces, by their corners (across it at its first end 0
+     * to 4, at its second 5 to 9): its inner face up from the trench floor,
+     * the bevel, its top, its side down to the bed outside, and its two ends.
+     */
+    private static final int[][] BLOCK_FACES = {
+        {0, 5, 6, 1}, {1, 6, 7, 2}, {2, 7, 8, 3}, {3, 8, 9, 4}, {0, 1, 2, 3, 4}, {5, 9, 8, 7, 6},
+    };
 
     /** Smooth value noise over the ground, 0 to 1, about {@link #BERM_CELL} units across: the same at a place every frame. */
     private static float alongBerm(float x, float z, int seed) {
@@ -1884,10 +1950,10 @@ final class Snow {
         return a + (b - a) * fu + (c - a) * fv + (a - b - c + d) * fu * fv;
     }
 
-    /* a berm's corners: across at its first end (0 to 3), then at its second (4 to 7) */
-    private final float[] bx4 = new float[8];
-    private final float[] by4 = new float[8];
-    private final float[] bz4 = new float[8];
+    /* a berm's corners: across it at its first end, then at its second (a wheel's berm 4 each, a block 5) */
+    private final float[] bx4 = new float[2 * BLOCK_ACROSS];
+    private final float[] by4 = new float[2 * BLOCK_ACROSS];
+    private final float[] bz4 = new float[2 * BLOCK_ACROSS];
 
     private void bermCorner(int k, float x, float y, float z) {
         bx4[k] = x;
@@ -1897,30 +1963,35 @@ final class Snow {
 
 
     /**
-     * A face of a berm block through its corners {@code a, b, c, d}, turned
-     * away from the block's middle {@code (mx, my, mz)}: lit by its slope as
-     * heaped snow ({@link SnowField#heaped}), only {@code open} of that where
-     * little light reaches, and at least {@code least}; none if it is turned
-     * from the eye.
+     * A face of a berm block through its corners {@code f}, turned away from
+     * the block's middle {@code (mx, my, mz)}: lit by its slope as heaped
+     * snow ({@link SnowField#heaped}), only {@code open} of that where little
+     * light reaches, and at least {@code least}; none if it is turned from
+     * the eye.
      */
-    private void blockFace(Canvas canvas, int a, int b, int c, int d, float mx, float my, float mz, int lit,
-            int shade, float open, float least) {
-        float ux = bx4[c] - bx4[a];
-        float uy = by4[c] - by4[a];
-        float uz = bz4[c] - bz4[a];
-        float vx = bx4[d] - bx4[b];
-        float vy = by4[d] - by4[b];
-        float vz = bz4[d] - bz4[b];
-        float nx = uy * vz - uz * vy;
-        float ny = uz * vx - ux * vz;
-        float nz = ux * vy - uy * vx;
+    private void blockFace(Canvas canvas, int[] f, float mx, float my, float mz, int lit, int shade, float open,
+            float least) {
+        // its normal (Newell's, which holds for a face whose corners are not quite in a plane) and its middle
+        float nx = 0F;
+        float ny = 0F;
+        float nz = 0F;
+        float px = 0F;
+        float py = 0F;
+        float pz = 0F;
+        for (int k = 0; k < f.length; k++) {
+            int a = f[k];
+            int b = f[(k + 1) % f.length];
+            nx += (by4[a] - by4[b]) * (bz4[a] + bz4[b]);
+            ny += (bz4[a] - bz4[b]) * (bx4[a] + bx4[b]);
+            nz += (bx4[a] - bx4[b]) * (by4[a] + by4[b]);
+            px += bx4[a] / f.length;
+            py += by4[a] / f.length;
+            pz += bz4[a] / f.length;
+        }
         float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
         if (len < 1e-6F) {
             return;
         }
-        float px = (bx4[a] + bx4[b] + bx4[c] + bx4[d]) / 4F;
-        float py = (by4[a] + by4[b] + by4[c] + by4[d]) / 4F;
-        float pz = (bz4[a] + bz4[b] + bz4[c] + bz4[d]) / 4F;
         if ((px - mx) * nx + (py - my) * ny + (pz - mz) * nz < 0F) {
             nx = -nx;
             ny = -ny;
@@ -1933,19 +2004,12 @@ final class Snow {
         float facing = Math.max(least,
                 SnowField.heaped(SnowField.facingOut(nx / len, -ny / len, nz / len), -ny / len) * open);
         canvas.color(field.show(canvas, Rgb.mix(shade, lit, facing), px, py, pz));
-        cx[0] = bx4[a];
-        cy[0] = by4[a];
-        cz[0] = bz4[a];
-        cx[1] = bx4[b];
-        cy[1] = by4[b];
-        cz[1] = bz4[b];
-        cx[2] = bx4[c];
-        cy[2] = by4[c];
-        cz[2] = bz4[c];
-        cx[3] = bx4[d];
-        cy[3] = by4[d];
-        cz[3] = bz4[d];
-        eye.world(canvas, cx, cy, cz, 4);
+        for (int k = 0; k < f.length; k++) {
+            cx[k] = bx4[f[k]];
+            cy[k] = by4[f[k]];
+            cz[k] = bz4[f[k]];
+        }
+        eye.world(canvas, cx, cy, cz, f.length);
     }
 
     /** A face of a wheel's berm through its corners {@code a, b, c}, lit as heaped snow; none if turned from the eye. */

@@ -19,10 +19,10 @@
 ## 4. Snow with depth
 
 - [x] 4.1 `SnowField`: drifts from smooth noise along the wind, lit by slope in the picture's colours
-- [x] 4.2 `Snow`: berms in blocks that meet, tall inner walls in facets, white tops, V-shaped ruts; heights as in the picture
+- [x] 4.2 `Snow`: berms in blocks that meet, tall inner walls in facets, white tops, V-shaped ruts; heights as in the picture. After blind review 3 (2026-12-06): the blocks as the picture's chunks: each about as long as a car is wide, its own length and height, highest at its back and falling to its front, so a step in the trench's blue faces back to the chase camera below each white top; berms about the picture's height beside the car (no longer up to its roof); the floor packed to 7 so the ruts are 6.7 deep; the no-gap check looks at where the blocks stand on the floor
 - [x] 4.3 `Snow`: the channel near each car queued among its polygons, so the berms cover its lower body and wheels
 - [x] 4.4 `SnowRoads`: the road's snow in the bed's colours with no seam; its ruts as grooves
-- [x] 4.5 The game at the picture's moment beside the picture; `WeatherCheck` for the new looks (no gaps in a berm, the car in the snow). After blind review 2: at the picture's size, feature by feature, in `evidence/df36ae7/snow-beside-picture.log` (not 1:1: the berms' chunky tops, the drifts between few channels, the ruts' depth and the sky are not the picture's)
+- [x] 4.5 The game at the picture's moment beside the picture; `WeatherCheck` for the new looks (no gaps in a berm, the car in the snow). After blind review 2: at the picture's size, feature by feature, in `evidence/df36ae7/snow-beside-picture.log` (not 1:1: the berms' chunky tops, the drifts between few channels, the ruts' depth and the sky are not the picture's). After blind review 3: again with the blocks of 4.2, in `evidence/<commit>/snow-beside-picture.log` (still not 1:1; what is left and why)
 
 ## 5. Gates
 
