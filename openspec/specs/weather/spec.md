@@ -48,11 +48,11 @@ In rain, drifting SHALL throw up water particles as well. The rear tyres SHALL N
 - **THEN** water sprays from its sliding tyres on the road and none while it is in the air
 
 ### Requirement: No puddles
-Rain SHALL leave no puddles, on the ground or in craters. (Owner, 2026-12-01: "NO puddles, remove them"; this replaces the puddles of 2026-11-26.)
+Rain SHALL leave no puddles on the ground. In an explosion's crater the rain SHALL collect. (Owner, 2026-12-01: "NO puddles, remove them"; Owner, 2026-12-10: "Rain should collect + snow" in the explosion holes.)
 
 #### Scenario: Check: a crater in the rain
 - **WHEN** it rains on a stage with a crater
-- **THEN** no puddle lies on the ground or in the crater
+- **THEN** no puddle lies on the ground, and water gathers in the crater
 
 ### Requirement: Wipers and droplets in the rain
 In rain the windscreen wipers SHALL be on by default, and the screen SHALL have droplets on it. When tailing another car the droplets are intensified. (Owner, 2026-11-26.)
@@ -249,7 +249,7 @@ Snow SHALL have real depth, like Forza Horizon 3, made as near 1:1 as the game c
 
 #### Scenario: Check: the game beside the picture
 - **WHEN** a race in snow at its cap is drawn as the picture was, behind the cars on stage 1's first straight, at the picture's size, and set beside the picture
-- **THEN** what the picture shows is there and looks as it does: the bed in wind-cut drifts lit from one side; each car in a trench between continuous berms of chunky white blocks over tall blue walls, with no gap between the blocks, down to a packed floor with deep tyre ruts; the road's snow meeting the bed with no seam; and the picture's colours
+- **THEN** what the picture shows is there and looks as it does: the bed in wind-cut drifts lit from one side; each car in a trench between continuous berms of chunky white blocks over tall blue walls, with no gap between the blocks, down to a packed floor with deep tyre ruts; the road's snow meeting the bed with no seam; and the picture's colours, but for the sky, which is the stage's own ("Snow keeps each stage's own sky")
 
 #### Scenario: Check: a car sits in the snow
 - **WHEN** a car ploughs through snow at its cap and is drawn from behind and from the side
@@ -265,3 +265,42 @@ On the stage select the player SHALL pick the weather as well as the stage: left
 #### Scenario: Check: picking the weather
 - **WHEN** on the stage select the player presses up and down, on the keyboard, a controller's pad and by clicking the arrows, then left and right, then starts the race
 - **THEN** each press of up or down shows the next or the one before of Dry, Rain, Rain and fog and Snow, left and right change only the stage, the race is run in the weather shown, and the Weather setting holds it after the game is started again
+
+### Requirement: Snow keeps each stage's own sky
+Snow races SHALL keep each stage's own sky and light; the sky is the one difference from the first picture, by choice. (Owner, 2026-12-06: picked "Keep each stage's own sky": "Snow keeps the stage's sky and light, as now; the sky stays the one difference from the picture by choice.")
+
+#### Scenario: Check: the sky in snow
+- **WHEN** a stage is loaded in snow
+- **THEN** its sky and light are the stage's own, paled as snow pales them, and not the first picture's sky
+
+### Requirement: Snow is deep across the whole map
+The snow SHALL have depth across the whole map, as in the first picture, not only near the cars: as far as the stage is drawn, the snow is a bed with height, never a flat colour or texture on the ground (flat counts as no depth). (Owner, 2026-12-06: "As in the original screenshot, snow must have depth across all the map, not just a texture on the ground (which means original depth = 0 depth). All map must hav edepth, like forza horizon 3.")
+
+#### Scenario: Check: depth across the whole map
+- **WHEN** a race in snow at its cap is drawn on a stage drawn far, and the snow's facets are measured out to where the stage is drawn
+- **THEN** the bed's facets reach as far as the stage is drawn, rising and falling within the bed's depth and lit by their slopes all the way out, bigger far off as the picture's far snow is, with no gap between them
+
+#### Scenario: Check: the horizon in the game
+- **WHEN** a race in snow is drawn on stage 1 and on a stage that is drawn far, looking along the longest view each has
+- **THEN** the snow out to the horizon reads as a deep bed of facets, not a flat ground
+
+### Requirement: The rain in the lights looks right
+The rain in the cars' headlights and tail lights SHALL look better than it did on 2026-12-09, when it felt "a bit weird". (Owner, 2026-12-10: "perhaps make rain look better in the headlights/taillights. Feels a bit weird atm.")
+
+#### Scenario: Check: lights in the rain at night
+- **WHEN** cars stand in the rain on a night stage, seen from ahead and from behind
+- **THEN** the light shows in the wet air along each beam and round each tail light, the lit streaks are fine lines of uneven brightness, and the owner signs it off
+
+### Requirement: Rain and snow collect in craters
+Rain and snow SHALL collect in the explosions' craters. (Owner, 2026-12-10: "Rain should collect + snow.")
+
+#### Scenario: Check: a crater in rain and in snow
+- **WHEN** a crater is dug in the rain, and another in the snow, and the race goes on
+- **THEN** water gathers in the first and snow in the second, deeper as the race goes, up to a cap
+
+### Requirement: Snow lies in the world, about forty centimetres deep
+Snow SHALL be fully dynamic and in the world, with actual depth, not a texture on the ground, aiming for 40 cm. (Owner, 2026-12-10: "snow is supposed to be 100% dynamic and in the world, meaning actual depth in the snow, not just a texture on the ground. Lets aim for 40cm depth.")
+
+#### Scenario: Check: the bed's depth
+- **WHEN** snow lies at its cap and a car drives through it
+- **THEN** the bed stands about 24 units (40 cm) above the ground across the map, the car cuts a trench into it down to its floor, and the owner signs it off

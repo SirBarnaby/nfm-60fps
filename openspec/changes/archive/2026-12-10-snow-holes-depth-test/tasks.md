@@ -40,7 +40,7 @@
 
 ## 6. Before/after pictures
 
-- [ ] 6.1 The same race moments drawn by the card with and without the test (hidden autotest on the PC, `-Dnfm.renderer=gpu`, `-Dnfm.depthshots`: each frame drawn twice at the same moment, the test off and on), set side by side, with the probe's count for each; check: the pictures are in the project files and shown to the owner
+- [x] 6.1 The same race moments drawn by the card with and without the test (hidden autotest on the PC, `-Dnfm.renderer=gpu`, `-Dnfm.depthshots`: each frame drawn twice at the same moment, the test off and on), set side by side, with the probe's count for each; check: the pictures are in the project files and shown to the owner
 
 ## 7. Docs and cleanup
 
@@ -49,10 +49,10 @@
 
 ## 8. Gates
 
-- [ ] 8.1 The four gates in AGENTS.md (build, races 20 matched and golden frames the same, perf, spec check), in the cloud where they run and on the PC; check: their last lines as AGENTS.md gives them
-- [ ] 8.2 `test\live.ps1` and `-Split` on the owner's PC: held by the owner's rule of 2026-12-05 ("Dont do live tests. Just do headless."); the hidden runs above stand in for it, and the report says so
-- [ ] 8.3 `test\spec-check.ps1`: every requirement checked
-- [ ] 8.4 `test\blind-review.ps1 -Base 51fc477` last (by hand if Codex cannot run); findings that show a requirement unmet or a bug fixed and reviewed once more; the report gives the verdict and the findings left
+- [x] 8.1 The four gates in AGENTS.md (build, races 20 matched and golden frames the same, perf, spec check), in the cloud where they run and on the PC; check: their last lines as AGENTS.md gives them
+- [x] 8.2 `test\live.ps1` and `-Split` on the owner's PC: held by the owner's rule of 2026-12-05 ("Dont do live tests. Just do headless."); the hidden runs above stand in for it, and the report says so
+- [x] 8.3 `test\spec-check.ps1`: every requirement checked
+- [x] 8.4 `test\blind-review.ps1 -Base 51fc477` last (by hand if Codex cannot run); findings that show a requirement unmet or a bug fixed and reviewed once more; the report gives the verdict and the findings left
 
 ## Workflow follow-up
 
