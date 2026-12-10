@@ -8,6 +8,7 @@ import nfm.lit.features.CheckRace;
 import nfm.lit.features.Craters;
 import nfm.lit.features.DrawQueue;
 import nfm.lit.features.Explosions;
+import nfm.lit.features.ExtrasCheck;
 import nfm.lit.features.Features;
 import nfm.lit.features.GameHooks;
 import nfm.lit.features.RaceInts;
@@ -54,6 +55,10 @@ public final class PowerupsCheck {
         wall();
         craters();
         chunkyCraters();
+        ExtrasCheck.waiting(F, "the owner signs off the explosion smoke", "the owner blows up a stick and says whether"
+                + " the smoke is many small puffs that rise, curl and roll, like a PhysX smoke demo");
+        ExtrasCheck.waiting(F, "the owner signs off the craters", "the owner blows up sticks, two in the same place,"
+                + " and says whether the holes are chunky as in Red Faction and compound");
         rewind();
     }
 

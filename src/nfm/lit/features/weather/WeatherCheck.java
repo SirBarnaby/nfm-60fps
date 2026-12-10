@@ -122,6 +122,9 @@ public final class WeatherCheck {
             c.litFall();
             c.lampsThatLight();
             c.lightInTheAir();
+            ExtrasCheck.waiting(F, "the owner signs off the rain in the lights", "the owner drives a night race in"
+                    + " the rain (stage 10 or 14) and says whether the haze along the beams, the red halos and the fine"
+                    + " streaks look right");
             c.beamFades();
             c.faintByDay();
             c.bedAnywhere();
