@@ -1,0 +1,9 @@
+﻿== card-rain-night
+81-ingame-8500ms.png (1280x720): mean RGB 101.0 74.7 147.1
+81-ingame-8500ms-gpuscene.png (1280x720): mean RGB 104.3 76.1 149.2
+81-ingame-8500ms-gpu.png (1280x720): mean RGB 104.3 76.1 149.2
+== card-snow-crater
+78-ingame-6800ms.png (1280x720): mean RGB 211.0 222.0 236.3
+78-ingame-6800ms-gpuscene.png (1280x720): mean RGB 210.2 221.5 236.0
+78-ingame-6800ms-gpu.png (1280x720): mean RGB 210.2 221.5 236.0
+note: the last three in-race files of each run are one moment (8500 ms / 6800 ms into the race) drawn three ways: software, the card's scene, the card's whole frame. Power during the runs: on battery (Offline, 93%), Balanced plan, display kept awake by SetThreadExecutionState.

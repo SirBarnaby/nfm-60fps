@@ -1,0 +1,24 @@
+﻿== weather-pick started 2026-12-10T12:42:24.8544589+02:00
+[weather pick] first run (exit code 0): down,right,padup,paddown,padright,left,padleft,clickdown,clickup,up,up
+  [autotest] stage select opened: stage 1, weather Dry
+  [autotest] after down: stage 1, weather Rain
+  [autotest] after right: stage 2, weather Rain
+  [autotest] after padup: stage 2, weather Dry
+  [autotest] after paddown: stage 2, weather Rain
+  [autotest] after padright: stage 3, weather Rain
+  [autotest] after left: stage 2, weather Rain
+  [autotest] after padleft: stage 1, weather Rain
+  [autotest] after clickdown: stage 1, weather Rain and fog
+  [autotest] after clickup: stage 1, weather Rain
+  [autotest] after up: stage 1, weather Dry
+  [autotest] after up: stage 1, weather Snow
+  [autotest] weather pick: ok, 11 presses
+  [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads
+[weather pick] again run (exit code 0): down,up
+  [autotest] stage select opened: stage 1, weather Snow
+  [autotest] after down: stage 1, weather Dry
+  [autotest] after up: stage 1, weather Snow
+  [autotest] weather pick: ok, 2 presses
+  [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads
+weather pick: passed (every press stepped the weather or the stage alone, Snow kept after a restart)
+== weather-pick exit 0 at 2026-12-10T12:46:44.0081887+02:00

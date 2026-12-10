@@ -1,0 +1,208 @@
+﻿== split-soft : java -Dnfm.autotest.split=auto,3
+exit code 0, 133 s
+-- FAILED / exception / error lines:
+-- frame holds:
+-- phases (autotest lines):
+[autotest] split screen (auto,3) -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210a\out\card-split-soft
+[autotest] phase null -> AWAITLOADDISMISSAL at 12:58:06.918936
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 12:58:10.970326600
+[autotest] split screen from the main menu
+[autotest] phase MAINMENU -> SPLITCARSELECT at 12:58:12.064448700
+[autotest] phase SPLITCARSELECT -> SETTINGS at 12:58:13.503440500
+[autotest] phase SETTINGS -> SPLITCARSELECT at 12:58:15.201062700
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 12:58:17.100849300
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 12:58:17.303048100
+[autotest] phase STAGESELECT -> PREGAME at 12:58:19.191633
+[autotest] phase PREGAME -> INGAME at 12:58:20.400602100
+[autotest] phase INGAME -> PAUSETRIGGER at 12:59:15.459020600
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 12:59:15.560555100
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 12:59:16.761744900
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 12:59:32.766062700
+[autotest] phase PAUSEMENU -> INGAME at 12:59:34.167538
+[autotest] ending the race
+[autotest] phase INGAME -> SPLITRESULTS at 13:00:11.932245400
+[autotest] phase SPLITRESULTS -> MAINMENU at 13:00:14.547646500
+[autotest] split test done
+-- last 40 lines:
+NOT_FOUND=C:\Program Files\GitHub CLI / basswv.dll
+NOT_FOUND=. / basswv.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210a\.\lib\dlls\win64\basswv.dll
+LOADED=basswv.dll | FROM=.\lib\dlls\win64\
+basswv successfully loaded
+[+2.6s] [Info] [nfm.lit.FontHandler] Done loading fonts!
+[+2.6s] [Info] [nfm.lit.Utility] Timer started!
+[+3.1s] [Info] [nfm.lit.GameSparker] Contos loaded: 86
+[+3.2s] [Info] [nfm.lit.GameUi] Images loaded: 74
+[+3.2s] [Info] [nfm.lit.Utility] Timer ended at 635 ms
+[autotest] split screen (auto,3) -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210a\out\card-split-soft
+[autotest] phase null -> AWAITLOADDISMISSAL at 12:58:06.918936
+[+7.3s] [Info] [nfm.lit.GameUi] Developer Console triggered
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 12:58:10.970326600
+[+8.0s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.5 s, half within 39.9 ms, 99% within 77.3 ms, longest 77 ms, 1 late, 2 screenshot frames left out, software 100%
+[autotest] split screen from the main menu
+[autotest] phase MAINMENU -> SPLITCARSELECT at 12:58:12.064448700
+[autotest] phase SPLITCARSELECT -> SETTINGS at 12:58:13.503440500
+[autotest] phase SETTINGS -> SPLITCARSELECT at 12:58:15.201062700
+[+13.5s] [Info] [nfm.lit.GameSparker] Race seed -8396825392622018970
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 12:58:17.100849300
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 12:58:17.303048100
+[+14.2s] [Info] [nfm.lit.GameSparker] Pictures now: menus and race 2560x1440, scaled to fit
+[autotest] phase STAGESELECT -> PREGAME at 12:58:19.191633
+[autotest] phase PREGAME -> INGAME at 12:58:20.400602100
+[+23.6s] [Info] [nfm.lit.FrameLog] Frames in split countdown: 6 a second over 6.8 s, half within 161.7 ms, 99% within 277.3 ms, longest 277 ms, 2 late, 9 screenshot frames left out, motion: 99% within 29.5 ms of even, 11 frames off by over 4 ms (worst 29.5 ms, longest 468 ms in a row), software 100%
+[autotest] phase INGAME -> PAUSETRIGGER at 12:59:15.459020600
+[+1.2min] [Info] [nfm.lit.FrameLog] Frames in split race: 13 a second over 48.4 s, half within 76.5 ms, 99% within 155.0 ms, longest 204 ms, 19 late, 46 screenshot frames left out, motion: 99% within 25.9 ms of even, 248 frames off by over 4 ms (worst 55.1 ms, longest 623 ms in a row), software 100%
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 12:59:15.560555100
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 12:59:16.761744900
+[+1.4min] [Info] [nfm.lit.FrameLog] Frames in instantreplay: 12 a second over 16.0 s, half within 82.3 ms, 99% within 133.8 ms, longest 135 ms, 2 late, 30 screenshot frames left out, motion: 99% within 22.0 ms of even, 67 frames off by over 4 ms (worst 25.5 ms, longest 515 ms in a row), software 100%
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 12:59:32.766062700
+[autotest] phase PAUSEMENU -> INGAME at 12:59:34.167538
+[autotest] ending the race
+[+2.1min] [Info] [nfm.lit.FrameLog] Frames in split race: 13 a second over 37.1 s, half within 75.3 ms, 99% within 114.3 ms, longest 129 ms, 4 late, 40 screenshot frames left out, motion: 99% within 16.4 ms of even, 213 frames off by over 4 ms (worst 25.5 ms, longest 745 ms in a row), software 100%
+[+2.1min] [Info] [nfm.lit.GameSparker] Pictures now: menus and race 1280x720, scaled to fit
+[autotest] phase INGAME -> SPLITRESULTS at 13:00:11.932245400
+[+2.1min] [Info] [nfm.lit.FrameLog] Frames in splitresults: 23 a second over 3.3 s, half within 39.7 ms, 99% within 344.8 ms, longest 345 ms, 1 late, 2 screenshot frames left out, software 100%
+[autotest] phase SPLITRESULTS -> MAINMENU at 13:00:14.547646500
+[autotest] split test done
+-- screenshots:
+00-awaitloaddismissal.png
+01-mainmenu.png
+02-splitcarselect.png
+03-settings.png
+04-split-settings.png
+05-splitcarselect.png
+06-stageselect-window.png
+06-stageselect.png
+07-pregame-window.png
+07-pregame.png
+08-race1-00100ms-window.png
+08-race1-00100ms.png
+09-ingame-window.png
+09-ingame.png
+10-race1-00300ms-window.png
+10-race1-00300ms.png
+11-race1-00900ms-window.png
+11-race1-00900ms.png
+12-race1-01800ms-window.png
+12-race1-01800ms.png
+13-race1-02700ms-window.png
+13-race1-02700ms.png
+14-race1-03700ms-window.png
+14-race1-03700ms.png
+15-race1-04800ms-window.png
+15-race1-04800ms.png
+16-race1-05700ms-window.png
+16-race1-05700ms.png
+17-race1-06700ms-window.png
+17-race1-06700ms.png
+18-race1-07900ms-window.png
+18-race1-07900ms.png
+19-race1-09200ms-window.png
+19-race1-09200ms.png
+20-race1-10600ms-window.png
+20-race1-10600ms.png
+21-race1-12100ms-window.png
+21-race1-12100ms.png
+22-race1-13500ms-window.png
+22-race1-13500ms.png
+23-race1-14800ms-window.png
+23-race1-14800ms.png
+24-race1-16100ms-window.png
+24-race1-16100ms.png
+25-race1-17000ms-window.png
+25-race1-17000ms.png
+26-race1-17700ms-window.png
+26-race1-17700ms.png
+27-race1-18700ms-window.png
+27-race1-18700ms.png
+28-race1-19800ms-window.png
+28-race1-19800ms.png
+29-race1-20900ms-window.png
+29-race1-20900ms.png
+30-race1-21200ms-window.png
+30-race1-21200ms.png
+31-race1-21700ms-window.png
+31-race1-21700ms.png
+32-race1-22700ms-window.png
+32-race1-22700ms.png
+33-race1-23700ms-window.png
+33-race1-23700ms.png
+34-race1-24500ms-window.png
+34-race1-24500ms.png
+35-race1-25400ms-window.png
+35-race1-25400ms.png
+36-pausemenu-window.png
+36-pausemenu.png
+37-replay-window.png
+37-replay.png
+38-instantreplay-window.png
+38-instantreplay.png
+39-replay-window.png
+39-replay.png
+40-replay-window.png
+40-replay.png
+41-replay-window.png
+41-replay.png
+42-replay-window.png
+42-replay.png
+43-replay-window.png
+43-replay.png
+44-replay-window.png
+44-replay.png
+45-replay-window.png
+45-replay.png
+46-replay-window.png
+46-replay.png
+47-replay-window.png
+47-replay.png
+48-replay-window.png
+48-replay.png
+49-replay-window.png
+49-replay.png
+50-replay-window.png
+50-replay.png
+51-replay-window.png
+51-replay.png
+52-pausemenu-window.png
+52-pausemenu.png
+53-race2-00100ms-window.png
+53-race2-00100ms.png
+54-ingame-window.png
+54-ingame.png
+55-race2-00300ms-window.png
+55-race2-00300ms.png
+56-race2-01500ms-window.png
+56-race2-01500ms.png
+57-race2-02500ms-window.png
+57-race2-02500ms.png
+58-race2-03500ms-window.png
+58-race2-03500ms.png
+59-race2-04800ms-window.png
+59-race2-04800ms.png
+60-race2-05800ms-window.png
+60-race2-05800ms.png
+61-race2-06900ms-window.png
+61-race2-06900ms.png
+62-race2-08000ms-window.png
+62-race2-08000ms.png
+63-race2-09200ms-window.png
+63-race2-09200ms.png
+64-race2-10400ms-window.png
+64-race2-10400ms.png
+65-race2-11600ms-window.png
+65-race2-11600ms.png
+66-race2-12800ms-window.png
+66-race2-12800ms.png
+67-race2-13900ms-window.png
+67-race2-13900ms.png
+68-race2-15000ms-window.png
+68-race2-15000ms.png
+69-race2-16000ms-window.png
+69-race2-16000ms.png
+70-race2-17000ms-window.png
+70-race2-17000ms.png
+71-race2-18200ms-window.png
+71-race2-18200ms.png
+72-race2-19400ms-window.png
+72-race2-19400ms.png
+73-splitresults.png

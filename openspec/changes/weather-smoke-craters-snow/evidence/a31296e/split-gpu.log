@@ -1,0 +1,309 @@
+﻿== split-gpu : java -Dnfm.renderer=gpu -Dnfm.autotest.split=auto,3
+exit code 0, 169 s
+-- FAILED / exception / error lines:
+-- frame holds:
+-- phases (autotest lines):
+[autotest] split screen (auto,3) -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210a\out\card-split-gpu
+[autotest] phase null -> LOADING at 12:55:21.329963
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 12:55:21.432345600
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 12:55:27.139935500
+[autotest] split screen from the main menu
+[autotest] phase MAINMENU -> SPLITCARSELECT at 12:55:29.015056100
+[autotest] phase SPLITCARSELECT -> SETTINGS at 12:55:31.129604900
+[autotest] phase SETTINGS -> SPLITCARSELECT at 12:55:33.431546100
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 12:55:35.533623700
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 12:55:35.735040500
+[autotest] phase STAGESELECT -> PREGAME at 12:55:36.530798700
+[autotest] phase PREGAME -> INGAME at 12:55:37.337806500
+[autotest] phase INGAME -> PAUSETRIGGER at 12:56:58.296506500
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 12:56:58.398622400
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 12:56:59.378774
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 12:57:15.623605800
+[autotest] phase PAUSEMENU -> INGAME at 12:57:16.559013300
+[autotest] ending the race
+[autotest] phase INGAME -> SPLITRESULTS at 12:57:58.703643300
+[autotest] phase SPLITRESULTS -> MAINMENU at 12:58:01.369457900
+[autotest] split test done
+-- last 40 lines:
+basswv successfully loaded
+[+4.0s] [Info] [nfm.lit.FontHandler] Done loading fonts!
+[+4.1s] [Info] [nfm.lit.Utility] Timer started!
+[+5.2s] [Info] [nfm.lit.GameSparker] Contos loaded: 86
+[+5.6s] [Info] [nfm.lit.GameUi] Images loaded: 74
+[+5.6s] [Info] [nfm.lit.Utility] Timer ended at 1547 ms
+[autotest] split screen (auto,3) -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210a\out\card-split-gpu
+[autotest] phase null -> LOADING at 12:55:21.329963
+[+5.8s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1280x720 shown 1x, race 1280x720 drawn at 1280x720
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 12:55:21.432345600
+[+7.6s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1043 ms)
+[+11.6s] [Info] [nfm.lit.GameUi] Developer Console triggered
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 12:55:27.139935500
+[+12.3s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 6.3 s, half within 40.0 ms, 99% within 45.0 ms, longest 45 ms, card 34.2 ms, 2 screenshot frames left out, picture 100%
+[autotest] split screen from the main menu
+[autotest] phase MAINMENU -> SPLITCARSELECT at 12:55:29.015056100
+[autotest] phase SPLITCARSELECT -> SETTINGS at 12:55:31.129604900
+[autotest] phase SETTINGS -> SPLITCARSELECT at 12:55:33.431546100
+[+18.2s] [Info] [nfm.lit.FrameLog] Frames in settings: 19 a second over 2.6 s, half within 40.4 ms, 99% within 183.3 ms, longest 183 ms, 3 late, card 60.9 ms, 4 screenshot frames left out, picture 100%
+[+20.0s] [Info] [nfm.lit.GameSparker] Race seed 2598335581353575524
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 12:55:35.533623700
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 12:55:35.735040500
+[+20.3s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1280x720 shown 1x, race 2560x1440 drawn at 1280x720
+[autotest] phase STAGESELECT -> PREGAME at 12:55:36.530798700
+[autotest] phase PREGAME -> INGAME at 12:55:37.337806500
+[+28.9s] [Info] [nfm.lit.FrameLog] Frames in split countdown: 28 a second over 7.1 s, half within 34.4 ms, 99% within 72.9 ms, longest 74 ms, 14 late, card 38.4 ms, 6 screenshot frames left out, motion: 99% within 74.8 ms of even, 100 frames off by over 4 ms (worst 77.2 ms, longest 476 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 114.3 ms after due (worst 340 ms, 90 of 90 over 15 ms; longest tick 34.3 ms, tick ahead 0.0 ms, kept scene 80.5 ms, for the card 71.3 ms)
+[autotest] phase INGAME -> PAUSETRIGGER at 12:56:58.296506500
+[+1.7min] [Info] [nfm.lit.FrameLog] Frames in split race: 27 a second over 74.0 s, half within 35.2 ms, 99% within 66.9 ms, longest 78 ms, 93 late, card 34.2 ms, 70 screenshot frames left out, motion: 99% within 30.5 ms of even, 1206 frames off by over 4 ms (worst 51.6 ms, longest 583 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 44.5 ms after due (worst 150 ms, 1275 of 1275 over 15 ms; longest tick 26.2 ms, tick ahead 0.0 ms, kept scene 51.4 ms, for the card 63.5 ms)
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 12:56:58.398622400
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 12:56:59.378774
+[+1.9min] [Info] [nfm.lit.FrameLog] Frames in instantreplay: 30 a second over 16.0 s, half within 33.7 ms, 99% within 55.1 ms, longest 70 ms, 18 late, card 32.3 ms, 26 screenshot frames left out, motion: 99% within 31.4 ms of even, 253 frames off by over 4 ms (worst 37.1 ms, longest 335 ms in a row), kept scene 97%, recorded scene 3%, ticks: handed over 46.8 ms after due (worst 84 ms, 265 of 265 over 15 ms; longest tick 21.5 ms, tick ahead 0.0 ms, kept scene 40.7 ms, for the card 31.5 ms)
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 12:57:15.623605800
+[autotest] phase PAUSEMENU -> INGAME at 12:57:16.559013300
+[autotest] ending the race
+[+2.7min] [Info] [nfm.lit.FrameLog] Frames in split race: 28 a second over 41.6 s, half within 34.6 ms, 99% within 55.5 ms, longest 70 ms, 37 late, card 32.5 ms, 44 screenshot frames left out, motion: 99% within 26.2 ms of even, 677 frames off by over 4 ms (worst 37.6 ms, longest 498 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 43.9 ms after due (worst 112 ms, 719 of 719 over 15 ms; longest tick 36.2 ms, tick ahead 0.0 ms, kept scene 41.2 ms, for the card 53.6 ms)
+[+2.7min] [Info] [nfm.lit.GameSparker] Pictures now: menus 1280x720 shown 1x, race 1280x720 drawn at 1280x720
+[autotest] phase INGAME -> SPLITRESULTS at 12:57:58.703643300
+[+2.7min] [Info] [nfm.lit.FrameLog] Frames in splitresults: 25 a second over 3.2 s, half within 40.1 ms, 99% within 162.7 ms, longest 163 ms, 1 late, card 37.8 ms, 2 screenshot frames left out, motion: 99% within 0.0 ms of even, 0 frames off by over 4 ms (worst 0.0 ms, longest 0 ms in a row), kept scene 1%, picture 99%
+[autotest] phase SPLITRESULTS -> MAINMENU at 12:58:01.369457900
+[autotest] split test done
+-- screenshots:
+00-awaitloaddismissal-gpu.png
+00-awaitloaddismissal.png
+01-mainmenu-gpu.png
+01-mainmenu.png
+02-splitcarselect-gpu.png
+02-splitcarselect.png
+03-settings-gpu.png
+03-settings.png
+04-split-settings-gpu.png
+04-split-settings.png
+05-splitcarselect-gpu.png
+05-splitcarselect.png
+06-stageselect-gpu.png
+06-stageselect.png
+07-pregame-gpu.png
+07-pregame.png
+08-race1-00100ms-gpu.png
+08-race1-00100ms-gpuscene.png
+08-race1-00100ms.png
+09-ingame-gpu.png
+09-ingame-gpuscene.png
+09-ingame.png
+10-race1-00200ms-gpu.png
+10-race1-00200ms-gpuscene.png
+10-race1-00200ms.png
+11-race1-00300ms-gpu.png
+11-race1-00300ms-gpuscene.png
+11-race1-00300ms.png
+12-race1-00700ms-gpu.png
+12-race1-00700ms-gpuscene.png
+12-race1-00700ms.png
+13-race1-00800ms-gpu.png
+13-race1-00800ms-gpuscene.png
+13-race1-00800ms.png
+14-race1-00900ms-gpu.png
+14-race1-00900ms-gpuscene.png
+14-race1-00900ms.png
+15-race1-01200ms-gpu.png
+15-race1-01200ms-gpuscene.png
+15-race1-01200ms.png
+16-race1-01300ms-gpu.png
+16-race1-01300ms-gpuscene.png
+16-race1-01300ms.png
+17-race1-01700ms-gpu.png
+17-race1-01700ms-gpuscene.png
+17-race1-01700ms.png
+18-race1-02300ms-gpu.png
+18-race1-02300ms-gpuscene.png
+18-race1-02300ms.png
+19-race1-03300ms-gpu.png
+19-race1-03300ms-gpuscene.png
+19-race1-03300ms.png
+20-race1-04400ms-gpu.png
+20-race1-04400ms-gpuscene.png
+20-race1-04400ms.png
+21-race1-05500ms-gpu.png
+21-race1-05500ms-gpuscene.png
+21-race1-05500ms.png
+22-race1-06200ms-gpu.png
+22-race1-06200ms-gpuscene.png
+22-race1-06200ms.png
+23-race1-07100ms-gpu.png
+23-race1-07100ms-gpuscene.png
+23-race1-07100ms.png
+24-race1-08100ms-gpu.png
+24-race1-08100ms-gpuscene.png
+24-race1-08100ms.png
+25-race1-09100ms-gpu.png
+25-race1-09100ms-gpuscene.png
+25-race1-09100ms.png
+26-race1-10000ms-gpu.png
+26-race1-10000ms-gpuscene.png
+26-race1-10000ms.png
+27-race1-11000ms-gpu.png
+27-race1-11000ms-gpuscene.png
+27-race1-11000ms.png
+28-race1-12000ms-gpu.png
+28-race1-12000ms-gpuscene.png
+28-race1-12000ms.png
+29-race1-12700ms-gpu.png
+29-race1-12700ms-gpuscene.png
+29-race1-12700ms.png
+30-race1-13300ms-gpu.png
+30-race1-13300ms-gpuscene.png
+30-race1-13300ms.png
+31-race1-14000ms-gpu.png
+31-race1-14000ms-gpuscene.png
+31-race1-14000ms.png
+32-race1-14400ms-gpu.png
+32-race1-14400ms-gpuscene.png
+32-race1-14400ms.png
+33-race1-15000ms-gpu.png
+33-race1-15000ms-gpuscene.png
+33-race1-15000ms.png
+34-race1-15600ms-gpu.png
+34-race1-15600ms-gpuscene.png
+34-race1-15600ms.png
+35-race1-16300ms-gpu.png
+35-race1-16300ms-gpuscene.png
+35-race1-16300ms.png
+36-race1-16800ms-gpu.png
+36-race1-16800ms-gpuscene.png
+36-race1-16800ms.png
+37-race1-17700ms-gpu.png
+37-race1-17700ms-gpuscene.png
+37-race1-17700ms.png
+38-race1-18500ms-gpu.png
+38-race1-18500ms-gpuscene.png
+38-race1-18500ms.png
+39-race1-19500ms-gpu.png
+39-race1-19500ms-gpuscene.png
+39-race1-19500ms.png
+40-race1-20600ms-gpu.png
+40-race1-20600ms-gpuscene.png
+40-race1-20600ms.png
+41-race1-21600ms-gpu.png
+41-race1-21600ms-gpuscene.png
+41-race1-21600ms.png
+42-race1-22700ms-gpu.png
+42-race1-22700ms-gpuscene.png
+42-race1-22700ms.png
+43-race1-23500ms-gpu.png
+43-race1-23500ms-gpuscene.png
+43-race1-23500ms.png
+44-race1-24300ms-gpu.png
+44-race1-24300ms-gpuscene.png
+44-race1-24300ms.png
+45-race1-25400ms-gpu.png
+45-race1-25400ms-gpuscene.png
+45-race1-25400ms.png
+46-pausemenu-gpu.png
+46-pausemenu.png
+47-replay-gpu.png
+47-replay-gpuscene.png
+47-replay.png
+48-instantreplay-gpu.png
+48-instantreplay-gpuscene.png
+48-instantreplay.png
+49-replay-gpu.png
+49-replay-gpuscene.png
+49-replay.png
+50-replay-gpu.png
+50-replay-gpuscene.png
+50-replay.png
+51-replay-gpu.png
+51-replay-gpuscene.png
+51-replay.png
+52-replay-gpu.png
+52-replay-gpuscene.png
+52-replay.png
+53-replay-gpu.png
+53-replay-gpuscene.png
+53-replay.png
+54-replay-gpu.png
+54-replay-gpuscene.png
+54-replay.png
+55-replay-gpu.png
+55-replay-gpuscene.png
+55-replay.png
+56-replay-gpu.png
+56-replay-gpuscene.png
+56-replay.png
+57-replay-gpu.png
+57-replay-gpuscene.png
+57-replay.png
+58-replay-gpu.png
+58-replay-gpuscene.png
+58-replay.png
+59-replay-gpu.png
+59-replay-gpuscene.png
+59-replay.png
+60-pausemenu-gpu.png
+60-pausemenu.png
+61-race2-00100ms-gpu.png
+61-race2-00100ms-gpuscene.png
+61-race2-00100ms.png
+62-ingame-gpu.png
+62-ingame-gpuscene.png
+62-ingame.png
+63-race2-00300ms-gpu.png
+63-race2-00300ms-gpuscene.png
+63-race2-00300ms.png
+64-race2-01300ms-gpu.png
+64-race2-01300ms-gpuscene.png
+64-race2-01300ms.png
+65-race2-02400ms-gpu.png
+65-race2-02400ms-gpuscene.png
+65-race2-02400ms.png
+66-race2-03200ms-gpu.png
+66-race2-03200ms-gpuscene.png
+66-race2-03200ms.png
+67-race2-04100ms-gpu.png
+67-race2-04100ms-gpuscene.png
+67-race2-04100ms.png
+68-race2-05000ms-gpu.png
+68-race2-05000ms-gpuscene.png
+68-race2-05000ms.png
+69-race2-06000ms-gpu.png
+69-race2-06000ms-gpuscene.png
+69-race2-06000ms.png
+70-race2-06900ms-gpu.png
+70-race2-06900ms-gpuscene.png
+70-race2-06900ms.png
+71-race2-08000ms-gpu.png
+71-race2-08000ms-gpuscene.png
+71-race2-08000ms.png
+72-race2-08900ms-gpu.png
+72-race2-08900ms-gpuscene.png
+72-race2-08900ms.png
+73-race2-09800ms-gpu.png
+73-race2-09800ms-gpuscene.png
+73-race2-09800ms.png
+74-race2-10700ms-gpu.png
+74-race2-10700ms-gpuscene.png
+74-race2-10700ms.png
+75-race2-11500ms-gpu.png
+75-race2-11500ms-gpuscene.png
+75-race2-11500ms.png
+76-race2-12400ms-gpu.png
+76-race2-12400ms-gpuscene.png
+76-race2-12400ms.png
+77-race2-13000ms-gpu.png
+77-race2-13000ms-gpuscene.png
+77-race2-13000ms.png
+78-race2-13600ms-gpu.png
+78-race2-13600ms-gpuscene.png
+78-race2-13600ms.png
+79-race2-14200ms-gpu.png
+79-race2-14200ms-gpuscene.png
+79-race2-14200ms.png
+80-race2-14800ms-gpu.png
+80-race2-14800ms-gpuscene.png
+80-race2-14800ms.png
+81-race2-15700ms-gpu.png
+81-race2-15700ms-gpuscene.png
+81-race2-15700ms.png
+82-race2-16700ms-gpu.png
+82-race2-16700ms-gpuscene.png
+82-race2-16700ms.png
+83-splitresults-gpu.png
+83-splitresults.png

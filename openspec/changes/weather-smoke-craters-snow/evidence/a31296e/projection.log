@@ -1,0 +1,434 @@
+﻿== projection : java -Dnfm.renderer=gpu -Dnfm.projectiontest=40
+exit code 0, 165 s
+-- FAILED / exception / error lines:
+-- frame holds:
+-- phases (autotest lines):
+[autotest] screenshots -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210a\out\card-projection
+[autotest] phase null -> LOADING at 12:52:40.836937900
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 12:52:40.940049
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 12:52:46.979995600
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 12:52:48.924796500
+[autotest] back from the settings
+[autotest] phase SETTINGS -> MAINMENU at 12:52:55.102682200
+[autotest] phase MAINMENU -> INSTRUCTIONS at 12:52:56.452641
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 12:53:02.212295800
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 12:53:04.264425200
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 12:53:05.861993700
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 12:53:06.101847700
+[autotest] phase STAGESELECT -> PREGAME at 12:53:07.346646900
+[autotest] phase PREGAME -> INGAME at 12:53:08.582600600
+[+40.4s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 1: 29 of 921600 pixels differ (0.0031%), at most by 10, within x 107-699, y 66-481; bands stencilled, alpha 0.996; points by kind 0:10205 1:3890 3:51 4:60
+[+42.3s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 2: 77 of 921600 pixels differ (0.0084%), at most by 154, within x 11-1261, y 217-693; bands stencilled, alpha 0.259; points by kind 0:5124 1:4353 2:4155 3:51 4:4
+[+44.4s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 3: 15 of 921600 pixels differ (0.0016%), at most by 43, within x 35-704, y 224-390; bands stencilled, alpha 0.048; points by kind 0:8225 1:4162 2:2583 3:51 4:44
+[+45.8s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 4: 15 of 921600 pixels differ (0.0016%), at most by 40, within x 35-704, y 239-390; bands stencilled, alpha 0.348; points by kind 0:8225 1:4162 2:2583 3:51 4:44
+[+47.1s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 5: 7 of 921600 pixels differ (0.0008%), at most by 69, within x 195-940, y 198-373; bands stencilled, alpha 1.371; points by kind 0:8271 1:4116 2:2551 3:51 4:44
+[+48.4s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 6: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.252; points by kind 0:7935 1:2510 2:1238 3:51 4:111
+[+49.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 7: 7 of 921600 pixels differ (0.0008%), at most by 8, within x 570-788, y 118-281; bands plain, alpha 1.289; points by kind 0:7441 1:2468 2:576 3:51 4:28
+[+50.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 8: 15 of 921600 pixels differ (0.0016%), at most by 26, within x 316-900, y 134-323; bands stencilled, alpha 0.728; points by kind 0:8437 1:2542 2:1180 3:51 4:16
+[+51.8s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 9: 10 of 921600 pixels differ (0.0011%), at most by 71, within x 550-828, y 308-605; bands stencilled, alpha 1.046; points by kind 0:8120 1:2427 2:1263 3:51 4:166
+[+52.8s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 10: 5 of 921600 pixels differ (0.0005%), at most by 4, within x 408-630, y 252-299; bands plain, alpha 1.500; points by kind 0:7068 1:1699 2:576 3:51 4:149
+[+54.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 11: 16 of 921600 pixels differ (0.0017%), at most by 46, within x 126-1140, y 163-351; bands stencilled, alpha 0.935; points by kind 0:6157 1:2286 2:1288 3:51 4:60
+[+55.3s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 12: 5 of 921600 pixels differ (0.0005%), at most by 84, within x 475-1207, y 179-292; bands plain, alpha 1.135; points by kind 0:4204 1:1379 2:1238 3:51 4:106
+[+56.5s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 13: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 0.877; points by kind 0:1802 1:1092 2:1154 3:51 4:32
+[+57.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 14: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.186; points by kind 0:1306 1:578 2:576 3:51 4:25
+[+58.7s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 15: 4 of 921600 pixels differ (0.0004%), at most by 1, within x 612-617, y 405-406; bands plain, alpha 1.268; points by kind 0:1290 1:576 2:576 3:51
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 16: 1 of 921600 pixels differ (0.0001%), at most by 12, within x 619-619, y 174-174; bands plain, alpha 0.813; points by kind 0:1274 1:576 2:576 3:51
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 17: 1 of 921600 pixels differ (0.0001%), at most by 12, within x 619-619, y 174-174; bands plain, alpha 1.160; points by kind 0:1274 1:576 2:576 3:51
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 18: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.058; points by kind 0:1274 1:576 2:576 3:51
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 19: 3 of 921600 pixels differ (0.0003%), at most by 52, within x 0-1213, y 78-237; bands stencilled, alpha 0.598; points by kind 0:1274 1:576 2:576 3:51
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 20: 5 of 921600 pixels differ (0.0005%), at most by 57, within x 460-1089, y 63-302; bands plain, alpha 1.178; points by kind 0:1274 1:576 2:576 3:51
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 21: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.057; points by kind 0:1274 1:576 2:576 3:51
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 22: 8 of 921600 pixels differ (0.0009%), at most by 75, within x 107-1218, y 63-702; bands plain, alpha 1.500; points by kind 0:1275 1:1220 2:1210 3:51 4:8
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 23: 3 of 921600 pixels differ (0.0003%), at most by 75, within x 454-1240, y 163-450; bands plain, alpha 1.500; points by kind 0:1820 1:1331 2:1124 3:51 4:9
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 24: 4 of 921600 pixels differ (0.0004%), at most by 30, within x 29-959, y 3-466; bands plain, alpha 1.285; points by kind 0:3718 1:736 2:576 3:51 4:20
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 25: 6 of 921600 pixels differ (0.0007%), at most by 32, within x 266-593, y 227-428; bands plain, alpha 1.126; points by kind 0:5917 1:1216 2:1298 3:51 4:16
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 26: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 0.971; points by kind 0:2000 1:568 2:576 3:51
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 27: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.455; points by kind 0:1996 1:576 2:576 3:51
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 28: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.424; points by kind 0:2056 1:576 2:576 3:51
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 29: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.255; points by kind 0:2082 1:576 2:576 3:51
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 30: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 0.705; points by kind 0:2058 1:576 2:576 3:51
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 31: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.149; points by kind 0:2056 1:576 2:576 3:51
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 32: 1 of 921600 pixels differ (0.0001%), at most by 13, within x 483-483, y 169-169; bands stencilled, alpha 0.776; points by kind 0:2072 1:576 2:576 3:51
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 33: 2 of 921600 pixels differ (0.0002%), at most by 3, within x 59-708, y 254-255; bands stencilled, alpha 0.818; points by kind 0:3144 1:576 2:576 3:51
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 34: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.500; points by kind 0:3752 1:576 2:576 3:51
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 35: 3 of 921600 pixels differ (0.0003%), at most by 40, within x 31-1082, y 154-288; bands plain, alpha 1.438; points by kind 0:3944 1:576 2:576 3:51
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 36: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 0.745; points by kind 0:3778 1:572 2:576 3:51
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 37: 2 of 921600 pixels differ (0.0002%), at most by 54, within x 203-705, y 143-264; bands stencilled, alpha 0.806; points by kind 0:3850 1:572 2:576 3:51
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 38: 2 of 921600 pixels differ (0.0002%), at most by 46, within x 77-313, y 235-267; bands plain, alpha 1.439; points by kind 0:3740 1:576 2:576 3:51
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 39: 3 of 921600 pixels differ (0.0003%), at most by 37, within x 25-1066, y 258-301; bands plain, alpha 1.171; points by kind 0:3580 1:576 2:576 3:51
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 40: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.099; points by kind 0:3602 1:576 2:576 3:51
+[autotest] finishing
+-- last 40 lines:
+[+44.4s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 3: 15 of 921600 pixels differ (0.0016%), at most by 43, within x 35-704, y 224-390; bands stencilled, alpha 0.048; points by kind 0:8225 1:4162 2:2583 3:51 4:44
+[+45.8s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 4: 15 of 921600 pixels differ (0.0016%), at most by 40, within x 35-704, y 239-390; bands stencilled, alpha 0.348; points by kind 0:8225 1:4162 2:2583 3:51 4:44
+[+46.0s] [Info] [nfm.lit.FrameLog] Frames in countdown: 31 a second over 7.5 s, half within 27.2 ms, 99% within 68.0 ms, longest 83 ms, 21 late, card 41.7 ms, 19 screenshot frames left out, motion: 99% within 277.7 ms of even, 76 frames off by over 4 ms (worst 307.1 ms, longest 376 ms in a row), kept scene 97%, recorded scene 3%, ticks: handed over 62.9 ms after due (worst 221 ms, 110 of 110 over 15 ms; longest tick 25.7 ms, tick ahead 0.0 ms, kept scene 53.5 ms, for the card 51.1 ms)
+[+47.1s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 5: 7 of 921600 pixels differ (0.0008%), at most by 69, within x 195-940, y 198-373; bands stencilled, alpha 1.371; points by kind 0:8271 1:4116 2:2551 3:51 4:44
+[+48.4s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 6: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.252; points by kind 0:7935 1:2510 2:1238 3:51 4:111
+[+49.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 7: 7 of 921600 pixels differ (0.0008%), at most by 8, within x 570-788, y 118-281; bands plain, alpha 1.289; points by kind 0:7441 1:2468 2:576 3:51 4:28
+[+50.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 8: 15 of 921600 pixels differ (0.0016%), at most by 26, within x 316-900, y 134-323; bands stencilled, alpha 0.728; points by kind 0:8437 1:2542 2:1180 3:51 4:16
+[+51.8s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 9: 10 of 921600 pixels differ (0.0011%), at most by 71, within x 550-828, y 308-605; bands stencilled, alpha 1.046; points by kind 0:8120 1:2427 2:1263 3:51 4:166
+[+52.8s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 10: 5 of 921600 pixels differ (0.0005%), at most by 4, within x 408-630, y 252-299; bands plain, alpha 1.500; points by kind 0:7068 1:1699 2:576 3:51 4:149
+[+54.0s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 11: 16 of 921600 pixels differ (0.0017%), at most by 46, within x 126-1140, y 163-351; bands stencilled, alpha 0.935; points by kind 0:6157 1:2286 2:1288 3:51 4:60
+[+55.3s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 12: 5 of 921600 pixels differ (0.0005%), at most by 84, within x 475-1207, y 179-292; bands plain, alpha 1.135; points by kind 0:4204 1:1379 2:1238 3:51 4:106
+[+56.5s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 13: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 0.877; points by kind 0:1802 1:1092 2:1154 3:51 4:32
+[+57.6s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 14: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.186; points by kind 0:1306 1:578 2:576 3:51 4:25
+[+58.7s] [Info] [nfm.lit.GameSparker$Presenter] Projection test 15: 4 of 921600 pixels differ (0.0004%), at most by 1, within x 612-617, y 405-406; bands plain, alpha 1.268; points by kind 0:1290 1:576 2:576 3:51
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 16: 1 of 921600 pixels differ (0.0001%), at most by 12, within x 619-619, y 174-174; bands plain, alpha 0.813; points by kind 0:1274 1:576 2:576 3:51
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 17: 1 of 921600 pixels differ (0.0001%), at most by 12, within x 619-619, y 174-174; bands plain, alpha 1.160; points by kind 0:1274 1:576 2:576 3:51
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 18: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.058; points by kind 0:1274 1:576 2:576 3:51
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 19: 3 of 921600 pixels differ (0.0003%), at most by 52, within x 0-1213, y 78-237; bands stencilled, alpha 0.598; points by kind 0:1274 1:576 2:576 3:51
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 20: 5 of 921600 pixels differ (0.0005%), at most by 57, within x 460-1089, y 63-302; bands plain, alpha 1.178; points by kind 0:1274 1:576 2:576 3:51
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 21: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.057; points by kind 0:1274 1:576 2:576 3:51
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 22: 8 of 921600 pixels differ (0.0009%), at most by 75, within x 107-1218, y 63-702; bands plain, alpha 1.500; points by kind 0:1275 1:1220 2:1210 3:51 4:8
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 23: 3 of 921600 pixels differ (0.0003%), at most by 75, within x 454-1240, y 163-450; bands plain, alpha 1.500; points by kind 0:1820 1:1331 2:1124 3:51 4:9
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 24: 4 of 921600 pixels differ (0.0004%), at most by 30, within x 29-959, y 3-466; bands plain, alpha 1.285; points by kind 0:3718 1:736 2:576 3:51 4:20
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 25: 6 of 921600 pixels differ (0.0007%), at most by 32, within x 266-593, y 227-428; bands plain, alpha 1.126; points by kind 0:5917 1:1216 2:1298 3:51 4:16
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 26: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 0.971; points by kind 0:2000 1:568 2:576 3:51
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 27: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.455; points by kind 0:1996 1:576 2:576 3:51
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 28: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.424; points by kind 0:2056 1:576 2:576 3:51
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 29: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.255; points by kind 0:2082 1:576 2:576 3:51
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 30: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 0.705; points by kind 0:2058 1:576 2:576 3:51
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 31: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.149; points by kind 0:2056 1:576 2:576 3:51
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 32: 1 of 921600 pixels differ (0.0001%), at most by 13, within x 483-483, y 169-169; bands stencilled, alpha 0.776; points by kind 0:2072 1:576 2:576 3:51
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 33: 2 of 921600 pixels differ (0.0002%), at most by 3, within x 59-708, y 254-255; bands stencilled, alpha 0.818; points by kind 0:3144 1:576 2:576 3:51
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 34: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.500; points by kind 0:3752 1:576 2:576 3:51
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 35: 3 of 921600 pixels differ (0.0003%), at most by 40, within x 31-1082, y 154-288; bands plain, alpha 1.438; points by kind 0:3944 1:576 2:576 3:51
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 36: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 0.745; points by kind 0:3778 1:572 2:576 3:51
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 37: 2 of 921600 pixels differ (0.0002%), at most by 54, within x 203-705, y 143-264; bands stencilled, alpha 0.806; points by kind 0:3850 1:572 2:576 3:51
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 38: 2 of 921600 pixels differ (0.0002%), at most by 46, within x 77-313, y 235-267; bands plain, alpha 1.439; points by kind 0:3740 1:576 2:576 3:51
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 39: 3 of 921600 pixels differ (0.0003%), at most by 37, within x 25-1066, y 258-301; bands plain, alpha 1.171; points by kind 0:3580 1:576 2:576 3:51
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Projection test 40: 0 of 921600 pixels differ (0.0000%), at most by 0; bands plain, alpha 1.099; points by kind 0:3602 1:576 2:576 3:51
+[autotest] finishing
+-- screenshots:
+00-awaitloaddismissal-gpu.png
+00-awaitloaddismissal.png
+01-mainmenu-gpu.png
+01-mainmenu.png
+02-settings-gpu.png
+02-settings.png
+03-settings-supersampling-gpu.png
+03-settings-supersampling.png
+04-settings-resolution-gpu.png
+04-settings-resolution.png
+05-settings-accelerate-gpu.png
+05-settings-accelerate.png
+06-settings-video-memory-gpu.png
+06-settings-video-memory.png
+07-mainmenu-gpu.png
+07-mainmenu.png
+08-instructions-gpu.png
+08-instructions.png
+09-carselecttrigger-gpu.png
+09-carselecttrigger.png
+10-carselect-gpu.png
+10-carselect.png
+100-ingame-10700ms-gpu.png
+100-ingame-10700ms-gpuscene.png
+100-ingame-10700ms.png
+101-ingame-10800ms-gpu.png
+101-ingame-10800ms-gpuscene.png
+101-ingame-10800ms.png
+102-ingame-10900ms-gpu.png
+102-ingame-10900ms-gpuscene.png
+102-ingame-10900ms.png
+103-ingame-11000ms-gpu.png
+103-ingame-11000ms-gpuscene.png
+103-ingame-11000ms.png
+104-ingame-11100ms-gpu.png
+104-ingame-11100ms-gpuscene.png
+104-ingame-11100ms.png
+105-ingame-11200ms-gpu.png
+105-ingame-11200ms-gpuscene.png
+105-ingame-11200ms.png
+106-ingame-11300ms-gpu.png
+106-ingame-11300ms-gpuscene.png
+106-ingame-11300ms.png
+107-ingame-11400ms-gpu.png
+107-ingame-11400ms-gpuscene.png
+107-ingame-11400ms.png
+108-ingame-11500ms-gpu.png
+108-ingame-11500ms-gpuscene.png
+108-ingame-11500ms.png
+109-ingame-11600ms-gpu.png
+109-ingame-11600ms-gpuscene.png
+109-ingame-11600ms.png
+11-stageselect-gpu.png
+11-stageselect.png
+110-ingame-11700ms-gpu.png
+110-ingame-11700ms-gpuscene.png
+110-ingame-11700ms.png
+111-ingame-11900ms-gpu.png
+111-ingame-11900ms-gpuscene.png
+111-ingame-11900ms.png
+112-ingame-12200ms-gpu.png
+112-ingame-12200ms-gpuscene.png
+112-ingame-12200ms.png
+113-ingame-12300ms-gpu.png
+113-ingame-12300ms-gpuscene.png
+113-ingame-12300ms.png
+12-pregame-gpu.png
+12-pregame.png
+13-ingame-0200ms-gpu.png
+13-ingame-0200ms-gpuscene.png
+13-ingame-0200ms.png
+14-ingame-gpu.png
+14-ingame-gpuscene.png
+14-ingame.png
+15-ingame-0400ms-gpu.png
+15-ingame-0400ms-gpuscene.png
+15-ingame-0400ms.png
+16-ingame-0500ms-gpu.png
+16-ingame-0500ms-gpuscene.png
+16-ingame-0500ms.png
+17-ingame-0600ms-gpu.png
+17-ingame-0600ms-gpuscene.png
+17-ingame-0600ms.png
+18-ingame-0700ms-gpu.png
+18-ingame-0700ms-gpuscene.png
+18-ingame-0700ms.png
+19-ingame-0800ms-gpu.png
+19-ingame-0800ms-gpuscene.png
+19-ingame-0800ms.png
+20-ingame-0900ms-gpu.png
+20-ingame-0900ms-gpuscene.png
+20-ingame-0900ms.png
+21-ingame-1000ms-gpu.png
+21-ingame-1000ms-gpuscene.png
+21-ingame-1000ms.png
+22-ingame-1100ms-gpu.png
+22-ingame-1100ms-gpuscene.png
+22-ingame-1100ms.png
+23-ingame-1200ms-gpu.png
+23-ingame-1200ms-gpuscene.png
+23-ingame-1200ms.png
+24-ingame-1300ms-gpu.png
+24-ingame-1300ms-gpuscene.png
+24-ingame-1300ms.png
+25-ingame-1500ms-gpu.png
+25-ingame-1500ms-gpuscene.png
+25-ingame-1500ms.png
+26-ingame-1600ms-gpu.png
+26-ingame-1600ms-gpuscene.png
+26-ingame-1600ms.png
+27-ingame-1700ms-gpu.png
+27-ingame-1700ms-gpuscene.png
+27-ingame-1700ms.png
+28-ingame-1800ms-gpu.png
+28-ingame-1800ms-gpuscene.png
+28-ingame-1800ms.png
+29-ingame-1900ms-gpu.png
+29-ingame-1900ms-gpuscene.png
+29-ingame-1900ms.png
+30-ingame-2000ms-gpu.png
+30-ingame-2000ms-gpuscene.png
+30-ingame-2000ms.png
+31-ingame-2100ms-gpu.png
+31-ingame-2100ms-gpuscene.png
+31-ingame-2100ms.png
+32-ingame-2200ms-gpu.png
+32-ingame-2200ms-gpuscene.png
+32-ingame-2200ms.png
+33-ingame-2300ms-gpu.png
+33-ingame-2300ms-gpuscene.png
+33-ingame-2300ms.png
+34-ingame-2400ms-gpu.png
+34-ingame-2400ms-gpuscene.png
+34-ingame-2400ms.png
+35-ingame-2500ms-gpu.png
+35-ingame-2500ms-gpuscene.png
+35-ingame-2500ms.png
+36-ingame-2600ms-gpu.png
+36-ingame-2600ms-gpuscene.png
+36-ingame-2600ms.png
+37-ingame-2800ms-gpu.png
+37-ingame-2800ms-gpuscene.png
+37-ingame-2800ms.png
+38-ingame-3000ms-gpu.png
+38-ingame-3000ms-gpuscene.png
+38-ingame-3000ms.png
+39-ingame-3100ms-gpu.png
+39-ingame-3100ms-gpuscene.png
+39-ingame-3100ms.png
+40-ingame-3200ms-gpu.png
+40-ingame-3200ms-gpuscene.png
+40-ingame-3200ms.png
+41-ingame-3300ms-gpu.png
+41-ingame-3300ms-gpuscene.png
+41-ingame-3300ms.png
+42-ingame-3400ms-gpu.png
+42-ingame-3400ms-gpuscene.png
+42-ingame-3400ms.png
+43-ingame-3700ms-gpu.png
+43-ingame-3700ms-gpuscene.png
+43-ingame-3700ms.png
+44-ingame-3800ms-gpu.png
+44-ingame-3800ms-gpuscene.png
+44-ingame-3800ms.png
+45-ingame-3900ms-gpu.png
+45-ingame-3900ms-gpuscene.png
+45-ingame-3900ms.png
+46-ingame-4000ms-gpu.png
+46-ingame-4000ms-gpuscene.png
+46-ingame-4000ms.png
+47-ingame-4100ms-gpu.png
+47-ingame-4100ms-gpuscene.png
+47-ingame-4100ms.png
+48-ingame-4200ms-gpu.png
+48-ingame-4200ms-gpuscene.png
+48-ingame-4200ms.png
+49-ingame-4300ms-gpu.png
+49-ingame-4300ms-gpuscene.png
+49-ingame-4300ms.png
+50-ingame-4400ms-gpu.png
+50-ingame-4400ms-gpuscene.png
+50-ingame-4400ms.png
+51-ingame-4500ms-gpu.png
+51-ingame-4500ms-gpuscene.png
+51-ingame-4500ms.png
+52-ingame-4600ms-gpu.png
+52-ingame-4600ms-gpuscene.png
+52-ingame-4600ms.png
+53-ingame-4700ms-gpu.png
+53-ingame-4700ms-gpuscene.png
+53-ingame-4700ms.png
+54-ingame-4900ms-gpu.png
+54-ingame-4900ms-gpuscene.png
+54-ingame-4900ms.png
+55-ingame-5000ms-gpu.png
+55-ingame-5000ms-gpuscene.png
+55-ingame-5000ms.png
+56-ingame-5200ms-gpu.png
+56-ingame-5200ms-gpuscene.png
+56-ingame-5200ms.png
+57-ingame-5400ms-gpu.png
+57-ingame-5400ms-gpuscene.png
+57-ingame-5400ms.png
+58-ingame-5500ms-gpu.png
+58-ingame-5500ms-gpuscene.png
+58-ingame-5500ms.png
+59-ingame-5800ms-gpu.png
+59-ingame-5800ms-gpuscene.png
+59-ingame-5800ms.png
+60-ingame-6000ms-gpu.png
+60-ingame-6000ms-gpuscene.png
+60-ingame-6000ms.png
+61-ingame-6100ms-gpu.png
+61-ingame-6100ms-gpuscene.png
+61-ingame-6100ms.png
+62-ingame-6200ms-gpu.png
+62-ingame-6200ms-gpuscene.png
+62-ingame-6200ms.png
+63-ingame-6300ms-gpu.png
+63-ingame-6300ms-gpuscene.png
+63-ingame-6300ms.png
+64-ingame-6400ms-gpu.png
+64-ingame-6400ms-gpuscene.png
+64-ingame-6400ms.png
+65-ingame-6500ms-gpu.png
+65-ingame-6500ms-gpuscene.png
+65-ingame-6500ms.png
+66-ingame-6700ms-gpu.png
+66-ingame-6700ms-gpuscene.png
+66-ingame-6700ms.png
+67-ingame-6900ms-gpu.png
+67-ingame-6900ms-gpuscene.png
+67-ingame-6900ms.png
+68-ingame-7000ms-gpu.png
+68-ingame-7000ms-gpuscene.png
+68-ingame-7000ms.png
+69-ingame-7100ms-gpu.png
+69-ingame-7100ms-gpuscene.png
+69-ingame-7100ms.png
+70-ingame-7300ms-gpu.png
+70-ingame-7300ms-gpuscene.png
+70-ingame-7300ms.png
+71-ingame-7400ms-gpu.png
+71-ingame-7400ms-gpuscene.png
+71-ingame-7400ms.png
+72-ingame-7500ms-gpu.png
+72-ingame-7500ms-gpuscene.png
+72-ingame-7500ms.png
+73-ingame-7600ms-gpu.png
+73-ingame-7600ms-gpuscene.png
+73-ingame-7600ms.png
+74-ingame-7800ms-gpu.png
+74-ingame-7800ms-gpuscene.png
+74-ingame-7800ms.png
+75-ingame-8000ms-gpu.png
+75-ingame-8000ms-gpuscene.png
+75-ingame-8000ms.png
+76-ingame-8100ms-gpu.png
+76-ingame-8100ms-gpuscene.png
+76-ingame-8100ms.png
+77-ingame-8200ms-gpu.png
+77-ingame-8200ms-gpuscene.png
+77-ingame-8200ms.png
+78-ingame-8300ms-gpu.png
+78-ingame-8300ms-gpuscene.png
+78-ingame-8300ms.png
+79-ingame-8400ms-gpu.png
+79-ingame-8400ms-gpuscene.png
+79-ingame-8400ms.png
+80-ingame-8500ms-gpu.png
+80-ingame-8500ms-gpuscene.png
+80-ingame-8500ms.png
+81-ingame-8600ms-gpu.png
+81-ingame-8600ms-gpuscene.png
+81-ingame-8600ms.png
+82-ingame-8700ms-gpu.png
+82-ingame-8700ms-gpuscene.png
+82-ingame-8700ms.png
+83-ingame-8800ms-gpu.png
+83-ingame-8800ms-gpuscene.png
+83-ingame-8800ms.png
+84-ingame-8900ms-gpu.png
+84-ingame-8900ms-gpuscene.png
+84-ingame-8900ms.png
+85-ingame-9000ms-gpu.png
+85-ingame-9000ms-gpuscene.png
+85-ingame-9000ms.png
+86-ingame-9100ms-gpu.png
+86-ingame-9100ms-gpuscene.png
+86-ingame-9100ms.png
+87-ingame-9200ms-gpu.png
+87-ingame-9200ms-gpuscene.png
+87-ingame-9200ms.png
+88-ingame-9300ms-gpu.png
+88-ingame-9300ms-gpuscene.png
+88-ingame-9300ms.png
+89-ingame-9600ms-gpu.png
+89-ingame-9600ms-gpuscene.png
+89-ingame-9600ms.png
+90-ingame-9700ms-gpu.png
+90-ingame-9700ms-gpuscene.png
+90-ingame-9700ms.png
+91-ingame-9800ms-gpu.png
+91-ingame-9800ms-gpuscene.png
+91-ingame-9800ms.png
+92-ingame-9900ms-gpu.png
+92-ingame-9900ms-gpuscene.png
+92-ingame-9900ms.png
+93-ingame-10000ms-gpu.png
+93-ingame-10000ms-gpuscene.png
+93-ingame-10000ms.png
+94-ingame-10100ms-gpu.png
+94-ingame-10100ms-gpuscene.png
+94-ingame-10100ms.png
+95-ingame-10200ms-gpu.png
+95-ingame-10200ms-gpuscene.png
+95-ingame-10200ms.png
+96-ingame-10300ms-gpu.png
+96-ingame-10300ms-gpuscene.png
+96-ingame-10300ms.png
+97-ingame-10400ms-gpu.png
+97-ingame-10400ms-gpuscene.png
+97-ingame-10400ms.png
+98-ingame-10500ms-gpu.png
+98-ingame-10500ms-gpuscene.png
+98-ingame-10500ms.png
+99-ingame-10600ms-gpu.png
+99-ingame-10600ms-gpuscene.png
+99-ingame-10600ms.png
+projection-card.png
+projection-here.png

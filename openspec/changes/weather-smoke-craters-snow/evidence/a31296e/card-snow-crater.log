@@ -1,0 +1,316 @@
+﻿== card-snow-crater : java -Dnfm.renderer=gpu -Dnfm.weather=snow -Dnfm.features=powerups -Dnfm.autotest.keys=0:,30:C -Dnfm.depthshots=6
+exit code 0, 159 s
+-- FAILED / exception / error lines:
+-- frame holds:
+[+37.5s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 112 ms in countdown
+[+37.7s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 106 ms in countdown
+[+42.1s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 100 ms in countdown
+[+1.4min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 105 ms in race
+[+1.4min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 124 ms in race
+[+1.7min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 219 ms in race
+-- phases (autotest lines):
+[autotest] screenshots -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210a\out\card-card-snow-crater
+[autotest] phase null -> AWAITLOADDISMISSAL at 12:49:55.539587200
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 12:50:00.963512100
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 12:50:04.248107700
+[autotest] back from the settings
+[autotest] phase SETTINGS -> MAINMENU at 12:50:10.747821500
+[autotest] phase MAINMENU -> INSTRUCTIONS at 12:50:12.818745
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 12:50:18.789325200
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 12:50:21.928205500
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 12:50:23.788825100
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 12:50:24.017195100
+[autotest] phase STAGESELECT -> PREGAME at 12:50:25.287089900
+[autotest] phase PREGAME -> INGAME at 12:50:26.538246100
+[+38.6s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 1: 7132 of 921600 pixels differ (0.7739%), within x 14-1188, y 26-467
+[+40.5s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 2: 1312 of 921600 pixels differ (0.1424%), within x 0-1279, y 9-550
+[+42s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 3: 5573 of 921600 pixels differ (0.6047%), within x 0-1275, y 61-719
+[+44.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 4: 9051 of 921600 pixels differ (0.9821%), within x 0-1279, y 0-480
+[+46.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 5: 9082 of 921600 pixels differ (0.9855%), within x 0-1279, y 0-480
+[+48.1s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 6: 11906 of 921600 pixels differ (1.2919%), within x 0-1279, y 0-569
+[autotest] finishing
+-- last 40 lines:
+[autotest] screenshots -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210a\out\card-card-snow-crater
+[+5.3s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1280x720 shown 1x, race 1280x720 drawn at 1280x720
+[autotest] phase null -> AWAITLOADDISMISSAL at 12:49:55.539587200
+[+6.8s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 820 ms)
+[+10.7s] [Info] [nfm.lit.GameUi] Developer Console triggered
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 12:50:00.963512100
+[+11.8s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 6.3 s, half within 40.1 ms, 99% within 89.7 ms, longest 90 ms, 1 late, card 37.3 ms, 2 screenshot frames left out, picture 100%
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 12:50:04.248107700
+[+14.5s] [Info] [nfm.lit.FrameLog] Frames in mainmenu: 25 a second over 2.7 s, half within 39.8 ms, 99% within 63.7 ms, longest 64 ms, 1 late, card 36.5 ms, 1 screenshot frames left out, picture 100%
+[autotest] back from the settings
+[+20.5s] [Info] [nfm.lit.FrameLog] Frames in settings: 18 a second over 6.0 s, half within 40.1 ms, 99% within 293.5 ms, longest 294 ms, 10 late, card 51.7 ms, 9 screenshot frames left out, picture 100%
+[autotest] phase SETTINGS -> MAINMENU at 12:50:10.747821500
+[+22.5s] [Info] [nfm.lit.FrameLog] Frames in mainmenu: 25 a second over 2.1 s, half within 39.9 ms, 99% within 43.7 ms, longest 44 ms, card 36.8 ms, 2 screenshot frames left out, picture 100%
+[autotest] phase MAINMENU -> INSTRUCTIONS at 12:50:12.818745
+[+28.5s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 5.9 s, half within 39.9 ms, 99% within 46.3 ms, longest 84 ms, 1 late, card 38.0 ms, 2 screenshot frames left out, picture 100%
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 12:50:18.789325200
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 12:50:21.928205500
+[+33.5s] [Info] [nfm.lit.FrameLog] Frames in carselect: 59 a second over 3.4 s, half within 16.3 ms, 99% within 31.4 ms, longest 34 ms, 4 late, card 16.1 ms, 3 screenshot frames left out, picture 100%
+[+33.5s] [Info] [nfm.lit.GameSparker] Race seed -4832151062252923911
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 12:50:23.788825100
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 12:50:24.017195100
+[autotest] phase STAGESELECT -> PREGAME at 12:50:25.287089900
+[autotest] phase PREGAME -> INGAME at 12:50:26.538246100
+[+36.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads
+[+37.1s] [Info] [nfm.lit.GameSparker] The countdown began 65 ticks into the warm-up of 96 (772 ms)
+[+37.5s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 112 ms in countdown
+[+37.7s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 106 ms in countdown
+[+38.6s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 1: 7132 of 921600 pixels differ (0.7739%), within x 14-1188, y 26-467
+[+40.5s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 2: 1312 of 921600 pixels differ (0.1424%), within x 0-1279, y 9-550
+[+42.1s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 100 ms in countdown
+[+42s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 3: 5573 of 921600 pixels differ (0.6047%), within x 0-1275, y 61-719
+[+44.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 4: 9051 of 921600 pixels differ (0.9821%), within x 0-1279, y 0-480
+[+45.8s] [Info] [nfm.lit.FrameLog] Frames in countdown: 38 a second over 9.3 s, half within 20.4 ms, 99% within 119.5 ms, longest 134 ms, 27 late, card 26.3 ms, the card held 3 up (longest 112 ms), 21 screenshot frames left out, motion: 99% within 1390.0 ms of even, 107 frames off by over 4 ms (worst 1400.1 ms, longest 549 ms in a row), recorded scene 3%, kept scene 97%, ticks: handed over 81.9 ms after due (worst 312 ms, 106 of 106 over 15 ms; longest tick 16.0 ms, tick ahead 0.0 ms, kept scene 80.1 ms, for the card 108.0 ms)
+[+46.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 5: 9082 of 921600 pixels differ (0.9855%), within x 0-1279, y 0-480
+[+48.1s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 6: 11906 of 921600 pixels differ (1.2919%), within x 0-1279, y 0-569
+[+1.4min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 105 ms in race
+[+1.4min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 124 ms in race
+[+1.7min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 219 ms in race
+[autotest] finishing
+-- screenshots:
+00-awaitloaddismissal-gpu.png
+00-awaitloaddismissal.png
+01-mainmenu-gpu.png
+01-mainmenu.png
+02-settings-gpu.png
+02-settings.png
+03-settings-supersampling-gpu.png
+03-settings-supersampling.png
+04-settings-resolution-gpu.png
+04-settings-resolution.png
+05-settings-accelerate-gpu.png
+05-settings-accelerate.png
+06-settings-video-memory-gpu.png
+06-settings-video-memory.png
+07-mainmenu-gpu.png
+07-mainmenu.png
+08-instructions-gpu.png
+08-instructions.png
+09-carselecttrigger-gpu.png
+09-carselecttrigger.png
+10-carselect-gpu.png
+10-carselect.png
+11-stageselect-gpu.png
+11-stageselect.png
+12-pregame-gpu.png
+12-pregame.png
+13-ingame-0200ms-gpu.png
+13-ingame-0200ms-gpuscene.png
+13-ingame-0200ms.png
+14-ingame-gpu.png
+14-ingame-gpuscene.png
+14-ingame.png
+15-ingame-0400ms-gpu.png
+15-ingame-0400ms-gpuscene.png
+15-ingame-0400ms.png
+16-ingame-0500ms-gpu.png
+16-ingame-0500ms-gpuscene.png
+16-ingame-0500ms.png
+17-ingame-0600ms-gpu.png
+17-ingame-0600ms-gpuscene.png
+17-ingame-0600ms.png
+18-ingame-0700ms-gpu.png
+18-ingame-0700ms-gpuscene.png
+18-ingame-0700ms.png
+19-ingame-0800ms-gpu.png
+19-ingame-0800ms-gpuscene.png
+19-ingame-0800ms.png
+20-ingame-0900ms-gpu.png
+20-ingame-0900ms-gpuscene.png
+20-ingame-0900ms.png
+21-ingame-1000ms-gpu.png
+21-ingame-1000ms-gpuscene.png
+21-ingame-1000ms.png
+22-ingame-1100ms-gpu.png
+22-ingame-1100ms-gpuscene.png
+22-ingame-1100ms.png
+23-ingame-1200ms-gpu.png
+23-ingame-1200ms-gpuscene.png
+23-ingame-1200ms.png
+24-ingame-1300ms-gpu.png
+24-ingame-1300ms-gpuscene.png
+24-ingame-1300ms.png
+25-ingame-1400ms-gpu.png
+25-ingame-1400ms-gpuscene.png
+25-ingame-1400ms.png
+26-ingame-1500ms-gpu.png
+26-ingame-1500ms-gpuscene.png
+26-ingame-1500ms.png
+27-ingame-1600ms-gpu.png
+27-ingame-1600ms-gpuscene.png
+27-ingame-1600ms.png
+28-ingame-1700ms-gpu.png
+28-ingame-1700ms-gpuscene.png
+28-ingame-1700ms.png
+29-ingame-1800ms-gpu.png
+29-ingame-1800ms-gpuscene.png
+29-ingame-1800ms.png
+30-ingame-1900ms-gpu.png
+30-ingame-1900ms-gpuscene.png
+30-ingame-1900ms.png
+31-ingame-2000ms-gpu.png
+31-ingame-2000ms-gpuscene.png
+31-ingame-2000ms.png
+32-ingame-2100ms-gpu.png
+32-ingame-2100ms-gpuscene.png
+32-ingame-2100ms.png
+33-ingame-2200ms-gpu.png
+33-ingame-2200ms-gpuscene.png
+33-ingame-2200ms.png
+34-ingame-2300ms-gpu.png
+34-ingame-2300ms-gpuscene.png
+34-ingame-2300ms.png
+35-ingame-2400ms-gpu.png
+35-ingame-2400ms-gpuscene.png
+35-ingame-2400ms.png
+36-ingame-2500ms-gpu.png
+36-ingame-2500ms-gpuscene.png
+36-ingame-2500ms.png
+37-ingame-2600ms-gpu.png
+37-ingame-2600ms-gpuscene.png
+37-ingame-2600ms.png
+38-ingame-2700ms-gpu.png
+38-ingame-2700ms-gpuscene.png
+38-ingame-2700ms.png
+39-ingame-2800ms-gpu.png
+39-ingame-2800ms-gpuscene.png
+39-ingame-2800ms.png
+40-ingame-2900ms-gpu.png
+40-ingame-2900ms-gpuscene.png
+40-ingame-2900ms.png
+41-ingame-3000ms-gpu.png
+41-ingame-3000ms-gpuscene.png
+41-ingame-3000ms.png
+42-ingame-3100ms-gpu.png
+42-ingame-3100ms-gpuscene.png
+42-ingame-3100ms.png
+43-ingame-3200ms-gpu.png
+43-ingame-3200ms-gpuscene.png
+43-ingame-3200ms.png
+44-ingame-3300ms-gpu.png
+44-ingame-3300ms-gpuscene.png
+44-ingame-3300ms.png
+45-ingame-3400ms-gpu.png
+45-ingame-3400ms-gpuscene.png
+45-ingame-3400ms.png
+46-ingame-3500ms-gpu.png
+46-ingame-3500ms-gpuscene.png
+46-ingame-3500ms.png
+47-ingame-3600ms-gpu.png
+47-ingame-3600ms-gpuscene.png
+47-ingame-3600ms.png
+48-ingame-3700ms-gpu.png
+48-ingame-3700ms-gpuscene.png
+48-ingame-3700ms.png
+49-ingame-3800ms-gpu.png
+49-ingame-3800ms-gpuscene.png
+49-ingame-3800ms.png
+50-ingame-3900ms-gpu.png
+50-ingame-3900ms-gpuscene.png
+50-ingame-3900ms.png
+51-ingame-4000ms-gpu.png
+51-ingame-4000ms-gpuscene.png
+51-ingame-4000ms.png
+52-ingame-4100ms-gpu.png
+52-ingame-4100ms-gpuscene.png
+52-ingame-4100ms.png
+53-ingame-4200ms-gpu.png
+53-ingame-4200ms-gpuscene.png
+53-ingame-4200ms.png
+54-ingame-4300ms-gpu.png
+54-ingame-4300ms-gpuscene.png
+54-ingame-4300ms.png
+55-ingame-4400ms-gpu.png
+55-ingame-4400ms-gpuscene.png
+55-ingame-4400ms.png
+56-ingame-4500ms-gpu.png
+56-ingame-4500ms-gpuscene.png
+56-ingame-4500ms.png
+57-ingame-4600ms-gpu.png
+57-ingame-4600ms-gpuscene.png
+57-ingame-4600ms.png
+58-ingame-4700ms-gpu.png
+58-ingame-4700ms-gpuscene.png
+58-ingame-4700ms.png
+59-ingame-4800ms-gpu.png
+59-ingame-4800ms-gpuscene.png
+59-ingame-4800ms.png
+60-ingame-4900ms-gpu.png
+60-ingame-4900ms-gpuscene.png
+60-ingame-4900ms.png
+61-ingame-5000ms-gpu.png
+61-ingame-5000ms-gpuscene.png
+61-ingame-5000ms.png
+62-ingame-5100ms-gpu.png
+62-ingame-5100ms-gpuscene.png
+62-ingame-5100ms.png
+63-ingame-5200ms-gpu.png
+63-ingame-5200ms-gpuscene.png
+63-ingame-5200ms.png
+64-ingame-5300ms-gpu.png
+64-ingame-5300ms-gpuscene.png
+64-ingame-5300ms.png
+65-ingame-5400ms-gpu.png
+65-ingame-5400ms-gpuscene.png
+65-ingame-5400ms.png
+66-ingame-5500ms-gpu.png
+66-ingame-5500ms-gpuscene.png
+66-ingame-5500ms.png
+67-ingame-5600ms-gpu.png
+67-ingame-5600ms-gpuscene.png
+67-ingame-5600ms.png
+68-ingame-5700ms-gpu.png
+68-ingame-5700ms-gpuscene.png
+68-ingame-5700ms.png
+69-ingame-5800ms-gpu.png
+69-ingame-5800ms-gpuscene.png
+69-ingame-5800ms.png
+70-ingame-6000ms-gpu.png
+70-ingame-6000ms-gpuscene.png
+70-ingame-6000ms.png
+71-ingame-6100ms-gpu.png
+71-ingame-6100ms-gpuscene.png
+71-ingame-6100ms.png
+72-ingame-6200ms-gpu.png
+72-ingame-6200ms-gpuscene.png
+72-ingame-6200ms.png
+73-ingame-6300ms-gpu.png
+73-ingame-6300ms-gpuscene.png
+73-ingame-6300ms.png
+74-ingame-6400ms-gpu.png
+74-ingame-6400ms-gpuscene.png
+74-ingame-6400ms.png
+75-ingame-6500ms-gpu.png
+75-ingame-6500ms-gpuscene.png
+75-ingame-6500ms.png
+76-ingame-6600ms-gpu.png
+76-ingame-6600ms-gpuscene.png
+76-ingame-6600ms.png
+77-ingame-6700ms-gpu.png
+77-ingame-6700ms-gpuscene.png
+77-ingame-6700ms.png
+78-ingame-6800ms-gpu.png
+78-ingame-6800ms-gpuscene.png
+78-ingame-6800ms.png
+depth-001-changes.png
+depth-001-off.png
+depth-001-on.png
+depth-002-changes.png
+depth-002-off.png
+depth-002-on.png
+depth-003-changes.png
+depth-003-off.png
+depth-003-on.png
+depth-004-changes.png
+depth-004-off.png
+depth-004-on.png
+depth-005-changes.png
+depth-005-off.png
+depth-005-on.png
+depth-006-changes.png
+depth-006-off.png
+depth-006-on.png
