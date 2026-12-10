@@ -1,0 +1,52 @@
+﻿card run b-lights-s10 (-Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.night=lights -Dnfm.autotest.stage=10)
+exit code 0, 117 s
+screenshots: 284, ingame: 135
+mean brightness of 30-ingame-7100ms-gpu.png: 127.1 (0-255)
+--- key lines ---
+[autotest] phase null -> LOADING at 17:41:48.335523200
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 17:41:48.438612300
+[+3.1s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 778 ms)
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 17:41:53.438033300
+[autotest] phase MAINMENU -> SETTINGS at 17:41:54.531770600
+[autotest] phase SETTINGS -> MAINMENU at 17:41:58.761206200
+[autotest] phase MAINMENU -> INSTRUCTIONS at 17:41:59.602500
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 17:42:05.019651600
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 17:42:05.120614200
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 17:42:06.041255200
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 17:42:06.142252600
+[autotest] phase STAGESELECT -> PREGAME at 17:42:06.944564200
+[autotest] phase PREGAME -> INGAME at 17:42:07.944565700
+[autotest] phase INGAME -> PAUSEMENU at 17:42:56.478264400
+[autotest] phase PAUSEMENU -> SETTINGS at 17:42:57.238269
+[autotest] phase SETTINGS -> PAUSEMENU at 17:43:00.582126800
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 17:43:00.683649500
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 17:43:16.575771300
+[autotest] phase PAUSEMENU -> INGAME at 17:43:16.677991400
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 17:43:26.206412300
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+--- last 25 console lines ---
+[autotest] finishing the race into the post-race highlight
+[+1.6min] [Info] [nfm.lit.FrameLog] Frames in race: 60 a second over 9.5 s, half within 16.7 ms, 99% within 17.8 ms, longest 22 ms, card 5.5 ms, 20 screenshot frames left out, motion: 99% within 6.8 ms of even, 10 frames off by over 4 ms (worst 12.9 ms, longest 29 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 10.4 ms after due (worst 55 ms, 12 of 170 over 15 ms; longest tick 8.5 ms, tick ahead 8.8 ms, kept scene 2.7 ms, for the card 3.4 ms)
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 17:43:26.206412300
+[autotest] highlight camera: pitch 8, height 0, adv 104
+[autotest] highlight camera: pitch 2, height 0, adv 148
+[autotest] highlight camera: pitch 0, height 0, adv 174
+[autotest] highlight camera: pitch -5, height 0, adv 204
+[autotest] highlight camera: pitch -10, height -25, adv 232
+[autotest] highlight camera: pitch -10, height -55, adv 262
+[autotest] highlight camera: pitch -10, height -83, adv 290
+[autotest] highlight camera: pitch -10, height -111, adv 318
+[autotest] highlight camera: pitch -9, height -139, adv 346
+[autotest] highlight camera: pitch -9, height -167, adv 374
+[autotest] highlight camera: pitch -8, height -196, adv 404
+[autotest] highlight camera: pitch -7, height -225, adv 432
+[autotest] highlight camera: pitch -6, height -255, adv 462
+[autotest] highlight camera: pitch -4, height -283, adv 490
+[autotest] highlight camera: pitch -1, height -313, adv 520
+[autotest] highlight camera: pitch 4, height -341, adv 548
+[autotest] highlight camera: pitch 12, height -367, adv 574
+[autotest] highlight camera: pitch 18, height -395, adv 602
+[autotest] highlight camera: pitch 18, height -423, adv 630
+[autotest] highlight camera: pitch 18, height -453, adv 660
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+[autotest] finishing

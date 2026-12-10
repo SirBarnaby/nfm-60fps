@@ -1,0 +1,57 @@
+﻿card run a-night-rain-s1 (-Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.night=night -Dnfm.weather=rain -Dnfm.autotest.stage=1)
+exit code 0, 132 s
+screenshots: 323, ingame: 168
+mean brightness of 30-ingame-7300ms.png: 48.7 (0-255)
+--- key lines ---
+[autotest] screenshots -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210c\out\card-a-night-rain-s1
+[autotest] phase null -> LOADING at 17:39:35.668729900
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 17:39:35.771642100
+[+2.9s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1001 ms)
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 17:39:40.963152500
+[autotest] phase MAINMENU -> SETTINGS at 17:39:42.003096
+[autotest] phase SETTINGS -> MAINMENU at 17:39:46.351019500
+[autotest] phase MAINMENU -> INSTRUCTIONS at 17:39:47.180905600
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 17:39:52.566877700
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 17:39:52.770016700
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 17:39:53.682353700
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 17:39:53.783352400
+[autotest] phase STAGESELECT -> PREGAME at 17:39:54.574114200
+[+21.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 1
+[autotest] phase PREGAME -> INGAME at 17:39:55.664268200
+[autotest] the race: stage 1, lamps lit, 40 stars, made night by night mode, 2 checkpoint gates
+[autotest] phase INGAME -> PAUSETRIGGER at 17:40:55.891000400
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 17:40:55.991880800
+[autotest] phase PAUSEMENU -> SETTINGS at 17:40:56.761641500
+[autotest] phase SETTINGS -> PAUSEMENU at 17:41:00.617570700
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 17:41:00.718925700
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 17:41:16.583169400
+[autotest] phase PAUSEMENU -> INGAME at 17:41:16.684814600
+[autotest] the race: stage 1, lamps lit, 40 stars, made night by night mode, 2 checkpoint gates
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 17:41:28.650940100
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+--- last 25 console lines ---
+[autotest] finishing the race into the post-race highlight
+[+1.9min] [Info] [nfm.lit.FrameLog] Frames in race: 60 a second over 12.0 s, half within 16.7 ms, 99% within 24.2 ms, longest 34 ms, 4 late, card 9.1 ms, 24 screenshot frames left out, motion: 99% within 8.9 ms of even, 22 frames off by over 4 ms (worst 28.0 ms, longest 44 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 21.0 ms after due (worst 61 ms, 152 of 211 over 15 ms; longest tick 8.5 ms, tick ahead 13.6 ms, kept scene 24.7 ms, for the card 14.1 ms)
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 17:41:28.650940100
+[autotest] highlight camera: pitch 8, height -67, adv 100
+[autotest] highlight camera: pitch -13, height 0, adv 146
+[autotest] highlight camera: pitch -13, height 0, adv 176
+[autotest] highlight camera: pitch -13, height 0, adv 206
+[autotest] highlight camera: pitch -13, height -27, adv 234
+[autotest] highlight camera: pitch -12, height -57, adv 264
+[autotest] highlight camera: pitch -11, height -85, adv 292
+[autotest] highlight camera: pitch -10, height -115, adv 322
+[autotest] highlight camera: pitch -9, height -143, adv 350
+[autotest] highlight camera: pitch -9, height -171, adv 378
+[autotest] highlight camera: pitch -7, height -201, adv 408
+[autotest] highlight camera: pitch -4, height -229, adv 436
+[autotest] highlight camera: pitch 2, height -257, adv 464
+[autotest] highlight camera: pitch 11, height -287, adv 494
+[autotest] highlight camera: pitch 11, height -317, adv 524
+[autotest] highlight camera: pitch 11, height -346, adv 554
+[autotest] highlight camera: pitch 11, height -375, adv 582
+[autotest] highlight camera: pitch 11, height -403, adv 610
+[autotest] highlight camera: pitch 11, height -433, adv 640
+[autotest] highlight camera: pitch 11, height -463, adv 670
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+[autotest] finishing

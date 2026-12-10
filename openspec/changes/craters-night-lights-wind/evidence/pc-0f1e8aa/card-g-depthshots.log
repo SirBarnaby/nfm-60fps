@@ -1,0 +1,62 @@
+﻿card run g-depthshots (-Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.features=powerups -Dnfm.seed=7 -Dnfm.autotest.stage=1 -Dnfm.autotest.keys=0:U,6:,30:C -Dnfm.depthshots=6)
+exit code 0, 126 s
+screenshots: 329, ingame: 162
+mean brightness of 35-ingame-6900ms-gpu.png: 164.8 (0-255)
+mean brightness of depth-001-on.png: 193.2
+mean brightness of depth-002-on.png: 195.8
+mean brightness of depth-003-on.png: 187.8
+--- key lines ---
+[autotest] screenshots -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210c\out\card-g-depthshots
+[autotest] phase null -> LOADING at 17:54:02.187563900
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 17:54:02.389565500
+[+3.0s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 531 ms)
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 17:54:07.101890400
+[autotest] phase MAINMENU -> SETTINGS at 17:54:08.146914300
+[autotest] phase SETTINGS -> MAINMENU at 17:54:12.314909200
+[autotest] phase MAINMENU -> INSTRUCTIONS at 17:54:13.167620900
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 17:54:18.508264
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 17:54:18.610549700
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 17:54:19.525674900
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 17:54:19.626673
+[autotest] phase STAGESELECT -> PREGAME at 17:54:20.451368100
+[autotest] phase PREGAME -> INGAME at 17:54:21.399417500
+[+22.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 1: 9577 of 2073600 pixels differ (0.4619%), within x 0-1467, y 0-703
+[+23.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 2: 2343 of 2073600 pixels differ (0.1130%), within x 192-1919, y 101-763
+[+25.0s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 3: 780 of 2073600 pixels differ (0.0376%), within x 698-1919, y 143-1043
+[+26.4s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 4: 1350 of 2073600 pixels differ (0.0651%), within x 310-1861, y 145-1079
+[+27.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 5: 27624 of 2073600 pixels differ (1.3322%), within x 0-1642, y 125-1079
+[+29.0s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 6: 27607 of 2073600 pixels differ (1.3314%), within x 0-1642, y 125-1079
+[autotest] phase INGAME -> PAUSEMENU at 17:55:19.781303900
+[autotest] phase PAUSEMENU -> SETTINGS at 17:55:20.544697300
+[autotest] phase SETTINGS -> PAUSEMENU at 17:55:24.017429700
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 17:55:24.118897
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 17:55:40.056041900
+[autotest] phase PAUSEMENU -> INGAME at 17:55:40.157438300
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 17:55:49.739357500
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+--- last 25 console lines ---
+[autotest] finishing the race into the post-race highlight
+[+1.8min] [Info] [nfm.lit.FrameLog] Frames in race: 60 a second over 9.6 s, half within 16.7 ms, 99% within 18.7 ms, longest 25 ms, card 6.4 ms, 20 screenshot frames left out, motion: 99% within 5.5 ms of even, 11 frames off by over 4 ms (worst 16.2 ms, longest 35 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 17.5 ms after due (worst 62 ms, 94 of 175 over 15 ms; longest tick 10.7 ms, tick ahead 9.5 ms, kept scene 6.8 ms, for the card 8.8 ms)
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 17:55:49.739357500
+[autotest] highlight camera: pitch 4, height 0, adv 104
+[autotest] highlight camera: pitch -13, height 0, adv 150
+[autotest] highlight camera: pitch -13, height 0, adv 180
+[autotest] highlight camera: pitch -13, height -1, adv 208
+[autotest] highlight camera: pitch -13, height -29, adv 236
+[autotest] highlight camera: pitch -12, height -57, adv 264
+[autotest] highlight camera: pitch -11, height -87, adv 294
+[autotest] highlight camera: pitch -10, height -115, adv 322
+[autotest] highlight camera: pitch -9, height -141, adv 348
+[autotest] highlight camera: pitch -9, height -169, adv 376
+[autotest] highlight camera: pitch -7, height -197, adv 404
+[autotest] highlight camera: pitch -4, height -227, adv 434
+[autotest] highlight camera: pitch 2, height -255, adv 462
+[autotest] highlight camera: pitch 11, height -283, adv 490
+[autotest] highlight camera: pitch 11, height -311, adv 518
+[autotest] highlight camera: pitch 11, height -339, adv 546
+[autotest] highlight camera: pitch 11, height -369, adv 576
+[autotest] highlight camera: pitch 11, height -397, adv 604
+[autotest] highlight camera: pitch 11, height -427, adv 634
+[autotest] highlight camera: pitch 11, height -453, adv 660
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+[autotest] finishing

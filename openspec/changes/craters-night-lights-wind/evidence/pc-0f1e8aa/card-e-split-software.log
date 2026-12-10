@@ -1,0 +1,57 @@
+﻿card run e-split-software (-Dnfm.autotest.split=auto,3 -Dnfm.night=night -Dnfm.weather=rain -Dnfm.window=1720x720)
+exit code 0, 99 s
+screenshots: 115, ingame: 0
+--- key lines ---
+[autotest] split screen (auto,3) -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210c\out\card-e-split-software
+[autotest] phase null -> LOADING at 17:50:25.289785300
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 17:50:25.392792900
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 17:50:29.304580700
+[+6.9s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.2 s, half within 40.0 ms, 99% within 55.2 ms, longest 55 ms, 2 screenshot frames left out, software 100%
+[autotest] split screen from the main menu
+[autotest] phase MAINMENU -> SPLITCARSELECT at 17:50:30.239223400
+[autotest] phase SPLITCARSELECT -> SETTINGS at 17:50:31.476923700
+[autotest] phase SETTINGS -> SPLITCARSELECT at 17:50:33.042344700
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 17:50:34.770549400
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 17:50:34.871547700
+[autotest] phase STAGESELECT -> PREGAME at 17:50:35.729677800
+[+13.6s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 1
+[autotest] phase PREGAME -> INGAME at 17:50:36.446400400
+[+21.6s] [Info] [nfm.lit.FrameLog] Frames in split countdown: 4 a second over 7.9 s, half within 246.9 ms, 99% within 372.7 ms, longest 373 ms, 1 late, 9 screenshot frames left out, motion: 99% within 56.5 ms of even, 8 frames off by over 4 ms (worst 56.5 ms, longest 609 ms in a row), software 100%
+[autotest] phase INGAME -> PAUSETRIGGER at 17:51:10.900954200
+[+48.2s] [Info] [nfm.lit.FrameLog] Frames in split race: 6 a second over 26.6 s, half within 133.1 ms, 99% within 405.3 ms, longest 641 ms, 29 late, 26 screenshot frames left out, motion: 99% within 145.5 ms of even, 84 frames off by over 4 ms (worst 523.4 ms, longest 1317 ms in a row), software 100%
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 17:51:11.002476600
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 17:51:11.951070600
+[+1.0min] [Info] [nfm.lit.FrameLog] Frames in instantreplay: 18 a second over 16.7 s, half within 52.3 ms, 99% within 90.7 ms, longest 99 ms, 12 late, 34 screenshot frames left out, motion: 99% within 19.7 ms of even, 55 frames off by over 4 ms (worst 25.4 ms, longest 227 ms in a row), software 100%
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 17:51:28.547705700
+[autotest] phase PAUSEMENU -> INGAME at 17:51:29.478119700
+[+1.5min] [Info] [nfm.lit.FrameLog] Frames in split race: 12 a second over 27.7 s, half within 75.9 ms, 99% within 134.9 ms, longest 148 ms, 15 late, 30 screenshot frames left out, motion: 99% within 38.7 ms of even, 169 frames off by over 4 ms (worst 53.7 ms, longest 801 ms in a row), software 100%
+[autotest] phase INGAME -> SPLITRESULTS at 17:51:57.179871400
+[+1.6min] [Info] [nfm.lit.FrameLog] Frames in splitresults: 25 a second over 2.7 s, half within 40.3 ms, 99% within 75.8 ms, longest 76 ms, 1 late, 2 screenshot frames left out, software 100%
+[autotest] phase SPLITRESULTS -> MAINMENU at 17:51:59.879212800
+[autotest] split test done
+--- last 25 console lines ---
+[autotest] phase MAINMENU -> SPLITCARSELECT at 17:50:30.239223400
+[autotest] phase SPLITCARSELECT -> SETTINGS at 17:50:31.476923700
+[autotest] phase SETTINGS -> SPLITCARSELECT at 17:50:33.042344700
+[+12.0s] [Info] [nfm.lit.GameSparker] Race seed 1508682117916940893
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 17:50:34.770549400
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 17:50:34.871547700
+[+12.2s] [Info] [nfm.lit.GameSparker] Pictures now: menus and race 1920x804, scaled to fit
+[autotest] phase STAGESELECT -> PREGAME at 17:50:35.729677800
+[+13.6s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 1
+[autotest] phase PREGAME -> INGAME at 17:50:36.446400400
+[+21.6s] [Info] [nfm.lit.FrameLog] Frames in split countdown: 4 a second over 7.9 s, half within 246.9 ms, 99% within 372.7 ms, longest 373 ms, 1 late, 9 screenshot frames left out, motion: 99% within 56.5 ms of even, 8 frames off by over 4 ms (worst 56.5 ms, longest 609 ms in a row), software 100%
+[autotest] phase INGAME -> PAUSETRIGGER at 17:51:10.900954200
+[+48.2s] [Info] [nfm.lit.FrameLog] Frames in split race: 6 a second over 26.6 s, half within 133.1 ms, 99% within 405.3 ms, longest 641 ms, 29 late, 26 screenshot frames left out, motion: 99% within 145.5 ms of even, 84 frames off by over 4 ms (worst 523.4 ms, longest 1317 ms in a row), software 100%
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 17:51:11.002476600
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 17:51:11.951070600
+[+1.0min] [Info] [nfm.lit.FrameLog] Frames in instantreplay: 18 a second over 16.7 s, half within 52.3 ms, 99% within 90.7 ms, longest 99 ms, 12 late, 34 screenshot frames left out, motion: 99% within 19.7 ms of even, 55 frames off by over 4 ms (worst 25.4 ms, longest 227 ms in a row), software 100%
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 17:51:28.547705700
+[autotest] phase PAUSEMENU -> INGAME at 17:51:29.478119700
+[autotest] ending the race
+[+1.5min] [Info] [nfm.lit.FrameLog] Frames in split race: 12 a second over 27.7 s, half within 75.9 ms, 99% within 134.9 ms, longest 148 ms, 15 late, 30 screenshot frames left out, motion: 99% within 38.7 ms of even, 169 frames off by over 4 ms (worst 53.7 ms, longest 801 ms in a row), software 100%
+[autotest] phase INGAME -> SPLITRESULTS at 17:51:57.179871400
+[+1.5min] [Info] [nfm.lit.GameSparker] Pictures now: menus and race 1720x720, scaled to fit
+[+1.6min] [Info] [nfm.lit.FrameLog] Frames in splitresults: 25 a second over 2.7 s, half within 40.3 ms, 99% within 75.8 ms, longest 76 ms, 1 late, 2 screenshot frames left out, software 100%
+[autotest] phase SPLITRESULTS -> MAINMENU at 17:51:59.879212800
+[autotest] split test done

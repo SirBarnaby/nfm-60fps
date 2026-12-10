@@ -1,0 +1,91 @@
+﻿card run g2-depthshots40 (-Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.features=powerups -Dnfm.seed=7 -Dnfm.autotest.stage=1 -Dnfm.autotest.keys=0:U,6:,30:C -Dnfm.depthshots=40)
+exit code 0, 154 s
+screenshots: 458, ingame: 291
+mean brightness of 51-ingame-7000ms-gpuscene.png: 177.7 (0-255)
+mean brightness of depth-001-on.png: 193.2
+mean brightness of depth-002-on.png: 195.7
+mean brightness of depth-003-on.png: 185.1
+--- key lines ---
+[autotest] screenshots -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210c\out\card-g2-depthshots40
+[autotest] phase null -> LOADING at 17:58:54.010982700
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 17:58:54.112975
+[+3.2s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1011 ms)
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 17:58:59.347833900
+[autotest] phase MAINMENU -> SETTINGS at 17:59:00.413715
+[autotest] phase SETTINGS -> MAINMENU at 17:59:05.076976600
+[autotest] phase MAINMENU -> INSTRUCTIONS at 17:59:06.004544700
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 17:59:11.346636
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 17:59:11.449420200
+[autotest] phase CARSELECT -> STAGESELECT at 17:59:12.390975300
+[autotest] phase STAGESELECT -> PREGAME at 17:59:13.216489900
+[autotest] phase PREGAME -> INGAME at 17:59:14.267038100
+[+23.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 1: 7264 of 2073600 pixels differ (0.3503%), within x 0-1434, y 0-703
+[+24.8s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 2: 2085 of 2073600 pixels differ (0.1005%), within x 291-1851, y 117-747
+[+26.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 3: 879 of 2073600 pixels differ (0.0424%), within x 1086-1804, y 129-1054
+[+27.6s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 4: 4847 of 2073600 pixels differ (0.2337%), within x 87-1525, y 106-1079
+[+29.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 5: 24694 of 2073600 pixels differ (1.1909%), within x 0-1642, y 125-1079
+[+30.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 6: 24694 of 2073600 pixels differ (1.1909%), within x 0-1642, y 125-1079
+[+32.4s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 7: 7699 of 2073600 pixels differ (0.3713%), within x 0-1652, y 121-757
+[+34.4s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 8: 20414 of 2073600 pixels differ (0.9845%), within x 12-1657, y 118-724
+[+37.1s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 9: 82454 of 2073600 pixels differ (3.9764%), within x 0-1919, y 0-965
+[+39.4s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 10: 14016 of 2073600 pixels differ (0.6759%), within x 6-1674, y 0-634
+[+41.1s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 11: 92629 of 2073600 pixels differ (4.4671%), within x 6-1919, y 0-873
+[+43.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 12: 71645 of 2073600 pixels differ (3.4551%), within x 5-1919, y 0-856
+[+45.4s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 13: 66985 of 2073600 pixels differ (3.2304%), within x 5-1919, y 111-848
+[+47.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 14: 65293 of 2073600 pixels differ (3.1488%), within x 5-1919, y 1-869
+[+49.3s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 15: 66343 of 2073600 pixels differ (3.1994%), within x 5-1919, y 0-861
+[+51.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 16: 57101 of 2073600 pixels differ (2.7537%), within x 5-1919, y 0-816
+[+53.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 17: 68825 of 2073600 pixels differ (3.3191%), within x 5-1919, y 111-841
+[+55.6s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 18: 62220 of 2073600 pixels differ (3.0006%), within x 5-1919, y 111-789
+[+57.3s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 19: 32478 of 2073600 pixels differ (1.5663%), within x 5-1919, y 111-752
+[+59.0s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 20: 31501 of 2073600 pixels differ (1.5191%), within x 5-1919, y 111-764
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 21: 31880 of 2073600 pixels differ (1.5374%), within x 5-1919, y 111-728
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 22: 17877 of 2073600 pixels differ (0.8621%), within x 5-1918, y 111-732
+[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 23: 8931 of 2073600 pixels differ (0.4307%), within x 5-1918, y 111-676
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 24: 3700 of 2073600 pixels differ (0.1784%), within x 5-1677, y 111-676
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 25: 3675 of 2073600 pixels differ (0.1772%), within x 5-1677, y 111-634
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 26: 3669 of 2073600 pixels differ (0.1769%), within x 5-1677, y 111-676
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 27: 3635 of 2073600 pixels differ (0.1753%), within x 5-1677, y 111-634
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 28: 3606 of 2073600 pixels differ (0.1739%), within x 5-1677, y 111-634
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 29: 3749 of 2073600 pixels differ (0.1808%), within x 5-1677, y 111-676
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 30: 3649 of 2073600 pixels differ (0.1760%), within x 5-1677, y 111-634
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 31: 3639 of 2073600 pixels differ (0.1755%), within x 5-1677, y 111-634
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 32: 3608 of 2073600 pixels differ (0.1740%), within x 5-1677, y 111-634
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 33: 3655 of 2073600 pixels differ (0.1763%), within x 5-1677, y 111-634
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 34: 3694 of 2073600 pixels differ (0.1781%), within x 5-1677, y 111-634
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 35: 3637 of 2073600 pixels differ (0.1754%), within x 5-1677, y 111-676
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 36: 3610 of 2073600 pixels differ (0.1741%), within x 5-1677, y 111-634
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 37: 3673 of 2073600 pixels differ (0.1771%), within x 5-1677, y 111-676
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 38: 3663 of 2073600 pixels differ (0.1766%), within x 5-1677, y 111-676
+[+1.5min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 39: 3655 of 2073600 pixels differ (0.1763%), within x 5-1677, y 111-676
+[+1.5min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 40: 3624 of 2073600 pixels differ (0.1748%), within x 5-1677, y 111-634
+[autotest] phase INGAME -> PAUSEMENU at 18:01:17.340668300
+[autotest] phase PAUSEMENU -> SETTINGS at 18:01:18.187782600
+[autotest] phase SETTINGS -> PAUSEMENU at 18:01:22.197191900
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 18:01:22.299747900
+--- last 25 console lines ---
+[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 27: 3635 of 2073600 pixels differ (0.1753%), within x 5-1677, y 111-634
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 28: 3606 of 2073600 pixels differ (0.1739%), within x 5-1677, y 111-634
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 29: 3749 of 2073600 pixels differ (0.1808%), within x 5-1677, y 111-676
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 30: 3649 of 2073600 pixels differ (0.1760%), within x 5-1677, y 111-634
+[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 31: 3639 of 2073600 pixels differ (0.1755%), within x 5-1677, y 111-634
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 32: 3608 of 2073600 pixels differ (0.1740%), within x 5-1677, y 111-634
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 33: 3655 of 2073600 pixels differ (0.1763%), within x 5-1677, y 111-634
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 34: 3694 of 2073600 pixels differ (0.1781%), within x 5-1677, y 111-634
+[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 35: 3637 of 2073600 pixels differ (0.1754%), within x 5-1677, y 111-676
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 36: 3610 of 2073600 pixels differ (0.1741%), within x 5-1677, y 111-634
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 37: 3673 of 2073600 pixels differ (0.1771%), within x 5-1677, y 111-676
+[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 38: 3663 of 2073600 pixels differ (0.1766%), within x 5-1677, y 111-676
+[+1.5min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 39: 3655 of 2073600 pixels differ (0.1763%), within x 5-1677, y 111-676
+[+1.5min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 40: 3624 of 2073600 pixels differ (0.1748%), within x 5-1677, y 111-634
+[autotest] requesting pause
+[autotest] phase INGAME -> PAUSEMENU at 18:01:17.340668300
+[+2.4min] [Info] [nfm.lit.FrameLog] Frames in race: 59 a second over 114.6 s, half within 16.8 ms, 99% within 33.4 ms, longest 84 ms, 69 late, card 6.2 ms, 281 screenshot frames left out, motion: 99% within 23.6 ms of even, 232 frames off by over 4 ms (worst 1039.8 ms, longest 234 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 35.5 ms after due (worst 325 ms, 1558 of 1571 over 15 ms; longest tick 39.6 ms, tick ahead 31.3 ms, kept scene 51.3 ms, for the card 34.7 ms)
+[autotest] opening the settings from the pause menu
+[autotest] phase PAUSEMENU -> SETTINGS at 18:01:18.187782600
+[autotest] back from the settings
+[+2.4min] [Info] [nfm.lit.FrameLog] Frames in settings: 59 a second over 4.0 s, half within 16.8 ms, 99% within 23.5 ms, longest 78 ms, 1 late, card 2.8 ms, 8 screenshot frames left out, motion: 99% within 43.1 ms of even, 27 frames off by over 4 ms (worst 60.2 ms, longest 132 ms in a row), picture under 1%, kept scene 98%, recorded scene 2%, ticks: handed over 33.3 ms after due (worst 58 ms, 65 of 65 over 15 ms; longest tick 46.3 ms, tick ahead 0.0 ms, kept scene 7.9 ms, for the card 7.6 ms)
+[autotest] phase SETTINGS -> PAUSEMENU at 18:01:22.197191900
+[autotest] requesting instant replay
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 18:01:22.299747900
+[autotest] finishing

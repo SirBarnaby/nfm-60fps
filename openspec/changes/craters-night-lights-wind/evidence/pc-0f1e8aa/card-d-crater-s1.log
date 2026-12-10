@@ -1,0 +1,52 @@
+﻿card run d-crater-s1 (-Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.features=powerups -Dnfm.night=night -Dnfm.seed=7 -Dnfm.autotest.stage=1 -Dnfm.autotest.keys=0:U,6:,30:C)
+exit code 0, 154 s
+screenshots: 332, ingame: 276
+mean brightness of 51-ingame-7000ms-gpuscene.png: 62.1 (0-255)
+--- key lines ---
+[autotest] screenshots -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210c\out\card-d-crater-s1
+[autotest] phase null -> LOADING at 17:45:52.977889900
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 17:45:53.153354
+[+3.2s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 791 ms)
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 17:45:58.290526
+[autotest] phase MAINMENU -> SETTINGS at 17:45:59.277829400
+[autotest] phase SETTINGS -> MAINMENU at 17:46:03.830190800
+[autotest] phase MAINMENU -> INSTRUCTIONS at 17:46:04.733163900
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 17:46:10.079015
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 17:46:10.280934400
+[autotest] phase CARSELECT -> STAGESELECT at 17:46:11.184935500
+[autotest] phase STAGESELECT -> PREGAME at 17:46:11.994290600
+[autotest] phase PREGAME -> INGAME at 17:46:12.975944900
+[autotest] the race: stage 1, lamps lit, 40 stars, made night by night mode, 2 checkpoint gates
+[autotest] phase INGAME -> PAUSETRIGGER at 17:48:04.330951
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 17:48:04.433441200
+[autotest] phase PAUSEMENU -> SETTINGS at 17:48:05.209666600
+[autotest] phase SETTINGS -> PAUSEMENU at 17:48:10.018379400
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 17:48:10.121382900
+--- last 25 console lines ---
+[+12.7s] [Info] [nfm.lit.FrameLog] Frames in settings: 26 a second over 4.3 s, half within 39.9 ms, 99% within 71.4 ms, longest 71 ms, 2 late, card 0.8 ms, 10 screenshot frames left out, picture 100%
+[autotest] phase SETTINGS -> MAINMENU at 17:46:03.830190800
+[autotest] phase MAINMENU -> INSTRUCTIONS at 17:46:04.733163900
+[+18.9s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 5.4 s, half within 40.1 ms, 99% within 48.3 ms, longest 49 ms, card 0.4 ms, 2 screenshot frames left out, picture 100%
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 17:46:10.079015
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 17:46:10.280934400
+[+20.0s] [Info] [nfm.lit.GameSparker] Race seed 7
+[autotest] phase CARSELECT -> STAGESELECT at 17:46:11.184935500
+[autotest] phase STAGESELECT -> PREGAME at 17:46:11.994290600
+[+21.3s] [Info] [nfm.lit.GameSparker] Warmed up for the race: 96 ticks played ahead and put back in 421 ms
+[autotest] phase PREGAME -> INGAME at 17:46:12.975944900
+[autotest] the race: stage 1, lamps lit, 40 stars, made night by night mode, 2 checkpoint gates
+[+28.7s] [Info] [nfm.lit.FrameLog] Frames in countdown: 55 a second over 6.9 s, half within 16.9 ms, 99% within 51.6 ms, longest 64 ms, 23 late, card 11.0 ms, 14 screenshot frames left out, motion: 99% within 242.6 ms of even, 51 frames off by over 4 ms (worst 280.5 ms, longest 201 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 38.5 ms after due (worst 75 ms, 109 of 109 over 15 ms; longest tick 22.1 ms, tick ahead 0.0 ms, kept scene 22.9 ms, for the card 25.6 ms)
+[autotest] requesting pause
+[autotest] phase INGAME -> PAUSETRIGGER at 17:48:04.330951
+[+2.2min] [Info] [nfm.lit.FrameLog] Frames in race: 59 a second over 104.5 s, half within 16.8 ms, 99% within 31.8 ms, longest 101 ms, 63 late, card 5.6 ms, 172 screenshot frames left out, motion: 99% within 17.5 ms of even, 232 frames off by over 4 ms (worst 294.2 ms, longest 267 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 35.4 ms after due (worst 329 ms, 1608 of 1613 over 15 ms; longest tick 31.7 ms, tick ahead 26.9 ms, kept scene 34.7 ms, for the card 21.2 ms)
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 17:48:04.433441200
+[autotest] opening the settings from the pause menu
+[autotest] phase PAUSEMENU -> SETTINGS at 17:48:05.209666600
+[autotest] back from the settings
+[+2.3min] [Info] [nfm.lit.FrameLog] Frames in settings: 59 a second over 4.8 s, half within 16.9 ms, 99% within 24.1 ms, longest 77 ms, 1 late, card 2.6 ms, 8 screenshot frames left out, motion: 99% within 44.4 ms of even, 36 frames off by over 4 ms (worst 77.9 ms, longest 83 ms in a row), picture under 1%, kept scene 98%, recorded scene 2%, ticks: handed over 40.3 ms after due (worst 61 ms, 78 of 78 over 15 ms; longest tick 42.6 ms, tick ahead 0.0 ms, kept scene 14.7 ms, for the card 9.7 ms)
+[autotest] phase SETTINGS -> PAUSEMENU at 17:48:10.018379400
+[autotest] requesting instant replay
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 17:48:10.121382900
+[autotest] finishing
+
+Note: with a key script the autotest drives by tick and ends with 'finishing' after pause, settings and instant replay (no post-race highlight); exit 0, no exception. Looked at 51-ingame-7000ms, 56-ingame-8100ms, 59-ingame-8400ms, 71-ingame-12000ms (gpu): night sky with stars, headlight cone and red tail-light glow on the road, checkpoint ring glow; HUD 'Wasted 1/6' after the blast. No crater bowl visible on the road ahead in these frames (road diff 7000 vs 12000 ms: changes only y 300-428, the ring and distant cars).

@@ -1,0 +1,59 @@
+﻿card run h-weatherpick-snow (-Dnfm.autotest.weatherpick=down,down -Dnfm.weather=snow -Dnfm.renderer=gpu)
+exit code 0, 104 s
+screenshots: 255, ingame: 105
+mean brightness of 24-ingame-7000ms-gpuscene.png: 150.5 (0-255)
+--- key lines ---
+[autotest] screenshots -> C:\Users\barna\Desktop\nfm-lit-master\out\turn-1210c\out\card-h-weatherpick-snow
+[autotest] phase null -> AWAITLOADDISMISSAL at 17:56:08.812477400
+[+2.6s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 548 ms)
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 17:56:13.618781
+[autotest] phase MAINMENU -> SETTINGS at 17:56:14.514928900
+[autotest] phase SETTINGS -> MAINMENU at 17:56:17.848054400
+[autotest] phase MAINMENU -> INSTRUCTIONS at 17:56:18.473229800
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 17:56:24.157969100
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 17:56:24.260921500
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 17:56:25.045674400
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 17:56:25.146675500
+[autotest] stage select opened: stage 1, weather Snow, day
+[autotest] after down: stage 1, weather Dry, day
+[autotest] after down: stage 1, weather Rain, day
+[autotest] weather pick: ok, 2 presses
+[autotest] phase STAGESELECT -> PREGAME at 17:56:27.423727200
+[+21.2s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 1
+[autotest] phase PREGAME -> INGAME at 17:56:28.305944200
+[autotest] phase INGAME -> PAUSEMENU at 17:57:05.566738600
+[autotest] phase PAUSEMENU -> SETTINGS at 17:57:06.321426700
+[autotest] phase SETTINGS -> PAUSEMENU at 17:57:09.234836400
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 17:57:09.335860400
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 17:57:25.249796400
+[autotest] phase PAUSEMENU -> INGAME at 17:57:25.350935400
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 17:57:33.438087700
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+--- last 25 console lines ---
+[autotest] finishing the race into the post-race highlight
+[+1.4min] [Info] [nfm.lit.FrameLog] Frames in race: 60 a second over 8.1 s, half within 16.8 ms, 99% within 18.5 ms, longest 20 ms, card 2.8 ms, 18 screenshot frames left out, motion: 99% within 6.9 ms of even, 9 frames off by over 4 ms (worst 13.8 ms, longest 33 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 13.0 ms after due (worst 53 ms, 23 of 145 over 15 ms; longest tick 7.5 ms, tick ahead 14.9 ms, kept scene 10.7 ms, for the card 6.6 ms)
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 17:57:33.438087700
+[autotest] highlight camera: pitch -8, height 0, adv 142
+[autotest] highlight camera: pitch -14, height 0, adv 172
+[autotest] highlight camera: pitch -14, height 0, adv 200
+[autotest] highlight camera: pitch -14, height -21, adv 228
+[autotest] highlight camera: pitch -13, height -51, adv 258
+[autotest] highlight camera: pitch -11, height -79, adv 286
+[autotest] highlight camera: pitch -10, height -109, adv 316
+[autotest] highlight camera: pitch -9, height -138, adv 346
+[autotest] highlight camera: pitch -9, height -167, adv 374
+[autotest] highlight camera: pitch -8, height -197, adv 402
+[autotest] highlight camera: pitch -6, height -225, adv 432
+[autotest] highlight camera: pitch -3, height -255, adv 462
+[autotest] highlight camera: pitch 3, height -285, adv 492
+[autotest] highlight camera: pitch 13, height -313, adv 520
+[autotest] highlight camera: pitch 14, height -343, adv 550
+[autotest] highlight camera: pitch 14, height -369, adv 576
+[autotest] highlight camera: pitch 14, height -399, adv 606
+[autotest] highlight camera: pitch 14, height -428, adv 636
+[autotest] highlight camera: pitch 14, height -455, adv 662
+[autotest] highlight camera: pitch 14, height -485, adv 692
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+[autotest] finishing
+
+Note: started in Snow (-Dnfm.weather=snow); down,down stepped Snow -> Dry -> Rain, so this race ran in Rain, not snow in the wind. Log: 'weather pick: ok, 2 presses', '[extras] weather: Rain on stage 1'.

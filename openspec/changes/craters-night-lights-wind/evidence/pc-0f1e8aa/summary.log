@@ -1,0 +1,22 @@
+﻿PC check of 0f1e8aa (origin/staging head, 0f1e8aaefc192b47adfa25db48b30099add2cdf7), worktree nfm-lit-master\out\turn-1210c, 2026-12-10
+Power: on the charger (AC=1), battery 86%, Battery saver off; display kept awake with SetThreadExecutionState during all runs. Card results conclusive.
+
+build.log: Done. Start the game with madness64.exe.
+verify-races.log: [verify] 20 matched, 0 differed, 0 could not be run / [verify] golden frames: 95 same, 0 changed, 0 saved
+verify-races-rollback50.log: [verify] 20 matched, 0 differed, 0 could not be run / [verify] golden frames: 95 same, 0 changed, 0 saved
+spec-check.log: spec check: 21 areas, 195 requirements, every one checked
+geometry-check.log: Band check: passed  (exit 0)
+extras-check.log: [extras] checks: 265 passed, 0 failed, 20 waiting for the owner
+weather-pick.log: weather pick: FAILED (exit 1) - check script out of date with ', day' in the stage select line; every press ok, Snow kept, races ran in Snow (see the log)
+
+Card runs (all hidden, 'Drawing through the graphics card (Direct3D 11)' in every -Dnfm.renderer=gpu run, no exception, no stall):
+a night+rain stage 1: done (highlight), 132 s, ingame 7300ms mean brightness 48.7
+b lights stage 10: done (highlight), 117 s, ingame 7100ms mean brightness 127.1
+c night+snow stage 14: done (highlight), 127 s, ingame 7000ms mean brightness 105.3
+d crater night stage 1: reached race, ended 'finishing' (key-script path), 154 s, ingame 7000ms mean brightness 62.1; no crater bowl visible
+e split gpu (night, rain, 1720x720): split test done, 118 s
+e split software: split test done, 99 s
+f projectiontest 40: 40 tests logged, worst 239 of 2073600 pixels (0.0115%), done (highlight)
+g depthshots 6: all six in the countdown (0.04-1.33%); rerun g2 depthshots 40: blast dust 2.75-4.47%, settled 0.17-0.18%, no wheel hidden, no bowl visible (depthshots.log)
+h weatherpick down,down from snow: weather pick ok, raced in Rain (Snow->Dry->Rain), done (highlight)
+Frame holds: no card hold reported; longest race frame 101 ms (crater run), split race 38 ms on the card.
