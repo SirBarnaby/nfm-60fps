@@ -82,7 +82,11 @@ final class Air {
             }
             case StageAir.FADE -> c[0] = fog ? Math.max(1200, Math.min(1800, Math.round(c[0] * 0.25F)))
                     : Math.round(c[0] * RAIN_FADE);
-            case StageAir.DENSITY -> c[0] = fog ? 2 : c[0];
+            case StageAir.DENSITY -> {
+                if (fog) {
+                    c[0] = 2;
+                }
+            }
             default -> {
             }
         }

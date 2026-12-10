@@ -279,11 +279,11 @@ final class StrewnCheck {
                         + n(more) + " more, at most 0.6)");
     }
 
-    /** The time, ms, to queue and draw the store's pieces for a frame seen from {@code (x, 120, z)} (the median of 60). */
     /** Pieces in the air drawn turning by the last {@link #cost}, and whether any turned at all. */
     private static int turned;
     private static boolean turnedAny;
 
+    /** The time, ms, to queue and draw the store's pieces for a frame seen from {@code (x, 120, z)} (the median of 60). */
     private static float cost(RaceView v, float x, float z) {
         turned = 0;
         turnedAny = false;
@@ -354,7 +354,7 @@ final class StrewnCheck {
                 float vz, float ax, float ay, float az, int n) {
             sink += x[0];
             turned++;
-            turnedAny = ax != 0F || ay != 0F || az != 0F;
+            turnedAny |= ax != 0F || ay != 0F || az != 0F;
         }
 
         @Override

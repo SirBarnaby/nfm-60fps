@@ -1019,11 +1019,6 @@ final class Snow {
     }
 
     /**
-     * True if {@code (x, z)} lies well inside a piece of channel cut before
-     * by another car, or by trail {@code at} itself more than
-     * {@link #OWN_RECENT} ticks ago.
-     */
-    /**
      * Car {@code c} on the ground drives through the berms of the channels it crosses or runs beside: each one
      * its body overlaps is flattened, so a berm never stands through a car (the owner, 2026-12-10: snow objects
      * "render somewhat bad. In front of other objects, they render": a car cutting across another's channel was
@@ -1049,16 +1044,18 @@ final class Snow {
             float sz = (rutZ[k] + rutZ[k + 1]) / 2F;
             float ux = (rutX[k + 3] + rutX[k + 2]) / 2F - sx;
             float uz = (rutZ[k + 3] + rutZ[k + 2]) / 2F - sz;
-            float len = (float) Math.sqrt(ux * ux + uz * uz);
+            float len2 = ux * ux + uz * uz;
+            float dot = (x - sx) * ux + (z - sz) * uz;
+            // beside this piece: along it from a car's length before its start to one past its end (no root yet)
+            if (len2 < 1F || dot < 0F && dot * dot > along * along * len2
+                    || dot > len2 && (dot - len2) * (dot - len2) > along * along * len2) {
+                continue;
+            }
             float ox = rutX[k] - rutX[k + 1];
             float oz = rutZ[k] - rutZ[k + 1];
             float wide = (float) Math.sqrt(ox * ox + oz * oz);
-            if (len < 1F || wide < 1F) {
+            if (wide < 1F) {
                 continue;
-            }
-            float on = ((x - sx) * ux + (z - sz) * uz) / len;
-            if (on < -along || on > len + along) {
-                continue; // not beside this piece
             }
             float half = wide / 2F;
             float off = ((x - sx) * ox + (z - sz) * oz) / wide; // towards the side of corners 0 and 3
@@ -1070,6 +1067,11 @@ final class Snow {
         }
     }
 
+    /**
+     * True if {@code (x, z)} lies well inside a piece of channel cut before
+     * by another car, or by trail {@code at} itself more than
+     * {@link #OWN_RECENT} ticks ago.
+     */
     private boolean inChannel(int at, float x, float z) {
         for (int i = 0; i < RUTS; i++) {
             if (!rutLive[i] || !rutWide[i] || rutCar[i] == at && tick - rutTick[i] < OWN_RECENT) {

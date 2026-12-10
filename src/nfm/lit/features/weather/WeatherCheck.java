@@ -1681,6 +1681,13 @@ public final class WeatherCheck {
     }
 
     /**
+     * How much of their pixels the lit drops cover at the least: still solid against the dark (four times what
+     * falls there), but lighter than at first, so the lights do not pull the eye from the race (the owner,
+     * 2026-12-10: the headlights effect "looks great, but if it wasnt so heavily distracting from the game").
+     */
+    private static final float LIT_COVER_LEAST = 0.4F;
+
+    /**
      * What falls shows where light catches it (the owner's picks of
      * 2026-12-02, "Lit rain and splashes", and 2026-12-04, the streaks
      * clearly seen in the lights and only while they are on): at night, the
@@ -1691,13 +1698,6 @@ public final class WeatherCheck {
      * brakes; raindrops against the sky are almost hidden, crowns bounce off
      * the cars, and a wrecked car's dead lamps light nothing.
      */
-    /**
-     * How much of their pixels the lit drops cover at the least: still solid against the dark (four times what
-     * falls there), but lighter than at first, so the lights do not pull the eye from the race (the owner,
-     * 2026-12-10: the headlights effect "looks great, but if it wasnt so heavily distracting from the game").
-     */
-    private static final float LIT_COVER_LEAST = 0.4F;
-
     private void litFall() {
         night = true;
         start(Weather.RAIN);
@@ -2869,14 +2869,6 @@ public final class WeatherCheck {
     }
 
     /**
-     * A channel through deep snow is as in the picture the owner picked: the
-     * tyres' ruts lie in its packed floor as V-shaped grooves, a strip in from
-     * its walls; its berms are drawn after the ruts, so a berm covers the
-     * ruts behind it; and they stand in blocks that meet with no gap
-     * between them, each its own height, white on top and blue on the faces
-     * turned away from the light.
-     */
-    /**
      * A car's newest piece of channel goes on with it between ticks (the owner, 2026-12-10: the marks behind the car
      * "appear slower than the game"), and a car that drives through a channel's berm flattens it, so no berm stands
      * through a car (snow objects "render somewhat bad. In front of other objects").
@@ -2925,6 +2917,14 @@ public final class WeatherCheck {
                         + " cm)");
     }
 
+    /**
+     * A channel through deep snow is as in the picture the owner picked: the
+     * tyres' ruts lie in its packed floor as V-shaped grooves, a strip in from
+     * its walls; its berms are drawn after the ruts, so a berm covers the
+     * ruts behind it; and they stand in blocks that meet with no gap
+     * between them, each its own height, white on top and blue on the faces
+     * turned away from the light.
+     */
     private void trench() {
         start(Weather.SNOW);
         Snow snow = weather.snow;
@@ -3068,7 +3068,6 @@ public final class WeatherCheck {
         return twice;
     }
 
-    /** Of feet (x, z and which face each is of), how many lie where no other face's foot does. */
     /**
      * Lone corners on the bed allowed from beside the berms: their two ends each, and one jog where a joint's own
      * reach turns the step between two blocks away from the eye (seen at 40 cm, 2026-12-10: the face is there, turned
@@ -3076,6 +3075,7 @@ public final class WeatherCheck {
      */
     private static final int BED_ENDS = 6;
 
+    /** Of feet (x, z and which face each is of), how many lie where no other face's foot does. */
     private static int lone(java.util.List<float[]> feet) {
         int lone = 0;
         for (float[] a : feet) {

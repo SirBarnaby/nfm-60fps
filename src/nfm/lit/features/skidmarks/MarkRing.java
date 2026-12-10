@@ -231,12 +231,10 @@ final class MarkRing {
         }
     }
 
-    private final float[] lx = new float[4];
-    private final float[] ly = new float[4];
-    private final float[] lz = new float[4];
+    /* a live piece's corners' moves a tick: its start (0, 1) fixed, its end (2, 3) with the wheel; none up or down */
     private final float[] lvx = new float[4];
     private final float[] lvz = new float[4];
-    private final float[] still = new float[4];
+    private static final float[] LEVEL = new float[4];
 
     /**
      * Wheel {@code w}'s mark from its newest piece on to the wheel between ticks: the wheel moves
@@ -255,18 +253,14 @@ final class MarkRing {
         canvas.color(canvas.fog(rgb[q], cornerX[q * 4 + 3], endY[q], cornerZ[q * 4 + 3]));
         canvas.dither(c);
         // from the newest piece's end, its left and right corners, to the same moving on with the wheel
-        lx[0] = cornerX[q * 4 + 3];
-        lz[0] = cornerZ[q * 4 + 3];
-        lx[1] = cornerX[q * 4 + 2];
-        lz[1] = cornerZ[q * 4 + 2];
-        lx[2] = lx[1];
-        lz[2] = lz[1];
-        lx[3] = lx[0];
-        lz[3] = lz[0];
+        px[0] = px[3] = cornerX[q * 4 + 3];
+        pz[0] = pz[3] = cornerZ[q * 4 + 3];
+        px[1] = px[2] = cornerX[q * 4 + 2];
+        pz[1] = pz[2] = cornerZ[q * 4 + 2];
         lvx[2] = lvx[3] = vx;
         lvz[2] = lvz[3] = vz;
-        ly[0] = ly[1] = ly[2] = ly[3] = endY[q] - 0.5F;
-        canvas.moving(lx, ly, lz, lvx, still, lvz, 4);
+        py[0] = py[1] = py[2] = py[3] = endY[q] - 0.5F;
+        canvas.moving(px, py, pz, lvx, LEVEL, lvz, 4);
     }
 
     /** A thin thread {@code width} of the strip wide, {@code at} across it, along the whole piece. */

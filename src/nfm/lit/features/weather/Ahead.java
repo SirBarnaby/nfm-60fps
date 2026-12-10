@@ -77,12 +77,14 @@ final class Ahead {
         if (!whole) {
             cut++;
         }
+        float[] px = whole ? x : ox;
+        float[] py = whole ? y : oy;
+        float[] pz = whole ? z : oz;
+        int k = whole ? n : m;
         if (stretching) {
-            stretch(canvas, whole ? x : ox, whole ? y : oy, whole ? z : oz, whole ? n : m);
-        } else if (whole) {
-            canvas.world(x, y, z, n);
+            stretch(canvas, px, py, pz, k);
         } else {
-            canvas.world(ox, oy, oz, m);
+            canvas.world(px, py, pz, k);
         }
         return true;
     }
@@ -116,8 +118,8 @@ final class Ahead {
         stretching = len2 >= 1F;
         fromX = x0;
         fromZ = z0;
-        alongX = stretching ? ax / len2 : 0F;
-        alongZ = stretching ? az / len2 : 0F;
+        alongX = ax / len2;
+        alongZ = az / len2;
         carVX = vx;
         carVY = vy;
         carVZ = vz;
