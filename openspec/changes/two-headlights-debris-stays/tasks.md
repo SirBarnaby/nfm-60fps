@@ -1,25 +1,25 @@
 ## 1. Two headlights
 
-- [ ] 1.1 `NightLights`: a fan per lamp (origin, blocking, wall candidates, drawing), car faces lit by the brighter lamp; `NightCheck` "two beams" (two patches from the two lamps, a pole before one lamp shadows only its light); the night checks still pass
-- [ ] 1.2 Pictures: stage 1 at night, a car from behind and from ahead, split
+- [x] 1.1 `NightLights`: a fan per lamp (origin, blocking, wall candidates, drawing), car faces lit by the brighter lamp; `NightCheck` "two beams" (two patches from the two lamps, a pole before one lamp shadows only its light); the night checks still pass
+- [x] 1.2 Pictures: stage 1 at night, a car from behind and from ahead, split
 
 ## 2. Rain in the player's lights
 
-- [ ] 2.1 `Fall.lit`: budget per car (the eye's car 2,400; the others their own, at most 4,800 together); `WeatherCheck` "with and without the others' lights" (95%), "no car is favoured" still passes
-- [ ] 2.2 Picture: night rain, the player's beams
+- [x] 2.1 `Fall.lit`: budget per car (the eye's car 2,400; the others their own, at most 4,800 together); `WeatherCheck` "with and without the others' lights" (95%), "no car is favoured" still passes
+- [x] 2.2 Picture: night rain, the player's beams
 
 ## 3. Debris that stays
 
-- [ ] 3.1 `RaceView` piece colour and surface (`FeatureBridge`)
-- [ ] 3.2 `Strewn`: store, grid, budgeted drawing from `Features`, kicks; `CarLooks.debris()` is it; realism's ring removed (its checks moved to it)
-- [ ] 3.3 `Explosions`: terrain under a blast, debris by terrain (stick 140, bomb 70), kept; PhysX chunks in the terrain's colours, handed to `Strewn` at rest
-- [ ] 3.4 Crater by terrain: rubble and scorch colours, slabs on a road's lip, torn turf, snow edges, rays
-- [ ] 3.5 Checks: `PowerupsCheck` "four grounds", "a race of blasts" (200 sticks, none taken away, kicked pieces moved, cost and budget), "a road and grass"; realism's debris checks pass on `Strewn`
-- [ ] 3.6 Pictures: a stick on road, grass, dirt, snow; debris lying, kicked; split; night
+- [x] 3.1 `RaceView` piece colour and surface (`FeatureBridge`)
+- [x] 3.2 `Strewn`: store, grid, budgeted drawing from `Features`, kicks; `CarLooks.debris()` is it; realism's ring removed (its checks moved to it)
+- [x] 3.3 `Explosions`: terrain under a blast, debris by terrain (stick 140, bomb 70), kept; PhysX chunks in the terrain's colours, handed to `Strewn` at rest
+- [x] 3.4 Crater by terrain: rubble and scorch colours, slabs on a road's lip, torn turf, snow edges, rays
+- [x] 3.5 Checks: `PowerupsCheck` "four grounds", "a race of blasts" (200 sticks, then 100,000 pieces, none taken away, kicked pieces moved, cost and budget), "a road and grass"; realism's debris checks pass on `Strewn`
+- [ ] 3.6 Pictures: a stick on road, grass, dirt, snow; debris lying, kicked; split; night (road, snow and night stage 10 done; split had no blast: the test key C does not fire in split, so split is shown only by the checks)
 
 ## 4. Finish
 
-- [ ] 4.1 Docs (README, powerups.md, night.md, weather.md) and lessons in `docs/solutions`
+- [x] 4.1 Docs (README, powerups.md, night.md, weather.md) and lessons in `docs/solutions`
 - [ ] 4.2 Cleanup pass (/simplify)
 - [ ] 4.3 Cloud gates: `cloud/build.sh`, `cloud/check.sh` (20 matched, golden same, extras 0 failed), rollback 50, looks (powerups, night, rain, snow), `openspec validate --specs --strict`, `cloud/crater-drive.sh`
 - [ ] 4.4 PC through Remote Control on the charger: `build.ps1`, `test\verify-races.ps1`, `-Rollback 50`, `test\spec-check.ps1`, `test\extras-check.ps1`, card runs (night two beams, debris on four grounds with the car held still, split), the play copy moved

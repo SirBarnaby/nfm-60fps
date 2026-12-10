@@ -23,12 +23,19 @@ player's beams got a seventh of what they had alone. Now the budget is per
 car: the regions of the car whose lamps are nearest the eye (the player)
 share 2,400 as before; every other car's regions share a budget of their own,
 2,400 at most, and all the others together at most 4,800 (even shares by
-car). The least lit car's half of the player's (the check "no car is
-favoured") still holds: with five cars about the eye each other gets 1,200.
+car). The checks count a drop that two cars' beams hold for both cars
+(`Fall.countShared`, set by the checks only): counting it only for the car
+whose region showed it first had made a car beside the player look starved
+where their beams cross, which the even share hid by starving the player.
+Measured: the others' counts are the same with 4,800 and with 14,400 for
+the others, so their budget does not bind (the review's finding 2).
 
 ## Debris that stays: `Strewn`
-One store for the whole race (32,768 pieces; past that the oldest goes, so
-realism's "up to a cap, oldest first" still holds). Each piece: x, y, z,
+One store for the whole race that never takes a piece away: it starts at
+32,768 pieces and doubles when full (a piece is 28 bytes: a million is 28
+MB), so every piece that lands stays (the review's finding 1: a cap broke
+"all particles stay"). Realism's "up to a cap, oldest first" ring is gone
+with its owner-asked keep-everything replacement. Each piece: x, y, z,
 size, turn, colour, kind (chip: a flat irregular polygon; slab or clod: a
 low box drawn as a top and the two sides turned to the eye when near). A
 hash grid of 640-unit cells holds them; a piece is put in its cell when it

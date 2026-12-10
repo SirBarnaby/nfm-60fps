@@ -31,8 +31,13 @@ the ground and the stage (raised floors, walls and ramps, from the stage's
 own collision boxes in `RaceView.piece*`), turn over, come to rest, and a
 car that drives into them shoves them away: each car stands in PhysX's
 scene as a box moved to where the game has it, reaching down to where its
-wheels stand. A piece lies for 28 seconds (snow 14) and thins out over its
-last second and a half; 160 at most, the oldest making way. Pieces within
+wheels stand. While the race keeps its pieces (always, in a race:
+every piece that lands stays, `Strewn`), a piece asleep in PhysX two
+seconds after it was thrown, or one making way for a new one, leaves PhysX
+and lies on where it rested as a block of its size and colour, for the rest
+of the race. Without the store (PhysX's own checks) a piece lies for 28
+seconds (snow 14) and thins out over its last second and a half; 160 at
+most, the oldest making way. Pieces within
 7000 units of the eye are drawn as boxes, lit from above, showing each face
 turned to the eye (judged by the face's own side) at either end of the tick
 drawn. Between the ticks a piece moves on and turns on about its middle

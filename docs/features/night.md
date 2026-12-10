@@ -37,14 +37,17 @@ night stage, or night mode; the switch at Lights or Night), every car's
 lamps work, worked out once a tick from where each car's model puts them
 (`CarLamps`, shared with the weather's lit rain):
 
-- **Headlights**: a fan of light on the ground ahead of each car with
-  working headlights, 17 degrees either way, out to 1,400 units in five
+- **Headlights**: two fans of light on the ground ahead of each car with
+  working headlights, one cast from each headlamp (the owner, 2026-12-10:
+  "Each car should have 2 headlights, physically, not just 1"), each with
+  a brighter core 5 degrees either way of its middle, 17 degrees either way, out to 1,400 units in five
   bands that fade (0.42 of each pixel near, 0.09 at the end, fainter at its
   edges), warm white in its own light (`Canvas.shown`: the night does not
   darken it), lying on the ground, in craters and on the snow bed's top, a
   mark moving with the car between ticks. Only while the car stands on the
   ground (not on a ramp or a piece, not in the air).
-- **Shadows**: the fan's angles are an even grid plus the silhouette of
+- **Shadows**: each fan's angles (from its own lamp: a post before one
+  lamp shadows only that lamp's light) are an even grid plus the silhouette of
   each other car and each wall of the stage taller than the lamps in it,
   so each sector between two angles is lit out to the nearest blocker on
   its middle ray, each side of it to the blocker on that side's ray: a car
@@ -58,9 +61,12 @@ lamps work, worked out once a tick from where each car's model puts them
   at the front, red behind (brighter braking), glowing on an HDR display.
 - Broken lamps (Damage and heat) and a wasted car light nothing; by day
   nothing of this is drawn.
-- **The rain and snow in the lights**: each lit region has an even share
-  of the frame's lit drops, so the first car's beams cannot take them all
-  (`WeatherCheck` "no car is favoured").
+- **The rain and snow in the lights**: the car nearest the eye (the
+  player's) lights as many drops as when it lit the rain alone (2,400 a
+  frame at most); every other car with lit regions an even share of 4,800,
+  at most 2,400 each, so none is starved (`WeatherCheck` "no car is
+  favoured", "as full as alone"; the checks count a drop two cars' beams
+  hold for both).
 
 ## The next checkpoint glows (`GateGlow`)
 

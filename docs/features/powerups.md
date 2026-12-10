@@ -134,7 +134,8 @@ bomb dropped, bang).
   once; or Damage and heat's exhaust flame when that is on, which follows
   the same colours and size.
 - An explosion (`Explosions`, by size: 1 a dynamite stick, 0.5 the bomb's
-  bang): glowing puffs (0.6 s), clods and sparks, all dithered; the game's
+  bang): glowing puffs (0.6 s), pieces of the ground and sparks, all
+  dithered (the pieces: below); the game's
   own white start flash (one drawn frame) when it goes off near a player's
   car (6000 units for a stick, 4500 for a bang) and Explosion flash is on;
   the controller's rumble by how near.
@@ -257,6 +258,45 @@ bomb dropped, bang).
 - Messages, in the game's message line: "Nitrous! Ctrl to use", "Dynamite!
   Thrown in 2 seconds", "Bomb! Ctrl to drop it behind you", with the
   player's own key.
+
+## Debris of the ground, and every piece that lands stays
+
+The owner, 2026-12-10: "Terrain type, which it explodes on? I am thinking,
+physx particles which throw shit everywhere, when something explodes. And
+the particles stay. I want all particles to stay, everywhere (and we need to
+keep it optimized, also)."
+
+- **What the ground is** (`Ground`, built from the stage's pieces when a
+  race starts, with each piece's colour and surface in `RaceView`): road
+  (a level piece or ramp of surface 0), grass (green ground), dirt (any
+  other), snow (while it snows); and the floor a falling piece lands on: a
+  level piece's top, a ramp's slope, else the flat ground with its craters
+  under the snow's bed.
+- **The throw**: a stick throws 140 pieces of that ground (the bomb's bang
+  70, a wreck's blast about 100): 14 slabs or clods 30 to 58 across and a
+  third as tall, thrown near; the rest chips 8 to 20 across, most landing
+  near and some past 1,000 (the speed out grows with the square of a fair
+  draw). Asphalt chips and slabs (darker than the worn top) and earth on a
+  road; turf and earth on grass; the ground's own on dirt; snow clumps and
+  earth in snow; all darker in the rain (mud). With PhysX on, its chunks take
+  the ground's colour too.
+- **Every piece stays** (`Strewn`): explosion debris, glass, clods, a
+  personality's chunks and PhysX's chunks at rest. Nothing is ever taken
+  away: the store starts at 32,768 pieces and doubles when full (about 50
+  bytes a piece). Thrown pieces fly in the store itself, so a full particle
+  pool never loses one. A car faster than 6 a tick kicks the pieces it drives
+  through; they fly and land again.
+- **Drawn cheaply**: the pieces lie in a hash grid of 640-unit cells; a
+  frame takes the cells within 6,000 of the eye that are in the picture,
+  nearest first, and draws at most 3,000 pieces, leaving out any smaller
+  than 1.2 pixels. A slab or clod nearer than 1,500 shows the sides turned to
+  the eye as well as its top. Measured in the checks: finding and placing a
+  frame's pieces among 100,000 costs 0.37 ms more than among none (the
+  drawing itself is not timed: the owner paused speed tests on 2026-12-04).
+- **The crater**: its lip is of the ground it was dug in (slabs of the road,
+  flatter and wider, on a road; torn turf on grass; thrown snow in snow), the
+  bowl earth, and eight to ten soot rays run out from the lip to about 1.3
+  to 1.75 times its reach.
 
 ## Checking
 

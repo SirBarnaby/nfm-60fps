@@ -23,6 +23,7 @@ No requirement is modified or removed. Realism's "Debris stays" (up to a cap, th
 - `night`: ADDED "Each car has two headlights".
 - `weather`: ADDED "The rain in the player's lights is as full as when only the player lit it".
 - `powerups`: ADDED "Explosions throw debris of the ground they blow up", "Every piece that lands stays, and stays cheap", "A crater shows the ground it was dug in".
+- `realism`: MODIFIED "Debris stays": no cap, none is ever taken away (the owner's "I want all particles to stay, everywhere" replaces "up to a cap, with the oldest pieces going first").
 
 Existing specs touched: night, weather, powerups, realism (its debris cap), physx (its chunks stay once at rest), effects.
 
@@ -32,4 +33,4 @@ Existing specs touched: night, weather, powerups, realism (its debris cap), phys
 - New `features/Strewn.java` (the race's store of pieces that landed: grid, budgeted drawing, kicks), drawn by the extras' framework (`Features`), fed by `Particles` (kept pieces), `Explosions`, `RealismFeature` (its debris ring goes), `PhysxFeature` (chunks at rest handed over).
 - `RaceView`/`FeatureBridge`: each piece's colour and surface, for the terrain under a blast.
 - `Explosions` (terrain debris, crater by terrain, rays).
-- Libraries looked at: PhysX is already in the game (physx-jni, `PhysWorld`, 160 bodies); it moves the big chunks when its extra is on. Thousands of pieces as PhysX bodies would cost far too much, and PhysX may be missing: the small pieces fly on the game's own particle code (`Particles`) and rest in `Strewn`.
+- Libraries looked at: PhysX is already in the game (physx-jni, `PhysWorld`, 160 bodies); it moves the big chunks when its extra is on. Thousands of pieces as PhysX bodies would cost far too much, and PhysX may be missing: the small pieces fly and rest in `Strewn` (its own flight, so a full particle pool never loses one on the way down).

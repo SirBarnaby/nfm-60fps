@@ -15,8 +15,8 @@ An explosion SHALL throw pieces of what it blew up, far and wide, as PhysX-like 
 Every piece thrown that lands SHALL stay where it landed for the rest of the race, everywhere: explosion debris, crash debris, clods and PhysX chunks once at rest; a car driving through pieces kicks them on, and they land again. Drawing them stays cheap however many lie. (Owner, 2026-12-10: "And the particles stay. I want all particles to stay, everywhere (and we need to keep it optimized, also).")
 
 #### Scenario: Check: a race of blasts
-- **WHEN** 200 sticks blow up across a stage and cars drive through the debris
-- **THEN** every piece that landed still lies at the end (none taken away below 32,768 pieces), pieces a car drove through moved, and drawing a frame among them takes at most 0.6 ms more than with none, by the software renderer's measure, with at most 3,000 pieces drawn a frame
+- **WHEN** 200 sticks blow up across a stage and cars drive through the debris, and then 100,000 pieces lie across the stage
+- **THEN** every piece that landed still lies at the end (none is ever taken away, however many lie), pieces a car drove through moved, and finding and placing the pieces of a frame among 100,000 takes at most 0.6 ms more than among none, with at most 3,000 pieces drawn a frame
 
 #### Scenario: Check: everywhere
 - **WHEN** debris lies on the flat ground, in a crater, on a road piece and on a ramp, and is looked at in split screen, by the software renderer and by the card

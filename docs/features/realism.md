@@ -171,8 +171,10 @@ scratches are kept per side.
 - **Rattle**: a car more than a quarter damaged rattles over bumps (bumpy
   ground, or a jolt), more often at speed; a whole car never does.
 - **Debris**: glass and the skidmarks' clods
-  stay where they fall for the rest of the race, 400 at most, the oldest going
-  first. On a ramp or a raised road they are drawn among the objects.
+  stay where they fall for the rest of the race, with every other piece that
+  lands (`Strewn`, see the powerups' notes): none is ever taken away (the
+  owner, 2026-12-10). On a ramp or a raised road they are drawn among the
+  objects.
 
 ## Wipers and pipes on every car
 
@@ -262,6 +264,6 @@ the 3D sound only, from the car, and from the computer's cars too.
 ## Cost
 
 Off, nothing runs and every hook is one check. On, the state is a few dozen
-numbers per car, fixed pools (900 particles, 400 pieces of debris, 600 spots of oil) and a few
+numbers per car, fixed pools (900 particles, 600 spots of oil; the debris lies in the race's `Strewn`) and a few
 polygons per damaged car; nothing is allocated per frame or tick (the sounds'
 commands excepted, a few a second at most).
