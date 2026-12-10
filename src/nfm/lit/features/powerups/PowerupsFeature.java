@@ -37,6 +37,13 @@ public final class PowerupsFeature implements Feature, CarLook {
     static final String FLASH = "flash";
     public static final PowerupsFeature FEATURE = new PowerupsFeature();
 
+    /** For a hidden test run's log: the craters left so far, and what the last crater drawn was drawn with. */
+    public String craterReport() {
+        Explosions e = explosions;
+        return e.craters() + " craters left, the last drawn with " + e.facets + " facets turned to the eye, "
+                + e.hidden + " parts hidden below the ground, " + e.rubble + " rubble blocks";
+    }
+
     /** The bomb's bang beside a dynamite stick's blast: its fireball, smoke and loudness. */
     private static final float BANG_SIZE = 0.5F;
 

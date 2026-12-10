@@ -8729,6 +8729,10 @@ public class GameSparker extends Panel implements Runnable {
                         pressEnter();
                         pauseRequested = true;
                         System.out.println("[autotest] requesting pause");
+                        if (nfm.lit.features.FeatureSettings.get(nfm.lit.features.powerups.PowerupsFeature.ID) != 0) {
+                            System.out.println("[autotest] powerups: "
+                                    + nfm.lit.features.powerups.PowerupsFeature.FEATURE.craterReport());
+                        }
                     }
                 } else if (resumed) {
                     if (now - lastShot >= 1000L) {
