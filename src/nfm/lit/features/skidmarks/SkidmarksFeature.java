@@ -88,6 +88,10 @@ public final class SkidmarksFeature implements Feature {
     int[] scrub = new int[0];
     /** How far each wheel has turned, radians: where a bent wheel's wobble is (realism, "A bent wheel wobbles"). */
     float[] rolled = new float[0];
+    /** The tick each wheel last laid its mark, and how far it moves a tick then: its mark's live end. */
+    private int[] laid = new int[0];
+    private float[] laidVX = new float[0];
+    private float[] laidVZ = new float[0];
 
     private final float[] point = new float[3];
     private final float[] other = new float[3];
@@ -115,7 +119,11 @@ public final class SkidmarksFeature implements Feature {
             mudRgb = new int[wheels];
             scrub = new int[wheels];
             rolled = new float[wheels];
+            laid = new int[wheels];
+            laidVX = new float[wheels];
+            laidVZ = new float[wheels];
         }
+        Arrays.fill(laid, -1);
         Arrays.fill(intensity, 0F);
         Arrays.fill(mud, 0F);
         Arrays.fill(scrub, 0);
@@ -250,6 +258,9 @@ public final class SkidmarksFeature implements Feature {
         float sway = wobble(c, at);
         ring.mark(at, race.wheelX[at] + hz * sway, y, race.wheelZ[at] - hx * sway, hx, hz, TYRE, color, cover, kind,
                 race.onRamp[at], tick);
+        laid[at] = tick;
+        laidVX[at] = race.wheelVX[at];
+        laidVZ[at] = race.wheelVZ[at];
         throwFrom(race, c, at, s, loose, y);
         litter.shed(race.wheelX[at], y, race.wheelZ[at], race.wheelVX[at], race.wheelVZ[at], intensity[at], loose,
                 race.groundRgb[at], race.onRamp[at]);
@@ -406,6 +417,12 @@ public final class SkidmarksFeature implements Feature {
                     if (d < FAR) {
                         ring.draw(canvas, q, detail, d);
                     }
+                }
+            }
+            // each sliding wheel's mark runs on to its tyre between ticks
+            for (int at = 0; at < laid.length && at < cars * RaceView.WHEELS; at++) {
+                if (laid[at] == tick && ring.isOpen(at) && !ring.raised[ring.last(at)] && distance(ring.last(at)) < FAR) {
+                    ring.drawLive(canvas, at, laidVX[at], laidVZ[at]);
                 }
             }
         } else if (item >= 0 && item < MarkRing.CAPACITY) {

@@ -898,6 +898,17 @@ public final class SkidmarkCheck {
         FeatureSettings.set(SkidmarksFeature.DETAIL, 1);
         int full = canvas.frame(marks, ex, GROUND - 300F, ez, v.tick);
         check(F, "drawn", simple > 0 && full > simple, "simple " + simple + " polygons, full " + full);
+        // the sliding wheel's mark runs on from its newest piece to the tyre between ticks, moving with it
+        canvas.reset();
+        canvas.keeping = true;
+        marks.ring.drawLive(canvas, RR, v.wheelVX[RR], v.wheelVZ[RR]);
+        canvas.keeping = false;
+        int last = marks.ring.last(RR);
+        boolean live = marks.ring.isOpen(RR) && canvas.kept.size() == 1 && canvas.keptMoving.get(0)
+                && canvas.kept.get(0)[0] == marks.ring.cornerX[last * 4 + 3]
+                && canvas.kept.get(0)[2] == marks.ring.cornerZ[last * 4 + 3];
+        check(F, "a sliding wheel's mark keeps up with the tyre between ticks", live, canvas.kept.size()
+                + " live piece(s), " + (live ? "from the newest piece's end, moving with the wheel" : "not moving with it"));
     }
 
     /* -------------------------------------------------------------- zones */

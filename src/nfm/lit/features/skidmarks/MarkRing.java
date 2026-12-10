@@ -231,6 +231,44 @@ final class MarkRing {
         }
     }
 
+    private final float[] lx = new float[4];
+    private final float[] ly = new float[4];
+    private final float[] lz = new float[4];
+    private final float[] lvx = new float[4];
+    private final float[] lvz = new float[4];
+    private final float[] still = new float[4];
+
+    /**
+     * Wheel {@code w}'s mark from its newest piece on to the wheel between ticks: the wheel moves
+     * {@code (vx, vz)} a tick, and the mark's end goes with it, so a mark is laid right up to its tyre in every
+     * frame and not only at each tick (the owner, 2026-12-10: skidmarks "appear slower than the game").
+     */
+    void drawLive(Canvas canvas, int w, float vx, float vz) {
+        if (!open[w]) {
+            return;
+        }
+        int q = last[w];
+        float c = cover[q];
+        if (c <= 0.02F || vx * vx + vz * vz < 0.25F) {
+            return;
+        }
+        canvas.color(canvas.fog(rgb[q], cornerX[q * 4 + 3], endY[q], cornerZ[q * 4 + 3]));
+        canvas.dither(c);
+        // from the newest piece's end, its left and right corners, to the same moving on with the wheel
+        lx[0] = cornerX[q * 4 + 3];
+        lz[0] = cornerZ[q * 4 + 3];
+        lx[1] = cornerX[q * 4 + 2];
+        lz[1] = cornerZ[q * 4 + 2];
+        lx[2] = lx[1];
+        lz[2] = lz[1];
+        lx[3] = lx[0];
+        lz[3] = lz[0];
+        lvx[2] = lvx[3] = vx;
+        lvz[2] = lvz[3] = vz;
+        ly[0] = ly[1] = ly[2] = ly[3] = endY[q] - 0.5F;
+        canvas.moving(lx, ly, lz, lvx, still, lvz, 4);
+    }
+
     /** A thin thread {@code width} of the strip wide, {@code at} across it, along the whole piece. */
     private void thread(Canvas canvas, int q, float at, float width) {
         float a0 = at - width / 2F;
