@@ -10,4 +10,4 @@
 - [x] 2.1 Cloud gates: `cloud/build.sh`, `cloud/check.sh` (20 matched, golden same, extras pass); `openspec validate --specs --strict` and every requirement with a `Check:` scenario (what `test\spec-check.ps1` checks)
 - [ ] 2.1b PC gates (`build.ps1`, `test\verify-races.ps1`, `test\spec-check.ps1`; `test\perf.ps1` paused by the owner on 2026-12-04): not run, since no game file changes and the tool is Linux-only; the gap is reported
 - [x] 2.2 Blind review `-Base f82c70c` (Codex is not reachable from the cloud: a reviewer with no word from the author, against the specs only), twice: docs/reviews/2026-12-10-2330-318ef26.md and 2026-12-10-2350-e6300cd.md, needs-attention; every finding fixed but the PC gates (2.1b)
-- [ ] 2.3 Archive, refresh the specs copy in the project files
+- [x] 2.3 Archive, refresh the specs copy in the project files
