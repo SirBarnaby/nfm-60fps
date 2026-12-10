@@ -234,6 +234,10 @@ final class StrewnCheck {
         }
         cost(v, -15000F, -26000F);
         int allFlying = Strewn.RACE.drawn;
+        // a piece in the air turns smoothly between ticks, not a step a tick (the owner, 2026-12-10: "Debris was
+        // also stuttery")
+        check(F, "a piece in the air is drawn turning on between ticks", turned > 0 && turnedAny,
+                turned + " polygons of pieces in the air drawn turning");
         for (int t = 0; t < 19 * 3; t++) {
             v.tick++;
             Strewn.RACE.tick(v);
@@ -276,7 +280,13 @@ final class StrewnCheck {
     }
 
     /** The time, ms, to queue and draw the store's pieces for a frame seen from {@code (x, 120, z)} (the median of 60). */
+    /** Pieces in the air drawn turning by the last {@link #cost}, and whether any turned at all. */
+    private static int turned;
+    private static boolean turnedAny;
+
     private static float cost(RaceView v, float x, float z) {
+        turned = 0;
+        turnedAny = false;
         Canvas canvas = new Quiet();
         float[] took = new float[60];
         for (int f = -40; f < took.length; f++) {
@@ -342,6 +352,9 @@ final class StrewnCheck {
         @Override
         public void turning(float[] x, float[] y, float[] z, float midX, float midY, float midZ, float vx, float vy,
                 float vz, float ax, float ay, float az, int n) {
+            sink += x[0];
+            turned++;
+            turnedAny = ax != 0F || ay != 0F || az != 0F;
         }
 
         @Override

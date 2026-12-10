@@ -55,6 +55,8 @@ public final class Strewn {
     static final float KICK_SPEED = 6F;
     private static final float KICK_HIGH = 140F;
     private static final float FALLS = 1.3F;
+    /** How far a flying piece turns a tick, radians: shown turning smoothly between ticks, not a step a tick. */
+    private static final float SPINS = 0.4F;
     private static final float DRAG = 0.02F;
     /** The kinds of piece: a flat chip, or a low block (a clod, a slab of road, a chunk). */
     public static final byte CHIP = 0;
@@ -470,7 +472,7 @@ public final class Strewn {
             fvx[f] *= 1F - DRAG;
             fvz[f] *= 1F - DRAG;
             fvy[f] = fvy[f] * (1F - DRAG) + FALLS;
-            fSpin[f] += 0.4F;
+            fSpin[f] += SPINS;
             if (fvy[f] > 0F && fy[f] >= Ground.RACE.floor(fx[f], fy[f], fz[f], tilt)) {
                 lay(fSlot[f], fx[f], fy[f], fz[f], fSize[f], fHigh[f], fRgb[f], fSides[f], fSpin[f]);
                 flying--;
@@ -777,7 +779,10 @@ public final class Strewn {
     private final float[] qy = new float[4];
     private final float[] qz = new float[4];
 
-    /** A piece in the air: a small tumbling polygon facing the eye, moving on by its speed between ticks. */
+    /**
+     * A piece in the air: a small tumbling polygon facing the eye, moving on by its speed and turning on by its
+     * spin between ticks (the owner, 2026-12-10: "Debris was also stuttery": it turned a step a tick).
+     */
     private void drawFlying(Canvas canvas, int f) {
         float r = fSize[f] / 2F;
         int n = fSides[f] == BLOCK ? 4 : fSides[f];
@@ -801,6 +806,7 @@ public final class Strewn {
         }
         canvas.color(canvas.fog(fRgb[f], fx[f], fy[f], fz[f]));
         canvas.dither(1F);
-        canvas.moving(cx, cy, cz, fvx[f], fvy[f], fvz[f], n);
+        // its spin turns it about the way to the eye: across (ax, 0, az) towards down (0, 1, 0)
+        canvas.turning(cx, cy, cz, fx[f], fy[f], fz[f], fvx[f], fvy[f], fvz[f], -az * SPINS, 0F, ax * SPINS, n);
     }
 }
