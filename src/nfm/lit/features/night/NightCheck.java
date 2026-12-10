@@ -42,6 +42,7 @@ public final class NightCheck {
             sevenCars();
             carInBeam();
             wallInBeam();
+            twoBeams();
             nextGateGlows();
         } finally {
             FeatureSettings.set(F, was);
@@ -211,23 +212,28 @@ public final class NightCheck {
         return s;
     }
 
-    /** The farthest corner of car {@code c}'s fan from its origin, and the cover of its nearest and farthest bands. */
+    /** The farthest corner of car {@code c}'s two fans from each one's lamp, and the cover of their nearest and farthest bands. */
     private static float[] reach(NightLights l, int c, RaceView v) {
         float far = 0F;
         float near = 0F;
         float last = 0F;
-        float ox = v.x[c];
-        float oz = v.z[c] + 50F;
-        for (int k = 0; k < l.quads[c]; k++) {
-            for (int i = 0; i < 4; i++) {
-                float dx = l.qx[c][k * 4 + i] - ox;
-                float dz = l.qz[c][k * 4 + i] - oz;
-                far = Math.max(far, (float) Math.sqrt(dx * dx + dz * dz));
+        for (int f = c * NightLights.FANS; f < (c + 1) * NightLights.FANS; f++) {
+            for (int k = 0; k < l.quads[f]; k++) {
+                for (int i = 0; i < 4; i++) {
+                    float dx = l.qx[f][k * 4 + i] - l.originX[f];
+                    float dz = l.qz[f][k * 4 + i] - l.originZ[f];
+                    far = Math.max(far, (float) Math.sqrt(dx * dx + dz * dz));
+                }
+                near = Math.max(near, k < 5 ? l.qCover[f][k] : 0F);
+                last = l.qCover[f][k];
             }
-            near = Math.max(near, k < 5 ? l.qCover[c][k] : 0F);
-            last = l.qCover[c][k];
         }
         return new float[] {far, near, last};
+    }
+
+    /** Quads in car {@code c}'s two fans. */
+    private static int quads(NightLights l, int c) {
+        return l.quads[c * NightLights.FANS] + l.quads[c * NightLights.FANS + 1];
     }
 
     /** Seven cars side by side at night: each lights the ground ahead and glows red behind; broken, wasted and by day nothing. */
@@ -258,22 +264,23 @@ public final class NightCheck {
             most = Math.max(most, r[0]);
             least = Math.min(least, r[0]);
             fades &= r[1] > 3F * r[2];
-            lit += l.quads[c] > 0 ? 1 : 0;
+            lit += l.quads[c * NightLights.FANS] > 0 && l.quads[c * NightLights.FANS + 1] > 0 ? 1 : 0;
             red += l.rear[c] ? 1 : 0;
         }
         boolean brakes = l.rearCover[3] > 1.5F * l.rearCover[0];
         float lastBand = reach(l, 0, v)[2];
-        boolean dark = l.quads[4] == 0 && !l.rear[4] && l.quads[5] == 0 && !l.rear[5];
+        boolean dark = quads(l, 4) == 0 && !l.rear[4] && quads(l, 5) == 0 && !l.rear[5];
         CheckCanvas canvas = new CheckCanvas();
         canvas.reset();
         l.drawFan(canvas, 0);
+        l.drawFan(canvas, 1);
         l.drawRear(canvas, 0);
         boolean marks = canvas.marks == canvas.polygons && canvas.moving == canvas.polygons && canvas.polygons > 0;
         v.lightsOn = false;
         l.tick(v);
         int byDay = 0;
         for (int c = 0; c < 7; c++) {
-            byDay += l.quads[c] + (l.rear[c] ? 1 : 0);
+            byDay += quads(l, c) + (l.rear[c] ? 1 : 0);
         }
         check(F, "seven cars at night in the dry: a patch of light ahead of each fading out by 1,400, a red one behind,"
                 + " brighter braking; broken lamps and wrecks nothing; none by day",
@@ -289,14 +296,16 @@ public final class NightCheck {
                 + " cars and says whether every racer's lights work");
     }
 
-    /** The middle angle of car {@code c}'s sectors lit short of {@code beyond}, and how many. */
+    /** The middle angle of car {@code c}'s sectors (both fans) lit short of {@code beyond}, and how many. */
     private static float[] shortSectors(NightLights l, int c, float beyond) {
         float sum = 0F;
         int count = 0;
-        for (int k = 0; k < l.sectors[c]; k++) {
-            if (l.sectorLit[c][k] < beyond) {
-                sum += l.sectorAngle[c][k];
-                count++;
+        for (int f = c * NightLights.FANS; f < (c + 1) * NightLights.FANS; f++) {
+            for (int k = 0; k < l.sectors[f]; k++) {
+                if (l.sectorLit[f][k] < beyond) {
+                    sum += l.sectorAngle[f][k];
+                    count++;
+                }
             }
         }
         return new float[] {count == 0 ? Float.NaN : sum / count, count};
@@ -313,13 +322,15 @@ public final class NightCheck {
         float stopMost = 0F;
         int stopped = 0;
         int beside = 0;
-        for (int k = 0; k < l.sectors[0]; k++) {
-            float lit = l.sectorLit[0][k];
-            if (lit < NightLights.REACH) {
-                stopped++;
-                stopMost = Math.max(stopMost, lit);
-            } else {
-                beside++;
+        for (int f = 0; f < NightLights.FANS; f++) {
+            for (int k = 0; k < l.sectors[f]; k++) {
+                float lit = l.sectorLit[f][k];
+                if (lit < NightLights.REACH) {
+                    stopped++;
+                    stopMost = Math.max(stopMost, lit);
+                } else {
+                    beside++;
+                }
             }
         }
         float[] before = shortSectors(l, 0, NightLights.REACH);
@@ -340,6 +351,69 @@ public final class NightCheck {
                         + n(Math.toDegrees(after[0])) + " after it moved 150 to the right");
     }
 
+    /** Whether fan {@code f} of car 0 (its nose along +z) lights the ground at {@code (x, z)}: the sector nearest that way reaches it. */
+    private static boolean lights(NightLights l, int f, float x, float z) {
+        float wx = x - l.originX[f];
+        float wz = z - l.originZ[f];
+        float a = (float) Math.atan2(-wx, wz);
+        float d = (float) Math.sqrt(wx * wx + wz * wz);
+        int best = -1;
+        for (int k = 0; k < l.sectors[f]; k++) {
+            if (best < 0 || Math.abs(l.sectorAngle[f][k] - a) < Math.abs(l.sectorAngle[f][best] - a)) {
+                best = k;
+            }
+        }
+        return best >= 0 && Math.abs(a) <= NightLights.HALF && l.sectorLit[f][best] >= d;
+    }
+
+    /** Two headlamps, two beams: each fan starts at its own lamp; a pole before one lamp shadows only that lamp's light. */
+    private static void twoBeams() {
+        RaceView v = night(1);
+        NightLights l = new NightLights();
+        l.lamps = (car, rear) -> true;
+        l.start(v);
+        l.tick(v);
+        boolean both = l.quads[0] > 0 && l.quads[1] > 0;
+        float apart = Math.abs(l.originX[0] - l.originX[1]);
+        // a thin pole 250 ahead of the left lamp, taller than the lamps
+        float poleX = l.originX[0];
+        float poleZ = l.originZ[0] + 250F;
+        v.pieces = 1;
+        v.pieceX = new float[] {poleX};
+        v.pieceZ = new float[] {poleZ};
+        v.pieceRadX = new float[] {5F};
+        v.pieceRadZ = new float[] {5F};
+        v.pieceRadY = new float[] {100F};
+        v.pieceY = new float[] {Craters.GROUND - 100F};
+        v.pieceXY = new int[] {90};
+        v.pieceZY = new int[] {0};
+        l.start(v);
+        l.tick(v);
+        // a spot on the ground right behind the pole, 450 ahead of the left lamp
+        float spotX = poleX;
+        float spotZ = l.originZ[0] + 450F;
+        boolean leftShadowed = !lights(l, 0, spotX, spotZ);
+        boolean rightLights = lights(l, 1, spotX, spotZ);
+        check(F, "two headlights: two beams, one from each lamp; a pole before one lamp shadows only its light",
+                both && apart > 20F && leftShadowed && rightLights,
+                (both ? "two fans" : "NOT two fans") + ", their lamps " + n(apart) + " apart; behind a pole 250 ahead"
+                        + " of the left lamp the left lamp's light is " + (leftShadowed ? "shadowed" : "NOT shadowed")
+                        + ", the right lamp's " + (rightLights ? "lies there" : "MISSING"));
+        ExtrasCheck.waiting(F, "the owner signs off two headlights", "the owner races at night and says whether every"
+                + " car is seen with two headlights");
+    }
+
+    /** The farthest z of car 0's two fans' corners. */
+    private static float farthestZ(NightLights l) {
+        float far = -Float.MAX_VALUE;
+        for (int f = 0; f < NightLights.FANS; f++) {
+            for (int k = 0; k < l.quads[f] * 4; k++) {
+                far = Math.max(far, l.qz[f][k]);
+            }
+        }
+        return far;
+    }
+
     /** A wall across a beam: no light beyond it; a low one the light goes over. */
     private static void wallInBeam() {
         RaceView v = night(1);
@@ -356,17 +430,11 @@ public final class NightCheck {
         l.lamps = (car, rear) -> true;
         l.start(v);
         l.tick(v);
-        float beyond = 0F;
-        for (int k = 0; k < l.quads[0] * 4; k++) {
-            beyond = Math.max(beyond, l.qz[0][k]);
-        }
+        float beyond = farthestZ(l);
         v.pieceY[0] = Craters.GROUND + 80F; // its top 20 under the ground: the light goes over
         l.start(v);
         l.tick(v);
-        float over = 0F;
-        for (int k = 0; k < l.quads[0] * 4; k++) {
-            over = Math.max(over, l.qz[0][k]);
-        }
+        float over = farthestZ(l);
         check(F, "a wall in a beam: no light on the ground beyond it", beyond <= 630.5F && over > 1000F,
                 "the light ends at z " + n(beyond) + " before a wall from z 630; over a low one it reaches z " + n(over));
     }
