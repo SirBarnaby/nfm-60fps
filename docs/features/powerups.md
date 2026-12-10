@@ -138,26 +138,38 @@ bomb dropped, bang).
   own white start flash (one drawn frame) when it goes off near a player's
   car (6000 units for a stick, 4500 for a bang) and Explosion flash is on;
   the controller's rumble by how near.
-- The smoke is dynamic. A column of puffs rises from the blast and spreads,
-  staying about 8 seconds; a low ring of smoke and dust, tinted by the
-  stage's ground, rolls out along the ground. From then on it lives with
-  what is around it: it drifts with the race's wind (`Wind`: one direction
-  and a speed of 0.6 to 1.5 units a tick for each race, from its seed), it
-  stays on top of the ground it was made over, every car within its radius
-  and 80 units shoves it aside and drags it along (a little of it follows
-  in the car's wake out to twice that), and a later explosion blows the
-  smoke still within 900 units outwards. It is a look only: the race does
-  not feel the smoke or the wind.
+- The smoke is dynamic, many small swirling puffs (the owner, 2026-12-10:
+  "a lot more+a lot smaller particles", like a PhysX smoke demo): a stick
+  makes a wall of 1,500 puffs 72 across out to 390, a column fed for 30
+  ticks from up to 8 feeds at once, and a low ring of 260. Each puff moves
+  in a curl-noise flow (`Particles.eddy`, the curl of sine potentials, so
+  it stirs without gathering or emptying), rises by its own heat, which
+  cools 2.5% a tick, and turns in the plume's vortex ring (up the middle,
+  out at the top, down the outside). Held puffs wander about their place
+  and come back to it. From then on it lives with what is around it: it
+  drifts with the race's wind (`Wind`: one direction and a speed of 0.6 to
+  1.5 units a tick for each race, from its seed), it stays on top of the
+  ground it was made over, every car within its radius and 80 units
+  shoves it aside and drags it along (a little of it follows in the car's
+  wake out to twice that), and a later explosion blows the smoke still
+  within 900 units outwards. It is a look only: the race does not feel the
+  smoke or the wind.
 - Craters (`Craters`, shared with the exploding wrecks; the owner,
   2026-12-02: "a real bowl the car drops into"): race state, dug by the
   stick, the bomb's bang and a wreck where they go off on the flat ground
   or in a crater (none on a raised road, a ramp or a roof), sizes 1, 0.5
   and 0.75. The shape is one formula, `Craters.dip`: a bowl 100 deep at
-  its middle, `100·(1 - (r/280)²)`, its wall running on into a lip that
-  rises 25 by 350 out and falls back to the flat ground by 440. Beside a
+  its middle, its wall in 3 ledges (45% of the depth stepped, the rest
+  `100·(1 - (r/280)²)`), running on into a lip that rises 25 by 350 out
+  and falls back to the flat ground by 440. Chunky, as Red Faction's
+  holes (the owner, 2026-12-10): every radius is scaled by the crater's
+  ragged outline (`Craters.outline`), 11 straight-edged lobes from 0.84
+  to 1.16, its own from where it was dug. Beside a
   stage's piece (a wall, a ramp, a raised road) a crater is as big as
-  fits 30 units clear of it, none under 35% of its size. Overlapping, the
-  deepest bowl wins, then the highest lip. 16 lie at once; the oldest is
+  fits 30 units clear of it, none under 35% of its size. Craters
+  compound: where bowls overlap their depths add up, to at most 1.8
+  sticks' (180), else the highest lip wins, so a second blast in a crater
+  leaves it deeper and wider. 16 lie at once; the oldest is
   filled in. The wheels: `Madness` meets the flat ground at
   `FeatureBridge.raceFloor` (250 with no crater, so a race without one
   is exactly as before), and where the ground came up under a wheel
@@ -169,9 +181,15 @@ bomb dropped, bang).
   crater in their way, 110 wide of its crest. Saved and restored with the
   race extras (`Features.syncRace`); a race recorded before format 10
   digs none (`Features.CRATERS`). Drawn (`Explosions.bowl`) as the
-  scorched patch, then 10 rings of 24 facets at the formula's heights,
-  the farthest first, the bowl burnt and the lip earth, each lit by its
-  slope and a shade apart; a crater not dug (in the air near a road) is
+  scorched patch, then 11 rings of 22 facets (two to each lobe) on the
+  race's own ground (`Craters.ground`, so overlapping craters are drawn as
+  the wheels find them), the farthest first, the bowl burnt and the lip
+  earth, each lit by its slope and a clear shade apart, with 16 blocks of
+  rubble on the lip. In rain water rises in the bowl to 40% of its depth
+  over 19 s, dark with some of the sky in it and dimpled by drops, and the
+  earth darkens wet; in snow snow rises the same and settles white over
+  the bowl, the lip and the scorch. A crater not dug (in the air near a
+  road) is
   drawn as before, a scorched shallow dent. Clods and sparks land on it,
   the rain splashes in it, snow drifts are not drawn over it and a
   blast's snow is thrown onto its crest (`Craters.SEEN`, the race's

@@ -16,7 +16,7 @@
 
 ## 5. Deep snow
 - [ ] 5.1 Finish `snow-holes-depth-test` (docs 7.1, gates 8, archive); check: as its tasks say
-- [ ] 5.2 The bed at its cap about 24 units deep across the map; check: `ExtrasCheck weather`, pictures
+- [x] 5.2 The bed at its cap about 24 units deep across the map; check: `ExtrasCheck weather`, pictures
 
 ## 6. Gates
 - [ ] 6.1 Cloud: `cloud/check.sh` (20 matched, golden frames same, extras 0 failed), rollback 50, looks, `openspec validate --specs --strict`

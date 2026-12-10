@@ -44,7 +44,14 @@ a night, a red evening keeps a little of its red.
 | Fog density | one step thicker | the thickest (2) | two steps thicker |
 
 The sky is the stage's, so a switch turned during a race changes it with the
-next race; what falls and what is heard follow the switch at once.
+next race; what falls and what is heard follow the switch at once. The air is
+graded when the stage is read, and the stage select reads the stage before
+the weather is picked there, so each pick on the stage select reads the stage
+again (`GameUi.weatherPick` returns whether it changed the weather): before
+this, picking Rain and fog after Rain raced with Rain's fog, the next race
+with Rain and fog's, which read as fog piling up race after race (the owner,
+2026-12-10). The weather-pick autotest fails if the race's air is not the
+weather picked (`FeatureBridge.airWeather`).
 
 ## What falls (`Fall`)
 
@@ -155,6 +162,16 @@ taillights."
   light from 0.62 to 0.058, drawn 1.3% at the edge, and none past it. By
   day a braking car lights about a sixth as many as at night, at 0.16
   against 0.40 on average.
+- **Haze and halos** (the owner, 2026-12-10: "make rain look better in the
+  headlights/taillights"): at night each lit beam of a car within 90 units'
+  reach of the eye is a soft haze, 6 parts along 0.75 of its length, each a
+  level sheet and one turned to the eye, faint (0.16 of the light) and
+  glowing; each lit tail light has a red halo, two hexagon rings turned to
+  the eye, 46 across (70 braking); by day only a braking car's halos. The
+  lit streaks are thinner (0.3 wider than a dark one, not 1) and each drop
+  glints at its own strength (0.45 to 1), so a beam reads as many fine
+  sparks rather than a few broad bars; crowns on the cars at night are
+  dimmer and smaller.
 - **Crowns on the cars**: twenty points on each car's upward faces (its
   roof, bonnet and boot, chosen by area, the same every race) take turns
   every two to five ticks to throw a crown, a spike of water that stands up
@@ -271,7 +288,8 @@ inside (`DrawQueue.afterFirst`). In snow a few flakes land and melt.
 - **Rams**: two cars that ram throw a burst of water from between them, a
   splash is heard, and the screens of the players in it are splashed.
 - **No puddles** (Owner, 2026-12-01: "NO puddles, remove them"): none lie
-  along the track and none fill a crater.
+  along the track. Rain and snow do gather in a crater (Owner, 2026-12-10:
+  "Rain should collect + snow"): see `docs\features\powerups.md`.
 
 The spray's particles are the extras' shared `Particles`, marked as water so
 the rain does not beat them down as it does smoke.

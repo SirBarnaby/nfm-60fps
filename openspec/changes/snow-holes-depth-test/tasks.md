@@ -44,7 +44,7 @@
 
 ## 7. Docs and cleanup
 
-- [ ] 7.1 `docs/features/weather.md` (holes, faces, the trench to the nose, the bed to the horizon), the README (the card's depth test, `-Dnfm.depthtest`, the software renderer keeps the game's order), `docs/solutions/snow-depth-and-the-draw-order-check.md` (what the holes and the test did, by group); check: read through
+- [x] 7.1 `docs/features/weather.md` (holes, faces, the trench to the nose, the bed to the horizon), the README (the card's depth test, `-Dnfm.depthtest`, the software renderer keeps the game's order), `docs/solutions/snow-depth-and-the-draw-order-check.md` (what the holes and the test did, by group); check: read through
 - [x] 7.2 Cleanup pass over the change (`/simplify`); check: races and weather checks as in 2.3 after it (cloud: races 20 matched, golden 95 same, rollback 50 the same, `ExtrasCheck` 245 passed, split autotest done, spec 187; the probe's report the same as before the pass; `order.py --self-test` now also checks the numbers it takes from the game against the sources)
 
 ## 8. Gates
