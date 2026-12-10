@@ -11,6 +11,9 @@ public final class CarLamps {
 
     /** How many lamps a car has: two head and two tail lights, heads first, each left then right. */
     public static final int LAMPS = 4;
+    /** A lit headlight's warm white and a tail light's red, as every extra draws their light. */
+    public static final int HEAD_RGB = 0xfff2d2;
+    public static final int TAIL_RGB = 0xff3a24;
 
     private CarLamps() {
     }

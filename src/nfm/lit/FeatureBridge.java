@@ -266,18 +266,15 @@ final class FeatureBridge {
         gates(checkpoints, scene, objects);
     }
 
-    /** The stage's checkpoints, for each car's next gate (RaceView.nextGate). */
-    private static CheckPoints points;
-    /** For each of the checkpoints' points, the gate it is (RaceView.gates), or -1 for a point of the path. */
-    private static int[] gateOf = new int[0];
+    /** The stage's checkpoint gates, for each car's next one (RaceView.nextGate). */
+    private static int gateCount;
 
-    /** The checkpoint gates among the stage's points, each as wide as its model ({@code scene}'s object marked with it). */
+    /** The checkpoint gates among the stage's points, each as wide and tall as its model ({@code scene}'s object marked with it). */
     private static void gates(CheckPoints checkpoints, ContO[] scene, int objects) {
-        points = checkpoints;
         int n = checkpoints == null ? 0 : checkpoints.n;
-        gateOf = new int[n];
-        view.gates = 0;
         int most = checkpoints == null ? 0 : checkpoints.nsp;
+        gateCount = most;
+        view.gates = 0;
         if (view.gateX.length < most) {
             view.gateX = new float[most];
             view.gateY = new float[most];
@@ -286,41 +283,39 @@ final class FeatureBridge {
             view.gateHalf = new float[most];
             view.gateTall = new float[most];
         }
-        for (int p = 0; p < n; p++) {
-            gateOf[p] = -1;
-            if (checkpoints.typ[p] <= 0 || view.gates >= most) {
+        for (int p = 0; p < n && view.gates < most; p++) {
+            if (checkpoints.typ[p] > 0) {
+                int g = view.gates++;
+                view.gateX[g] = checkpoints.x[p];
+                view.gateY[g] = checkpoints.y[p];
+                view.gateZ[g] = checkpoints.z[p];
+                view.gateAcrossX[g] = checkpoints.typ[p] == 1;
+                view.gateHalf[g] = 300F;
+                view.gateTall[g] = 300F;
+            }
+        }
+        // each gate's model (marked with its number, 1 for the first): its own extent, across it (its x) and up
+        for (int i = 0; scene != null && i < Math.min(objects, scene.length); i++) {
+            ContO gate = scene[i];
+            int g = gate == null ? -1 : gate.checkpoint - 1;
+            if (g < 0 || g >= view.gates) {
                 continue;
             }
-            int g = view.gates++;
-            gateOf[p] = g;
-            view.gateX[g] = checkpoints.x[p];
-            view.gateY[g] = checkpoints.y[p];
-            view.gateZ[g] = checkpoints.z[p];
-            view.gateAcrossX[g] = checkpoints.typ[p] == 1;
-            view.gateHalf[g] = 300F;
-            view.gateTall[g] = 300F;
-            for (int i = 0; scene != null && i < Math.min(objects, scene.length); i++) {
-                ContO gate = scene[i];
-                if (gate != null && gate.checkpoint == g + 1) {
-                    // the model's own extent: across it (its x, turned with it) and up
-                    float half = 0F;
-                    float top = Float.MAX_VALUE;
-                    float foot = -Float.MAX_VALUE;
-                    for (int k = 0; k < gate.npl; k++) {
-                        Plane plane = gate.p[k];
-                        for (int c = 0; c < plane.n; c++) {
-                            half = Math.max(half, Math.abs(plane.ox[c]));
-                            top = Math.min(top, plane.oy[c]);
-                            foot = Math.max(foot, plane.oy[c]);
-                        }
-                    }
-                    if (half > 0F) {
-                        view.gateY[g] = gate.y + foot;
-                        view.gateHalf[g] = half;
-                        view.gateTall[g] = Math.max(60F, foot - top);
-                    }
-                    break;
+            float half = 0F;
+            float top = Float.MAX_VALUE;
+            float foot = -Float.MAX_VALUE;
+            for (int k = 0; k < gate.npl; k++) {
+                Plane plane = gate.p[k];
+                for (int c = 0; c < plane.n; c++) {
+                    half = Math.max(half, Math.abs(plane.ox[c]));
+                    top = Math.min(top, plane.oy[c]);
+                    foot = Math.max(foot, plane.oy[c]);
                 }
+            }
+            if (half > 0F) {
+                view.gateY[g] = gate.y + foot;
+                view.gateHalf[g] = half;
+                view.gateTall[g] = Math.max(60F, foot - top);
             }
         }
     }
@@ -330,22 +325,9 @@ final class FeatureBridge {
         return view.gates;
     }
 
-    /** The gate car {@code m} is to pass next, as the game's own standings find it, or -1. */
+    /** The gate car {@code m} is to pass next, as the game counts it (the one it makes blink), or -1. */
     private static int nextGate(Madness m) {
-        CheckPoints c = points;
-        if (c == null || c.n == 0 || view.gates == 0) {
-            return -1;
-        }
-        int p = m.pcleared + 1;
-        for (int k = 0; k < c.n; k++, p++) {
-            if (p >= c.n) {
-                p = 0;
-            }
-            if (c.typ[p] > 0) {
-                return p < gateOf.length ? gateOf[p] : -1;
-            }
-        }
-        return -1;
+        return gateCount > 0 && view.gates == gateCount ? m.clear % gateCount : -1;
     }
 
     /** The raised parts of the stage's flat road pieces among its first {@code objects}, as triangles in the world (RaceView.bumps). */

@@ -84,8 +84,6 @@ public final class Explosions {
     private static final float SPLASH_SPEED = 4F;
     private static final float SPLASH_LOWERS = 0.025F;
     private static final float LOWEST = 0.85F;
-    /** The weather's splash sound. */
-    public static final String SPLASH_SOUND = "wx-splash";
     /** For the checks: drops and lumps thrown out of the craters. */
     public int splashed;
 
@@ -515,13 +513,13 @@ public final class Explosions {
     /** Crater {@code i}'s smouldering now, 1 when dug to 0 when out; out sooner in rain or snow. */
     private float smoulderNow(int i) {
         int age = nowTick - craterTick[i];
-        int life = Weather.raining() || Weather.snowing() ? STEAM_TICKS : SMOULDER_TICKS;
+        int life = wet() ? STEAM_TICKS : SMOULDER_TICKS;
         return age < 0 || age >= life ? 0F : 1F - age / (float) life;
     }
 
     /** Thin smoke rising from each smouldering crater, or steam in the wet. */
     private void smoulder() {
-        boolean wet = Weather.raining() || Weather.snowing();
+        boolean wet = wet();
         for (int i = 0; i < Math.min(craters, CRATERS); i++) {
             float now = smoulderNow(i);
             if (now <= 0F || (nowTick - craterTick[i]) % (wet ? STEAM_EVERY : WISP_EVERY) != 0) {
@@ -547,9 +545,14 @@ public final class Explosions {
         }
     }
 
+    /** Whether rain or snow falls: craters steam rather than smoulder, and gather water or snow. */
+    private static boolean wet() {
+        return Weather.kind() != Weather.DRY;
+    }
+
     /** The water or snow in crater {@code i}: how much of its depth it fills now (0 for none). */
     private float fillShare(int i) {
-        if (craterSlot[i] < 0 || !Weather.raining() && !Weather.snowing()) {
+        if (craterSlot[i] < 0 || !wet()) {
             return 0F;
         }
         return FILL_SHARE * settled(i) * (1F - lowered[i]);
@@ -570,8 +573,7 @@ public final class Explosions {
             if (share <= 0.01F) {
                 continue;
             }
-            float bottom = Craters.SEEN.ground(craterX[i], craterZ[i]);
-            float level = bottom - (bottom - Craters.GROUND) * share;
+            float level = fillLevel(i);
             float reach = Craters.SEEN.mouth(craterSlot[i]);
             for (int c = 0; c < r.cars; c++) {
                 float speed = r.groundSpeed(c);
@@ -604,7 +606,7 @@ public final class Explosions {
                     }
                     if (nowTick - heardSplash >= 6 && Features.hooks().sound3d()) {
                         heardSplash = nowTick;
-                        Sound3D.pointSound(wx, level, wz, SPLASH_SOUND, 0.3F + 0.5F * hard,
+                        Sound3D.pointSound(wx, level, wz, Weather.SPLASH_SOUND, 0.3F + 0.5F * hard,
                                 dice.between(0.9F, 1.12F));
                     }
                 }
@@ -736,7 +738,7 @@ public final class Explosions {
     private void ringCorner(int at, float x, float z, float r, int k) {
         px[at] = x + RING_COS[k % SIDES] * r;
         pz[at] = z + RING_SIN[k % SIDES] * r;
-        py[at] = Craters.SEEN.ground(px[at], pz[at]) - Weather.bedAbove(px[at], pz[at]) - 1F;
+        py[at] = Weather.surface(px[at], pz[at]) - 1F;
     }
 
     /**
@@ -839,9 +841,7 @@ public final class Explosions {
     public int rubble;
     /** For the checks: the bowl's and the lip's triangles turned to the eye in the last crater drawn. */
     public int facets;
-    /** For the checks: the parts below the ground given, and the pieces of them seen through the mouths, in the last crater drawn. */
-    public int below;
-    public int pieces;
+    /** For the checks: the parts below the ground the eye cannot see at all through the mouths, in the last crater drawn. */
     public int hidden;
     /** For the checks: false leaves the rubble and the embers out, so what is drawn is the ground's facets alone. */
     public boolean drawRubble = true;
@@ -932,13 +932,11 @@ public final class Explosions {
                 }
             }
         }
-        fill(i, x, y, z, s, slot, sides, mouth);
+        fill(i, x, z, slot, sides, mouth);
         if (drawRubble) {
             embers(i, x, y, z, s, true);
             rubble(canvas, i, slot, rings, sides, mouth, s, earth, burnt);
         }
-        below = hole.below;
-        pieces = hole.pieces;
         hidden = hole.hidden;
         hole.draw(canvas);
     }
@@ -1018,7 +1016,7 @@ public final class Explosions {
      * sky in it and dimpled by drops, or white snow; cut to the mouths as
      * the rest of the inside is.
      */
-    private void fill(int i, float x, float y, float z, float s, int slot, int sides, int mouth) {
+    private void fill(int i, float x, float z, int slot, int sides, int mouth) {
         filled = 0;
         boolean rain = Weather.raining();
         if (!rain && !Weather.snowing()) {
@@ -1091,7 +1089,7 @@ public final class Explosions {
     private void embers(int i, float x, float y, float z, float s, boolean inHole) {
         embers = 0;
         float now = smoulderNow(i);
-        if (now <= 0F || Weather.raining() || Weather.snowing()) {
+        if (now <= 0F || wet()) {
             return;
         }
         for (int e = 0; e < EMBERS; e++) {

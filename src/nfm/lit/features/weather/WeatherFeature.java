@@ -267,7 +267,7 @@ public final class WeatherFeature implements Feature {
             camVY[p] = race.vy[p];
             camVZ[p] = race.vz[p];
             tail[p] = tailing(race, p);
-            lens[p].tick(race.speedShare(p), tail[p], gusts.at(tick));
+            lens[p].tick(race.speedShare(p), tail[p], across(race, p, tick));
         }
         dry.tick(race);
         rainLight.tick(race);
@@ -456,5 +456,25 @@ public final class WeatherFeature implements Feature {
             lens[item - LENS_ITEM].draw(canvas, aspect, Rgb.mix(skyRgb, 0xffffff, 0.55F),
                     Rgb.mix(skyRgb, 0xffffff, 0.92F), Rgb.mix(skyRgb, 0x000000, 0.6F));
         }
+    }
+
+    private final float[] across = new float[2];
+
+    /**
+     * How hard the wind blows across player {@code p}'s screen, -1 to 1 (to
+     * their left or right as their car points), for the drops running on it:
+     * the gust's strength along its way, taken across the car.
+     */
+    private float across(RaceView race, int p, int tick) {
+        gusts.way(tick, wind[0], wind[1], across);
+        float len = (float) Math.sqrt(across[0] * across[0] + across[1] * across[1]);
+        if (len < 1e-6F) {
+            return 0F;
+        }
+        double yaw = Math.toRadians(race.xz[p]);
+        // the car's right in the world (toWorld of (1, 0, 0) with the car level)
+        float rightX = (float) Math.cos(yaw);
+        float rightZ = (float) Math.sin(yaw);
+        return gusts.at(tick) * (across[0] * rightX + across[1] * rightZ) / len;
     }
 }

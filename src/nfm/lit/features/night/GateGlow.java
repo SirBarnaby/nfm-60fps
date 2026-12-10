@@ -3,6 +3,7 @@ package nfm.lit.features.night;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.DrawQueue;
 import nfm.lit.features.RaceView;
+import nfm.lit.features.Weather;
 
 /**
  * At night the next checkpoint glows (one of the four further enhancements
@@ -110,8 +111,9 @@ final class GateGlow {
             float a = k == 0 || k == 3 ? -h : h;
             float b = k < 2 ? -BAND : BAND;
             px[k] = x[g] + ax * a + rx * b;
-            py[k] = ground;
             pz[k] = z[g] + az * a + rz * b;
+            // on the gate's own foot, or on the snow's bed where that lies higher
+            py[k] = Math.min(ground, Weather.surface(px[k], pz[k]) - 1F);
         }
         canvas.world(px, py, pz, 4);
         // the posts: tall strips at the gate's two ends, turned to the eye
@@ -124,7 +126,7 @@ final class GateGlow {
             float wide = pass == 0 ? 3F * POST : POST;
             canvas.dither(pass == 0 ? cover * 0.3F : cover);
             for (int side = -1; side <= 1; side += 2) {
-                post(canvas, g, x[g] + ax * post * side, z[g] + az * post * side, ground, up, wide);
+                post(canvas, x[g] + ax * post * side, z[g] + az * post * side, ground, up, wide);
             }
         }
         canvas.glow(0F);
@@ -137,26 +139,24 @@ final class GateGlow {
     }
 
     /** A post's glow at {@code (cx, cz)}: a strip {@code wide} either way, from the ground {@code up} high, turned to the eye. */
-    private void post(Canvas canvas, int g, float cx, float cz, float ground, float up, float wide) {
-        {
-            float ex = cx - eyeX;
-            float ez = cz - eyeZ;
-            float d = (float) Math.sqrt(ex * ex + ez * ez);
-            float sx = d > 1F ? ez / d * wide : wide;
-            float sz = d > 1F ? -ex / d * wide : 0F;
-            px[0] = cx - sx;
-            pz[0] = cz - sz;
-            py[0] = ground;
-            px[1] = cx - sx;
-            pz[1] = cz - sz;
-            py[1] = ground - up;
-            px[2] = cx + sx;
-            pz[2] = cz + sz;
-            py[2] = ground - up;
-            px[3] = cx + sx;
-            pz[3] = cz + sz;
-            py[3] = ground;
-            canvas.world(px, py, pz, 4);
-        }
+    private void post(Canvas canvas, float cx, float cz, float ground, float up, float wide) {
+        float ex = cx - eyeX;
+        float ez = cz - eyeZ;
+        float d = (float) Math.sqrt(ex * ex + ez * ez);
+        float sx = d > 1F ? ez / d * wide : wide;
+        float sz = d > 1F ? -ex / d * wide : 0F;
+        px[0] = cx - sx;
+        pz[0] = cz - sz;
+        py[0] = ground;
+        px[1] = cx - sx;
+        pz[1] = cz - sz;
+        py[1] = ground - up;
+        px[2] = cx + sx;
+        pz[2] = cz + sz;
+        py[2] = ground - up;
+        px[3] = cx + sx;
+        pz[3] = cz + sz;
+        py[3] = ground;
+        canvas.world(px, py, pz, 4);
     }
 }

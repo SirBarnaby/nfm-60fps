@@ -16,7 +16,9 @@ public interface CarLook {
     int color(int car, int plane, int rgb);
 
     /** After {@link #color}: -1 to light the polygon as the game would, 0 to keep it dark, 1 to light it (a lamp). */
-    int lamp();
+    default int lamp() {
+        return -1;
+    }
 
     /**
      * Car {@code car}'s polygon {@code plane}, corners {@code x, y, z}
@@ -24,7 +26,9 @@ public interface CarLook {
      * elsewhere (a bent wheel's polygon, tilted), its corners as drawn into
      * {@code outX, outY, outZ} and true; false to draw it as it is.
      */
-    boolean bend(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY, int[] outZ);
+    default boolean bend(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY, int[] outZ) {
+        return false;
+    }
 
     /**
      * Right after the game drew car {@code car}'s polygon {@code plane}, in

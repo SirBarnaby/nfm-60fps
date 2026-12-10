@@ -2,6 +2,7 @@ package nfm.lit.features.weather;
 
 import nfm.lit.features.Rgb;
 import nfm.lit.features.Canvas;
+import nfm.lit.features.CarLamps;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.DrawQueue;
 import nfm.lit.features.RaceView;
@@ -83,10 +84,10 @@ final class RainLight {
     static final float SEEN = 2200F;
     /** Splash sites on each car's upward faces. */
     static final int SITES = 20;
-    static final int HEAD_RGB = 0xfff2d2;
-    static final int TAIL_RGB = 0xff3a24;
+    static final int HEAD_RGB = CarLamps.HEAD_RGB;
+    static final int TAIL_RGB = CarLamps.TAIL_RGB;
     /** How many lamps a car has: two head and two tail lights. */
-    private static final int LAMPS = nfm.lit.features.CarLamps.LAMPS;
+    private static final int LAMPS = CarLamps.LAMPS;
     /** Lit regions a car may have in a frame: its beams' parts and its tail lights' glow. */
     private static final int CAR_REGIONS = BEAM_PARTS + 1;
 
@@ -209,7 +210,7 @@ final class RainLight {
             regionGlow = new float[cars * CAR_REGIONS];
         }
         for (int c = 0; c < cars; c++) {
-            lamps(r.shape[c], r.radius[c], c);
+            CarLamps.find(r.shape[c], r.radius[c], lampLocal, c * LAMPS * 3);
             sites(r.shape[c], r.radius[c], c);
             lit[c] = false;
         }
@@ -221,11 +222,6 @@ final class RainLight {
     /** Whether the cars' lamps are lit on this stage (a night stage): only then do the headlights light what falls. */
     boolean lampsOn() {
         return lampsOn;
-    }
-
-    /** Car {@code c}'s four lamps: the middles of its model's left and right front and rear lights, or where they would be. */
-    private void lamps(CarShape s, float radius, int c) {
-        nfm.lit.features.CarLamps.find(s, radius, lampLocal, c * LAMPS * 3);
     }
 
     /**

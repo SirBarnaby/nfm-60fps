@@ -125,14 +125,4 @@ public final class WrecksFeature implements Feature, CarLook {
     public int color(int car, int plane, int rgb) {
         return explosions.shade(car, plane, rgb);
     }
-
-    @Override
-    public int lamp() {
-        return -1;
-    }
-
-    @Override
-    public boolean bend(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY, int[] outZ) {
-        return false;
-    }
 }

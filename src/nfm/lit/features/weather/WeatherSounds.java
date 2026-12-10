@@ -15,7 +15,7 @@ final class WeatherSounds {
     static final String ROOF = "wx-roof";
     static final String WIND = "wx-wind";
     /* later details' sounds, given with the rest: a splash, a lump of snow landing */
-    static final String SPLASH = nfm.lit.features.Explosions.SPLASH_SOUND;
+    static final String SPLASH = nfm.lit.features.Weather.SPLASH_SOUND;
     static final String HIT = "wx-hit";
     /*
      * the cars' tyres on the weather's ground, laid grain by grain at each car by the 3D sound (Sound3D's tyre

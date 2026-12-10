@@ -48,12 +48,23 @@ final class NightLights {
     static final float REAR_COVER = 0.16F;
     static final float BRAKE_COVER = 0.34F;
     private static final int REAR_STEPS = 6;
+    /* the half disc's angles from the nose, from one side round the back to the other */
+    private static final float[] REAR_COS = new float[REAR_STEPS + 1];
+    private static final float[] REAR_SIN = new float[REAR_STEPS + 1];
+
+    static {
+        for (int k = 0; k <= REAR_STEPS; k++) {
+            double a = Math.PI / 2D + Math.PI * k / REAR_STEPS;
+            REAR_COS[k] = (float) Math.cos(a);
+            REAR_SIN[k] = (float) Math.sin(a);
+        }
+    }
     /** A fan or glow is drawn for a car this near the eye at most. */
     static final float SEEN = 6000F;
     /** Marks lie this far over the ground (or the snow), so they are not lost in it. */
     private static final float LIFT = 0.8F;
-    static final int HEAD_RGB = 0xfff2d2;
-    static final int TAIL_RGB = 0xff3a24;
+    static final int HEAD_RGB = CarLamps.HEAD_RGB;
+    static final int TAIL_RGB = CarLamps.TAIL_RGB;
     /** A car's wheels within this of the ground under it: it stands on the ground, where its fan can lie. */
     private static final float ON_GROUND = 10F;
     /** How much a car in another's beam turns its lit faces towards the light's colour, at most. */
@@ -70,7 +81,6 @@ final class NightLights {
     boolean[] onGround = new boolean[0];
     /* each car's fan: its origin on the ground, its nose (level, unit), and how fast it moves */
     private float[] originX = new float[0];
-    private float[] originY = new float[0];
     private float[] originZ = new float[0];
     private float[] noseX = new float[0];
     private float[] noseZ = new float[0];
@@ -81,9 +91,11 @@ final class NightLights {
     private float[] carX = new float[0];
     private float[] carZ = new float[0];
     private float[] carR = new float[0];
-    private float[] carTop = new float[0];
     /* the walls of the stage, as boxes on the ground, whose tops stand over the lamps */
     private int walls;
+    /* for each car's fan this tick, the walls near enough its lamps and taller than them */
+    private int[][] wallsNear = new int[0][];
+    private int[] wallsNearCount = new int[0];
     private float[] wallMinX = new float[0];
     private float[] wallMaxX = new float[0];
     private float[] wallMinZ = new float[0];
@@ -121,10 +133,6 @@ final class NightLights {
     private final float[] dx3 = new float[4];
     private final float[] dy3 = new float[4];
     private final float[] dz3 = new float[4];
-    /** For the checks: polygons drawn in the last frame (fans, glows, glares). */
-    int drawnFans;
-    int drawnRears;
-    int drawnGlares;
 
     /** Whether car {@code car}'s headlights, or with {@code rear} its tail lights, still light (realism's, broken by hard hits). */
     interface Lamps {
@@ -143,7 +151,6 @@ final class NightLights {
         braking = new boolean[cars];
         onGround = new boolean[cars];
         originX = new float[cars];
-        originY = new float[cars];
         originZ = new float[cars];
         noseX = new float[cars];
         noseZ = new float[cars];
@@ -153,7 +160,6 @@ final class NightLights {
         carX = new float[cars];
         carZ = new float[cars];
         carR = new float[cars];
-        carTop = new float[cars];
         quads = new int[cars];
         int corners = MOST_SECTORS * (BAND.length - 1) * 4;
         qx = new float[cars][corners];
@@ -181,6 +187,8 @@ final class NightLights {
         wallMinZ = new float[r.pieces];
         wallMaxZ = new float[r.pieces];
         wallTop = new float[r.pieces];
+        wallsNear = new int[cars][r.pieces];
+        wallsNearCount = new int[cars];
         for (int k = 0; k < r.pieces; k++) {
             boolean wall = Math.abs(r.pieceXY[k]) == 90 || Math.abs(r.pieceZY[k]) == 90;
             if (!wall || r.pieceRadX[k] <= 0F || r.pieceRadZ[k] <= 0F) {
@@ -211,7 +219,7 @@ final class NightLights {
             boolean alive = !r.wasted[c];
             heads[c] = lampsOn && alive && lamps.work(c, false);
             tails[c] = lampsOn && alive && lamps.work(c, true);
-            braking[c] = tails[c] && (RealismFeature.FEATURE.brakeLampsLit(c) || r.down[c] && r.speed[c] > 0F);
+            braking[c] = tails[c] && (RealismFeature.FEATURE.brakeLampsLit(c) || r.braking(c));
             for (int k = 0; k < CarLamps.LAMPS; k++) {
                 int at = (c * CarLamps.LAMPS + k) * 3;
                 r.toWorld(c, lampLocal[at], lampLocal[at + 1], lampLocal[at + 2], p);
@@ -229,7 +237,6 @@ final class NightLights {
             carX[c] = r.x[c];
             carZ[c] = r.z[c];
             carR[c] = Math.max(20F, r.radius[c] * 0.5F);
-            carTop[c] = r.y[c] - r.radius[c] * 0.4F;
             moveX[c] = r.vx[c];
             moveY[c] = r.vy[c];
             moveZ[c] = r.vz[c];
@@ -285,7 +292,6 @@ final class NightLights {
         float lampY = (lamp[h0 + 1] + lamp[h1 + 1]) / 2F;
         originX[c] = ox;
         originZ[c] = oz;
-        originY[c] = ground(ox, oz);
         // the angles: an even grid, and each blocker's two silhouette angles inside the fan
         int m = 0;
         for (int k = 0; k <= SECTORS; k++) {
@@ -312,7 +318,7 @@ final class NightLights {
                 continue;
             }
             float mid = (a0 + a1) / 2F;
-            float lit = blocked(c, ox, oz, lampY, mid);
+            float lit = blocked(c, -1, ox, oz, mid);
             sectorAngle[c][sn] = mid;
             sectorLit[c][sn++] = lit;
             float d0x = turnX(c, a0);
@@ -322,8 +328,8 @@ final class NightLights {
             // the outer sectors a little fainter: the beam's edge
             float edge = 1F - 0.45F * Math.max(0F, (Math.abs(mid) - 0.6F * HALF) / (0.4F * HALF));
             // each side of the sector ends where its own ray is stopped too, so a wall's edge is followed exactly
-            float lit0 = Math.min(lit, blocked(c, ox, oz, lampY, a0));
-            float lit1 = Math.min(lit, blocked(c, ox, oz, lampY, a1));
+            float lit0 = Math.min(lit, blocked(c, -1, ox, oz, a0));
+            float lit1 = Math.min(lit, blocked(c, -1, ox, oz, a1));
             for (int b = 0; b < bands && BAND[b] < lit; b++) {
                 int at = qn * 4;
                 corner(xs, ys, zs, at, ox + d0x * Math.min(BAND[b], lit0), oz + d0z * Math.min(BAND[b], lit0));
@@ -351,9 +357,8 @@ final class NightLights {
         float[] zs = rz[c];
         corner(xs, ys, zs, 0, ox, oz);
         for (int k = 0; k <= REAR_STEPS; k++) {
-            double a = Math.PI / 2D + Math.PI * k / REAR_STEPS;
-            float wx = (float) (noseX[c] * Math.cos(a) - noseZ[c] * Math.sin(a));
-            float wz = (float) (noseZ[c] * Math.cos(a) + noseX[c] * Math.sin(a));
+            float wx = noseX[c] * REAR_COS[k] - noseZ[c] * REAR_SIN[k];
+            float wz = noseZ[c] * REAR_COS[k] + noseX[c] * REAR_SIN[k];
             corner(xs, ys, zs, k + 1, ox + wx * REAR, oz + wz * REAR);
         }
         rearCover[c] = braking[c] ? BRAKE_COVER : REAR_COVER;
@@ -368,7 +373,7 @@ final class NightLights {
 
     /** The ground's height at {@code (x, z)}, a mark's lift over it: in a crater, on the snow. */
     private static float ground(float x, float z) {
-        return Craters.SEEN.ground(x, z) - Weather.bedAbove(x, z) - LIFT;
+        return Weather.surface(x, z) - LIFT;
     }
 
     private float turnX(int c, float a) {
@@ -410,6 +415,7 @@ final class NightLights {
             }
             count = keep(count, d, mid - wide, mid + wide);
         }
+        wallsNearCount[c] = 0;
         for (int w = 0; w < walls; w++) {
             if (wallTop[w] >= lampY) {
                 continue; // lower than the lamps: the light goes over it
@@ -418,8 +424,9 @@ final class NightLights {
             float mz = (wallMinZ[w] + wallMaxZ[w]) / 2F - oz;
             float reach = REACH + Math.max(wallMaxX[w] - wallMinX[w], wallMaxZ[w] - wallMinZ[w]);
             if (mx * mx + mz * mz > reach * reach) {
-                continue;
+                continue; // too far to stop any of the light
             }
+            wallsNear[c][wallsNearCount[c]++] = w;
             float least = Float.MAX_VALUE;
             float most = -Float.MAX_VALUE;
             float nearest = Float.MAX_VALUE;
@@ -429,12 +436,12 @@ final class NightLights {
                 float a = angleOf(c, x, z);
                 least = Math.min(least, a);
                 most = Math.max(most, a);
-                nearest = Math.min(nearest, (float) Math.sqrt(x * x + z * z));
+                nearest = Math.min(nearest, x * x + z * z);
             }
             if (most - least > Math.PI || most < -HALF || least > HALF) {
                 continue; // round the lamps, or outside the fan
             }
-            count = keep(count, nearest, least, most);
+            count = keep(count, (float) Math.sqrt(nearest), least, most);
         }
         return count;
     }
@@ -464,12 +471,12 @@ final class NightLights {
     }
 
     /** How far car {@code c}'s light reaches from {@code (ox, oz)} along angle {@code a}: to its end or the nearest blocker. */
-    private float blocked(int c, float ox, float oz, float lampY, float a) {
+    private float blocked(int c, int skip, float ox, float oz, float a) {
         float dx = turnX(c, a);
         float dz = turnZ(c, a);
         float best = REACH;
         for (int o = 0; o < cars; o++) {
-            if (o == c) {
+            if (o == c || o == skip) {
                 continue;
             }
             float vx = carX[o] - ox;
@@ -484,11 +491,10 @@ final class NightLights {
                 best = Math.min(best, Math.max(0F, t - (float) Math.sqrt(r2 - off2)));
             }
         }
-        for (int w = 0; w < walls; w++) {
-            if (wallTop[w] >= lampY) {
-                continue;
-            }
-            float t = slab(ox, oz, dx, dz, w);
+        // only the walls near enough this car's lamps and taller than them (found by edges for its fan)
+        int[] near = wallsNear[c];
+        for (int k = 0; k < wallsNearCount[c]; k++) {
+            float t = slab(ox, oz, dx, dz, near[k]);
             if (t >= 0F && t < best) {
                 best = t;
             }
@@ -546,7 +552,7 @@ final class NightLights {
                 continue;
             }
             // lit if nothing stands between: the light on that ray reaches the car's near side
-            float reach = blockedBut(o, c, a);
+            float reach = blocked(o, c, originX[o], originZ[o], a);
             if (reach < d - carR[c]) {
                 continue;
             }
@@ -568,18 +574,6 @@ final class NightLights {
                 (lamp[h0 + 2] + lamp[h0 + 5]) / 2F, best, faces);
     }
 
-    /** As {@link #blocked}, along car {@code c}'s angle {@code a}, but not stopped by car {@code but}. */
-    private float blockedBut(int c, int but, float a) {
-        float keepR = carR[but];
-        carR[but] = 0F;
-        try {
-            int h0 = c * CarLamps.LAMPS * 3;
-            return blocked(c, originX[c], originZ[c], (lamp[h0 + 1] + lamp[h0 + 4]) / 2F, a);
-        } finally {
-            carR[but] = keepR;
-        }
-    }
-
     /** Car {@code car}'s polygon {@code plane} in colour {@code rgb}, brightened as far as it faces a beam it stands in. */
     int shade(int car, int plane, int rgb) {
         if (car < 0 || car >= cars || litLevel[car] <= 0F) {
@@ -597,20 +591,15 @@ final class NightLights {
     private float eyeX;
     private float eyeY;
     private float eyeZ;
-    private final float[] look = new float[9];
 
     /** Which cars' fans, glows and glares the frame needs. */
     void queue(DrawQueue queue, int fanBase, int rearBase, int glareBase) {
-        drawnFans = 0;
-        drawnRears = 0;
-        drawnGlares = 0;
         if (!lampsOn) {
             return;
         }
         eyeX = queue.eyeX();
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
-        queue.look(look);
         for (int c = 0; c < cars; c++) {
             float dx = carX[c] - eyeX;
             float dz = carZ[c] - eyeZ;
@@ -645,7 +634,6 @@ final class NightLights {
             canvas.color(canvas.shown(HEAD_RGB, cx[1], cy[1], cz[1]));
             canvas.dither(qCover[c][k]);
             canvas.moving(cx, cy, cz, moveX[c], moveY[c], moveZ[c], 4);
-            drawnFans++;
         }
         canvas.mark(false);
     }
@@ -657,7 +645,6 @@ final class NightLights {
         canvas.dither(rearCover[c]);
         canvas.moving(rx[c], ry[c], rz[c], moveX[c], moveY[c], moveZ[c], REAR_STEPS + 2);
         canvas.mark(false);
-        drawnRears++;
     }
 
     /** A small glare on each of car {@code c}'s lit lamps turned to the eye, white at the front and red behind. */
@@ -717,7 +704,6 @@ final class NightLights {
             canvas.dither(head ? 0.9F : 0.75F);
             canvas.moving(dx3, dy3, dz3, moveX[c], moveY[c], moveZ[c], 4);
             canvas.glow(0F);
-            drawnGlares++;
         }
     }
 }

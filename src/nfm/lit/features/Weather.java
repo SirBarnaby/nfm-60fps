@@ -138,4 +138,12 @@ public final class Weather {
         Bed b = bed;
         return b == null || kind != SNOW ? 0F : b.above(x, z);
     }
+
+    /** The surface seen at {@code (x, z)}, for a mark lying on it: the ground with its craters as drawn, under the snow's bed. */
+    public static float surface(float x, float z) {
+        return Craters.SEEN.ground(x, z) - bedAbove(x, z);
+    }
+
+    /** The weather's splash sound, which a crater's water plays too. */
+    public static final String SPLASH_SOUND = "wx-splash";
 }

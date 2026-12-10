@@ -59,8 +59,7 @@ final class HoleClip {
     /** Whether the parts below the ground are cut to the openings: the eye is above the ground and an opening was given. */
     private boolean cutting;
 
-    /** For the checks: polygons given below the ground, and pieces of them drawn. */
-    int below;
+    /** For the checks: pieces of the parts below the ground drawn. */
     int pieces;
     /** For the checks: parts below the ground the eye cannot see at all through the openings. */
     int hidden;
@@ -73,7 +72,6 @@ final class HoleClip {
         ground = groundY;
         count = 0;
         openings = 0;
-        below = 0;
         pieces = 0;
         hidden = 0;
     }
@@ -111,7 +109,6 @@ final class HoleClip {
         if (m < 3) {
             return;
         }
-        below++;
         int to = where == ABOVE ? BELOW : where;
         if (!cutting) {
             put(sx, sy, sz, m, color, coverage, to);
