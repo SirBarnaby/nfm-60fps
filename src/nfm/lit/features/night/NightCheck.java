@@ -7,8 +7,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import nfm.lit.features.CarShape;
+import nfm.lit.features.CheckCanvas;
+import nfm.lit.features.Craters;
 import nfm.lit.features.ExtrasCheck;
 import nfm.lit.features.FeatureSettings;
+import nfm.lit.features.RaceView;
 import nfm.lit.features.StageAir;
 
 /**
@@ -18,6 +22,10 @@ import nfm.lit.features.StageAir;
  * game then lights the lamps and puts the stars out is shown by a hidden
  * run's log ({@code -Dnfm.night=night}: "the race: ... lamps lit, 40
  * stars, made night by night mode").
+ * <p>
+ * Then every racer's lights ({@link NightLights}), on cars set out on flat
+ * ground as the race would show them: seven standing side by side, one
+ * standing in another's beam and then moving aside, a wall across a beam.
  */
 public final class NightCheck {
 
@@ -30,6 +38,9 @@ public final class NightCheck {
         int was = FeatureSettings.get(F);
         try {
             dayStageAtNight();
+            sevenCars();
+            carInBeam();
+            wallInBeam();
         } finally {
             FeatureSettings.set(F, was);
         }
@@ -136,5 +147,225 @@ public final class NightCheck {
         }
         darkened = night.darkened();
         return out;
+    }
+
+    /* ------------------------------------------------------------ the lights */
+
+    /** The cars' middle, over flat ground: as high as a car of radius 50 stands. */
+    private static final float CAR_Y = Craters.GROUND - 22F;
+
+    /** {@code cars} cars standing on flat ground at night, facing +z, nothing else on the stage. */
+    private static RaceView night(int cars) {
+        RaceView v = new RaceView();
+        v.fit(cars);
+        v.cars = cars;
+        v.humans = 1;
+        v.lightsOn = true;
+        for (int c = 0; c < cars; c++) {
+            v.y[c] = CAR_Y;
+            v.radius[c] = 50;
+            v.grounded[c] = true;
+            v.shape[c] = box();
+            for (int w = 0; w < RaceView.WHEELS; w++) {
+                v.wheelY[c * RaceView.WHEELS + w] = Craters.GROUND;
+                v.contact[c * RaceView.WHEELS + w] = true;
+            }
+        }
+        v.pieces = 0;
+        return v;
+    }
+
+    /** A car as a box 40 wide, 20 high and 100 long: its back, front, sides and roof, in that order. */
+    private static CarShape box() {
+        float[][] polys = {
+            {-20, -20, -50, 20, -20, -50, 20, 0, -50, -20, 0, -50}, // the back (towards -z)
+            {-20, -20, 50, 20, -20, 50, 20, 0, 50, -20, 0, 50}, // the front
+            {-20, -20, -50, -20, -20, 50, -20, 0, 50, -20, 0, -50}, // the left
+            {20, -20, -50, 20, -20, 50, 20, 0, 50, 20, 0, -50}, // the right
+            {-20, -20, -50, 20, -20, -50, 20, -20, 50, -20, -20, 50}, // the roof
+        };
+        CarShape s = new CarShape();
+        s.fit(polys.length, polys.length * 4);
+        s.minX = s.minY = s.minZ = Float.MAX_VALUE;
+        s.maxX = s.maxY = s.maxZ = -Float.MAX_VALUE;
+        int at = 0;
+        for (int i = 0; i < polys.length; i++) {
+            s.first[i] = at;
+            s.count[i] = 4;
+            s.rgb[i] = 0x404040;
+            s.wheel[i] = -1;
+            for (int k = 0; k < 4; k++, at++) {
+                s.x[at] = polys[i][k * 3];
+                s.y[at] = polys[i][k * 3 + 1];
+                s.z[at] = polys[i][k * 3 + 2];
+                s.minX = Math.min(s.minX, s.x[at]);
+                s.maxX = Math.max(s.maxX, s.x[at]);
+                s.minY = Math.min(s.minY, s.y[at]);
+                s.maxY = Math.max(s.maxY, s.y[at]);
+                s.minZ = Math.min(s.minZ, s.z[at]);
+                s.maxZ = Math.max(s.maxZ, s.z[at]);
+            }
+        }
+        return s;
+    }
+
+    /** The farthest corner of car {@code c}'s fan from its origin, and the cover of its nearest and farthest bands. */
+    private static float[] reach(NightLights l, int c, RaceView v) {
+        float far = 0F;
+        float near = 0F;
+        float last = 0F;
+        float ox = v.x[c];
+        float oz = v.z[c] + 50F;
+        for (int k = 0; k < l.quads[c]; k++) {
+            for (int i = 0; i < 4; i++) {
+                float dx = l.qx[c][k * 4 + i] - ox;
+                float dz = l.qz[c][k * 4 + i] - oz;
+                far = Math.max(far, (float) Math.sqrt(dx * dx + dz * dz));
+            }
+            near = Math.max(near, k < 5 ? l.qCover[c][k] : 0F);
+            last = l.qCover[c][k];
+        }
+        return new float[] {far, near, last};
+    }
+
+    /** Seven cars side by side at night: each lights the ground ahead and glows red behind; broken, wasted and by day nothing. */
+    private static void sevenCars() {
+        RaceView v = night(7);
+        for (int c = 0; c < 7; c++) {
+            v.x[c] = (c - 3) * 700F;
+        }
+        NightLights l = new NightLights();
+        boolean[] broken = new boolean[7];
+        broken[4] = true;
+        l.lamps = (car, rear) -> !broken[car];
+        v.wasted[5] = true;
+        v.down[3] = true; // braking
+        v.speed[3] = 20F;
+        l.start(v);
+        l.tick(v);
+        int lit = 0;
+        int red = 0;
+        boolean fades = true;
+        float most = 0F;
+        float least = Float.MAX_VALUE;
+        for (int c = 0; c < 7; c++) {
+            if (c == 4 || c == 5) {
+                continue;
+            }
+            float[] r = reach(l, c, v);
+            most = Math.max(most, r[0]);
+            least = Math.min(least, r[0]);
+            fades &= r[1] > 3F * r[2];
+            lit += l.quads[c] > 0 ? 1 : 0;
+            red += l.rear[c] ? 1 : 0;
+        }
+        boolean brakes = l.rearCover[3] > 1.5F * l.rearCover[0];
+        float lastBand = reach(l, 0, v)[2];
+        boolean dark = l.quads[4] == 0 && !l.rear[4] && l.quads[5] == 0 && !l.rear[5];
+        CheckCanvas canvas = new CheckCanvas();
+        canvas.reset();
+        l.drawFan(canvas, 0);
+        l.drawRear(canvas, 0);
+        boolean marks = canvas.marks == canvas.polygons && canvas.moving == canvas.polygons && canvas.polygons > 0;
+        v.lightsOn = false;
+        l.tick(v);
+        int byDay = 0;
+        for (int c = 0; c < 7; c++) {
+            byDay += l.quads[c] + (l.rear[c] ? 1 : 0);
+        }
+        check(F, "seven cars at night in the dry: a patch of light ahead of each fading out by 1,400, a red one behind,"
+                + " brighter braking; broken lamps and wrecks nothing; none by day",
+                lit == 5 && red == 5 && fades && most <= NightLights.REACH + 1F && least >= NightLights.REACH - 60F
+                        && brakes && dark && marks && byDay == 0,
+                lit + " of 5 working cars lit ahead, " + red + " red behind; the light reaches " + n(least) + " to "
+                        + n(most) + ", its nearest band " + n(l.qCover[0][0]) + " covered, its last "
+                        + n(lastBand) + "; braking " + n(l.rearCover[3]) + " against " + n(l.rearCover[0])
+                        + "; broken and wasted " + (dark ? "dark" : "LIT") + "; " + canvas.polygons
+                        + " polygons drawn for car 0, " + canvas.marks + " marks, " + canvas.moving + " moving; by day "
+                        + byDay + " lit");
+        ExtrasCheck.waiting(F, "the owner signs off every racer's lights", "the owner races at night among the other"
+                + " cars and says whether every racer's lights work");
+    }
+
+    /** The middle angle of car {@code c}'s sectors lit short of {@code beyond}, and how many. */
+    private static float[] shortSectors(NightLights l, int c, float beyond) {
+        float sum = 0F;
+        int count = 0;
+        for (int k = 0; k < l.sectors[c]; k++) {
+            if (l.sectorLit[c][k] < beyond) {
+                sum += l.sectorAngle[c][k];
+                count++;
+            }
+        }
+        return new float[] {count == 0 ? Float.NaN : sum / count, count};
+    }
+
+    /** A car 400 ahead of another's lamps: the light stops at it and carries on beside; its near side lit; moved by the next tick. */
+    private static void carInBeam() {
+        RaceView v = night(2);
+        v.z[1] = 50F + 400F + 50F; // its back 400 ahead of the lamps
+        NightLights l = new NightLights();
+        l.lamps = (car, rear) -> true;
+        l.start(v);
+        l.tick(v);
+        float stopMost = 0F;
+        int stopped = 0;
+        int beside = 0;
+        for (int k = 0; k < l.sectors[0]; k++) {
+            float lit = l.sectorLit[0][k];
+            if (lit < NightLights.REACH) {
+                stopped++;
+                stopMost = Math.max(stopMost, lit);
+            } else {
+                beside++;
+            }
+        }
+        float[] before = shortSectors(l, 0, NightLights.REACH);
+        int near = l.shade(1, 0, 0x404040);
+        int far = l.shade(1, 1, 0x404040);
+        boolean nearBrighter = (near & 0xff) > (far & 0xff) + 20;
+        v.x[1] = 150F; // moved aside, to the right
+        v.vx[1] = 150F;
+        l.tick(v);
+        float[] after = shortSectors(l, 0, NightLights.REACH);
+        boolean moved = after[1] > 0F && after[0] < before[0] - 0.1F;
+        check(F, "a car in a beam: the light stops at it and carries on beside it, its near side brighter, the shadow"
+                + " moved with it by the next tick",
+                stopped > 0 && beside > 0 && stopMost < 460F && nearBrighter && moved,
+                stopped + " sectors stopped at most " + n(stopMost) + " from the lamps, " + beside + " lit on to "
+                        + n(NightLights.REACH) + "; its back " + Integer.toHexString(near) + " against its front "
+                        + Integer.toHexString(far) + "; the shadow at " + n(Math.toDegrees(before[0])) + " degrees, "
+                        + n(Math.toDegrees(after[0])) + " after it moved 150 to the right");
+    }
+
+    /** A wall across a beam: no light beyond it; a low one the light goes over. */
+    private static void wallInBeam() {
+        RaceView v = night(1);
+        v.pieces = 1;
+        v.pieceX = new float[] {0F};
+        v.pieceZ = new float[] {650F};
+        v.pieceRadX = new float[] {900F};
+        v.pieceRadZ = new float[] {20F};
+        v.pieceRadY = new float[] {100F};
+        v.pieceY = new float[] {Craters.GROUND - 100F}; // its top 200 over the ground, over the lamps
+        v.pieceXY = new int[] {90};
+        v.pieceZY = new int[] {0};
+        NightLights l = new NightLights();
+        l.lamps = (car, rear) -> true;
+        l.start(v);
+        l.tick(v);
+        float beyond = 0F;
+        for (int k = 0; k < l.quads[0] * 4; k++) {
+            beyond = Math.max(beyond, l.qz[0][k]);
+        }
+        v.pieceY[0] = Craters.GROUND + 80F; // its top 20 under the ground: the light goes over
+        l.start(v);
+        l.tick(v);
+        float over = 0F;
+        for (int k = 0; k < l.quads[0] * 4; k++) {
+            over = Math.max(over, l.qz[0][k]);
+        }
+        check(F, "a wall in a beam: no light on the ground beyond it", beyond <= 630.5F && over > 1000F,
+                "the light ends at z " + n(beyond) + " before a wall from z 630; over a low one it reaches z " + n(over));
     }
 }

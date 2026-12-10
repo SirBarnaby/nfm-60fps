@@ -182,6 +182,7 @@ public final class WeatherFeature implements Feature {
             wet.spray.clear();
             this.snow.wind(wind[0], wind[1], gusts);
             this.snow.start(race);
+            Weather.bed(this.snow.field::height); // where other extras' marks on the ground lie on the snow
         } else {
             wet.start(race, wind[0], wind[1]);
             reflections.start(race);
@@ -356,6 +357,7 @@ public final class WeatherFeature implements Feature {
         hooks.shadow(-1);
         hooks.shadowLift(-1, 0F);
         Weather.set(Weather.DRY);
+        Weather.bed(null);
         kind = Weather.DRY;
         java.util.Arrays.fill(rolls, 0F);
         wiping.stop();

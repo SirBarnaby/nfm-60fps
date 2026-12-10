@@ -169,15 +169,16 @@ The cars' lamps (where each is on the model, which work, which brake) move from 
 `features/CarLamps`, read by the weather and by the night extra. With the lamps lit:
 
 - a **patch of light** on the ground ahead of each car with a working headlight: a fan from the lamps, about 17
-  degrees to each side, to 1,400 units, in five bands whose coverage falls from 0.42 to 0.06 (dithered on the card,
-  alpha in software), warm white; its corners on the ground (`Craters.SEEN.ground`, the snow bed's top in snow), a
-  mark, moving with the car between ticks (`Canvas.moving`). One fan per lamp for the pane's own car and the two cars
-  nearest the eye, one per car for the rest; none beyond 6,000 or behind the eye;
-- a **red patch** behind each car with working tail lights, a half disc 260 out, coverage 0.22, 0.45 while it brakes;
+  degrees to each side, to 1,400 units, in five bands whose coverage falls from 0.42 to 0.09, warm white, in its own
+  light (`Canvas.shown`: the night does not darken it); its corners on the ground (`Craters.SEEN.ground`, the snow
+  bed's top in snow), a mark, moving with the car between ticks (`Canvas.moving`). One fan per car, from the middle of
+  its two headlights (as built: two fans a car doubled the polygons for no difference seen at the game's scale); none
+  beyond 6,000 from the eye; only while the car stands on the ground (not on a ramp or a piece, not in the air);
+- a **red patch** behind each car with working tail lights, a half disc 125 out, coverage 0.16, 0.34 while it brakes;
 - **glare**: a small bright star on each lit headlight turned to the eye and a red glow on each lit tail light
   (`Canvas.glow` for HDR), bigger near;
-- **lit rain and snow shared fairly**: `RainLight`'s lit budget goes to the cars nearest the eye first, no car more
-  than twice another's share, and other racers' beams are seen as far as the player's.
+- **lit rain and snow shared fairly**: each of `RainLight`'s lit regions has an even share of what is left of the
+  frame's lit budget (`Fall.lit`), so the first car's beams cannot take it all.
 
 By day (lamps off) nothing of this is drawn; the brake lamps of realism are as they were.
 
@@ -187,9 +188,9 @@ A 2D visibility sweep on the ground per fan: blockers are the other cars (their 
 car is) and the stage's standing pieces (`view.piece*` with `pieceXY` or `pieceZY` at 90, and boxes higher than the
 lamp). The fan's angles are a regular grid plus each blocker's two silhouette angles, so a shadow's edge is where the
 silhouette is, not on a grid line; each sector between two angles is lit out to the nearest blocker on its middle ray
-and dark beyond. A sector that ends on a car brightens that car's planes turned to the lamp (`CarLook.color`); one
-that ends on a wall draws a patch of light on the wall's face, as tall as the beam is there. It is worked out when the
-scene is kept, once a tick on the card, so it moves with the cars. Two lamps give two shadows that part with distance.
+and dark beyond; each side of a sector also ends where its own ray is stopped, so a wall's edge is followed exactly.
+A car in a beam has its planes turned to the lamp brightened (`CarLook.color`). (As built: no patch of light is drawn
+on a wall's face; the shadow beyond the wall is.) It is worked out once a tick, so it moves with the cars.
 
 ### 10. The four further enhancements
 

@@ -120,4 +120,22 @@ public final class Weather {
     public static void set(int weather) {
         kind = weather;
     }
+
+    /** How high the snow's bed stands over the ground at a place, units. */
+    public interface Bed {
+        float above(float x, float z);
+    }
+
+    private static Bed bed;
+
+    /** The weather extra says where the snow's bed lies (null: none). */
+    public static void bed(Bed b) {
+        bed = b;
+    }
+
+    /** How high the snow's bed stands over the ground at {@code (x, z)}: 0 unless it snows. */
+    public static float bedAbove(float x, float z) {
+        Bed b = bed;
+        return b == null || kind != SNOW ? 0F : b.above(x, z);
+    }
 }

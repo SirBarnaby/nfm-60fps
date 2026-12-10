@@ -211,6 +211,8 @@ final class Fall {
     private final int[] next = new int[SHOWN];
     private final int[] first = new int[SHELLS];
     int shown;
+    /** For the checks: the drops lit in the last frame by each car's light. */
+    int[] litByCar = new int[0];
     /** Of the nearest layer's pattern, how many drops fall in the frame being drawn. */
     int fallingNow;
     /**
@@ -446,7 +448,13 @@ final class Fall {
             inCell[cellFill[cell(litX[i], litZ[i])]++] = i;
         }
         float far = LIT_FAR;
+        if (litByCar.length < lights.cars) {
+            litByCar = new int[lights.cars];
+        }
+        java.util.Arrays.fill(litByCar, 0);
         for (int r = 0; r < lights.regions && shown < SHOWN_LIT; r++) {
+            // each region an even share of what is left, so no car's light takes all of it (the first car's did)
+            int cap = shown + Math.max(1, (SHOWN_LIT - shown) / (lights.regions - r));
             float midX = lights.regionX[r];
             float midY = lights.regionY[r];
             float midZ = lights.regionZ[r];
@@ -468,7 +476,7 @@ final class Fall {
             float sway = snow ? SWAY * 2.5F * (SWIRL_LULL + SWIRL_GUST * gust) : 0F;
             int picks = pick(cornerX, Math.min(halfX + sway, BEAM_SIDE / 2F - 1F), cornerZ,
                     Math.min(halfZ + sway, BEAM_SIDE / 2F - 1F));
-            for (int n = 0; n < picks && shown < SHOWN_LIT; n++) {
+            for (int n = 0; n < picks && shown < cap; n++) {
                 int i = picked[n];
                 float dx = wrap(litX[i] - cornerX, BEAM_SIDE);
                 float dz = wrap(litZ[i] - cornerZ, BEAM_SIDE);
@@ -507,6 +515,7 @@ final class Fall {
                 float s = lights.glitter(x, y, z);
                 if (s > GLITTERS && hash(i, 0, 59) < lights.glitterShare) {
                     show(x, y, z, vx, vy, vz, d, lpace[i], camVX, camVY, camVZ, s, lights.glitterRgb);
+                    litByCar[lights.regionCar[r]]++;
                 }
             }
         }

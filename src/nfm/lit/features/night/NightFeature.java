@@ -1,7 +1,11 @@
 package nfm.lit.features.night;
 
+import nfm.lit.features.Canvas;
+import nfm.lit.features.CarLook;
+import nfm.lit.features.DrawQueue;
 import nfm.lit.features.Feature;
 import nfm.lit.features.FeatureSettings;
+import nfm.lit.features.RaceView;
 import nfm.lit.features.StageAir;
 
 /**
@@ -15,8 +19,12 @@ import nfm.lit.features.StageAir;
  * whose file says {@code lightson} is night already and is left exactly as
  * it is. Only the look changes: the fog the race reads stays the stage's
  * own, and nothing in a race reads the lamps.
+ * <p>
+ * With either value on, every racer whose lamps are lit lights the road
+ * ahead and the cars and walls in its beams, shadowed by what stands in
+ * them, and glows red behind ({@link NightLights}).
  */
-public final class NightFeature implements Feature {
+public final class NightFeature implements Feature, CarLook {
 
     public static final String ID = "night";
     /** The switch's values. */
@@ -41,6 +49,13 @@ public final class NightFeature implements Feature {
     static final float[] SKY_DIM = {0.72F, 0.78F, 0.86F};
     static final float[] GROUND_DIM = {0.68F, 0.7F, 0.8F};
 
+    /* what the frame draws: each car's fan, red glow and lamp glare */
+    private static final int FAN = 0;
+    private static final int REAR = 1000;
+    private static final int GLARE = 2000;
+
+    /** Every racer's lights and the shadows in them. */
+    final NightLights lights = new NightLights();
     /** The stage being read says {@code lightson}: night already. */
     private boolean nightFile;
     /** The stage being read, or last read, is turned into night. */
@@ -101,5 +116,51 @@ public final class NightFeature implements Feature {
         for (int k = 0; k < 3; k++) {
             c[k] = Math.round(c[k] * by[k]);
         }
+    }
+
+    @Override
+    public void raceStarted(RaceView race) {
+        lights.start(race);
+    }
+
+    @Override
+    public void afterTick(RaceView race) {
+        lights.tick(race);
+    }
+
+    @Override
+    public void raceEnded(RaceView race) {
+        lights.end();
+    }
+
+    @Override
+    public void queue(DrawQueue queue) {
+        lights.queue(queue, FAN, REAR, GLARE);
+    }
+
+    @Override
+    public void draw(Canvas canvas, int item) {
+        if (item >= GLARE) {
+            lights.drawGlare(canvas, item - GLARE);
+        } else if (item >= REAR) {
+            lights.drawRear(canvas, item - REAR);
+        } else {
+            lights.drawFan(canvas, item - FAN);
+        }
+    }
+
+    @Override
+    public int color(int car, int plane, int rgb) {
+        return lights.shade(car, plane, rgb);
+    }
+
+    @Override
+    public int lamp() {
+        return -1;
+    }
+
+    @Override
+    public boolean bend(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY, int[] outZ) {
+        return false;
     }
 }

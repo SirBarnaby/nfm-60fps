@@ -122,6 +122,7 @@ public final class WeatherCheck {
             c.storm();
             c.wetRoad();
             c.litFall();
+            c.noCarFavoured();
             c.lampsThatLight();
             c.lightInTheAir();
             ExtrasCheck.waiting(F, "the owner signs off the rain in the lights", "the owner drives a night race in"
@@ -1728,6 +1729,46 @@ public final class WeatherCheck {
         ExtrasCheck.waiting(F, "the owner signs off the rain and snow in the car lights", "the owner drives a night"
                 + " race in the rain and one in the snow and says whether the streaks of rain and the flakes in the"
                 + " headlights and by the tail lights read clearly");
+    }
+
+    /**
+     * No car is favoured (night, "Every racer's lights work"): at night in
+     * the rain five cars stand side by side within 2,000 of the eye, which
+     * looks along their beams from behind, and the drops each car's lights
+     * light are counted over six frames: the least lit car's no fewer than
+     * half the player's. Each lit region has an even share of the lit
+     * drops a frame shows, so the first car's beams cannot take them all.
+     */
+    private void noCarFavoured() {
+        night = true;
+        start(Weather.RAIN);
+        v.fit(5);
+        v.cars = 5;
+        for (int c = 0; c < 5; c++) {
+            v.x[c] = c == 0 ? 0F : (c <= 2 ? -1F : 1F) * 380F * ((c - 1) % 2 + 1);
+            v.y[c] = 220F;
+            v.z[c] = 0F;
+            v.topSpeed[c] = 200F;
+            v.grounded[c] = true;
+            v.wasted[c] = false;
+        }
+        weather.raceStarted(v);
+        int[] lit = new int[5];
+        for (int f = 0; f < 6; f++) {
+            ticks(BEAM_APART);
+            frame(0F, 40F, -900F, 0F, 8F);
+            for (int c = 0; c < 5; c++) {
+                lit[c] += c < weather.fall.litByCar.length ? weather.fall.litByCar[c] : 0;
+            }
+        }
+        int least = Integer.MAX_VALUE;
+        for (int c = 1; c < 5; c++) {
+            least = Math.min(least, lit[c]);
+        }
+        check(F, "no car is favoured: five cars at night in the rain, the least lit with no less than half the"
+                + " player's lit drops", lit[0] > 0 && least * 2 >= lit[0],
+                "lit drops by car over 6 frames " + java.util.Arrays.toString(lit) + ", the least " + least
+                        + " against the player's " + lit[0]);
     }
 
     /** The frames the beam check counts the lit drops over. */

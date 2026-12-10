@@ -86,11 +86,11 @@ final class RainLight {
     static final int HEAD_RGB = 0xfff2d2;
     static final int TAIL_RGB = 0xff3a24;
     /** How many lamps a car has: two head and two tail lights. */
-    private static final int LAMPS = 4;
+    private static final int LAMPS = nfm.lit.features.CarLamps.LAMPS;
     /** Lit regions a car may have in a frame: its beams' parts and its tail lights' glow. */
     private static final int CAR_REGIONS = BEAM_PARTS + 1;
 
-    private int cars;
+    int cars;
     /* each car's lamps in its own frame (x, y, z), heads first, then tails */
     private float[] lampLocal = new float[0];
     /* each car's splash sites in its own frame */
@@ -151,7 +151,7 @@ final class RainLight {
     float[] regionHalfY = new float[0];
     float[] regionHalfZ = new float[0];
     /* whose lamps light each region, whether they are its headlights (else its tail lights), and how far they glow */
-    private int[] regionCar = new int[0];
+    int[] regionCar = new int[0];
     private boolean[] regionHeads = new boolean[0];
     private float[] regionGlow = new float[0];
     /* the box being found for a region: least and most x, y, z */
@@ -225,41 +225,7 @@ final class RainLight {
 
     /** Car {@code c}'s four lamps: the middles of its model's left and right front and rear lights, or where they would be. */
     private void lamps(CarShape s, float radius, int c) {
-        boolean sized = s != null && s.maxX > s.minX && s.maxZ > s.minZ;
-        float half = sized ? (s.maxX - s.minX) / 2F : radius * 0.45F;
-        float midY = sized ? (s.minY + s.maxY) / 2F : -10F;
-        for (int k = 0; k < LAMPS; k++) {
-            boolean head = k < 2;
-            float side = k % 2 == 0 ? -1F : 1F;
-            float sx = 0F;
-            float sy = 0F;
-            float sz = 0F;
-            float n = 0F;
-            if (sized) {
-                for (int i = 0; i < s.planes; i++) {
-                    if (s.light[i] != (head ? 1 : 2)) {
-                        continue;
-                    }
-                    s.middle(i, p);
-                    if ((p[0] < 0F) == (side < 0F)) {
-                        sx += p[0];
-                        sy += p[1];
-                        sz += p[2];
-                        n++;
-                    }
-                }
-            }
-            int at = (c * LAMPS + k) * 3;
-            if (n > 0F) {
-                lampLocal[at] = sx / n;
-                lampLocal[at + 1] = sy / n;
-                lampLocal[at + 2] = sz / n;
-            } else {
-                lampLocal[at] = side * half * 0.66F;
-                lampLocal[at + 1] = midY;
-                lampLocal[at + 2] = sized ? head ? s.maxZ : s.minZ : head ? radius : -radius;
-            }
-        }
+        nfm.lit.features.CarLamps.find(s, radius, lampLocal, c * LAMPS * 3);
     }
 
     /**

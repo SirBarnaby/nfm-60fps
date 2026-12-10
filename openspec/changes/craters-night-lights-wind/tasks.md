@@ -47,11 +47,11 @@ Base 9b4d3d6. One change per commit to `staging`. After each numbered group: `cl
 
 ## 7. Every racer's lights and their shadows
 
-- [ ] 7.1 `features/CarLamps` shared by `RainLight` and the night extra (the lamps' places, which work, which brake); the weather's light checks still pass
-- [ ] 7.2 Patches of light ahead of every car with working headlights, red ones behind, glare on lit lamps; on the ground (craters, the snow bed's top), as marks, moving with the cars; check: `NightCheck` "seven cars at night in the dry" (a patch ahead of each fading out by 1,400, a red one behind, brighter braking; broken lamps and wrecks light nothing; none by day)
-- [ ] 7.3 Lit rain and snow shared fairly; check: `WeatherCheck` "no car is favoured" (five cars within 2,000: the least lit no less than half the player's)
-- [ ] 7.4 Shadows: the sweep over cars and standing pieces, silhouette angles, cars and walls in a beam lit; check: `NightCheck` "a car in a beam" (dark behind it, lit beside it, its near side brighter, the shadow moved by the next tick), "a wall in a beam"
-- [ ] 7.5 Pictures looked at: stages 10 and 14 and stage 1 at night, dry, rain and snow, behind another car and with one behind; split screen; `-Dnfm.extras.cost=true`: night and craters under 0.5 ms a scene
+- [x] 7.1 `features/CarLamps` shared by `RainLight` and the night extra (the lamps' places, which work, which brake); the weather's light checks still pass
+- [x] 7.2 Patches of light ahead of every car with working headlights, red ones behind, glare on lit lamps; on the ground (craters, the snow bed's top), as marks, moving with the cars; check: `NightCheck` "seven cars at night in the dry" (a patch ahead of each fading out by 1,400, a red one behind, brighter braking; broken lamps and wrecks light nothing; none by day)
+- [x] 7.3 Lit rain and snow shared fairly; check: `WeatherCheck` "no car is favoured" (five cars within 2,000: the least lit no less than half the player's; each lit region an even share of the frame's lit drops)
+- [x] 7.4 Shadows: the sweep over cars and standing pieces, silhouette angles, cars and walls in a beam lit; check: `NightCheck` "a car in a beam" (dark behind it, lit beside it, its near side brighter, the shadow moved by the next tick), "a wall in a beam"
+- [x] 7.5 Pictures looked at: stages 10 and 14 and stage 1 at night, dry, rain and snow, behind another car and with one behind; split screen; `-Dnfm.extras.cost=true`: night and craters under 0.5 ms a scene
 
 ## 8. The four further enhancements
 
