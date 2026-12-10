@@ -1,0 +1,27 @@
+﻿note: there are uncommitted changes; they are not reviewed.
+Codex is reviewing 5a652f9..7205b88 (a few minutes)...
+# Blind review of 5a652f9..7205b88
+
+2026-12-10 22:07, Codex adversarial review against openspec\specs, run by test\blind-review.ps1.
+Commits after 5a652f9e9bdcb39b3835497208c5bb15315e0427 up to 7205b88c9bb56530ed987143aedd45a25652b471, read from a clean checkout of 7205b88c9bb56530ed987143aedd45a25652b471.
+
+No live test run was found (test\live.ps1 writes them to %TEMP%\nfm-live), so Codex had no live test evidence.
+
+**Verdict: needs-attention**
+
+Do not ship yet: debris queueing can scan an unbounded number of pieces in one cell, so the 3,000-piece draw limit does not bound per-frame work.
+
+## Findings (1)
+
+### high: Per-frame debris scanning is unbounded within a cell
+
+`src/nfm/lit/features/Strewn.java` lines 602-607, confidence 0.95
+
+The draw limit bounds selected pieces, but this loop continues through a cell's entire linked list while pieces fail the size test. If many small pieces collect in a visible cell alongside one large piece, `biggest[s]` passes the cell-level check and queueing can scan all of them every frame. This can make cost grow with debris count and cause stutter at high debris volumes, contrary to the requirement that drawing stay cheap however many pieces lie. Add a bounded per-cell scan or an index that skips pieces too small to draw, and verify a concentrated 100,000-piece case.
+
+Recommendation: Ensure queue work has a firm bound independent of the number of pieces in a visible cell, then add a stress check with many sub-threshold pieces concentrated in one cell.
+
+Codex session: `codex resume 01a2618f-26c9-73f2-9c24-f380eb74fdc3`
+
+blind review: needs-attention, 1 findings (docs\reviews\2026-12-10-2207-7205b88.md)
+exit 1
