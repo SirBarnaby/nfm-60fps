@@ -1,0 +1,68 @@
+﻿PC crater check, car still, staging 73b3821 (code = 2da2411 + an evidence commit), 2026-12-10, worktree out\turn-1210d, build.ps1 -Quick.
+Same race three times, hidden: -Dnfm.window=1920x1080 -Dnfm.features=powerups -Dnfm.seed=7 -Dnfm.autotest.stage=1 -Dnfm.autotest.keys=30:C (stick blown 1200 ahead at tick 30; the car never drives).
+
+ANSWER: yes, the crater bowl is drawn on the card (k1, Direct3D 11), the same as on the software renderer (k2).
+
+Timing note: the autotest stops after 150 s of wall clock and its in-game clock moves 100 ms per loop pass. On the card the
+passes are slow (1920x1080 shots, k1's 60 depth shots), so k1 reached only 11400 ms and k3 20400 ms of that clock and printed
+no "[autotest] powerups:" line (it is printed at 26000 ms). Their last shots are about 115 s (k1) and 120 s (k3) into the race by
+file time, against about 38 s for k2's last shot. So I also looked at the card shots taken about 38 s into the race, like k2's last.
+
+== k1 (-Dnfm.renderer=gpu -Dnfm.depthshots=60)
+[+4.2s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 685 ms)
+[+22.1s] [Info] [nfm.lit.GameSparker] Race seed 7
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[+25.2s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 204 ms in countdown
+[+2.0min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 164 ms in race
+[autotest] powerups: not printed (run ended at in-game clock 11400 ms, see timing note); exceptions: 0
+last three ingame shots (96/97/98-ingame-...-gpu.png; I looked at 98, the other two are within a second of it; about 115 s into the race): crater NOT in view. The car stands on the sand
+  at an angle to the road (pushed there by then), the road and ramp off to the right; no bowl in the frame.
+42-ingame-3100ms-gpu.png (38 s into the race): crater YES, ahead of the car about a fifth of the way up the screen from it: a wide
+  ragged brown-grey bowl with darker facets inside, about 15 dark rubble blocks on and in it, a dithered dark scorch round it on the
+  road. Nothing of the bowl looks cut off or covered by the road; the road's white markings stop at the scorch; the near lip is drawn
+  in front of the inside.
+Depth shots, the last 15 (dust settled):
+[+1.6min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 46: 4256 of 2073600 pixels differ (0.2052%), within x 0-1642, y 125-676
+[+1.6min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 47: 4229 of 2073600 pixels differ (0.2039%), within x 0-1642, y 125-676
+[+1.6min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 48: 4319 of 2073600 pixels differ (0.2083%), within x 0-1642, y 125-676
+[+1.6min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 49: 4213 of 2073600 pixels differ (0.2032%), within x 0-1642, y 125-676
+[+1.6min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 50: 4344 of 2073600 pixels differ (0.2095%), within x 0-1642, y 125-634
+[+1.7min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 51: 4258 of 2073600 pixels differ (0.2053%), within x 0-1642, y 125-634
+[+1.7min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 52: 4270 of 2073600 pixels differ (0.2059%), within x 0-1642, y 125-634
+[+1.7min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 53: 4283 of 2073600 pixels differ (0.2065%), within x 0-1642, y 125-634
+[+1.7min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 54: 4350 of 2073600 pixels differ (0.2098%), within x 0-1642, y 125-676
+[+1.8min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 55: 4233 of 2073600 pixels differ (0.2041%), within x 0-1642, y 125-634
+[+1.8min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 56: 4236 of 2073600 pixels differ (0.2043%), within x 0-1642, y 125-634
+[+1.8min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 57: 4229 of 2073600 pixels differ (0.2039%), within x 0-1642, y 125-634
+[+1.9min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 58: 4230 of 2073600 pixels differ (0.2040%), within x 0-1642, y 125-676
+[+1.9min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 59: 4233 of 2073600 pixels differ (0.2041%), within x 0-1642, y 125-634
+[+1.9min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 60: 4344 of 2073600 pixels differ (0.2095%), within x 0-1642, y 125-634
+depth-031-changes.png (38 s into the race), looked at: changed pixels on cloud edges, the checkpoint ring, the ramp's top edge, the
+  far fence and a sliver of the car's roof edge, plus scattered specks on rubble blocks in the crater. Counted magenta: crater box
+  x600-1262 y478-592: 104 of 76245 px (0.136%, the box includes some road), left wheel 0, right wheel 0, whole frame 4325.
+  depth-045: 99 in the crater box, wheels 0; depth-060: 99, wheels 0. So about 0.1-0.2% of the crater's pixels change (specks on
+  rubble), none of the bowl is hidden behind the road, and no wheel pixel changes.
+
+== k2 (-Dnfm.renderer=software)
+[+19.8s] [Info] [nfm.lit.GameSparker] Race seed 7
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[autotest] powerups: 1 craters left, the last drawn with 215 facets turned to the eye, 15 parts hidden below the ground, 26 rubble blocks
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+software 100% (no graphics card line); exceptions: 0; done (highlight ended in GAMEHIGHLIGHT)
+last three ingame shots 52-ingame-24200ms.png, 53-ingame-24900ms.png, 54-ingame-25600ms.png (about 36-38 s into the race):
+  crater YES in each, as described for k1's shot 42: wide ragged brown-grey bowl, dark rubble blocks, dark scorch, a fifth of
+  the way up from the car. Near lip in front of the inside, nothing covered by the road.
+
+== k3 (-Dnfm.renderer=gpu -Dnfm.night=night -Dnfm.weather=snow)
+[+3.9s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 673 ms)
+[+21.8s] [Info] [nfm.lit.GameSparker] Race seed 7
+[autotest] the race: stage 1, lamps lit, 40 stars, made night by night mode, 2 checkpoint gates
+[+25.2s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads
+[autotest] powerups: not printed (run ended at in-game clock 20400 ms); exceptions: 0
+last three ingame shots (111/112/113-ingame-...-gpu.png; I looked at 113, the other two are within a second of it; about 120 s into the race): crater NOT seen ahead: snow bed with ruts,
+  the ramp off to the right, sparks; the camera has turned with the car.
+49-ingame-8100ms-gpu.png (38 s) and 66-ingame-13600ms-gpu.png (58 s): crater YES in the sense of its dark rubble blocks (about a
+  dozen) in the same place ahead, on a flat pale violet patch the width of the road, with a white snow splash rising from its
+  front. The inside of the bowl cannot be told apart in this light: the patch is close to the violet of the sky near the
+  horizon, so it is either the bowl dimmed by night and snow or the sky showing where nothing is drawn. I can't tell which
+  from these pictures; worth a look on the card by the owner at night.

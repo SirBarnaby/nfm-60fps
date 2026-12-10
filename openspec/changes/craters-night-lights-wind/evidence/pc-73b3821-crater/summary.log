@@ -1,0 +1,7 @@
+﻿PC crater check (car still) of 73b3821 (73b3821, code of 2da2411), worktree nfm-lit-master\out\turn-1210d, 2026-12-10
+Power: on the charger (AC=1), battery 100%, Battery saver off; display kept awake during runs.
+build.ps1 -Quick: Done.
+k1 card + depthshots 60: exit 0, crater drawn (42-ingame-3100ms-gpu.png); depth test changes about 0.1-0.2% of crater pixels (specks on rubble), no wheel pixel; one 164 ms card hold in race, one 204 ms in countdown
+k2 software: exit 0, crater drawn in its last three shots; powerups line: 1 craters left, the last drawn with 215 facets turned to the eye, 15 parts hidden below the ground, 26 rubble blocks
+k3 card night snow: exit 0, rubble blocks shown on a pale violet patch; bowl inside not distinguishable from the sky's violet
+Card runs' last three shots are about 115-120 s into the race (slow autotest clock on the card) and the crater is out of view there.
