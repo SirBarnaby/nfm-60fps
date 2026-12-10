@@ -1276,8 +1276,8 @@ final class Snow {
             float reach = BLAST_THROWS * Math.max(0.5F, Weather.blastSize(slot));
             int dug = Craters.SEEN.at(x, z, 1F);
             // a crater dug in the race: its bowl and lip are bare of what lay there, the heaps thrown onto its crest
-            float from = dug >= 0 ? Craters.CREST * Craters.SEEN.size(dug) : reach * 0.85F;
-            float to = dug >= 0 ? Craters.LIP_END * Craters.SEEN.size(dug) * Craters.MOST_OUT : reach * 1.1F;
+            float from = dug >= 0 ? Craters.SEEN.mouth(dug) * 1.2F : reach * 0.85F;
+            float to = dug >= 0 ? Craters.SEEN.reach(dug) * 0.9F : reach * 1.1F;
             sweep(x, z, dug >= 0 ? to : reach * 0.8F);
             float turn = dice.between(0F, 6.2831855F);
             for (int k = 0; k < BLAST_HEAPS; k++) {

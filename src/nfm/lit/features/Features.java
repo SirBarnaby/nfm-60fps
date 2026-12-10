@@ -125,6 +125,14 @@ public final class Features {
      */
     public static final int HEADING = 11;
 
+    /**
+     * Format 12, the craters of 2026-12-10 (the owner: "Explosion craters
+     * should be wider and bigger, but not as deep, and a bit chunkier like
+     * Red Faction. A bit randomized in shape"): each crater dug is wide and
+     * shallow, its own stretched, broken shape ({@link Craters#wide}).
+     */
+    public static final int WIDE_CRATERS = 12;
+
     /** The race about to be set up plays by the rules of recording format {@code format}, or by every rule ({@link #EVERY_RULE}). */
     public static void playByRules(int format) {
         rules = format;
@@ -137,6 +145,8 @@ public final class Features {
 
     /** A computer driver looks this far ahead for a crater in its way, and passes this far wide of its lip. */
     private static final float CRATER_LOOK = 1500F;
+    /** As far ahead for the wide craters of format 12 ({@link #WIDE_CRATERS}), which reach farther. */
+    private static final float WIDE_CRATER_LOOK = 2000F;
     private static final float CRATER_WIDE = 110F;
 
     private Features() {
@@ -424,7 +434,12 @@ public final class Features {
         if (!raceAny || Craters.RACE.count() == 0) {
             return aim;
         }
-        return Craters.RACE.around(x, z, aim, CRATER_LOOK, CRATER_WIDE);
+        return Craters.RACE.around(x, z, aim, Craters.wide() ? WIDE_CRATER_LOOK : CRATER_LOOK, CRATER_WIDE);
+    }
+
+    /** For the checks: the heading a computer driver takes round the race's craters, as {@link #raceAim} does in a race with a race extra. */
+    public static int raceAimCheck(float x, float z, int aim) {
+        return Craters.RACE.around(x, z, aim, Craters.wide() ? WIDE_CRATER_LOOK : CRATER_LOOK, CRATER_WIDE);
     }
 
     /** What the race extras add to car {@code car}'s boost: 0 without one. */

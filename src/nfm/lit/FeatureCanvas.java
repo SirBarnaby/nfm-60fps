@@ -27,6 +27,7 @@ final class FeatureCanvas implements Canvas {
     private boolean colored;
     private int coverage = 255;
     private boolean glowing;
+    private boolean marking;
 
     /**
      * Starts a frame drawn into {@code target}, {@code share} of the way
@@ -68,6 +69,9 @@ final class FeatureCanvas implements Canvas {
             Glow.off();
             glowing = false;
         }
+        if (marking) {
+            mark(false);
+        }
     }
 
     void end() {
@@ -100,6 +104,14 @@ final class FeatureCanvas implements Canvas {
             if (colored) {
                 apply();
             }
+        }
+    }
+
+    @Override
+    public void mark(boolean on) {
+        marking = on;
+        if (recorder != null) {
+            recorder.mark(on);
         }
     }
 

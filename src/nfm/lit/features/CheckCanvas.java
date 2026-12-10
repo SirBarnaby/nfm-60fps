@@ -31,6 +31,11 @@ public final class CheckCanvas implements Canvas {
     /** How much of each pixel each kept polygon covers ({@link #dither}), and whether it was drawn moving. */
     public final java.util.List<Float> keptCoverage = new java.util.ArrayList<>();
     public final java.util.List<Boolean> keptMoving = new java.util.ArrayList<>();
+    /** Whether each kept polygon was drawn as a mark ({@link Canvas#mark}). */
+    public final java.util.List<Boolean> keptMark = new java.util.ArrayList<>();
+    /** Whether the next polygons are marks, and how many polygons were drawn as marks. */
+    public boolean marking;
+    public int marks;
     /**
      * For each kept polygon drawn tumbling, how it moves: its middle, how far that moves in a tick and its turn
      * in a tick ({@link Canvas#turning}); null for any other polygon.
@@ -44,7 +49,9 @@ public final class CheckCanvas implements Canvas {
         keptGlow.clear();
         keptCoverage.clear();
         keptMoving.clear();
+        keptMark.clear();
         keptTurn.clear();
+        marks = 0;
         glowNow = 0F;
         polygons = 0;
         corners = 0;
@@ -88,6 +95,11 @@ public final class CheckCanvas implements Canvas {
     @Override
     public void dither(float coverage) {
         lastCoverage = coverage;
+    }
+
+    @Override
+    public void mark(boolean on) {
+        marking = on;
     }
 
     @Override
@@ -166,6 +178,7 @@ public final class CheckCanvas implements Canvas {
 
     private void count(float[] x, float[] y, float[] z, int n, boolean moves) {
         polygons++;
+        marks += marking ? 1 : 0;
         corners += n;
         if (keeping) {
             float[] c = new float[n * 3];
@@ -179,6 +192,7 @@ public final class CheckCanvas implements Canvas {
             keptGlow.add(glowNow);
             keptCoverage.add(lastCoverage);
             keptMoving.add(moves);
+            keptMark.add(marking);
             keptTurn.add(null);
         }
         colors.merge(lastColor, 1, Integer::sum);

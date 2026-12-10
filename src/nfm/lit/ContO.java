@@ -668,6 +668,20 @@ public class ContO {
         return grounded >= 10F;
     }
 
+    /**
+     * True if every corner of {@code plane} lies at the flat ground's height
+     * (or lower) in the world: it can hide only what is below the ground.
+     * (Medium.ground is the ground as the camera sees it, not the world's.)
+     */
+    private boolean onGround(Plane plane) {
+        for (int c = 0; c < plane.n; c++) {
+            if (y + plane.oy[c] < nfm.lit.features.Craters.GROUND - 1F) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public void d(Graphics2D rd) {
         if (dist != 0) {
             dist = 0;
@@ -760,6 +774,9 @@ public class ContO {
                     Precise.object(this); // what is worked out on screen moves with the object again
                 }
                 long[] order = polygonOrder();
+                // a flat road piece beside a crater: its polygons on the flat ground are marks on the card, as the
+                // ground's own are (Medium.groundpolys), so they hide nothing of the crater's bowl below them
+                SceneRecorder holeMarks = flat() && FeatureBridge.holeNear(x, z, maxR) ? Precise.recorder : null;
                 // an extra may recolour this car's polygons (-1: none); not in the unseen step a tick draws, where
                 // the extras' bent wheels, springs and colours would only cost time (32-car races, owner 2026-12-01)
                 FeatureBridge.lookCar = FeatureBridge.stepDraw ? -1 : carSlot;
@@ -776,8 +793,15 @@ public class ContO {
                     }
                     FeatureBridge.lookPlane = index;
                     if (FeatureBridge.lookCar < 0 || !FeatureBridge.hidden()) { // the helmet cam leaves some out
+                        boolean onGround = holeMarks != null && onGround(plane);
+                        if (onGround) {
+                            holeMarks.mark(true);
+                        }
                         plane.d(rd, x - Medium.x, y - Medium.y, z - Medium.z, xz, xy, zy, wxz, wzy, noline, screenSize,
                                 blackout);
+                        if (onGround) {
+                            holeMarks.mark(false);
+                        }
                         if (FeatureBridge.lookDrawn >= 0) {
                             FeatureBridge.onPlane(); // an extra's own polygons on this one (a wheel's openings)
                             if (Precise.on) {

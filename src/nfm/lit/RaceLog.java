@@ -35,7 +35,7 @@ import java.util.zip.GZIPOutputStream;
 final class RaceLog {
 
     private static final int MAGIC = 0x4E464D52; // "NFMR"
-    private static final int VERSION = 11;
+    private static final int VERSION = 12;
     /** The last format without the race extras that played (powerups); still read, as a race without them. */
     private static final int VERSION_WITHOUT_EXTRAS = 6;
     /** The last format without a custom game's choices; still read, as a classic race. */

@@ -39,6 +39,15 @@ public interface Canvas {
      */
     void dither(float coverage);
 
+    /**
+     * Whether the next polygons are a mark laid on what is behind them (a
+     * scorch, a patch of light on the ground): the card's depth test draws
+     * them where they are seen but never lets them hide anything; software
+     * draws them as any polygon. Back to off for every item.
+     */
+    default void mark(boolean on) {
+    }
+
     /** How much the next polygons glow (flames, hot brakes), 0 to 1; only an HDR display shows it. */
     void glow(float level);
 

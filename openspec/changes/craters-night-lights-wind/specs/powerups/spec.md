@@ -5,7 +5,7 @@ Explosions SHALL deform the ground, leaving craters about four times larger than
 
 #### Scenario: Check: a dynamite stick and a bomb
 - **WHEN** a dynamite stick explodes on the ground, and a bomb bangs under a car
-- **THEN** each leaves a crater, the stick's scorch reaching at least 400 units out (it was 200)
+- **THEN** each leaves a crater, the stick's scorch reaching about 400 units out (it was 200), farther round a crater dug in the race
 
 ### Requirement: Craters are real bowls the cars drive in
 A crater SHALL be a real bowl the cars drive in: dynamite on flat ground digs one wide and shallow, about 60 deep and 860 across in a low lip (a bomb's half that, a wreck's three quarters). A slow car dips in and climbs out; a fast one is thrown up off its far side. It is drawn where the wheels find it, is part of the race, and the computer drivers steer round it. None on raised roads, ramps or roofs; smaller beside a wall. (Owner, 2026-12-02; "wider and bigger, but not as deep", 2026-12-10.)

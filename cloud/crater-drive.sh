@@ -3,9 +3,10 @@
 # and reads the player's car off the telemetry (powerups spec, "Craters are
 # real bowls the cars drive in", Check: driving in):
 #   slow: about 30 a tick, a stick blown up 1200 ahead (the test key C): the
-#         car must sink at least 60 below the level and come out again;
+#         car must sink at least 35 below the level and come out again;
 #   fast: flat out (about 220 a tick), the same: the car must leave the
-#         ground at least 60 above the level off the far wall.
+#         ground at least 20 above the level off the far side (the wide,
+#         shallow craters of 2026-12-10).
 # Build first (cloud/build.sh). Takes about eight minutes.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -36,10 +37,10 @@ for run in slow:120:0:U,6:,30:C fast:76:0:U,60:UC; do
     sank=$((low - level)); rose=$((level - high))
     if [ "$name" = slow ]; then
         back=$(awk -v l="$level" -v until="$until" 'NR > 1 && $1 <= until { last = $4 } END { print (last == l) ? "yes" : "no" }' "$out/$name/tel.txt")
-        ok=$([ "$sank" -ge 60 ] && [ "$back" = yes ] && echo ok || echo FAILED)
+        ok=$([ "$sank" -ge 35 ] && [ "$back" = yes ] && echo ok || echo FAILED)
         echo "[crater] slow: sank $sank below the level, out again: $back: $ok"
     else
-        ok=$([ "$rose" -ge 60 ] && echo ok || echo FAILED)
+        ok=$([ "$rose" -ge 20 ] && echo ok || echo FAILED)
         echo "[crater] fast: thrown $rose above the level: $ok"
     fi
     [ "$ok" = ok ] || status=1

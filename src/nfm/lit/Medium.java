@@ -719,7 +719,15 @@ public class Medium {
                 if (Precise.on) {
                     Precise.bind(screenX, screenY, EXACT_X, EXACT_Y, 8, 10_000_000 + patch);
                 }
+                // beside a crater, a mark on the card: the flat ground hides nothing of the bowl below it
+                boolean hole = FeatureBridge.holeNear(cgpx[patch], cgpz[patch], pmx[patch]);
+                if (hole) {
+                    Precise.recorder.mark(true);
+                }
                 rd.fillPolygon(screenX, screenY, 8);
+                if (hole) {
+                    Precise.recorder.mark(false);
+                }
             }
 
         }
@@ -791,7 +799,15 @@ public class Medium {
                 if (Precise.on) {
                     Precise.bind(screenX, screenY, EXACT_X, EXACT_Y, 8, 20_000_000 + patch);
                 }
+                // beside a crater, a mark on the card: the flat ground hides nothing of the bowl below it
+                boolean hole = FeatureBridge.holeNear(cgpx[patch], cgpz[patch], pmx[patch]);
+                if (hole) {
+                    Precise.recorder.mark(true);
+                }
                 rd.fillPolygon(screenX, screenY, 8);
+                if (hole) {
+                    Precise.recorder.mark(false);
+                }
             }
         }
     }

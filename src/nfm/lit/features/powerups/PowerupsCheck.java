@@ -54,11 +54,17 @@ public final class PowerupsCheck {
         swirlingSmoke();
         wall();
         craters();
+        seenThroughTheMouth();
         chunkyCraters();
         ExtrasCheck.waiting(F, "the owner signs off the explosion smoke", "the owner blows up a stick and says whether"
                 + " the smoke is many small puffs that rise, curl and roll, like a PhysX smoke demo");
         ExtrasCheck.waiting(F, "the owner signs off the craters", "the owner blows up sticks, two in the same place,"
                 + " and says whether the holes are chunky as in Red Faction and compound");
+        ExtrasCheck.waiting(F, "the owner signs off the wide craters", "the owner blows up a few sticks and drives"
+                + " through the craters, and says whether they are wide, shallow, chunky holes, each its own shape");
+        ExtrasCheck.waiting(F, "the owner signs off how a crater is seen", "the owner looks closely at craters on the"
+                + " road and on open ground, from the chase camera and the helmet, and says whether any inside shows"
+                + " through the ground");
         rewind();
     }
 
@@ -857,12 +863,14 @@ public final class PowerupsCheck {
 
     /**
      * Explosions dig real craters (the owner, 2026-12-02, picked "a real bowl
-     * the car drops into"): a dynamite stick on the flat ground leaves a
-     * bowl about 100 deep and 560 across inside a lip 25 high, which the
-     * wheels find (the race's ground) and which is drawn where they find it;
-     * none on a raised road or in a race recorded before, a smaller one
-     * beside a wall; the craters are part of the race's saved state, and a
-     * computer driver steers round one in its way.
+     * the car drops into"), wide and shallow (2026-12-10: "wider and bigger,
+     * but not as deep"): a dynamite stick on the flat ground leaves a bowl
+     * about 60 deep and 880 across in a low lip, which the wheels find (the
+     * race's ground) on the same flat facets as are drawn; none on a raised
+     * road or in a race recorded before, a smaller one beside a wall with
+     * its whole lip clear of it; the craters are part of the race's saved
+     * state, and a computer driver steers round one in its way. A race
+     * recorded before 2026-12-10 keeps the crater it was recorded with.
      */
     private static void craters() {
         CheckRace t = new CheckRace(2, 4);
@@ -875,60 +883,92 @@ public final class PowerupsCheck {
         float cx = Craters.RACE.x(0);
         float cz = Craters.RACE.z(0);
         float middle = t.ground(cx, 0F, cz);
-        // the outline is ragged: its mouth and crest lie farther out or nearer in each way, by up to Craters.RAGGED
-        float mouth = t.ground(cx + Craters.MOUTH * Craters.RACE.outline(0, 1F, 0F), 0F, cz);
-        float crest = t.ground(cx, 0F, cz - Craters.CREST * Craters.RACE.outline(0, 0F, -1F));
-        float past = t.ground(cx + Craters.LIP_END * Craters.MOST_OUT + 1F, 0F, cz);
-        boolean bowl = dug && middle == 350F && Math.abs(mouth - 250F) < 0.01F && Math.abs(crest - 225F) < 0.01F
-                && past == 250F && blastAt >= 0 && r.eventX[blastAt] == cx && r.eventZ[blastAt] == cz;
-        check(F, "a dynamite stick digs a bowl 100 deep and 560 across in a lip 25 high, the ground the wheels find",
-                bowl, "dug " + Craters.RACE.count() + ", the ground at its middle " + n(middle) + ", at its mouth "
-                        + n(mouth) + ", on its crest " + n(crest) + ", past its lip " + n(past));
+        // the mouth's corners on the flat ground, each its own way out; the crest above it; flat past the lip
+        float[] c = new float[2];
+        float mouthOff = 0F;
+        float nearest = Float.MAX_VALUE;
+        float farthest = 0F;
+        float crest = 1000F;
+        int mouth = Craters.RACE.mouthRing();
+        for (int k = 0; k < Craters.RACE.sides(); k++) {
+            Craters.RACE.corner(0, mouth, k, c);
+            mouthOff = Math.max(mouthOff, Math.abs(t.ground(cx + c[0], 0F, cz + c[1]) - 250F));
+            float out = (float) Math.hypot(c[0], c[1]);
+            nearest = Math.min(nearest, out);
+            farthest = Math.max(farthest, out);
+            Craters.RACE.corner(0, mouth + 2, k, c);
+            crest = Math.min(crest, t.ground(cx + c[0], 0F, cz + c[1]));
+        }
+        float past = t.ground(cx + Craters.RACE.reach(0) + 1F, 0F, cz);
+        boolean bowl = dug && middle >= 295F && middle <= 325F && mouthOff < 0.01F && nearest >= 260F
+                && farthest <= 660F && crest < 250F && past == 250F && blastAt >= 0 && r.eventX[blastAt] == cx
+                && r.eventZ[blastAt] == cz;
+        check(F, "a dynamite stick digs a wide shallow bowl in a low lip, the ground the wheels find", bowl,
+                "dug " + Craters.RACE.count() + ", the ground at its middle " + n(middle) + " (" + n(middle - 250F)
+                        + " deep), its mouth " + n(nearest) + " to " + n(farthest) + " out and " + n(mouthOff)
+                        + " off the flat ground there, its crest up to " + n(crest) + ", past its lip " + n(past));
 
-        // drawn where the wheels go: every corner of the bowl and the lip lies on the race's ground
+        // drawn where the wheels go: seen from above, every corner drawn lies on the race's ground, and so does
+        // every point of the facets drawn
         Craters.SEEN.copy(Craters.RACE);
         RaceView v = view(t);
         Explosions e = new Explosions("check");
         e.start(v);
         e.explode(v, cx, 250F, cz, 250F, true, 1F, Explosions.BLAST, false);
-        DrawQueue queue = new DrawQueue();
-        queue.begin(cx, 0F, cz - 1500F, 0);
-        e.queue(queue, 0);
-        CheckCanvas canvas = new CheckCanvas();
-        canvas.keeping = true;
-        e.draw(canvas, 0);
+        e.drawRubble = false;
+        CheckCanvas canvas = drawCrater(e, cx, -4000F, cz + 1F);
+        e.drawRubble = true;
+        java.util.List<float[]> facets = new java.util.ArrayList<>();
         float deepest = 0F;
-        float highest = 1000F;
         float off = 0F;
-        int facets = e.facets;
-        // the scorched patch, then the facets; the rubble after them stands on the ground, not in it
-        for (float[] c : canvas.kept.subList(1, Math.min(canvas.kept.size(), 1 + facets))) {
-            for (int k = 0; k < c.length / 3; k++) {
-                deepest = Math.max(deepest, c[k * 3 + 1]);
-                highest = Math.min(highest, c[k * 3 + 1]);
-                off = Math.max(off, Math.abs(c[k * 3 + 1] - Craters.RACE.ground(c[k * 3], c[k * 3 + 2])));
+        for (int p = 0; p < canvas.kept.size(); p++) {
+            if (canvas.keptMark.get(p)) {
+                continue; // the scorch round it
+            }
+            float[] q = canvas.kept.get(p);
+            facets.add(q);
+            for (int k = 0; k < q.length / 3; k++) {
+                deepest = Math.max(deepest, q[k * 3 + 1]);
+                off = Math.max(off, Math.abs(q[k * 3 + 1] - Craters.RACE.ground(q[k * 3], q[k * 3 + 2])));
+            }
+        }
+        java.util.Random pick = new java.util.Random(5L);
+        float inside = 0F;
+        int found = 0;
+        for (int p = 0; p < 200; p++) {
+            float px = cx + (pick.nextFloat() * 2F - 1F) * Craters.RACE.reach(0);
+            float pz = cz + (pick.nextFloat() * 2F - 1F) * Craters.RACE.reach(0);
+            for (float[] q : facets) {
+                float h = heightIn(q, px, pz);
+                if (!Float.isNaN(h)) {
+                    inside = Math.max(inside, Math.abs(h - Craters.RACE.ground(px, pz)));
+                    found++;
+                    break;
+                }
             }
         }
         Craters.SEEN.clear();
-        check(F, "the crater is drawn as faceted bowl and lip where the wheels go", facets >= 200 && deepest == 350F
-                && Math.abs(highest - 225F) < 1F && off < 0.01F, facets + " facets from " + n(highest) + " to "
-                        + n(deepest) + ", " + n(off) + " at most off the race's ground");
+        check(F, "the crater is drawn as flat facets exactly where the wheels go", e.facets >= 150
+                && deepest > middle - 0.01F && deepest <= 325F && off < 0.01F && found >= 50 && inside < 0.05F,
+                e.facets + " facets, the deepest corner at " + n(deepest) + ", corners at most " + n(off)
+                        + " off the race's ground; " + found + " points inside facets at most " + n(inside) + " off");
 
         // none on a raised road or in a race recorded before; a smaller one beside a wall, none hard against it
         float raised = Craters.RACE.dig(t, 9000F, 0F, 180F, 1F);
         Features.playByRules(Features.CRATERS - 1);
         float before = Craters.RACE.dig(t, 9000F, 0F, 250F, 1F);
         Features.playByRules(Features.EVERY_RULE);
-        t.pieceClear = 200F;
+        t.pieceClear = 400F;
         float walled = Craters.RACE.dig(t, 12000F, 0F, 250F, 1F);
-        t.pieceClear = 100F;
+        float walledReach = Craters.RACE.count() == 2 ? Craters.RACE.reach(1) : 0F;
+        t.pieceClear = 150F;
         float against = Craters.RACE.dig(t, 15000F, 0F, 250F, 1F);
         t.pieceClear = Float.MAX_VALUE;
-        check(F, "no crater on a raised road or in a race recorded before, a smaller one beside a wall",
-                raised == 0F && before == 0F && walled > 0F && walled < 0.5F && against == 0F
-                        && Craters.RACE.count() == 2,
-                "raised road " + n(raised) + ", recorded before " + n(before) + ", 200 from a wall " + n(walled)
-                        + ", 100 from one " + n(against));
+        check(F, "no crater on a raised road or in a race recorded before, a smaller one beside a wall, clear of it",
+                raised == 0F && before == 0F && walled > 0F && walled < 0.6F && walledReach <= 400F
+                        && against == 0F && Craters.RACE.count() == 2,
+                "raised road " + n(raised) + ", recorded before " + n(before) + ", 400 from a wall " + n(walled)
+                        + " (its lip reaching " + n(walledReach) + "), 150 from one " + n(against));
 
         // the craters are part of the race: restored, the ground is as it was
         RaceInts saved = new RaceInts();
@@ -941,21 +981,23 @@ public final class PowerupsCheck {
         Craters.RACE.sync(saved);
         saved.endRestoring();
         float restored = Craters.RACE.ground(0F, 9000F);
-        check(F, "the craters are saved and restored with the race", later == 350F && restored == 250F
+        check(F, "the craters are saved and restored with the race", later == 310F && restored == 250F
                 && Craters.RACE.count() == 2, "a crater dug after the save " + n(later) + ", restored " + n(restored));
 
-        // a computer driver steers round a crater ahead, wide of its lip, and not round one beside or behind it
+        // a computer driver steers round a crater ahead, wide of its crest, and not round one beside or behind it
         Craters.RACE.clear();
-        Craters.RACE.dig(t, 0F, 800F, 250F, 1F);
-        int round = Craters.RACE.around(0F, 0F, 0, 1500F, 110F);
+        Craters.RACE.dig(t, 0F, 1400F, 250F, 1F);
+        int round = Features.raceAimCheck(0F, 0F, 0);
         double a = Math.toRadians(round);
-        float wide = (float) Math.abs(800F * -Math.sin(a)); // how far the new way passes the crater's middle
-        int beside = Craters.RACE.around(700F, 0F, 0, 1500F, 110F);
-        int behind = Craters.RACE.around(0F, 1600F, 0, 1500F, 110F);
+        float wide = (float) Math.abs(1400F * -Math.sin(a)); // how far the new way passes the crater's middle
+        int beside = Features.raceAimCheck(1300F, 0F, 0);
+        int behind = Features.raceAimCheck(0F, 2800F, 0);
+        float crestOut = Craters.RACE.crest(0);
         Craters.RACE.clear();
         check(F, "a computer driver steers round a crater in its way, and only then", round != 0
-                && wide >= Craters.CREST && beside == 0 && behind == 0, "ahead: turns to " + round
-                        + " degrees, passing its middle " + n(wide) + " off; beside " + beside + ", behind " + behind);
+                && wide >= crestOut && beside == 0 && behind == 0, "ahead: turns to " + round
+                        + " degrees, passing its middle " + n(wide) + " off (its crest " + n(crestOut) + "); beside "
+                        + beside + ", behind " + behind);
 
         // a race start leaves nothing of the last race's craters in the race's state, so a race replays alone as after another
         Craters.RACE.dig(t, 0F, 800F, 250F, 1F);
@@ -967,37 +1009,317 @@ public final class PowerupsCheck {
         visit.endVisiting();
         check(F, "a race starts with nothing of the last race's craters in its state", left[0] == 0,
                 left[0] + " values of the last race's craters left");
+
+        // a race recorded before the wide craters (format 11) digs the crater it was recorded with
+        Features.playByRules(Features.WIDE_CRATERS - 1);
+        Craters.RACE.dig(t, 0F, 0F, 250F, 1F);
+        float oldMiddle = Craters.RACE.ground(0F, 0F);
+        float oldMouth = Craters.RACE.ground(280F * Craters.RACE.outline(0, 1F, 0F), 0F);
+        int oldSides = Craters.RACE.sides();
+        Craters.RACE.clear();
+        Features.playByRules(Features.EVERY_RULE);
+        check(F, "a race recorded before 2026-12-10 digs the crater it was recorded with", oldMiddle == 350F
+                && Math.abs(oldMouth - 250F) < 0.01F && oldSides == 22, "its middle " + n(oldMiddle)
+                        + ", its mouth " + n(oldMouth) + ", drawn in " + oldSides + " sides");
+    }
+
+    /** The height at {@code (x, z)} of flat polygon {@code q} (x, y, z of each corner), NaN if it does not hold the point. */
+    private static float heightIn(float[] q, float x, float z) {
+        int n = q.length / 3;
+        if (n < 3) {
+            return Float.NaN;
+        }
+        boolean in = false;
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+            float xi = q[i * 3];
+            float zi = q[i * 3 + 2];
+            float xj = q[j * 3];
+            float zj = q[j * 3 + 2];
+            if ((zi > z) != (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) {
+                in = !in;
+            }
+        }
+        if (!in) {
+            return Float.NaN;
+        }
+        // its plane
+        float[] nn = normal(q);
+        float nx = nn[0];
+        float ny = nn[1];
+        float nz = nn[2];
+        if (Math.abs(ny) < 1e-6F) {
+            return Float.NaN;
+        }
+        return q[1] - (nx * (x - q[0]) + nz * (z - q[2])) / ny;
+    }
+
+    /** Newell's normal of flat polygon {@code q} (x, y, z of each corner): sound even where corners repeat. */
+    private static float[] normal(float[] q) {
+        int n = q.length / 3;
+        float nx = 0F;
+        float ny = 0F;
+        float nz = 0F;
+        for (int i = 0; i < n; i++) {
+            int j = (i + 1) % n;
+            nx += (q[i * 3 + 1] - q[j * 3 + 1]) * (q[i * 3 + 2] + q[j * 3 + 2]);
+            ny += (q[i * 3 + 2] - q[j * 3 + 2]) * (q[i * 3] + q[j * 3]);
+            nz += (q[i * 3] - q[j * 3]) * (q[i * 3 + 1] + q[j * 3 + 1]);
+        }
+        return new float[] {nx, ny, nz};
+    }
+
+    /** Draws crater 0 of explosions {@code e} seen from {@code (ex, ey, ez)}, keeping every polygon. */
+    private static CheckCanvas drawCrater(Explosions e, float ex, float ey, float ez) {
+        DrawQueue queue = new DrawQueue();
+        queue.begin(ex, ey, ez, 0);
+        e.queue(queue, 0);
+        CheckCanvas canvas = new CheckCanvas();
+        canvas.keeping = true;
+        e.draw(canvas, 0);
+        return canvas;
     }
 
     /**
-     * Craters are chunky and compound, and rain and snow gather in them (the
-     * owner, 2026-12-10): a ragged outline, a bowl in ledges, rubble on the
-     * lip; a second blast in a crater digs it deeper and wider; water or snow
-     * rises in it as the race goes on.
+     * Nothing of a crater shows through the ground (the owner, 2026-12-10:
+     * "you can see inside of crater rendering from user perspective"): seen
+     * from eight ways round it, low, middling and from above, every part
+     * drawn below the ground is seen through its mouth, no facet turned away
+     * from the eye is drawn, and the lip is drawn after the inside it stands
+     * before; a blast where no bowl is dug draws nothing below the surface.
      */
-    private static void chunkyCraters() {
+    private static void seenThroughTheMouth() {
         CheckRace t = new CheckRace(2, 4);
         Craters.RACE.clear();
         Craters.RACE.dig(t, 0F, 0F, 250F, 1F);
-        // ragged: the mouth's reach round it, and ledges down its wall
-        float least = Float.MAX_VALUE;
-        float most = 0F;
-        for (int k = 0; k < 64; k++) {
-            double a = k * Math.PI / 32D;
-            float reach = Craters.RACE.outline(0, (float) Math.cos(a), (float) Math.sin(a));
-            least = Math.min(least, reach);
-            most = Math.max(most, reach);
+        Craters.SEEN.copy(Craters.RACE);
+        RaceView v = view(t);
+        int weather = Weather.kind();
+        Weather.set(Weather.RAIN);
+        v.tick = 100 + 30 * 19; // water gathered in it
+        Explosions e = new Explosions("check");
+        e.start(v);
+        v.tick = 100;
+        e.explode(v, 0F, 250F, 0F, 250F, true, 1F, Explosions.BLAST, false);
+        v.tick = 100 + 30 * 19;
+        e.tick(v);
+        float[] c = new float[2];
+        int sides = Craters.SEEN.sides();
+        float[] mx = new float[sides];
+        float[] mz = new float[sides];
+        for (int k = 0; k < sides; k++) {
+            Craters.SEEN.corner(0, Craters.SEEN.mouthRing(), k, c);
+            mx[k] = c[0];
+            mz[k] = c[1];
         }
-        int ledges = 0;
-        float last = Craters.RACE.ground(0F, 0F);
-        boolean flat = false;
-        for (float r = 4F; r < Craters.MOUTH * (1F - Craters.RAGGED); r += 4F) {
-            float g = Craters.RACE.ground(0F, r);
-            boolean now = Math.abs(g - last) < 0.6F && g > 260F;
-            ledges += now && !flat ? 1 : 0;
-            flat = now;
-            last = g;
+        float worst = 0F;
+        int turned = 0;
+        int outOfOrder = 0;
+        int views = 0;
+        int cut = 0;
+        float[][] eyes = {{1500F, 100F}, {1500F, -300F}, {600F, -1500F}};
+        for (float[] at : eyes) {
+            for (int d = 0; d < 8; d++) {
+                double a = d * Math.PI / 4D;
+                float ex = (float) Math.cos(a) * at[0];
+                float ez = (float) Math.sin(a) * at[0];
+                float ey = at[1];
+                CheckCanvas canvas = drawCrater(e, ex, ey, ez);
+                views++;
+                cut += e.hidden > 0 ? 1 : 0;
+                int lastBelow = -1;
+                int firstLip = Integer.MAX_VALUE;
+                for (int p = 0; p < canvas.kept.size(); p++) {
+                    if (canvas.keptMark.get(p)) {
+                        continue;
+                    }
+                    float[] q = canvas.kept.get(p);
+                    int n = q.length / 3;
+                    boolean anyBelow = false;
+                    boolean onGround = true;
+                    float top = 1000F;
+                    float bottom = -1000F;
+                    for (int k = 0; k < n; k++) {
+                        float x = q[k * 3];
+                        float y = q[k * 3 + 1];
+                        float z = q[k * 3 + 2];
+                        top = Math.min(top, y);
+                        bottom = Math.max(bottom, y);
+                        onGround &= Math.abs(y - Craters.SEEN.ground(x, z)) < 0.05F;
+                        if (y > 250.01F) {
+                            anyBelow = true;
+                            // where the eye's ray to it crosses the ground: inside the mouth
+                            float s = (250F - ey) / (y - ey);
+                            float gx = ex + s * (x - ex);
+                            float gz = ez + s * (z - ez);
+                            worst = Math.max(worst, outside(mx, mz, gx, gz));
+                        }
+                    }
+                    if (anyBelow && bottom > 250.5F) {
+                        lastBelow = p;
+                    }
+                    if (onGround && n >= 3) {
+                        // a facet: turned to the eye
+                        float[] nn = normal(q);
+                        float nx = nn[0];
+                        float ny = nn[1];
+                        float nz = nn[2];
+                        if (ny > 0F) {
+                            nx = -nx;
+                            ny = -ny;
+                            nz = -nz;
+                        }
+                        float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+                        float mxp = 0F;
+                        float myp = 0F;
+                        float mzp = 0F;
+                        for (int k = 0; k < n; k++) {
+                            mxp += q[k * 3] / n;
+                            myp += q[k * 3 + 1] / n;
+                            mzp += q[k * 3 + 2] / n;
+                        }
+                        if (len > 1e-3F && (nx * (ex - mxp) + ny * (ey - myp) + nz * (ez - mzp)) / len < -0.5F) {
+                            turned++;
+                        }
+                        if (bottom <= 250.01F && top < 249F) {
+                            firstLip = Math.min(firstLip, p);
+                        }
+                    }
+                }
+                if (lastBelow > firstLip) {
+                    outOfOrder++;
+                }
+            }
         }
+        Weather.set(weather);
+        // a blast where no bowl is dug: nothing below the surface it lies on
+        Craters.RACE.clear();
+        Craters.SEEN.clear();
+        Explosions flat = new Explosions("check");
+        flat.start(v);
+        flat.explode(v, 0F, 180F, 0F, 180F, true, 1F, Explosions.BLAST, false);
+        CheckCanvas onRoad = drawCrater(flat, 1500F, 0F, 0F);
+        float lowest = -1000F;
+        for (float[] q : onRoad.kept) {
+            for (int k = 0; k < q.length / 3; k++) {
+                lowest = Math.max(lowest, q[k * 3 + 1]);
+            }
+        }
+        check(F, "nothing of a crater shows through the ground: below it only what is seen through its mouth",
+                worst <= 2F && turned == 0 && outOfOrder == 0 && cut >= 8 && lowest <= 180.01F,
+                views + " views: the farthest a part below the ground is seen outside the mouth " + n(worst)
+                        + " (at most 2), facets turned away " + turned + ", inside drawn after the lip " + outOfOrder
+                        + " times, " + cut + " views with parts cut away; a blast on a raised road at 180 draws down to "
+                        + n(lowest));
+    }
+
+    /** How far {@code (x, z)} lies outside the polygon {@code px, pz} (0 inside). */
+    private static float outside(float[] px, float[] pz, float x, float z) {
+        int n = px.length;
+        boolean in = false;
+        float nearest = Float.MAX_VALUE;
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+            if ((pz[i] > z) != (pz[j] > z) && x < (px[j] - px[i]) * (z - pz[i]) / (pz[j] - pz[i]) + px[i]) {
+                in = !in;
+            }
+            float ex = px[i] - px[j];
+            float ez = pz[i] - pz[j];
+            float l = ex * ex + ez * ez;
+            float u = l > 0F ? Math.max(0F, Math.min(1F, ((x - px[j]) * ex + (z - pz[j]) * ez) / l)) : 0F;
+            float dx = px[j] + u * ex - x;
+            float dz = pz[j] + u * ez - z;
+            nearest = Math.min(nearest, (float) Math.sqrt(dx * dx + dz * dz));
+        }
+        return in ? 0F : nearest;
+    }
+
+    /**
+     * Craters are wide, shallow and irregular, and chunky and compound (the
+     * owner, 2026-12-10): twenty craters measured, each its own stretched,
+     * broken shape, never a circle; the bowl's facets each a depth of their
+     * own, rubble on the lip and the ledges; a second blast in a crater digs
+     * it deeper and wider; water or snow rises in it as the race goes on.
+     */
+    private static void chunkyCraters() {
+        CheckRace t = new CheckRace(2, 4);
+        // twenty craters, each measured across every way
+        float acrossSum = 0F;
+        int acrossCount = 0;
+        float deepest = 0F;
+        float leastLong = Float.MAX_VALUE;
+        float leastRound = Float.MAX_VALUE;
+        float leastApart = Float.MAX_VALUE;
+        int ways = 36;
+        float[][] reach = new float[20][ways];
+        for (int m = 0; m < 20; m++) {
+            Craters.RACE.clear();
+            float x0 = 3000F * m - 1700F * (m % 3);
+            float z0 = 2100F * (m % 5) + 500F * m;
+            Craters.RACE.dig(t, x0, z0, 250F, 1F);
+            for (int w = 0; w < ways; w++) {
+                double a = w * 2D * Math.PI / ways;
+                float r = 0F;
+                while (r < 2000F && Craters.RACE.ground(x0 + (float) Math.cos(a) * r, z0 + (float) Math.sin(a) * r)
+                        > 250.01F) {
+                    r += 2F;
+                }
+                reach[m][w] = r;
+            }
+            for (float dx = -700F; dx <= 700F; dx += 20F) {
+                for (float dz = -700F; dz <= 700F; dz += 20F) {
+                    deepest = Math.max(deepest, Craters.RACE.ground(x0 + dx, z0 + dz) - 250F);
+                }
+            }
+            float longest = 0F;
+            float shortest = Float.MAX_VALUE;
+            float most = 0F;
+            float least = Float.MAX_VALUE;
+            for (int w = 0; w < ways; w++) {
+                float across = reach[m][w] + reach[m][(w + ways / 2) % ways];
+                if (w < ways / 2) {
+                    acrossSum += across;
+                    acrossCount++;
+                }
+                longest = Math.max(longest, across);
+                shortest = Math.min(shortest, across);
+                most = Math.max(most, reach[m][w]);
+                least = Math.min(least, reach[m][w]);
+            }
+            leastLong = Math.min(leastLong, longest / shortest);
+            leastRound = Math.min(leastRound, most / least);
+            for (int o = 0; o < m; o++) {
+                float apart = 0F;
+                for (int w = 0; w < ways; w++) {
+                    apart = Math.max(apart, Math.abs(reach[m][w] - reach[o][w]));
+                }
+                leastApart = Math.min(leastApart, apart);
+            }
+        }
+        float meanAcross = acrossSum / acrossCount;
+        check(F, "twenty craters: wide, shallow, each its own stretched shape, never a circle", meanAcross >= 840F
+                && deepest <= 75F && leastLong >= 1.15F && leastRound > 1.1F && leastApart > 5F,
+                n(meanAcross) + " across on average (560 before), the deepest " + n(deepest) + " (100 before); the"
+                        + " least stretched " + String.format(java.util.Locale.ROOT, "%.2f", leastLong)
+                        + " times as long as across, the roundest " + String.format(java.util.Locale.ROOT, "%.2f",
+                                leastRound) + " from its nearest to its farthest; the most alike two "
+                        + n(leastApart) + " apart somewhere round");
+
+        // chunks: straight edges, facets each a depth of their own
+        Craters.RACE.clear();
+        Craters.RACE.dig(t, 0F, 0F, 250F, 1F);
+        float[] c = new float[2];
+        int differ = 0;
+        int pairs = 0;
+        for (int n = 1; n < Craters.RACE.mouthRing(); n++) {
+            for (int k = 0; k < Craters.RACE.sides(); k++) {
+                Craters.RACE.corner(0, n, k, c);
+                float a = Craters.RACE.ground(c[0], c[1]);
+                Craters.RACE.corner(0, n, k + 1, c);
+                float b = Craters.RACE.ground(c[0], c[1]);
+                pairs++;
+                differ += Math.abs(a - b) > 2F ? 1 : 0;
+            }
+        }
+        int edges = Craters.RACE.sides();
         float one = Craters.RACE.ground(75F, 0F);
         float oneFar = across();
         // compound: a second blast beside the first's middle, inside its bowl
@@ -1006,15 +1328,16 @@ public final class PowerupsCheck {
         float twoFar = across();
         Craters.RACE.dig(t, 75F, 0F, t.ground(75F, 0F, 0F), 1F);
         float three = Craters.RACE.ground(75F, 0F);
-        check(F, "craters are chunky and compound: a ragged outline, a bowl in ledges, deeper and wider for each blast in it",
-                most - least > Craters.RAGGED && ledges >= 2 && second == 1F && two > one + 50F
-                        && twoFar > oneFar + 100F && three > two && three <= 250F + Craters.DEEPEST * Craters.DEPTH,
-                "its mouth " + n(least * Craters.MOUTH) + " to " + n(most * Craters.MOUTH) + " out, " + ledges
-                        + " ledges; the ground 75 from its middle " + n(one) + ", " + n(two) + " after a second blast 150 on, "
-                        + n(three) + " after a third (deepest " + n(250F + Craters.DEEPEST * Craters.DEPTH)
-                        + "); " + n(oneFar) + " across, then " + n(twoFar));
+        check(F, "craters are chunky and compound: straight edges, facets of their own depths, deeper and wider for each"
+                + " blast in it", edges <= 16 && differ * 2 >= pairs && second == 1F && two > one + 30F
+                        && twoFar > oneFar + 20F && three >= two && three <= 250F + Craters.DEEPEST * Craters.DEPTH,
+                edges + " straight edges round; " + differ + " of " + pairs + " neighbouring corners in the bowl"
+                        + " more than 2 apart in depth; the ground 75 from its middle " + n(one) + ", " + n(two)
+                        + " after a second blast 150 on, " + n(three) + " after a third (deepest "
+                        + n(250F + Craters.DEEPEST * Craters.DEPTH) + "); " + n(oneFar) + " across, then "
+                        + n(twoFar));
 
-        // rubble on the lip, and rain and snow gathering in the bowl as the race goes on
+        // rubble on the lip and the ledges, and rain and snow gathering in the bowl as the race goes on
         Craters.RACE.clear();
         Craters.RACE.dig(t, 0F, 0F, 250F, 1F);
         Craters.SEEN.copy(Craters.RACE);
@@ -1030,16 +1353,17 @@ public final class PowerupsCheck {
         int[] snowLater = gathered(e, v, Weather.SNOW, 100 + 20 * 19);
         int[] dryLater = gathered(e, v, Weather.DRY, 100 + 20 * 19);
         Weather.set(weather);
+        float bottom = Craters.RACE.ground(0F, 0F);
         Craters.SEEN.clear();
         Craters.RACE.clear();
-        float bottom = 350F;
-        float full = bottom - Explosions.FILL_SHARE * 100F;
-        check(F, "rubble lies on a crater's lip, and rain and snow gather in it as the race goes on",
-                rain[1] >= 16 && rain[0] == 0 && rainLater[0] > 0 && snowLater[0] > 0 && dryLater[0] == 0
+        float full = bottom - Explosions.FILL_SHARE * (bottom - 250F);
+        check(F, "big rubble lies on a crater's lip and ledges, and rain and snow gather in it as the race goes on",
+                rain[1] >= 26 && rain[0] == 0 && rainLater[0] > 0 && snowLater[0] > 0 && dryLater[0] == 0
                         && Math.abs(rainLater[2] - full) < 1F && Math.abs(snowLater[2] - full) < 1F,
-                rain[1] + " rubble blocks; water " + rain[0] + " polygons just after the blast, " + rainLater[0]
-                        + " twenty seconds on at " + rainLater[2] + " (bottom " + n(bottom) + "), snow " + snowLater[0]
-                        + " at " + snowLater[2] + ", in the dry " + dryLater[0]);
+                rain[1] + " rubble blocks up to " + n(Explosions.RUBBLE_BIG) + " across (30 before); water "
+                        + rain[0] + " polygons just after the blast, " + rainLater[0] + " twenty seconds on at "
+                        + rainLater[2] + " (bottom " + n(bottom) + "), snow " + snowLater[0] + " at " + snowLater[2]
+                        + ", in the dry " + dryLater[0]);
     }
 
     /** How wide along x the craters dent the ground, through x = 75. */
@@ -1067,9 +1391,11 @@ public final class PowerupsCheck {
         canvas.keeping = true;
         e.draw(canvas, 0);
         int level = 0;
-        if (e.filled > 0) {
-            float[] c = canvas.kept.get(1 + e.facets);
-            level = Math.round(c[1]);
+        for (int p = 0; p < canvas.kept.size() && e.filled > 0 && level == 0; p++) {
+            float[] c = canvas.kept.get(p);
+            if (c.length == 9 && c[1] > 250.5F && c[1] == c[4] && c[1] == c[7] && !canvas.keptMark.get(p)) {
+                level = Math.round(c[1]); // a level triangle down in the bowl: the water's or the snow's
+            }
         }
         return new int[] {e.filled, e.rubble, level};
     }

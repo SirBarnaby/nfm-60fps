@@ -931,6 +931,17 @@ final class FeatureBridge {
         drawing = true;
     }
 
+    /**
+     * True while the card's scene is recorded and a crater dug in the race
+     * reaches within {@code r} of {@code (x, z)}: the flat ground's own
+     * polygons there are recorded as marks, so they hide nothing of the
+     * crater's bowl below them (they can hide only what is below the ground).
+     */
+    static boolean holeNear(float x, float z, float r) {
+        return Precise.recorder != null && nfm.lit.features.Craters.SEEN.count() > 0
+                && nfm.lit.features.Craters.SEEN.near(x, z, r);
+    }
+
     /** Before the game draws object {@code index} ({@code o}), last measured {@code dist} away. */
     static void beforeObject(int dist, int index, ContO o) {
         queue.before(dist, o.flat(), DRAWER);
