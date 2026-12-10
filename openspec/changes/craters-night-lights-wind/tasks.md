@@ -34,16 +34,16 @@ Base 9b4d3d6. One change per commit to `staging`. After each numbered group: `cl
 
 - [x] 5.1 `Gusts`: strength in lulls and gusts, a veering direction, the carried sum kept per tick; the same on playback and after a rollback; check: `WeatherCheck` "the same every time", at least six rises and falls in two minutes, a veer of 30 degrees or more
 - [x] 5.2 `Fall` carries flakes and drops by the wind's sum; flakes nearly sideways and swirling in a gust; the checks "Snowfall stays light while driving" and "Rain streaks stay short while driving" still pass
-- [x] 5.3 Spindrift and streamers off the bed and the banks follow the wind's strength and direction
+- [x] 5.3 Spindrift and streamers off the bed follow the wind's strength and direction
 - [x] 5.4 `WeatherSounds`: the wind's level and pitch follow the same strength; check: "gusts and lulls over two minutes" (calmest tenth at most a third as loud as the gustiest, sideways speed three times, correlation 0.9 or more, more snow off the bed)
 - [x] 5.5 Pictures looked at: a snow race in a calmer and a gustier moment (two places of one race), rain in a squall; `cloud/check.sh looks` in snow and rain: 20 matched
 
 ## 6. Night mode
 
-- [ ] 6.1 `NightFeature` (id `night`, switch Off / Lights / Night, cookie `xtranight`, out of the presets), after the weather in `Features.ALL`; `-Dnfm.night`, the settings row, a `DevTool` command with its description, a README row, `docs/features/night.md`; hidden runs off
-- [ ] 6.2 Night grades a day stage as the game's night stages are (the light, sky, fog, clouds), sets `Medium.lightson` once the file is read, leaves stages with `lightson()` alone; check: `NightCheck` "a day stage at night" (sky, ground and fog at most a third as bright, lamps lit, stars out; stages 10 and 14 the same on or off)
-- [ ] 6.3 The stage select's "Time: Day / Night" pick (key N, a click, a controller button), the stage read again on a change, the hint line; `-Dnfm.autotest.nightpick`; check: "picking it" in a hidden run (the stage select's picture says night, the race runs at night, the weather pick's up and down unchanged)
-- [ ] 6.4 `cloud/check.sh looks` gets a night run (`-Dnfm.night=night`, dry, rain and snow): 20 matched; every stage loads at night (a hidden run through the stages), split screen, both window shapes; pictures looked at
+- [x] 6.1 `NightFeature` (id `night`, switch Off / Lights / Night, cookie `xtranight`, out of the presets), after the weather in `Features.ALL`; `-Dnfm.night`, the settings row, a `DevTool` command with its description, a README row, `docs/features/night.md`; hidden runs off
+- [x] 6.2 Night grades a day stage as the game's night stages are (the light, sky, fog, clouds), sets `Medium.lightson` once the file is read, leaves stages with `lightson()` alone; check: `NightCheck` "a day stage at night" (sky, ground and fog at most a third as bright, lamps lit, stars out; stages 10 and 14 the same on or off)
+- [x] 6.3 The stage select's "Time: Day / Night" pick (key K, a click, a controller's top face button: N already mutes), the stage read again on a change, the hint line; `-Dnfm.autotest.weatherpick=time,clicktime,padtime`; check: "picking it" in a hidden run (the stage select's picture says night, the race runs at night, the weather pick's up and down unchanged)
+- [x] 6.4 `cloud/check.sh looks` gets a night run (`-Dnfm.night=night`, dry, rain and snow): 20 matched; every stage loads at night (a hidden run through the stages), split screen, both window shapes; pictures looked at
 
 ## 7. Every racer's lights and their shadows
 

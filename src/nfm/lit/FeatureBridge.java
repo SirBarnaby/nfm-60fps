@@ -106,7 +106,7 @@ final class FeatureBridge {
     static int airWeather;
 
     /** A stage's file is about to be read. */
-    static void airBegin() {
+    static void airBegin(java.io.File stage) {
         airSeen = 0;
         airWeather = FeatureSettings.get("weather");
         coverRoads = 0;
@@ -116,7 +116,21 @@ final class FeatureBridge {
         Medium.shownFade = 1F;
         Medium.shownFogd = 0;
         if (Features.anySwitchedOn()) {
+            airNightFile = nightFile(stage);
+            air[0] = airNightFile ? 1 : 0;
             Features.air(StageAir.BEGIN, air);
+        }
+    }
+
+    /** The stage last read says {@code lightson}, as {@link #airBegin} found (read while an extra is on). */
+    static boolean airNightFile;
+
+    /** True if stage file {@code stage} says {@code lightson}: a night stage, which night mode leaves as it is. */
+    private static boolean nightFile(java.io.File stage) {
+        try (java.io.BufferedReader in = new java.io.BufferedReader(new java.io.FileReader(stage))) {
+            return in.lines().anyMatch(line -> line.trim().startsWith("lightson"));
+        } catch (java.io.IOException | java.io.UncheckedIOException e) {
+            return false; // the stage's own read reports it
         }
     }
 
@@ -179,6 +193,9 @@ final class FeatureBridge {
         air[0] = Math.round(Medium.fade[0] * Medium.shownFade);
         air[1] = Medium.shownFogd > 0 ? Medium.shownFogd : Medium.fogd;
         Features.air(StageAir.END, air);
+        if (nfm.lit.features.night.NightFeature.darkens()) {
+            Medium.lightson = true; // night mode: the lamps lit and the stars out, as a night stage's lightson does
+        }
     }
 
     /*

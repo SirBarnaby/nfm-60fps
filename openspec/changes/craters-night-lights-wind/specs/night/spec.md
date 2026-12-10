@@ -8,7 +8,7 @@ The game SHALL have a night mode: with it on, a stage is raced at night, dark as
 - **THEN** at night its sky, ground and fog are at most a third as bright, the cars' lamps are lit and the stars are out; stages 10 and 14, night already, look the same with it on or off; and the 20 recorded races match tick for tick with it on
 
 #### Scenario: Check: picking it
-- **WHEN** the player turns it on in the settings, with `-Dnfm.night`, in the developer console, and on the stage select (the key N, a click, a controller)
+- **WHEN** the player turns it on in the settings, with `-Dnfm.night`, in the developer console, and on the stage select (the key K, a click, a controller's top face button)
 - **THEN** the stage select shows the stage at night and says so, the race is run at night, the choice is kept for the next start, the weather pick's up and down do what they did, and a hidden test run has it off unless asked
 
 #### Scenario: Check: everywhere

@@ -426,11 +426,13 @@ final class Gamepads {
         for (int button = SDL_GAMEPAD_BUTTON_DPAD_UP; button <= SDL_GAMEPAD_BUTTON_DPAD_RIGHT; button++) {
             SDL_SetJoystickVirtualButton(stick, button, button == held);
         }
+        SDL_SetJoystickVirtualButton(stick, SDL_GAMEPAD_BUTTON_NORTH, held == SDL_GAMEPAD_BUTTON_NORTH);
     }
 
     /**
      * For a test run: the test pad holds its d-pad {@code "up"}, {@code "down"},
-     * {@code "left"} or {@code "right"}, or lets go of it ({@code null}). False
+     * {@code "left"} or {@code "right"}, or its top face button
+     * ({@code "time"}, K out of a race), or lets go ({@code null}). False
      * if there is no test pad to press (the run was not given
      * {@code -Dnfm.gamepad=on -Dnfm.gamepad.test=true}, or SDL could not make it).
      */
@@ -439,6 +441,7 @@ final class Gamepads {
             case "up" -> SDL_GAMEPAD_BUTTON_DPAD_UP;
             case "down" -> SDL_GAMEPAD_BUTTON_DPAD_DOWN;
             case "left" -> SDL_GAMEPAD_BUTTON_DPAD_LEFT;
+            case "time" -> SDL_GAMEPAD_BUTTON_NORTH;
             default -> SDL_GAMEPAD_BUTTON_DPAD_RIGHT;
         };
         return testPadId != 0;

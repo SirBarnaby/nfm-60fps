@@ -158,7 +158,7 @@ Night; left out of the presets as the weather is: it is a choice of the races' s
   the race reads stay the stage's own (`StageAir.FADE`: drawing only).
 - **Lights** (and Night) turn on decisions 8 and 9 whenever the lamps are lit.
 - Picked: the settings row (from the switch), `-Dnfm.night=off|lights|night`, a `DevTool` command, a README row; and on
-  the stage select a third pick under the weather, "Time: Day" or "Time: Night", toggled by the key N, a click on it,
+  the stage select a third pick under the weather, "Time: Day" or "Time: Night", toggled by the key K (N mutes the sounds), a click on it,
   and a controller button free on that screen. Night sets the switch to Night; Day sets it to Lights (Off stays a
   settings choice). A change reads the stage again, as a weather pick does (883e89d). The weather pick is untouched.
   Hidden runs read no cookie, so they have it off unless `-Dnfm.night` is given; `-Dnfm.autotest.nightpick` presses it.

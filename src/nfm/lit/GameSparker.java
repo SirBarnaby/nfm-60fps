@@ -901,6 +901,9 @@ public class GameSparker extends Panel implements Runnable {
         if (menu != null && menu.fase == Phase.POSTGAME && Character.toLowerCase(legacy) == 'k') {
             menu.keepRaceAsked = true; // the results: keep this race's replay for good
         }
+        if (menu != null && menu.fase == Phase.STAGESELECT && Character.toLowerCase(legacy) == 'k') {
+            menu.timePickAsked = true; // the stage select: day or night
+        }
         if (menu == null || menu.fase != Phase.MAINMENU || !Character.isLetter(legacy)) {
             typedLetters.setLength(0);
             return;
@@ -1995,7 +1998,7 @@ public class GameSparker extends Panel implements Runnable {
 
         String unused = "";
 
-        FeatureBridge.airBegin();
+        FeatureBridge.airBegin(GameFiles.file(loadStage));
         try (BufferedReader bufferedreader = new BufferedReader(new FileReader(GameFiles.file(loadStage)))) {
             for (String line; (line = bufferedreader.readLine()) != null;) {
                 line = line.trim();
@@ -7885,6 +7888,7 @@ public class GameSparker extends Panel implements Runnable {
     /** The weather pick test: the stage and weather before the last press, the presses that went wrong, the arrow held. */
     private int pickStage;
     private int pickWeather;
+    private boolean pickNight;
     private final StringBuilder pickFaults = new StringBuilder();
     private int pickHeld;
 
@@ -7896,14 +7900,17 @@ public class GameSparker extends Panel implements Runnable {
             case "down" -> java.awt.event.KeyEvent.VK_DOWN;
             case "left" -> java.awt.event.KeyEvent.VK_LEFT;
             case "right" -> java.awt.event.KeyEvent.VK_RIGHT;
+            case "time" -> java.awt.event.KeyEvent.VK_K;
             default -> 0;
         };
         boolean click = pick.startsWith("click");
-        if (arrow == 0 || click && arrow != java.awt.event.KeyEvent.VK_UP && arrow != java.awt.event.KeyEvent.VK_DOWN) {
+        if (arrow == 0 || click && arrow != java.awt.event.KeyEvent.VK_UP && arrow != java.awt.event.KeyEvent.VK_DOWN
+                && arrow != java.awt.event.KeyEvent.VK_K) {
             pickFaults.append("; ").append(pick).append(" is not a press");
         } else if (click) {
-            // the arrow clicked where it was last drawn, as the mouse does
-            java.awt.Point at = ui.weatherArrowAt(arrow == java.awt.event.KeyEvent.VK_UP);
+            // the arrow or the Time box clicked where it was last drawn, as the mouse does
+            java.awt.Point at = arrow == java.awt.event.KeyEvent.VK_K ? ui.timeBoxAt()
+                    : ui.weatherArrowAt(arrow == java.awt.event.KeyEvent.VK_UP);
             if (mouses == 0) {
                 xm = at.x;
                 ym = at.y;
@@ -7919,6 +7926,7 @@ public class GameSparker extends Panel implements Runnable {
                 case java.awt.event.KeyEvent.VK_UP -> 1004;
                 case java.awt.event.KeyEvent.VK_DOWN -> 1005;
                 case java.awt.event.KeyEvent.VK_LEFT -> 1006;
+                case java.awt.event.KeyEvent.VK_K -> 'k';
                 default -> 1007;
             };
             pressKeyboard(arrow, SplitKeys.id(arrow, java.awt.event.KeyEvent.KEY_LOCATION_STANDARD), legacy, false, 0L);
@@ -7941,10 +7949,12 @@ public class GameSparker extends Panel implements Runnable {
      * (left and right) alone, leaving {@code stage} and {@code weather}; a
      * fault for {@code weather pick: FAILED} if not.
      */
-    private void checkPick(String pick, int stage, int weather) {
+    private void checkPick(String pick, int stage, int weather, boolean night) {
         int wantStage = pickStage;
         int wantWeather = pickWeather;
+        boolean wantNight = pickNight;
         switch (pick.replaceFirst("^(click|pad)", "")) {
+            case "time" -> wantNight = !pickNight;
             case "up" -> wantWeather = Math.floorMod(pickWeather - 1, GameUi.WEATHERS);
             case "down" -> wantWeather = Math.floorMod(pickWeather + 1, GameUi.WEATHERS);
             case "left" -> wantStage = Math.max(1, pickStage - 1);
@@ -7953,11 +7963,12 @@ public class GameSparker extends Panel implements Runnable {
                 return; // not a press, a fault already
             }
         }
-        String now = "stage " + stage + ", weather " + GameUi.weatherName(weather);
+        String now = "stage " + stage + ", weather " + GameUi.weatherName(weather) + ", " + (night ? "night" : "day");
         System.out.println("[autotest] after " + pick + ": " + now);
-        if (stage != wantStage || weather != wantWeather) {
+        if (stage != wantStage || weather != wantWeather || night != wantNight) {
             pickFaults.append("; ").append(pick).append(" left ").append(now).append(", not stage ").append(wantStage)
-                    .append(", weather ").append(GameUi.weatherName(wantWeather));
+                    .append(", weather ").append(GameUi.weatherName(wantWeather)).append(", ")
+                    .append(wantNight ? "night" : "day");
         }
     }
     private static final boolean SHOTS = !"false".equalsIgnoreCase(System.getProperty("nfm.autotest.shots"));
@@ -8565,6 +8576,12 @@ public class GameSparker extends Panel implements Runnable {
 
             if (phase != lastPhase) {
                 System.out.println("[autotest] phase " + lastPhase + " -> " + phase + " at " + java.time.LocalTime.now());
+                if (phase == Phase.INGAME) {
+                    // night mode's proof: the stage read at night (or not), its lamps and its stars
+                    System.out.println("[autotest] the race: stage " + raceCheckpoints.stage + (Medium.lightson
+                            ? ", lamps lit, " + Medium.stars() + " stars" : ", lamps off, no stars")
+                            + (nfm.lit.features.night.NightFeature.darkens() ? ", made night by night mode" : ""));
+                }
                 lastPhase = phase;
                 phaseSettledAt = now;
                 pendingPhaseShot = phase;
@@ -8643,22 +8660,28 @@ public class GameSparker extends Panel implements Runnable {
                 if (now - phaseSettledAt >= 600L && now - lastWeatherPick >= 600L) {
                     int stage = raceCheckpoints.stage;
                     int weather = nfm.lit.features.FeatureSettings.get("weather");
+                    boolean night = GameUi.nightPicked();
                     if (weatherPicks == 0) {
                         System.out.println("[autotest] stage select opened: stage " + stage + ", weather "
-                                + GameUi.weatherName(weather));
+                                + GameUi.weatherName(weather) + ", " + (night ? "night" : "day"));
                         ui.unlocked = Math.max(ui.unlocked, GameFacts.numberOfStages); // left and right reach every stage
                     } else {
                         saveFrame(directory, String.format("%02d-stageselect-weather-%d.png", shots++, weatherPicks));
-                        checkPick(WEATHER_PICKS[weatherPicks - 1], stage, weather);
+                        checkPick(WEATHER_PICKS[weatherPicks - 1], stage, weather, night);
                     }
                     if (weatherPicks < WEATHER_PICKS.length) {
                         pickStage = stage;
                         pickWeather = weather;
+                        pickNight = night;
                         pressPick(WEATHER_PICKS[weatherPicks]);
                     } else {
                         if (FeatureBridge.airWeather != weather) {
                             pickFaults.append("; the stage's air is ").append(GameUi.weatherName(FeatureBridge.airWeather))
                                     .append("'s, not ").append(GameUi.weatherName(weather)).append("'s");
+                        }
+                        if (nfm.lit.features.night.NightFeature.darkens() != (night && !FeatureBridge.airNightFile)) {
+                            pickFaults.append("; the stage was read for the ").append(night ? "day" : "night")
+                                    .append(", not the ").append(night ? "night" : "day");
                         }
                         System.out.println("[autotest] weather pick: " + (pickFaults.isEmpty()
                                 ? "ok, " + WEATHER_PICKS.length + " presses" : "FAILED" + pickFaults));

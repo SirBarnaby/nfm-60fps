@@ -34,6 +34,8 @@ public final class Features {
         nfm.lit.features.physx.PhysxFeature.FEATURE,
         // last: what it lays on the ground is drawn over the marks and craters of those before it
         nfm.lit.features.weather.WeatherFeature.FEATURE,
+        // after the weather: it darkens the air the weather already graded, and its light lies over the snow
+        nfm.lit.features.night.NightFeature.FEATURE,
     };
 
     private static final boolean[] active = new boolean[ALL.length];

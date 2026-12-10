@@ -9,6 +9,7 @@ import nfm.lit.audio.SoundClipUnthreaded;
 import nfm.lit.audio.SoundManager;
 import nfm.lit.audio.TrackZipLoader;
 import nfm.lit.features.FeatureSettings;
+import nfm.lit.features.night.NightFeature;
 import nfm.lit.features.customgame.CustomGame;
 import nfm.lit.features.customgame.CustomGameFeature;
 import nfm.lit.features.customgame.CustomGamePage;
@@ -4146,15 +4147,18 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
             drawcs(80, "< Custom Stage >", 255, 255, 255, 3);
         }
         drawcs(100, "| " + checkpoints.name + " |", 210, 210, 210, 3);
-        if (weatherPick(control)) {
-            // the stage's sky, light and fog are graded for the weather as its file is read: read it again
+        boolean nightChanged = timePick();
+        if (weatherPick(control) || nightChanged) {
+            // the stage's sky, light and fog are graded for the weather and the time as its file is read: read it
+            // again
             fase = checkpoints.stage < 0 ? Phase.LOADSTAGE : Phase.STAGESELECTTRIGGER;
         }
         rd.drawImage(contin[pcontin], Utility.centeredImageX(contin[pcontin]), stage_select_continue_button_y, null);
         rd.setFont(new Font("SansSerif", 1, 11));
         FontHandler.fMetrics = rd.getFontMetrics();
         drawcs(GameFacts.screenHeight - 5,
-                "Left and Right pick the stage, Up and Down the weather, Enter starts the race.", 82, 90, 0, 3);
+                GameSparker.prompt("Left and Right pick the stage, Up and Down the weather, [ K ] day or night,"
+                        + " [ Enter ] starts the race."), 82, 90, 0, 3);
         if (raceAgain) {
             raceAgain = false;
             control.enter = true;
@@ -4244,6 +4248,55 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         weatherArrow(middle - half - 18, boxY + 13, true, weatherUp, pweather == -1);
         weatherArrow(middle + half + 18, boxY + 13, false, weatherDown, pweather == 1);
         return changed;
+    }
+
+    /** The stage select's Time box as last drawn (a click on it picks day or night), and whether the mouse went down on it. */
+    private final Rectangle timeBox = new Rectangle();
+    private boolean ptime;
+    /** K was pressed on the stage select (the keyboard, or a pad's top face button): day or night, on the game thread. */
+    volatile boolean timePickAsked;
+
+    /**
+     * Day or night, picked on the stage select (night, "Night mode"; the
+     * owner, 2026-12-10: "work a bit for a night mode"): under the weather,
+     * "Time: Day" or "Time: Night", turned by K (a pad's top face button)
+     * or a click on it. Night sets the Night switch to Night; Day sets it
+     * back to Lights (every racer's lights on the night stages), Off staying
+     * a choice of the settings. It is saved as the settings are.
+     *
+     * @return whether it was changed: the stage is read again, so its air is the time's
+     */
+    private boolean timePick() {
+        boolean changed = timePickAsked;
+        timePickAsked = false;
+        int night = FeatureSettings.get(NightFeature.ID);
+        boolean dark = night == NightFeature.NIGHT;
+        if (changed) {
+            dark = !dark;
+            FeatureSettings.set(NightFeature.ID, dark ? NightFeature.NIGHT
+                    : NightFeature.LIGHTS);
+            sm.play("tick");
+        }
+        String text = "Time:  " + (dark ? "Night" : "Day");
+        int boxWidth = 250;
+        int boxY = 145;
+        rd.setColor(new Color(20, 20, 20, ptime ? 160 : 100));
+        rd.fillRoundRect(Utility.centeredWidthX(boxWidth), boxY, boxWidth, 26, 23, 30);
+        rd.setFont(new Font("SansSerif", 1, 13));
+        FontHandler.fMetrics = rd.getFontMetrics();
+        drawcs(boxY + 18, text, 255, 255, 255, 3);
+        timeBox.setBounds(Utility.centeredWidthX(boxWidth), boxY, boxWidth, 26);
+        return changed;
+    }
+
+    /** True if the stage select's day or night is night (for a test run). */
+    static boolean nightPicked() {
+        return FeatureSettings.get(NightFeature.ID) == NightFeature.NIGHT;
+    }
+
+    /** For a test run's click: the middle of the stage select's Time box, as last drawn. */
+    java.awt.Point timeBoxAt() {
+        return new java.awt.Point((int) timeBox.getCenterX(), (int) timeBox.getCenterY());
     }
 
     /** For a test run's click: the middle of the stage select's up or down weather arrow, as last drawn. */
@@ -5902,6 +5955,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                     pcontin = 1;
                 }
                 pweather = weatherUp.contains(mouseX, mouseY) ? -1 : weatherDown.contains(mouseX, mouseY) ? 1 : 0;
+                ptime = timeBox.contains(mouseX, mouseY);
             }
             if (mouseState == 2) {
                 if (pnext == 1) {
@@ -5917,6 +5971,10 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                     control.up = pweather < 0;
                     control.down = pweather > 0;
                     pweather = 0;
+                }
+                if (ptime) {
+                    timePickAsked = true;
+                    ptime = false;
                 }
             }
         }

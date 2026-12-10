@@ -8,7 +8,7 @@ package nfm.lit.features;
  */
 public final class StageAir {
 
-    /** The stage begins to load: nothing read yet. {@code c} is not used. */
+    /** The stage begins to load: nothing read yet. {@code c[0]} is 1 if its file says {@code lightson} (a night stage), else 0. */
     public static final int BEGIN = 0;
     /** {@code snap}: the stage's light, percent added to red, green and blue of everything in it. */
     public static final int SNAP = 1;

@@ -1505,6 +1505,11 @@ public class Medium {
         }
     }
 
+    /** How many stars are out (none but at night: a stage with its lamps lit). */
+    static int stars() {
+        return nst;
+    }
+
     public static void newstars() {
         if (detailtype == 0 || detailtype == 1)
             return;

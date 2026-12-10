@@ -46,7 +46,7 @@ stage select"), picture, split-screen, done-and-testing.
   any weather, with a glare on the lamps seen from ahead or behind; what stands in a beam (another car, a wall) casts
   a shadow in it that moves with the cars, and is lit on the side turned to the lamp. Night: every stage is raced at
   night, graded as the game's own night stages are, with those lights. Picked in the settings and on the stage select
-  (key N or a click; the weather pick stays as it is). Hidden runs keep it off.
+  (key K, a controller's top face button or a click; N already mutes the sounds; the weather pick stays as it is). Hidden runs keep it off.
 - **Dynamic wind in snow.** The wind rises and falls in clear lulls and gusts and veers; the snowfall is carried by it
   (flakes fly nearly sideways in a gust and swirl), snow blows off the bed and the banks in streamers, and the wind's
   sound follows the same gust, so when it is heard the snow is carried. Rain's squalls use the same wind.

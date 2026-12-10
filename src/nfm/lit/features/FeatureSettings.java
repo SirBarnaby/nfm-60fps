@@ -191,6 +191,13 @@ public final class FeatureSettings {
                         + " Pro, or picked one by one), and above 9 a start in groups of six, two seconds apart, with you"
                         + " last. Not in split screen." + RACE_1_0,
                 "xtracustom", Kind.RACE, 0, "Off", "On"),
+        new Switch("night", "Night",
+                "Lights: every racer's headlights light the road ahead of it and its tail lights glow red behind"
+                        + " it whenever the lamps are lit (the night stages), and what stands in a beam casts a"
+                        + " shadow. Night: every stage is raced at night too, darker than the game's own night"
+                        + " stages, the lamps lit and the stars out; the stage select's Time picks it. Only the"
+                        + " look: the races are the same." + LOOK_1_0,
+                "xtranight", Kind.LOOK, 0, "Off", "Lights", "Night"),
     };
 
     /** Raised by every change, so the features can follow a switch turned during a race. */
@@ -326,12 +333,12 @@ public final class FeatureSettings {
 
     /**
      * A switch the presets set: each extra's own switch, but not the
-     * weather, which is a choice of the races' sky rather than more or less
+     * weather or the night, each a choice of the races' sky rather than more or less
      * of the game, and not a detail of an extra (the skidmarks' detail, the
      * explosions' flash), which keeps its own choice.
      */
     private static boolean inPresets(Switch s) {
-        return s.owner.equals(s.id) && !"weather".equals(s.id);
+        return s.owner.equals(s.id) && !"weather".equals(s.id) && !"night".equals(s.id);
     }
 
     /** True if preset {@code p} turns {@code s} on. */
