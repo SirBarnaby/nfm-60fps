@@ -161,7 +161,7 @@ Night; left out of the presets as the weather is: it is a choice of the races' s
   the stage select a third pick under the weather, "Time: Day" or "Time: Night", toggled by the key K (N mutes the sounds), a click on it,
   and a controller button free on that screen. Night sets the switch to Night; Day sets it to Lights (Off stays a
   settings choice). A change reads the stage again, as a weather pick does (883e89d). The weather pick is untouched.
-  Hidden runs read no cookie, so they have it off unless `-Dnfm.night` is given; `-Dnfm.autotest.nightpick` presses it.
+  Hidden runs read no cookie, so they have it off unless `-Dnfm.night` is given; `-Dnfm.autotest.weatherpick=time,clicktime,padtime` presses it (K, a click, the pad's top face button).
 
 ### 8. Every racer's lights
 

@@ -63,7 +63,7 @@ Base 9b4d3d6. One change per commit to `staging`. After each numbered group: `cl
 
 ## 9. Docs
 
-- [x] 9.1 README (the extras' list, the options table: `-Dnfm.night`, `-Dnfm.autotest.nightpick`), `docs/features/powerups.md`, `weather.md`, `night.md`; the settings row's help
+- [x] 9.1 README (the extras' list, the options table: `-Dnfm.night`; the night pick is pressed with `-Dnfm.autotest.weatherpick=time`), `docs/features/powerups.md`, `weather.md`, `night.md`; the settings row's help
 - [x] 9.2 Lessons in `docs/solutions`: drawing a hole in a painter's renderer (clip to the mouth through the eye; marks for the ground on the card), one wind for sight and sound, light and shadow as polygons
 
 ## 10. Gates
