@@ -9,10 +9,12 @@ import nfm.lit.features.Wipers;
 import nfm.lit.features.helmetcam.HelmetCam;
 
 /**
- * The wipers in the rain (weather, "Wipers and droplets in the rain"):
- * every car's wipe its windscreen while it rains ({@link Wipers}, drawn on
- * the cars), each car at its own moment so they do not all wipe as one. A
- * wasted car's stop where they park.
+ * The wipers in the rain and the snow (weather, "Wipers and droplets in
+ * the rain"; the owner, 2026-12-10: "add back windscreen wiper that was
+ * visible on car previously"): every car's wipe its windscreen while it
+ * rains or snows ({@link Wipers}, drawn on the cars), each car at its own
+ * moment so they do not all wipe as one. A wasted car's stop where they
+ * park.
  * <p>
  * From the helmet of a closed car the player's own are drawn as the car's
  * inside is: on a plane across the car beyond the dashboard, their places
@@ -30,7 +32,7 @@ final class Wiping {
     static final float PIVOT_UP = 0.03F;
     static final float BLADE_MOST = 0.86F;
     static final float BLADE_OF_HEIGHT = 0.85F;
-    static final float BLADE_HALF = 0.011F;
+    static final float BLADE_HALF = 0.016F;
     /**
      * Degrees a blade is up from pointing right when parked, and at the top
      * of its wipe, seen from the helmet: past upright, so the left blade

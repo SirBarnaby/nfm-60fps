@@ -21,14 +21,14 @@ Base 9b4d3d6. One change per commit to `staging`. After each numbered group: `cl
 
 ## 3. Rain streaks on the screen
 
-- [ ] 3.1 `Lens`: running drops keep a trail and are drawn as tapering strips; more and faster runners with speed, leaning with the gust; the wipers cut the trails they cross; check: `WeatherCheck` "at rest and at speed" (trails at least four drop widths long, down at rest, more, faster and outwards at speed, cleared by a wiper's pass)
-- [ ] 3.2 Pictures looked at: chase view and helmet, split screen, 1720x720 and 2560x1080
+- [x] 3.1 `Lens`: running drops keep a trail and are drawn as tapering strips; more and faster runners with speed, leaning with the gust; the wipers cut the trails they cross; check: `WeatherCheck` "at rest and at speed" (trails at least four drop widths long, down at rest, more, faster and outwards at speed, cleared by a wiper's pass)
+- [x] 3.2 Pictures looked at: chase view and helmet, split screen, 1720x720 and 2560x1080
 
 ## 4. Wipers seen again
 
-- [ ] 4.1 Find why they went unseen: probe and pictures of a car from ahead in the dry (`realism`), rain and snow (`weather`), wiper pixels drawn and hidden counted; write the finding into the commit and `docs/solutions`
-- [ ] 4.2 Blades thicker and two-toned; the weather's wipers run in snow on every car and from the helmet, clearing the flakes on the screen; check: `WeatherCheck` "seen in every weather" (twice as thick, wiping in rain and snow, the probe hides none), "from the helmet in snow"; the realism wiper checks still pass
-- [ ] 4.3 Pictures looked at: the player's car and another from ahead and from the helmet, in rain and in snow
+- [x] 4.1 Find why they went unseen: probe and pictures of a car from ahead in the dry (`realism`), rain and snow (`weather`), wiper pixels drawn and hidden counted; write the finding into the commit and `docs/solutions`
+- [x] 4.2 Blades thicker (one dark tone reads well on the glass, so no second tone); the weather's wipers run in snow on every car and from the helmet, clearing the flakes on the screen; check: `WeatherCheck` "seen in every weather" (twice as thick, wiping in rain and snow, the probe hides none), "from the helmet in snow"; the realism wiper checks still pass
+- [x] 4.3 Pictures looked at: the player's car and another from ahead and from the helmet, in rain and in snow
 
 ## 5. One wind, seen and heard
 

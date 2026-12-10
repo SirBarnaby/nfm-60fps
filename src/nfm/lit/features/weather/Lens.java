@@ -11,11 +11,17 @@ import nfm.lit.features.Dice;
  * many more drops, most of them fine. In snow a few flakes land and melt.
  * <p>
  * A drop is a few flat polygons fixed on the picture: a pale see-through
- * body, a bright glint at its upper left, a darker rim below.
+ * body, a bright glint at its upper left, a darker rim below. A drop that
+ * runs leaves a streak (the owner, 2026-12-10: "enhance rain streaks on the
+ * screen"): the wet way it came, a see-through strip tapering back from the
+ * drop through the places it passed; more of them run, and faster, at speed.
  */
 final class Lens {
 
-    static final int MAX = 128;
+    static final int MAX = 192;
+    /** The places a running drop's streak goes back through, one every {@link #TRAIL_EVERY} ticks. */
+    static final int TRAIL = 7;
+    static final int TRAIL_EVERY = 3;
     /** Drops landing a tick in clear air standing still, added at full speed, and added right behind another car. */
     static final float RAIN_RATE = 0.4F;
     static final float RAIN_SPEED_RATE = 0.6F;
@@ -36,6 +42,13 @@ final class Lens {
     private final float[] runs = new float[MAX];
     private final float[] vx = new float[MAX];
     private final float[] vy = new float[MAX];
+    /** Each drop's streak: the places it passed, the newest first, and how many. */
+    private final float[] trailX = new float[MAX * TRAIL];
+    private final float[] trailY = new float[MAX * TRAIL];
+    private final int[] trailLength = new int[MAX];
+    /** How the wind leans the runners now: their sideways pull, shares of the picture a tick. */
+    private float lean;
+    private float speedNow;
     private final boolean[] fine = new boolean[MAX];
     private final boolean[] alive = new boolean[MAX];
     private final Dice dice = new Dice(0L, "weather lens");
@@ -44,8 +57,8 @@ final class Lens {
     int count;
     private boolean snow;
 
-    private final float[] px = new float[8];
-    private final float[] py = new float[8];
+    private final float[] px = new float[Canvas.MAX_CORNERS];
+    private final float[] py = new float[Canvas.MAX_CORNERS];
 
     void reset(long seed, int player, boolean snowing) {
         dice.reset(seed + player, "weather lens");
@@ -61,6 +74,13 @@ final class Lens {
      * 1), {@code tail} close behind another car (0 not, 1 right behind).
      */
     void tick(float speed, float tail) {
+        tick(speed, tail, 0F);
+    }
+
+    /** One tick, the wind gusting {@code gust} across the screen (-1 to 1: to the left or to the right). */
+    void tick(float speed, float tail, float gust) {
+        speedNow = speed;
+        lean = 0.0025F * gust;
         owed += snow ? SNOW_RATE + SNOW_SPEED_RATE * speed + SNOW_TAIL_RATE * tail
                 : RAIN_RATE + RAIN_SPEED_RATE * speed + RAIN_TAIL_RATE * tail;
         while (owed >= 1F) {
@@ -73,10 +93,19 @@ final class Lens {
             }
             age[i]++;
             if (runs[i] > 0F) {
-                // the air at speed pushes it out from the middle; its weight pulls it down
-                float push = 0.011F * speed * runs[i];
-                vx[i] += ((x[i] - MIDDLE_X) * push - vx[i]) * 0.3F;
-                vy[i] += ((y[i] - MIDDLE_Y) * push + 0.0035F * runs[i] * r[i] / 0.02F - vy[i]) * 0.3F;
+                // the air at speed pushes it out from the middle; its weight pulls it down; the wind leans it
+                float push = 0.04F * speed * runs[i];
+                vx[i] += ((x[i] - MIDDLE_X) * push + lean * runs[i] - vx[i]) * 0.3F;
+                vy[i] += ((y[i] - MIDDLE_Y) * push + 0.013F * runs[i] * r[i] / 0.02F - vy[i]) * 0.3F;
+                if (age[i] % TRAIL_EVERY == 0F) {
+                    // the streak: the place it is leaving
+                    int at = i * TRAIL;
+                    System.arraycopy(trailX, at, trailX, at + 1, TRAIL - 1);
+                    System.arraycopy(trailY, at, trailY, at + 1, TRAIL - 1);
+                    trailX[at] = x[i];
+                    trailY[at] = y[i];
+                    trailLength[i] = Math.min(TRAIL, trailLength[i] + 1);
+                }
                 x[i] += vx[i];
                 y[i] += vy[i];
             }
@@ -122,7 +151,68 @@ final class Lens {
                 off++;
             }
         }
+        // the blade wipes the streaks it crosses: each ends where the blade passed
+        for (int i = 0; i < MAX; i++) {
+            if (!alive[i]) {
+                continue;
+            }
+            for (int k = 0; k < trailLength[i]; k++) {
+                float dx = (trailX[i * TRAIL + k] - px) * aspect;
+                float dy = py - trailY[i * TRAIL + k];
+                float d = (float) Math.sqrt(dx * dx + dy * dy);
+                float a = (float) Math.toDegrees(Math.atan2(dy, dx));
+                if (d <= reach && d >= reach * 0.14F && a >= low && a <= high) {
+                    trailLength[i] = k;
+                    break;
+                }
+            }
+        }
         return off;
+    }
+
+    /** For the checks: whether drop {@code i} is on the screen and runs. */
+    boolean runner(int i) {
+        return alive[i] && runs[i] > 0F;
+    }
+
+    /** For the checks: drop {@code i}'s place, its move a tick, its size, its streak's places: x and y. */
+    float x(int i) {
+        return x[i];
+    }
+
+    float y(int i) {
+        return y[i];
+    }
+
+    float vx(int i) {
+        return vx[i];
+    }
+
+    float vy(int i) {
+        return vy[i];
+    }
+
+    float size(int i) {
+        return r[i];
+    }
+
+    int trail(int i) {
+        return trailLength[i];
+    }
+
+    /** For the checks: how long drop {@code i}'s streak is, in shares of the picture's height, on a picture {@code aspect} times as wide. */
+    float streak(int i, float aspect) {
+        float length = 0F;
+        float lx = x[i];
+        float ly = y[i];
+        for (int k = 0; k < trailLength[i]; k++) {
+            float tx = trailX[i * TRAIL + k];
+            float ty = trailY[i * TRAIL + k];
+            length += (float) Math.hypot((tx - lx) * aspect, ty - ly);
+            lx = tx;
+            ly = ty;
+        }
+        return length;
     }
 
     private void land(float tail) {
@@ -145,6 +235,7 @@ final class Lens {
         age[i] = 0F;
         vx[i] = 0F;
         vy[i] = 0F;
+        trailLength[i] = 0;
         // spray from the car ahead is mostly fine drops that dry at once
         fine[i] = dice.next() < 0.3F + 0.5F * tail;
         if (snow) {
@@ -158,7 +249,8 @@ final class Lens {
         } else {
             r[i] = dice.between(0.009F, 0.021F);
             life[i] = dice.between(35F, 95F);
-            runs[i] = dice.next() < 0.45F ? dice.between(0.4F, 1F) : 0F;
+            // more run at speed: the air drives them
+            runs[i] = dice.next() < 0.45F + 0.35F * speedNow ? dice.between(0.4F, 1F) : 0F;
         }
     }
 
@@ -182,6 +274,9 @@ final class Lens {
                 round(x[i], y[i], rx, size, 6, 0F);
                 canvas.screen(px, py, 6);
                 continue;
+            }
+            if (trailLength[i] > 0) {
+                streak(canvas, i, aspect, size, body, fade);
             }
             // a running drop is drawn out along its way
             float stretch = runs[i] > 0F ? Math.min(1.2F, (Math.abs(vx[i]) * aspect + Math.abs(vy[i])) / size) : 0F;
@@ -211,6 +306,49 @@ final class Lens {
             round(gx, gy, rx * 0.27F, size * 0.22F, 4, 0F);
             canvas.screen(px, py, 4);
         }
+    }
+
+    /**
+     * Drop {@code i}'s streak: a see-through strip from the drop back
+     * through the places it passed, as wide as the drop at its head and
+     * narrowing to a thread, in the drops' colour.
+     */
+    private void streak(Canvas canvas, int i, float aspect, float size, int body, float fade) {
+        int n = trailLength[i] + 1; // the drop, then its streak's places: at most 8, 16 corners
+        for (int j = 0; j < n; j++) {
+            float ax = pointX(i, j);
+            float ay = pointY(i, j);
+            int before = Math.max(0, j - 1);
+            int after = Math.min(n - 1, j + 1);
+            // across the strip: square to its way there, in the picture's own units (its height 1)
+            float dx = (pointX(i, before) - pointX(i, after)) * aspect;
+            float dy = pointY(i, before) - pointY(i, after);
+            float len = (float) Math.sqrt(dx * dx + dy * dy);
+            if (len < 1e-5F) {
+                dx = 0F;
+                dy = 1F;
+                len = 1F;
+            }
+            float half = size * 0.55F * (1F - 0.8F * j / (float) Math.max(1, n - 1));
+            float ox = -dy / len * half / aspect;
+            float oy = dx / len * half;
+            px[j] = ax + ox;
+            py[j] = ay + oy;
+            px[2 * n - 1 - j] = ax - ox;
+            py[2 * n - 1 - j] = ay - oy;
+        }
+        canvas.color(body);
+        canvas.dither(0.26F * fade);
+        canvas.screen(px, py, 2 * n);
+    }
+
+    /** Point {@code j} of drop {@code i}'s streak: the drop itself, then the places it passed, the newest first. */
+    private float pointX(int i, int j) {
+        return j == 0 ? x[i] : trailX[i * TRAIL + j - 1];
+    }
+
+    private float pointY(int i, int j) {
+        return j == 0 ? y[i] : trailY[i * TRAIL + j - 1];
     }
 
     /** A rounded shape of {@code n} corners about {@code (mx, my)}, its trailing side drawn out by {@code stretch}. */

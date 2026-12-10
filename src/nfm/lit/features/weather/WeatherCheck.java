@@ -101,6 +101,7 @@ public final class WeatherCheck {
             c.neverAtTheEye();
             c.splashes();
             c.dropsOnTheScreen();
+            c.streaksOnTheScreen();
             c.snowGetsDeeper();
             c.heard();
             c.tyresHeard();
@@ -438,7 +439,12 @@ public final class WeatherCheck {
                         + again.size() + " still where they were a tick later");
     }
 
-    /** In the rain every car with a windscreen wipes it, the blades staying on the glass; not in snow, not in the dry. */
+    /**
+     * In the rain and the snow every car with a windscreen wipes it, the
+     * blades staying on the glass, thick enough to be seen (the owner,
+     * 2026-12-10: "add back windscreen wiper that was visible on car
+     * previously"); not in the dry.
+     */
     private void wipers() {
         glassCars = true;
         start(Weather.RAIN);
@@ -459,11 +465,31 @@ public final class WeatherCheck {
             }
         }
         // from ahead of the first car, looking back at its windscreen; the other car's faces away
+        canvas.keeping = true;
         frame(0F, 150F, 400F, 180F, 0F);
+        canvas.keeping = false;
         int rain = canvas.onCar;
+        // how wide a blade is drawn: the narrower side of each four-cornered polygon in the blades' colour
+        float widest = 0F;
+        for (int j = 0; j < canvas.kept.size(); j++) {
+            float[] c = canvas.kept.get(j);
+            if (c.length == 12 && canvas.keptColor.get(j) == Wipers.RGB) {
+                float a = (float) Math.sqrt(sq(c[3] - c[0]) + sq(c[4] - c[1]) + sq(c[5] - c[2]));
+                float b = (float) Math.sqrt(sq(c[6] - c[3]) + sq(c[7] - c[4]) + sq(c[8] - c[5]));
+                widest = Math.max(widest, Math.min(a, b));
+            }
+        }
+        float before = 2F * Math.max(0.35F, 0.03F * w.length);
         float apart = Math.abs(weather.wiping.sweep(0) - weather.wiping.sweep(1));
         start(Weather.SNOW);
-        ticks(3);
+        int snowFitted = weather.wiping.fitted;
+        float snowLeast = 1F;
+        float snowMost = 0F;
+        for (int t = 0; t < Wipers.CYCLE; t++) {
+            ticks(1);
+            snowLeast = Math.min(snowLeast, weather.wiping.sweep(0));
+            snowMost = Math.max(snowMost, weather.wiping.sweep(0));
+        }
         frame(0F, 150F, 400F, 180F, 0F);
         int snow = canvas.onCar;
         start(Weather.DRY);
@@ -473,13 +499,21 @@ public final class WeatherCheck {
         glassCars = false;
         start(Weather.RAIN);
         int open = weather.wiping.fitted;
-        check(F, "the wipers work in the rain", fitted == 2 && rain == 4 && least < 0.05F && most > 0.95F && onGlass
-                && apart > 0.05F && snow == 0 && dry == 0 && open == 0,
+        check(F, "the wipers work in the rain and the snow, thick enough to be seen", fitted == 2 && rain == 4
+                && least < 0.05F && most > 0.95F && onGlass && apart > 0.05F && snowFitted == 2 && snow == 4
+                && snowLeast < 0.05F && snowMost > 0.95F && widest >= 2F * before && dry == 0 && open == 0,
                 fitted + " of 2 closed cars have wipers, " + rain + " polygons on the car seen from ahead (two blades,"
                         + " two arms); through a wipe the blades go from " + n(least) + " to " + n(most)
                         + " of the way up, their ends " + (onGlass ? "on" : "off") + " the glass; the two cars "
-                        + n(apart) + " apart; " + snow + " polygons in snow, " + dry + " in the dry; " + open
-                        + " cars without glass have wipers");
+                        + n(apart) + " apart; a blade " + n(widest) + " wide (" + n(before) + " before); in snow "
+                        + snowFitted + " cars wipe, " + snow + " polygons, from " + n(snowLeast) + " to "
+                        + n(snowMost) + "; " + dry + " in the dry; " + open + " cars without glass have wipers");
+        ExtrasCheck.waiting(F, "the owner signs off the wipers", "the owner looks at their car and the others in the"
+                + " rain and in the snow and says whether the wipers are seen as before");
+    }
+
+    private static float sq(float v) {
+        return v * v;
     }
 
     /** From the helmet of a closed car the player's wipers sweep the windscreen beyond the dashboard and wipe the drops off the screen. */
@@ -523,9 +557,24 @@ public final class WeatherCheck {
         }
         int wiped = weather.wiping.wiped;
         int heard = weather.wiping.heard;
+        // and in the snow: the blades clear the flakes that settled on the screen
+        start(Weather.SNOW);
+        helmet.raceStarted(v);
+        helmet.drawingFor(0);
+        int snowPolygons = 0;
+        for (int t = 0; t < 120; t++) {
+            ticks(1);
+            weather.lens[0].splash(1);
+            frame(v.x[0], v.y[0] - 20F, v.z[0], 0F, 0F);
+            snowPolygons = Math.max(snowPolygons, canvas.onCar);
+        }
+        int flakesWiped = weather.wiping.wiped;
         helmet.drawingFor(-1);
         helmet.raceEnded(v);
         glassCars = false;
+        check(F, "from the helmet in the snow the wipers clear the flakes off the screen", snowPolygons == 4
+                && flakesWiped >= 3, snowPolygons + " polygons of the blades under the car's inside, " + flakesWiped
+                        + " flakes wiped off in 120 ticks");
         check(F, "from the helmet the wipers clear the screen", closed && polygons == 4 && nearest >= 86F
                 && highest >= HelmetCam.GLASS_TOP && wiped >= 3 && inside < outside * 0.95F && heard >= 4,
                 polygons + " polygons under the car's inside, the nearest " + n(nearest) + " ahead of the eyes (the"
@@ -846,6 +895,92 @@ public final class WeatherCheck {
         start(Weather.DRY);
         ticks(100);
         check(F, "no drops in the dry", weather.lens[0].count == 0, weather.lens[0].count + " drops");
+    }
+
+    /**
+     * Rain runs down the screen in streaks (the owner, 2026-12-10: "enhance
+     * rain streaks on the screen (viewport)"): standing still the running
+     * drops leave streaks behind them, running down; at speed more of them
+     * run, faster and outwards from the middle; a wiper's pass clears the
+     * streaks it crosses.
+     */
+    private void streaksOnTheScreen() {
+        float aspect = 16F / 9F;
+        float[] rest = streaks(0F, aspect);
+        float[] fast = streaks(1F, aspect);
+        Lens lens = new Lens();
+        lens.reset(11L, 0, false);
+        for (int t = 0; t < 190; t++) {
+            lens.tick(0.5F, 0F);
+        }
+        int streaked = 0;
+        for (int i = 0; i < Lens.MAX; i++) {
+            streaked += lens.runner(i) && lens.trail(i) > 0 ? 1 : 0;
+        }
+        // two blades' whole sweeps, from their pivots low on the picture
+        lens.wipe(0.25F, 1.02F, 1.2F, 0F, 180F, aspect);
+        lens.wipe(0.75F, 1.02F, 1.2F, 0F, 180F, aspect);
+        int left = 0;
+        for (int i = 0; i < Lens.MAX; i++) {
+            left += lens.runner(i) && lens.trail(i) > 0 ? 1 : 0;
+        }
+        check(F, "rain runs down the screen in streaks, more and faster at speed, cleared by the wipers",
+                rest[0] >= 3F && rest[1] >= 4F && rest[2] >= 0.9F && fast[0] > rest[0] && fast[3] > rest[3] * 1.5F
+                        && fast[4] >= 0.8F && streaked > 0 && left == 0,
+                "standing: " + n(rest[0]) + " runners, their streaks " + n(rest[1]) + " drop widths long, "
+                        + n(rest[2] * 100F) + "% running down; flat out: " + n(fast[0]) + " runners, "
+                        + n(fast[3] / Math.max(1e-6F, rest[3])) + " times as fast, " + n(fast[4] * 100F)
+                        + "% outwards from the middle; " + streaked + " streaks before a wipe across them, " + left
+                        + " after");
+        ExtrasCheck.waiting(F, "the owner signs off the streaks on the screen", "the owner drives a race in the rain"
+                + " and says whether the streaks on the screen read as rain running off glass");
+    }
+
+    /**
+     * Ten seconds of rain on the screen at {@code speed}: the runners (on
+     * average a tick over the last five seconds), their streaks' length in
+     * drop widths, the share running down, their speed, the share running
+     * outwards from the middle.
+     */
+    private static float[] streaks(float speed, float aspect) {
+        Lens lens = new Lens();
+        lens.reset(7L, 0, false);
+        float runners = 0F;
+        float length = 0F;
+        int lengths = 0;
+        int down = 0;
+        int moving = 0;
+        float pace = 0F;
+        int out = 0;
+        int sideways = 0;
+        for (int t = 0; t < 190; t++) {
+            lens.tick(speed, 0F);
+            if (t < 95) {
+                continue;
+            }
+            for (int i = 0; i < Lens.MAX; i++) {
+                if (!lens.runner(i)) {
+                    continue;
+                }
+                runners++;
+                float vx = lens.vx(i) * aspect;
+                float vy = lens.vy(i);
+                if (lens.trail(i) == Lens.TRAIL) {
+                    length += lens.streak(i, aspect) / (2F * lens.size(i));
+                    lengths++;
+                }
+                moving++;
+                pace += (float) Math.hypot(vx, vy);
+                down += vy > 0F && Math.abs(vx) < vy ? 1 : 0;
+                float off = lens.x(i) - 0.5F;
+                if (Math.abs(off) > 0.15F) {
+                    sideways++;
+                    out += Math.signum(off) == Math.signum(vx) ? 1 : 0;
+                }
+            }
+        }
+        return new float[] {runners / 95F, lengths > 0 ? length / lengths : 0F, moving > 0 ? down / (float) moving : 0F,
+            moving > 0 ? pace / moving : 0F, sideways > 0 ? out / (float) sideways : 0F};
     }
 
     /** Snow gets deeper as the race goes on, to a cap: on the ground and on the roads. */

@@ -468,8 +468,8 @@ public final class RealismFeature implements Feature, CarLook {
         int base = CAR + c * PER_CAR;
         localEye(s);
         Wipers w = s.fitted.wipers;
-        if (!w.has || Weather.raining()) {
-            return; // in the rain the weather draws them wiping
+        if (!w.has || Weather.raining() || Weather.snowing()) {
+            return; // in the rain and the snow the weather draws them wiping
         }
         if (helmet) {
             if (s.electric && HelmetCam.FEATURE.closed(c)) {

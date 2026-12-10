@@ -17,6 +17,9 @@ public final class Wipers {
     public static final int CYCLE = 24;
     /** A blade's colour, before the stage's light. */
     public static final int RGB = 0x17191c;
+    /** A blade's half width: at least this, or this share of its length. */
+    public static final float BLADE_LEAST = 1.1F;
+    public static final float BLADE_SHARE = 0.065F;
     /** Degrees a blade is up from the foot of the glass when parked, and at the top of its wipe. */
     public static final float PARKED = 4F;
     public static final float SWEPT = 86F;
@@ -207,16 +210,18 @@ public final class Wipers {
         // along the blade from its pivot (towards the left when parked, up the glass as it wipes), and across it
         float du = (float) -Math.cos(a);
         float dv = (float) -Math.sin(a);
-        float half = Math.max(0.35F, 0.03F * length);
+        // thick enough to be seen from the game's own cameras (the owner, 2026-12-10: "add back windscreen
+        // wiper that was visible on car previously"): twice and more what it was (0.35, 0.03 of the length)
+        float half = Math.max(BLADE_LEAST, BLADE_SHARE * length);
         float pu = -dv * half;
         float pv = du * half;
         for (int k = 0; k < 2; k++) {
             float u0 = pivot[k];
             float v0 = pivotDown;
             // the arm: from the pivot to the middle of the blade
-            corner(0, u0 + pu * 0.9F, v0 + pv * 0.9F, STAND_OFF * 1.4F);
+            corner(0, u0 + pu * 0.7F, v0 + pv * 0.7F, STAND_OFF * 1.4F);
             corner(1, u0 + du * length * 0.6F, v0 + dv * length * 0.6F, STAND_OFF * 1.4F);
-            corner(2, u0 - pu * 0.9F, v0 - pv * 0.9F, STAND_OFF * 1.4F);
+            corner(2, u0 - pu * 0.7F, v0 - pv * 0.7F, STAND_OFF * 1.4F);
             canvas.onCar(car, x, y, z, 3);
             // the blade
             float from = 0.16F * length;

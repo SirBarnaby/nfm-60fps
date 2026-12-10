@@ -177,15 +177,14 @@ public final class WeatherFeature implements Feature {
             inside[p] = false;
         }
         rainLight.start(race);
+        wiping.start(race); // in the snow as in the rain
         if (snow) {
             wet.spray.clear();
-            wiping.stop();
             this.snow.wind(wind[0], wind[1], gusts);
             this.snow.start(race);
         } else {
             wet.start(race, wind[0], wind[1]);
             reflections.start(race);
-            wiping.start(race);
             this.snow.stop();
         }
         dry.start(race, snow);
@@ -282,10 +281,10 @@ public final class WeatherFeature implements Feature {
             }
         } else {
             wet.tick(race, lens, players);
-            wiping.tick(race, lens, players, inside, aspect);
             reflections.tick(race);
             storm.tick(race);
         }
+        wiping.tick(race, lens, players, inside, aspect); // the blades wipe the drops, or the flakes, off the screen
         WeatherSounds.around(Features.hooks(), snow, race.speedShare(0), inside[0], gusts.at(tick));
         tyres(race);
     }
@@ -401,10 +400,8 @@ public final class WeatherFeature implements Feature {
                 queue.at(queue.eyeX(), queue.eyeY(), queue.eyeZ(), LENS_ITEM + p); // nearest of all: over everything
             }
         }
-        if (kind != Weather.SNOW) {
-            // after the screen's drops: the blades pass over them
-            wiping.queue(queue, WIPER_ITEMS, helmet ? p : -1, HELMET_WIPER_ITEM);
-        }
+        // after the screen's drops: the blades pass over them (in the snow as in the rain)
+        wiping.queue(queue, WIPER_ITEMS, helmet ? p : -1, HELMET_WIPER_ITEM);
     }
 
     @Override
