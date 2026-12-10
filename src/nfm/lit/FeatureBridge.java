@@ -102,10 +102,13 @@ final class FeatureBridge {
 
     private static final int[] air = new int[5];
     private static int airSeen;
+    /** The Weather setting the stage last loaded was read in: its sky, light and fog are that weather's. */
+    static int airWeather;
 
     /** A stage's file is about to be read. */
     static void airBegin() {
         airSeen = 0;
+        airWeather = FeatureSettings.get("weather");
         coverRoads = 0;
         coverCars = 0;
         coverShadow = -1;

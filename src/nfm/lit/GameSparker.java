@@ -8656,6 +8656,10 @@ public class GameSparker extends Panel implements Runnable {
                         pickWeather = weather;
                         pressPick(WEATHER_PICKS[weatherPicks]);
                     } else {
+                        if (FeatureBridge.airWeather != weather) {
+                            pickFaults.append("; the stage's air is ").append(GameUi.weatherName(FeatureBridge.airWeather))
+                                    .append("'s, not ").append(GameUi.weatherName(weather)).append("'s");
+                        }
                         System.out.println("[autotest] weather pick: " + (pickFaults.isEmpty()
                                 ? "ok, " + WEATHER_PICKS.length + " presses" : "FAILED" + pickFaults));
                     }

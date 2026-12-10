@@ -4146,7 +4146,10 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
             drawcs(80, "< Custom Stage >", 255, 255, 255, 3);
         }
         drawcs(100, "| " + checkpoints.name + " |", 210, 210, 210, 3);
-        weatherPick(control);
+        if (weatherPick(control)) {
+            // the stage's sky, light and fog are graded for the weather as its file is read: read it again
+            fase = checkpoints.stage < 0 ? Phase.LOADSTAGE : Phase.STAGESELECTTRIGGER;
+        }
         rd.drawImage(contin[pcontin], Utility.centeredImageX(contin[pcontin]), stage_select_continue_button_y, null);
         rd.setFont(new Font("SansSerif", 1, 11));
         FontHandler.fMetrics = rd.getFontMetrics();
@@ -4214,10 +4217,14 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
      * up and a down arrow the mouse can click. Down steps to the next of
      * Dry, Rain, Rain and fog and Snow, up to the one before; it is saved as
      * the setting is from the settings screen, and the race starts in it.
+     *
+     * @return whether the weather was changed: the stage is read again, so
+     *         its air is the new weather's and not the one it was loaded in
      */
-    private void weatherPick(Control control) {
+    private boolean weatherPick(Control control) {
         int weather = Math.floorMod(FeatureSettings.get("weather"), WEATHER_NAMES.length);
-        if (control.up != control.down) {
+        boolean changed = control.up != control.down;
+        if (changed) {
             weather = Math.floorMod(weather + (control.down ? 1 : -1), WEATHER_NAMES.length);
             FeatureSettings.set("weather", weather);
             sm.play("tick");
@@ -4236,6 +4243,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         int middle = GameFacts.screenWidth / 2;
         weatherArrow(middle - half - 18, boxY + 13, true, weatherUp, pweather == -1);
         weatherArrow(middle + half + 18, boxY + 13, false, weatherDown, pweather == 1);
+        return changed;
     }
 
     /** For a test run's click: the middle of the stage select's up or down weather arrow, as last drawn. */
