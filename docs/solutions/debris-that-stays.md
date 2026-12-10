@@ -24,6 +24,14 @@ I want all particles to stay, everywhere (and we need to keep it optimized, also
   take pieces away in a long race. A store that doubles costs about 50 bytes a piece; the
   frame's cost is bounded by the drawing budget (cells nearest first, 3,000 pieces), not by
   the pieces lying.
+- **Spend a drawing budget when queueing, not when drawing.** The queue sorts far to near, so a
+  budget counted while drawing is taken by the far cells first and the near ones go short; and
+  pieces in the air, queued apart, slipped past it (the other AI's review). Pick the pieces
+  nearest first in `queue`, flying ones included, and let `draw` only draw the picks.
+- **Trigonometry per corner was most of the cost.** A frame of 2,837 pieces did about ten
+  `Math.cos`/`sin` a piece: 0.37 ms in the cloud, 0.746 ms on the laptop (limit 0.6). Keeping
+  each piece's cosine and sine and a table of polygon corners cut it to about 0.1 ms in the
+  cloud. A number measured in the cloud is not the PC's: the laptop was twice as slow.
 - **Culling with the camera's tilted look.** `DrawQueue.look` includes the pitch: its x and z
   are shortened by cos(pitch), and looking down from the around view the cells under and
   just behind the eye are in the picture. Level the way first, and let the eye's height

@@ -44,8 +44,11 @@ lands and taken out when kicked.
 Drawing: the extras' framework (`Features`) queues it after every feature:
 each cell within 6,000 of the eye and not behind it is one queue item (a
 ground item; a cell with raised pieces is queued at its middle so the ramp
-under it is drawn first). Cells are taken nearest first until 3,000 pieces
-are drawn; a piece smaller than 1.2 pixels on screen is left out; slabs
+under it is drawn first). Cells are taken nearest first and their pieces
+picked when queued, flying pieces first, until 3,000 are picked (so the far
+cells, drawn first, never take the budget from the near ones, and pieces in
+the air count in it: the PC review's finding 1); a piece smaller than 1.2
+pixels on screen is left out; slabs
 beyond 1,500 are drawn as their top only. So the cost is bounded by the
 budget, not by the pieces lying.
 

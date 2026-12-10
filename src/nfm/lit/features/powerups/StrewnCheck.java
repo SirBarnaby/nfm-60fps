@@ -38,6 +38,7 @@ final class StrewnCheck {
         try {
             fourGrounds();
             raceOfBlasts();
+            inTheAir();
             everywhere();
             roadAndGrass();
         } finally {
@@ -214,6 +215,39 @@ final class StrewnCheck {
                         + (kept ? "where it fell" : "moved or gone") + "; a frame among them " + n(amid)
                         + " ms against " + n(none) + " ms among none (" + n(more_ms) + " more, at most 0.6), "
                         + drawn + " pieces drawn (at most " + Strewn.SHOWN + ")");
+    }
+
+    /**
+     * The budget holds with pieces in the air too: 4,000 flying and 20,000
+     * lying about the eye draw at most {@link Strewn#SHOWN}; then, with only
+     * 500 in the air, those and the nearest lying pieces fill it.
+     */
+    private static void inTheAir() {
+        RaceView v = stage(false, GRASS_RGB);
+        for (int k = 0; k < 20_000; k++) {
+            Strewn.RACE.drop(-15000F + (k % 200) * 30F, 250F, -24000F + (k / 200) * 30F, 20F, 0x5C4A34, 5, k);
+        }
+        for (int k = 0; k < 4000; k++) {
+            Strewn.RACE.fling(-15000F + (k % 50) * 40F, -400F, -23000F + (k / 50) * 40F, 0F, 0F, 0F, 20F, 0F,
+                    0x5C4A34, 4);
+        }
+        cost(v, -15000F, -26000F);
+        int allFlying = Strewn.RACE.drawn;
+        for (int t = 0; t < 19 * 3; t++) {
+            v.tick++;
+            Strewn.RACE.tick(v);
+        }
+        int leftFlying = Strewn.RACE.thrownFlying();
+        for (int k = 0; k < 500; k++) {
+            Strewn.RACE.fling(-15000F + (k % 50) * 40F, -400F, -23000F + (k / 50) * 40F, 0F, 0F, 0F, 20F, 0F,
+                    0x5C4A34, 4);
+        }
+        cost(v, -15000F, -26000F);
+        int some = Strewn.RACE.drawn;
+        check(F, "at most " + Strewn.SHOWN + " pieces are drawn a frame, the ones in the air counted too",
+                allFlying <= Strewn.SHOWN && leftFlying == 0 && some == Strewn.SHOWN,
+                "4,000 in the air over 20,000 lying: " + allFlying + " drawn; once they landed, 500 more in the air: "
+                        + some + " drawn (at most " + Strewn.SHOWN + ")");
     }
 
     /** The time, ms, to queue and draw the store's pieces for a frame seen from {@code (x, 120, z)} (the median of 60). */

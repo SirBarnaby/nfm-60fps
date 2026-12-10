@@ -288,11 +288,19 @@ keep it optimized, also)."
   through; they fly and land again.
 - **Drawn cheaply**: the pieces lie in a hash grid of 640-unit cells; a
   frame takes the cells within 6,000 of the eye that are in the picture,
-  nearest first, and draws at most 3,000 pieces, leaving out any smaller
-  than 1.2 pixels. A slab or clod nearer than 1,500 shows the sides turned to
-  the eye as well as its top. Measured in the checks: finding and placing a
-  frame's pieces among 100,000 costs 0.37 ms more than among none (the
-  drawing itself is not timed: the owner paused speed tests on 2026-12-04).
+  nearest first, and picks at most 3,000 pieces (the ones in the air
+  included), leaving out any smaller than 1.2 pixels and passing over a far
+  cell whose biggest piece is too small to see. The budget is spent when the
+  frame is queued, nearest first, so the far cells (drawn first) never take it
+  from the near ones. A slab or clod nearer than 1,500 shows the sides turned
+  to the eye as well as its top. Each piece's turn is kept as its cosine and
+  sine, and corners come from a table, so no trigonometry is done per corner.
+  The check times finding and placing a frame's pieces among 100,000 against
+  among none (the drawing itself is not timed: the owner paused speed tests
+  on 2026-12-04); its limit is 0.6 ms more. The first build took 0.37 ms more
+  in the cloud and 0.746 ms more on the PC (over the limit:
+  `openspec/changes/two-headlights-debris-stays/evidence/pc-d6fbeef/extras-check.log`);
+  with the picking and the tables, 0.07 to 0.19 ms more in the cloud.
 - **The crater**: its lip is of the ground it was dug in (slabs of the road,
   flatter and wider, on a road; torn turf on grass; thrown snow in snow), the
   bowl earth, and eight to ten soot rays run out from the lip to about 1.3

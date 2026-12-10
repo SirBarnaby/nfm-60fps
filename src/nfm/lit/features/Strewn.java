@@ -11,7 +11,7 @@ import java.util.Arrays;
  * <p>
  * The pieces lie in a hash grid of {@link #CELL}-unit cells. A frame draws the
  * cells within {@link #NEAR} of the eye, nearest first, at most
- * {@link #SHOWN} pieces, leaving out a piece smaller than {@link #LEAST_PX}
+ * {@link #SHOWN} pieces (the flying ones too), leaving out a piece smaller than {@link #LEAST_PX}
  * pixels, so its cost is bounded by that budget, not by the pieces lying. A
  * car driving through pieces kicks them on; they fly and land again. Pieces
  * thrown ({@link #fling}) fly in this store too, so none is lost to a full
@@ -62,6 +62,9 @@ public final class Strewn {
     float[] size;
     float[] high;
     float[] turn;
+    /** The turn's cosine and sine, worked out once when the piece lands, not each frame. */
+    float[] turnCos;
+    float[] turnSin;
     float[] tiltX;
     float[] tiltZ;
     int[] rgb;
@@ -82,6 +85,8 @@ public final class Strewn {
     private float[] raisedX = new float[0];
     private float[] raisedY = new float[0];
     private float[] raisedZ = new float[0];
+    /** The biggest piece that ever lay in each cell: a far cell of only small pieces is passed over unwalked. */
+    private float[] biggest = new float[0];
     private int used;
     private static final long EMPTY = Long.MIN_VALUE;
 
@@ -107,10 +112,21 @@ public final class Strewn {
     private final float[] cy = new float[6];
     private final float[] cz = new float[6];
 
-    /* this frame's cells, nearest first: their grid slot and whether the raised pieces' item */
+    /* this frame's cells, nearest first: their grid slot and distance, then the pieces picked from each */
     private int[] frameSlot = new int[512];
     private float[] frameDist = new float[512];
     private int frameCells;
+    /** Cell {@code n}'s picked flat pieces are {@code pick[flatFrom[n]..raisedFrom[n])}, its raised ones on to {@code raisedTo[n]}. */
+    private int[] flatFrom = new int[512];
+    private int[] raisedFrom = new int[512];
+    private int[] raisedTo = new int[512];
+    /** The pieces picked for this frame, at most {@link #SHOWN} with the flying ones, and each one's distance squared. */
+    private final int[] pick = new int[SHOWN];
+    private final float[] pickNear = new float[SHOWN];
+    private final int[] raisedPick = new int[SHOWN];
+    private final float[] raisedNear = new float[SHOWN];
+    /** Flying pieces drawn this frame (the first ones, within the budget). */
+    private int flyingShown;
     private float eyeX;
     private float eyeY;
     private float eyeZ;
@@ -297,6 +313,8 @@ public final class Strewn {
         size[i] = across;
         high[i] = tall;
         turn[i] = angle;
+        turnCos[i] = (float) Math.cos(angle);
+        turnSin[i] = (float) Math.sin(angle);
         tiltX[i] = tilt[0];
         tiltZ[i] = tilt[1];
         rgb[i] = color;
@@ -314,6 +332,8 @@ public final class Strewn {
         size = size == null ? new float[n] : Arrays.copyOf(size, n);
         high = high == null ? new float[n] : Arrays.copyOf(high, n);
         turn = turn == null ? new float[n] : Arrays.copyOf(turn, n);
+        turnCos = turnCos == null ? new float[n] : Arrays.copyOf(turnCos, n);
+        turnSin = turnSin == null ? new float[n] : Arrays.copyOf(turnSin, n);
         tiltX = tiltX == null ? new float[n] : Arrays.copyOf(tiltX, n);
         tiltZ = tiltZ == null ? new float[n] : Arrays.copyOf(tiltZ, n);
         rgb = rgb == null ? new int[n] : Arrays.copyOf(rgb, n);
@@ -340,6 +360,7 @@ public final class Strewn {
         float[] oldX = raisedX;
         float[] oldY = raisedY;
         float[] oldZ = raisedZ;
+        float[] oldBig = biggest;
         keys = new long[n];
         heads = new int[n];
         inCell = new int[n];
@@ -347,6 +368,7 @@ public final class Strewn {
         raisedX = new float[n];
         raisedY = new float[n];
         raisedZ = new float[n];
+        biggest = new float[n];
         Arrays.fill(keys, EMPTY);
         used = 0;
         for (int s = 0; s < oldKeys.length; s++) {
@@ -358,6 +380,7 @@ public final class Strewn {
                 raisedX[t] = oldX[s];
                 raisedY[t] = oldY[s];
                 raisedZ[t] = oldZ[s];
+                biggest[t] = oldBig[s];
             }
         }
     }
@@ -382,6 +405,7 @@ public final class Strewn {
         raisedX[s] = 0F;
         raisedY[s] = 0F;
         raisedZ[s] = 0F;
+        biggest[s] = 0F;
         used++;
         return s;
     }
@@ -394,6 +418,7 @@ public final class Strewn {
         link[i] = heads[s];
         heads[s] = i;
         inCell[s]++;
+        biggest[s] = Math.max(biggest[s], size[i]);
         if (raised[i]) {
             raisedIn[s]++;
             raisedX[s] += x[i];
@@ -510,14 +535,21 @@ public final class Strewn {
     /** Item numbers: a flying piece from 0, a cell's flat pieces and raised pieces from {@link #CELLS}. */
     static final int CELLS = 1 << 22;
 
-    /** Queues the flying pieces and the cells near the eye, nearest first, up to the budget. */
+    /**
+     * Picks this frame's pieces and queues them: the flying ones first, then
+     * the cells near the eye in the picture, nearest first, each piece big
+     * enough to see, until {@link #SHOWN} are picked. The budget is spent at
+     * once, nearest first, so the far cells (drawn first) never take it from
+     * the near ones, and flying pieces count in it too.
+     */
     public void queue(DrawQueue queue) {
         drawn = 0;
         frameCells = 0;
         eyeX = queue.eyeX();
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
-        for (int f = 0; f < flying; f++) {
+        flyingShown = Math.min(flying, SHOWN);
+        for (int f = 0; f < flyingShown; f++) {
             queue.at(fx[f], fy[f], fz[f], f);
         }
         if (count == 0) {
@@ -531,36 +563,65 @@ public final class Strewn {
         float wayZ = level > 1e-3F ? look[2] / level : 1F;
         float high = Math.max(0F, Ground.RACE.floor(eyeX, eyeY, eyeZ, tilt) - eyeY);
         float behind = CELL_HALF_ACROSS + high;
+        float farthest = (NEAR + CELL) * (NEAR + CELL);
         int reach = (int) (NEAR / CELL) + 1;
         int ex = cellOf(eyeX);
         int ez = cellOf(eyeZ);
         for (int gz = ez - reach; gz <= ez + reach; gz++) {
+            float mz = (gz + 0.5F) * CELL - eyeZ;
             for (int gx = ex - reach; gx <= ex + reach; gx++) {
-                int s = slot(key(gx, gz), false);
-                if (s < 0 || inCell[s] == 0) {
-                    continue;
-                }
                 float mx = (gx + 0.5F) * CELL - eyeX;
-                float mz = (gz + 0.5F) * CELL - eyeZ;
-                float d = (float) Math.sqrt(mx * mx + mz * mz);
                 // beyond the reach, or wholly out of the picture: behind the eye or off to a side
                 float ahead = mx * wayX + mz * wayZ;
                 float aside = Math.abs(mx * wayZ - mz * wayX);
-                if (d > NEAR + CELL || ahead < -behind || aside > (ahead + behind) * SIDE_SLOPE) {
+                float d2 = mx * mx + mz * mz;
+                if (d2 > farthest || ahead < -behind || aside > (ahead + behind) * SIDE_SLOPE) {
                     continue;
                 }
-                add(s, d);
+                int s = slot(key(gx, gz), false);
+                if (s >= 0 && inCell[s] > 0) {
+                    add(s, (float) Math.sqrt(d2));
+                }
             }
         }
         // nearest first, until the budget is spent
-        int pieces = 0;
-        for (int n = 0; n < frameCells && pieces < SHOWN * 2; n++) {
+        float least = LEAST_PX * LEAST_PX / (FOCUS * FOCUS);
+        int picked = flyingShown;
+        for (int n = 0; n < frameCells; n++) {
             int s = frameSlot[n];
-            pieces += inCell[s];
-            if (inCell[s] > raisedIn[s]) {
+            flatFrom[n] = picked;
+            raisedFrom[n] = picked;
+            raisedTo[n] = picked;
+            float nearest = Math.max(1F, frameDist[n] - CELL_HALF_ACROSS);
+            if (picked == SHOWN || biggest[s] * FOCUS < LEAST_PX * nearest) {
+                continue; // nothing in it big enough to see
+            }
+            int up = 0;
+            for (int i = heads[s]; i >= 0 && picked + up < SHOWN; i = link[i]) {
+                float dx = x[i] - eyeX;
+                float dy = y[i] - eyeY;
+                float dz = z[i] - eyeZ;
+                float d2 = dx * dx + dy * dy + dz * dz;
+                if (size[i] * size[i] < least * d2) {
+                    continue;
+                }
+                if (raised[i]) {
+                    raisedPick[up] = i;
+                    raisedNear[up++] = d2;
+                } else {
+                    pick[picked] = i;
+                    pickNear[picked++] = d2;
+                }
+            }
+            raisedFrom[n] = picked;
+            System.arraycopy(raisedPick, 0, pick, picked, up);
+            System.arraycopy(raisedNear, 0, pickNear, picked, up);
+            picked += up;
+            raisedTo[n] = picked;
+            if (raisedFrom[n] > flatFrom[n]) {
                 queue.ground(CELLS + n * 2);
             }
-            if (raisedIn[s] > 0) {
+            if (up > 0) {
                 float mx = raisedX[s] / raisedIn[s];
                 float my = raisedY[s] / raisedIn[s];
                 float mz = raisedZ[s] / raisedIn[s];
@@ -574,8 +635,12 @@ public final class Strewn {
     /** This frame's cell in grid slot {@code s}, {@code d} from the eye, kept in order nearest first. */
     private void add(int s, float d) {
         if (frameCells == frameSlot.length) {
-            frameSlot = Arrays.copyOf(frameSlot, frameCells * 2);
-            frameDist = Arrays.copyOf(frameDist, frameCells * 2);
+            int more = frameCells * 2;
+            frameSlot = Arrays.copyOf(frameSlot, more);
+            frameDist = Arrays.copyOf(frameDist, more);
+            flatFrom = Arrays.copyOf(flatFrom, more);
+            raisedFrom = Arrays.copyOf(raisedFrom, more);
+            raisedTo = Arrays.copyOf(raisedTo, more);
         }
         int n = frameCells++;
         while (n > 0 && frameDist[n - 1] > d) {
@@ -587,33 +652,25 @@ public final class Strewn {
         frameDist[n] = d;
     }
 
-    /** Draws item {@code item}: a flying piece, or a cell's flat or raised pieces. */
+    /** Draws item {@code item}: a flying piece, or a cell's flat or raised pieces picked this frame. */
     public void draw(Canvas canvas, int item) {
         if (item < CELLS) {
-            if (item < flying) {
+            if (item < flyingShown && item < flying) {
                 drawFlying(canvas, item);
+                drawn++;
             }
             return;
         }
         int n = (item - CELLS) >> 1;
-        boolean up = (item & 1) != 0;
         if (n >= frameCells) {
             return;
         }
-        int s = frameSlot[n];
-        for (int i = heads[s]; i >= 0 && drawn < SHOWN; i = link[i]) {
-            if (raised[i] != up) {
-                continue;
-            }
-            float dx = x[i] - eyeX;
-            float dy = y[i] - eyeY;
-            float dz = z[i] - eyeZ;
-            float d = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (size[i] * FOCUS < LEAST_PX * d) {
-                continue;
-            }
+        boolean up = (item & 1) != 0;
+        int to = up ? raisedTo[n] : raisedFrom[n];
+        for (int j = up ? raisedFrom[n] : flatFrom[n]; j < to; j++) {
+            int i = pick[j];
             if (sides[i] == BLOCK) {
-                block(canvas, i, d);
+                block(canvas, i, pickNear[j] < SIDES_NEAR * SIDES_NEAR);
             } else {
                 chip(canvas, i);
             }
@@ -621,15 +678,33 @@ public final class Strewn {
         }
     }
 
+    /** The corners of a regular polygon of 3 to 6 sides about its middle, cosine and sine: {@code NGON[n][2k]}, {@code [2k+1]}. */
+    private static final float[][] NGON = new float[7][];
+
+    static {
+        for (int n = 3; n <= 6; n++) {
+            NGON[n] = new float[n * 2];
+            for (int k = 0; k < n; k++) {
+                NGON[n][k * 2] = (float) Math.cos(k * 2D * Math.PI / n);
+                NGON[n][k * 2 + 1] = (float) Math.sin(k * 2D * Math.PI / n);
+            }
+        }
+    }
+
     /** A flat chip lying on its floor, a slightly irregular polygon. */
     private void chip(Canvas canvas, int i) {
         int n = sides[i];
+        float[] corner = NGON[n];
         float r = size[i] / 2F;
+        float c = turnCos[i];
+        float sn = turnSin[i];
         for (int k = 0; k < n; k++) {
-            float a = turn[i] + k * (float) (2D * Math.PI / n);
             float reach = (k & 1) == 0 ? r : r * 0.7F;
-            float ox = (float) Math.cos(a) * reach;
-            float oz = (float) Math.sin(a) * reach;
+            float kc = corner[k * 2];
+            float ks = corner[k * 2 + 1];
+            // the corner turned by the piece's turn: cos and sin of (turn + k * 2 pi / n)
+            float ox = (c * kc - sn * ks) * reach;
+            float oz = (sn * kc + c * ks) * reach;
             cx[k] = x[i] + ox;
             cy[k] = y[i] - 0.6F + ox * tiltX[i] + oz * tiltZ[i];
             cz[k] = z[i] + oz;
@@ -639,12 +714,12 @@ public final class Strewn {
         canvas.world(cx, cy, cz, n);
     }
 
-    /** A low block: the sides turned to the eye (when near), then its top, each lit by the way it faces, as rubble is. */
-    private void block(Canvas canvas, int i, float d) {
+    /** A low block: the sides turned to the eye (when {@code near}), then its top, each lit by the way it faces, as rubble is. */
+    private void block(Canvas canvas, int i, boolean near) {
         float len = size[i] / 2F;
         float wide = len * 0.75F;
-        float ux = (float) Math.cos(turn[i]);
-        float uz = (float) Math.sin(turn[i]);
+        float ux = turnCos[i];
+        float uz = turnSin[i];
         float h = high[i];
         // the footprint's corners, along the block's length (u) and across it, the top h over its floor
         for (int k = 0; k < 4; k++) {
@@ -657,7 +732,7 @@ public final class Strewn {
             cy[k] = y[i] + ox[k] * tiltX[i] + oz[k] * tiltZ[i] - h;
         }
         canvas.dither(1F);
-        if (d < SIDES_NEAR && h > 0F) {
+        if (near && h > 0F) {
             for (int k = 0; k < 4; k++) {
                 int k2 = (k + 1) & 3;
                 // the side's outward way: from the middle to the edge's middle
@@ -702,10 +777,15 @@ public final class Strewn {
         float len = (float) Math.sqrt(dx * dx + dz * dz) + 1e-3F;
         float ax = dz / len;
         float az = -dx / len;
+        float[] corner = NGON[n];
+        float c = (float) Math.cos(fSpin[f]);
+        float sn = (float) Math.sin(fSpin[f]);
+        float squash = fSides[f] == BLOCK ? 0.8F : 0.6F;
         for (int k = 0; k < n; k++) {
-            float a = fSpin[f] + k * (float) (2D * Math.PI / n);
-            float across = (float) Math.cos(a) * r;
-            float up = (float) Math.sin(a) * r * (fSides[f] == BLOCK ? 0.8F : 0.6F);
+            float kc = corner[k * 2];
+            float ks = corner[k * 2 + 1];
+            float across = (c * kc - sn * ks) * r;
+            float up = (sn * kc + c * ks) * r * squash;
             cx[k] = fx[f] + ax * across;
             cy[k] = fy[f] + up;
             cz[k] = fz[f] + az * across;
