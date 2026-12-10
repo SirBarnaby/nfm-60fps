@@ -4,6 +4,9 @@ import nfm.lit.features.Rgb;
 import fallk.logmaster.HLogger;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.CarShape;
+import nfm.lit.features.CarLooks;
+import nfm.lit.features.Ground;
+import nfm.lit.features.Strewn;
 import nfm.lit.features.Dice;
 import nfm.lit.features.DrawQueue;
 import nfm.lit.features.Feature;
@@ -41,6 +44,8 @@ public final class PhysxFeature implements Feature {
     static final int LIES = 19 * 28;
     static final int SNOW_LIES = 19 * 14;
     static final int FADES = 28;
+    /** A piece asleep in PhysX this long after it was thrown lies with the race's others (while the race keeps them). */
+    static final int SETTLED = 19 * 2;
     /** Farther than this from the eye a piece is not drawn. */
     static final float SEEN = 7000F;
     private static final int BURNT = 0x2b2a28;
@@ -138,6 +143,7 @@ public final class PhysxFeature implements Feature {
         panels = 0;
         chunks = 0;
         snowLumps = 0;
+        handed = 0;
         java.util.Arrays.fill(live, false);
         dice.reset(race.seed, "physx");
         show = Boolean.getBoolean("nfm.physx.show");
@@ -213,7 +219,8 @@ public final class PhysxFeature implements Feature {
             blasts(race);
             lumps();
             for (int i = 0; i < BODIES; i++) {
-                if (live[i] && tick - born[i] >= lasts[i]) {
+                if (live[i] && (tick - born[i] >= lasts[i] || kept() && tick - born[i] >= SETTLED && world.resting(i))) {
+                    keep(i);
                     world.drop(i);
                     live[i] = false;
                     count--;
@@ -324,7 +331,8 @@ public final class PhysxFeature implements Feature {
                         Weather.blastZ(slot) + (float) Math.sin(way) * 30F, dice.between(8F, 17F),
                         dice.between(6F, 13F), dice.between(8F, 17F), (float) Math.cos(way) * out,
                         -dice.between(8F, 22F) * size, (float) Math.sin(way) * out,
-                        dice.next() < 0.5F ? BURNT : race.groundColor, LIES, false);
+                        dice.next() < 0.5F ? BURNT : Ground.RACE.rgb(Weather.blastX(slot), Weather.blastZ(slot), race.groundColor), LIES,
+                        false);
                 chunks++;
             }
         }
@@ -348,11 +356,14 @@ public final class PhysxFeature implements Feature {
         seenLumps = all;
     }
 
-    /** A new loose piece; the oldest makes way when all are out. */
+    /** A new loose piece; the oldest makes way when all are out (lying on where it is, while the race keeps pieces). */
     void piece(float x, float y, float z, float hx, float hy, float hz, float vx, float vy, float vz, int color,
             int ticks, boolean snow) {
         int i = next;
         next = (next + 1) % BODIES;
+        if (live[i]) {
+            keep(i);
+        }
         world.spawn(i, x, y, z, hx, hy, hz, vx, vy, vz, dice.between(-0.4F, 0.4F), dice.between(-0.4F, 0.4F),
                 dice.between(-0.4F, 0.4F), snow);
         if (!live[i]) {
@@ -373,6 +384,51 @@ public final class PhysxFeature implements Feature {
         was[i * 7 + 1] -= vy;
         was[i * 7 + 2] -= vz;
     }
+
+    /** True while the race keeps the pieces that land ({@link Strewn}): a piece at rest is handed over rather than fading. */
+    private static boolean kept() {
+        return CarLooks.debris() != null;
+    }
+
+    /**
+     * Piece {@code i} leaves PhysX and lies on where it is, for the rest of
+     * the race, with every other piece that stays ({@link Strewn}): a block
+     * as tall as its side that stands most upright, as wide as the others.
+     */
+    private void keep(int i) {
+        Strewn strewn = CarLooks.debris();
+        if (strewn == null) {
+            return;
+        }
+        int at = i * 7;
+        float[] half = halves;
+        half[0] = halfX[i];
+        half[1] = halfY[i];
+        half[2] = halfZ[i];
+        int upright = 0;
+        float most = -1F;
+        for (int a = 0; a < 3; a++) {
+            turn(now, at, a == 0 ? 1F : 0F, a == 1 ? 1F : 0F, a == 2 ? 1F : 0F, p);
+            if (Math.abs(p[1]) > most) {
+                most = Math.abs(p[1]);
+                upright = a;
+            }
+        }
+        int along = upright == 0 ? 1 : 0;
+        int other = 3 - upright - along;
+        if (half[other] > half[along]) {
+            along = other;
+        }
+        turn(now, at, along == 0 ? 1F : 0F, along == 1 ? 1F : 0F, along == 2 ? 1F : 0F, p);
+        strewn.dropBlock(now[at], now[at + 1], now[at + 2], half[along] * 2F, half[upright] * 2F, rgb[i],
+                (float) Math.atan2(p[2], p[0]));
+        handed++;
+    }
+
+    private final float[] halves = new float[3];
+
+    /** Pieces handed over to lie with the race's others, since the race started. */
+    int handed;
 
     /** Loose piece {@code n} of those live (in no order): its place into {@code out[0..2]}, true if it rests; null past the last. */
     Boolean pieceAt(int n, float[] out) {

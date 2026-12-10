@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import nfm.lit.features.CarLooks;
+import nfm.lit.features.Strewn;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.CheckCanvas;
 import nfm.lit.features.RaceView;
@@ -121,7 +122,7 @@ public final class RealismCheck {
         c.squeak();
         c.sheets();
         c.parts();
-        CarLooks.keepDebris(null);
+        Strewn.raceEnds();
         CarLooks.clear(0);
     }
 
@@ -254,6 +255,8 @@ public final class RealismCheck {
             gains.merge(clip, gain, Math::max);
         };
         real.raceStarted(v);
+        // the pieces that land stay in the race's store, as the extras' framework keeps them
+        Strewn.raceStarts(v);
         s = real.states[0];
         s.parts.build(v.shape[0], sheet, DROP);
         s.fitted.build(v.shape[0], s.parts);
@@ -1050,14 +1053,14 @@ public final class RealismCheck {
         real.particles.clear();
         frame(0F, GROUND - 120F, carZ + 400F);
         int cracks = canvas.drawn(0xe6eef2);
-        int lying = real.debris.count();
+        int lying = Strewn.RACE.count();
         hit(0, 0, 200F);
         drive(40F, true, false);
         int bits = particles(0xcfe4ea) + particles(0xa9c8d2);
         for (int t = 0; t < 80; t++) {
             drive(40F, true, false);
         }
-        int fallen = real.debris.count() - lying;
+        int fallen = Strewn.RACE.count() - lying;
         int frameColor = real.color(0, LEFT_WINDOW, GLASS_RGB);
         boolean ok = stars >= 1 && cracks > 0 && s.windowBroken[CarParts.LEFT] && !s.windowBroken[CarParts.RIGHT]
                 && bits >= 10 && fallen >= 10 && light(frameColor) < light(GLASS_RGB) * 0.5F;
@@ -1241,7 +1244,11 @@ public final class RealismCheck {
         check(F, "bottoming out sparks", ok, sparks + " sparks; heard " + heard);
     }
 
-    /** Debris stays: still there a lap later; past the cap the oldest piece goes first. */
+    /**
+     * Debris stays: still there a lap later; and none is ever taken away
+     * (the owner, 2026-12-10: "I want all particles to stay, everywhere"):
+     * after 100,000 more pieces the first is still where it fell.
+     */
     private void debris() {
         start();
         drive(40F, true, false);
@@ -1249,20 +1256,27 @@ public final class RealismCheck {
         for (int t = 0; t < 80; t++) {
             drive(40F, true, false);
         }
-        int fallen = real.debris.count();
+        int fallen = Strewn.RACE.count();
+        Strewn.RACE.position(0, p);
+        float firstX = p[0];
+        float firstZ = p[2];
         for (int t = 0; t < 2000; t++) {
             drive(40F, true, false);
         }
-        int lapLater = real.debris.count();
-        int cap = real.debris.capacity();
-        for (int k = 0; k < cap + 50; k++) {
-            real.debris.drop(10000F + k, GROUND, 0F, 1F, 0xffffff, 4, 0F);
+        int lapLater = Strewn.RACE.count();
+        for (int k = 0; k < MORE_PIECES; k++) {
+            Strewn.RACE.drop(10000F + k % 300 * 20F, GROUND, k / 300 * 20F, 1F, 0xffffff, 4, 0F);
         }
-        real.debris.position(real.debris.slot(0), p);
-        boolean ok = fallen >= 10 && lapLater == fallen && real.debris.count() == cap && p[0] == 10050F;
-        check(F, "debris stays", ok, fallen + " pieces after a crash, " + lapLater + " a lap later; past the cap of "
-                + cap + " the oldest left is new piece " + (int) (p[0] - 10000F + 1));
+        Strewn.RACE.position(0, p);
+        boolean ok = fallen >= 10 && lapLater == fallen && Strewn.RACE.count() == fallen + MORE_PIECES
+                && p[0] == firstX && p[2] == firstZ;
+        check(F, "debris stays", ok, fallen + " pieces after a crash, " + lapLater + " a lap later; after "
+                + MORE_PIECES + " more, " + Strewn.RACE.count() + " lie and the first is " + (p[0] == firstX
+                        && p[2] == firstZ ? "still where it fell" : "gone"));
     }
+
+    /** Pieces dropped on top of a crash's to show none is ever taken away. */
+    private static final int MORE_PIECES = 100_000;
 
     /** Lights: the brake lights light while braking; a rear hit leaves them dark, a front hit the headlights. */
     private void lights() {

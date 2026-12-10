@@ -69,6 +69,9 @@ public final class RaceView {
     public float[] pieceRadZ = new float[0];
     public int[] pieceXY = new int[0];
     public int[] pieceZY = new int[0];
+    /** Each piece's colour, 0xRRGGBB, and its surface: 0 road, 1 and 2 loose, 3 and 4 bumpy (the stage's surfaces). */
+    public int[] pieceRgb = new int[0];
+    public int[] pieceSurface = new int[0];
     /**
      * The raised parts of the stage's flat road pieces, filled when the
      * stage loads: the humps beside a road and the bumps on one, which the

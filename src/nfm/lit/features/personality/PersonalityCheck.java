@@ -44,6 +44,7 @@ public final class PersonalityCheck {
         c.monstaa();
         c.caninaro();
         c.king();
+        nfm.lit.features.Strewn.raceEnds();
     }
 
     /* ------------------------------------------------------- made-up cars */
@@ -152,6 +153,8 @@ public final class PersonalityCheck {
         }
         f = PersonalityFeature.forCheck();
         f.raceStarted(v);
+        // the chunks that land stay in the race's store, as the extras' framework keeps them
+        nfm.lit.features.Strewn.raceStarts(v);
     }
 
     /** Car {@code c} on the road at {@code (x, z)} heading {@code xz} degrees, going {@code speed} a tick that way, every wheel down. */
@@ -476,12 +479,11 @@ public final class PersonalityCheck {
         float left = q().dirt;
         drive(30, 30F, 0F);
         int landed = f.landed;
-        int lying = f.lying.count();
+        int lying = nfm.lit.features.Strewn.RACE.count();
         drive(19 * 10, 30F, 0F);
-        int still = f.lying.count();
-        f.lying.position(f.lying.slot(0), p);
-        canvas.frame(f, p[0], GROUND - 200F, p[2] - 300F, v.tick);
-        boolean drawn = canvas.polygons > 0;
+        int still = nfm.lit.features.Strewn.RACE.count();
+        nfm.lit.features.Strewn.RACE.position(0, p);
+        boolean drawn = canvas.frameStrewn(p[0], GROUND - 200F, p[2] - 300F, v.tick) > 0;
         boolean ok = found == PLOW.length && empty == 0 && filled > 0.95F && carried == filled && ahead == 3
                 && behind == 0 && noseUp == 0 && tipped == 3 && left == 0F && landed == 3 && lying == 3 && still == 3
                 && drawn;

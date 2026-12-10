@@ -292,7 +292,7 @@ public final class SkidmarksFeature implements Feature {
                     vz * 0.5F + dice.between(-3F, 3F), dice.between(12F, 20F), 2.5F, 2.5F, clod, 1F, 0.02F, -0.9F,
                     false);
             particles.floor(slot, y);
-            particles.keep(slot); // with the damage extra on, a clod stays where it falls
+            particles.keep(slot); // a clod stays where it falls (every piece that lands stays: Strewn)
         }
     }
 

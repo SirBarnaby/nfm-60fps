@@ -251,6 +251,8 @@ final class FeatureBridge {
             view.pieceRadZ = new float[view.pieces];
             view.pieceXY = new int[view.pieces];
             view.pieceZY = new int[view.pieces];
+            view.pieceRgb = new int[view.pieces];
+            view.pieceSurface = new int[view.pieces];
         }
         for (int p = 0; p < view.pieces; p++) {
             view.pieceX[p] = trackers.x[p];
@@ -261,6 +263,8 @@ final class FeatureBridge {
             view.pieceRadZ[p] = trackers.radz[p];
             view.pieceXY[p] = trackers.xy[p];
             view.pieceZY[p] = trackers.zy[p];
+            view.pieceRgb[p] = trackers.c[p][0] << 16 | trackers.c[p][1] << 8 | trackers.c[p][2];
+            view.pieceSurface[p] = trackers.skd[p];
         }
         bumps(scene, objects);
         gates(checkpoints, scene, objects);

@@ -210,13 +210,22 @@ public final class CheckCanvas implements Canvas {
 
     /** Queues and draws everything {@code feature} draws in a frame seen from {@code (x, y, z)}; returns the polygons. */
     public int frame(Feature feature, float x, float y, float z, int tick) {
+        return frame(feature::queue, (f, item) -> feature.draw(this, item), x, y, z, tick);
+    }
+
+    /** Queues and draws the pieces that stay ({@link Strewn#RACE}) as a frame seen from {@code (x, y, z)} would; returns the polygons. */
+    public int frameStrewn(float x, float y, float z, int tick) {
+        return frame(Strewn.RACE::queue, (f, item) -> Strewn.RACE.draw(this, item), x, y, z, tick);
+    }
+
+    private int frame(java.util.function.Consumer<DrawQueue> queuer, DrawQueue.Drawer drawer, float x, float y,
+            float z, int tick) {
         DrawQueue queue = new DrawQueue();
         queue.begin(x, y, z, tick);
         queue.owner(0);
-        feature.queue(queue);
+        queuer.accept(queue);
         queue.sort();
         reset();
-        DrawQueue.Drawer drawer = (f, item) -> feature.draw(this, item);
         queue.before(Integer.MAX_VALUE, false, drawer);
         for (int car = 0; car < 16; car++) {
             queue.after(car, drawer);

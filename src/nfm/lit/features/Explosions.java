@@ -291,6 +291,10 @@ public final class Explosions {
             int dug = Craters.SEEN.at(x, z, 1F);
             craterSlot[i] = dug;
             craterTick[i] = r.tick;
+            // what it was dug in: its lip and rubble are of that ground (the owner, 2026-12-10: "Terrain type,
+            // which it explodes on?")
+            craterKind[i] = Ground.RACE.kind(x, z);
+            craterBase[i] = Ground.RACE.rgb(x, z, groundColor);
             lowered[i] = 0F;
             // a crater dug in the race is drawn exactly as the wheels find it; any other a little bigger or smaller
             craterSize[i] = dug >= 0 ? Craters.SEEN.size(dug) : size * dice.between(0.85F, 1.15F);
@@ -442,16 +446,37 @@ public final class Explosions {
         feedLeft[f]--;
     }
 
-    /** Clods of earth thrown up and falling back, and sparks. */
+    /** Pieces a dynamite stick (size 1) throws of the ground it blows up; a smaller blast fewer. */
+    public static final int THROWN = 140;
+    /** Of those, the slabs or clods bigger than the rest, thrown less far. */
+    static final int THROWN_BIG = 14;
+    static final int EARTH = 0x5C4A34;
+    static final int EARTH_DARK = 0x3E3124;
+    /** In the rain every piece is darkened this much: mud. */
+    static final float MUD = 0.72F;
+
+    /**
+     * Pieces of the ground thrown up, far and wide, and sparks. While the
+     * race keeps the pieces that land ({@link Strewn}), the pieces are of
+     * the ground the blast blew up ({@link Ground}): asphalt chips and slabs
+     * on a road, turf and earth on grass, the ground's own on dirt, snow and
+     * earth in snow, all darker in the rain; each stays where it lands.
+     * Otherwise a few clods fall back and go, as before.
+     */
     private void debris(float x, float y, float z, float ground, float size) {
-        int clods = Math.max(4, (int) (16F * size));
-        for (int k = 0; k < clods; k++) {
-            float a = dice.between(0F, 6.2832F);
-            float out = dice.between(5F, 15F) * size;
-            int clod = particles.add(x, y, z, (float) Math.cos(a) * out, dice.between(-26F, -11F) * size,
-                    (float) Math.sin(a) * out, dice.between(30F, 45F), dice.between(6F, 11F), 6F, k % 3 == 0
-                            ? 0x3A2E22 : 0x5C4A34, 1F, 0.02F, -1.3F, false);
-            particles.floor(clod, ground);
+        Strewn strewn = CarLooks.debris();
+        if (strewn != null) {
+            thrown(strewn, x, y, z, size);
+        } else {
+            int clods = Math.max(4, (int) (16F * size));
+            for (int k = 0; k < clods; k++) {
+                float a = dice.between(0F, 6.2832F);
+                float out = dice.between(5F, 15F) * size;
+                int clod = particles.add(x, y, z, (float) Math.cos(a) * out, dice.between(-26F, -11F) * size,
+                        (float) Math.sin(a) * out, dice.between(30F, 45F), dice.between(6F, 11F), 6F, k % 3 == 0
+                                ? 0x3A2E22 : EARTH, 1F, 0.02F, -1.3F, false);
+                particles.floor(clod, ground);
+            }
         }
         int sparks = Math.max(4, (int) (12F * size));
         for (int k = 0; k < sparks; k++) {
@@ -461,6 +486,52 @@ public final class Explosions {
                     (float) Math.sin(a) * out, dice.between(7F, 12F), 3F, 2F, 0xFFD27A, 1F, 0.05F, -0.9F, true);
             particles.floor(spark, ground);
         }
+    }
+
+    /** The ground's pieces a blast of {@code size} at {@code (x, y, z)} throws into {@code strewn}. */
+    private void thrown(Strewn strewn, float x, float y, float z, float size) {
+        int kind = Ground.RACE.kind(x, z);
+        int base = Ground.RACE.rgb(x, z, groundColor);
+        boolean mud = Weather.raining();
+        lastThrownKind = kind;
+        int n = Math.max(12, Math.round(THROWN * size));
+        int big = Math.max(2, Math.round(THROWN_BIG * size));
+        for (int k = 0; k < n; k++) {
+            boolean block = k < big;
+            float a = dice.between(0F, 6.2832F);
+            float u = dice.next();
+            // most land near, some far: the speed out grows with the square of a fair draw
+            float out = block ? dice.between(3F, 10F) * size : (4F + 44F * u * u) * (0.6F + 0.4F * size);
+            float up = block ? dice.between(9F, 17F) * size + 4F : dice.between(10F, 26F) * (0.7F + 0.3F * size);
+            float from = dice.between(0F, 40F) * size;
+            int rgb = pieceColor(kind, base, block);
+            if (mud && kind != Ground.SNOW) {
+                rgb = Rgb.times(rgb, MUD);
+            }
+            float across = block ? dice.between(30F, 58F) * (0.6F + 0.4F * size) : dice.between(8F, 20F);
+            float tall = block ? across * dice.between(0.25F, 0.4F) : 0F;
+            strewn.fling(x + (float) Math.cos(a) * from, y - 4F, z + (float) Math.sin(a) * from, (float) Math.cos(a)
+                    * out, -up, (float) Math.sin(a) * out, across, tall, rgb, 3 + dice.below(4));
+        }
+    }
+
+    /** The ground kind the last blast threw (for the checks). */
+    public int lastThrownKind = -1;
+
+    /** A thrown piece's colour on ground {@code kind} of colour {@code base}: a slab or clod if {@code block}. */
+    private int pieceColor(int kind, int base, boolean block) {
+        float shade = dice.between(0.78F, 1.12F);
+        float pick = dice.next();
+        return switch (kind) {
+            // broken asphalt is darker than the worn top; earth from under it
+            case Ground.ROAD -> pick < (block ? 0.2F : 0.4F) ? (pick < 0.12F ? EARTH_DARK : EARTH)
+                    : Rgb.times(base, (block ? 0.85F : 0.8F) * shade);
+            case Ground.GRASS -> block ? Rgb.times(pick < 0.6F ? base : EARTH, shade * 0.9F)
+                    : pick < 0.5F ? Rgb.times(base, shade) : pick < 0.8F ? EARTH : EARTH_DARK;
+            case Ground.SNOW -> pick < 0.6F ? Rgb.times(SNOW_FILL, dice.between(0.9F, 1F)) : pick < 0.85F ? EARTH
+                    : EARTH_DARK;
+            default -> Rgb.times(base, block ? shade * 0.72F : shade);
+        };
     }
 
     /**
@@ -684,6 +755,9 @@ public final class Explosions {
         for (int i = 0; i < Math.min(craters, CRATERS); i++) {
             queue.ground(base + i);
         }
+        rays = 0;
+        slabs = 0;
+        turf = 0;
         flashRings = 0;
         for (int f = 0; f < Math.min(flashes, FLASHES); f++) {
             if (flashNow(f) > 0F) {
@@ -769,6 +843,7 @@ public final class Explosions {
             pz[k] = z + RING_SIN[k] * SCORCH * s;
         }
         canvas.world(px, py, pz, SIDES);
+        rays(canvas, i, x, y, z, SCORCH * s * 0.6F, RAY_COVER);
         canvas.dither(1F);
         canvas.mark(false);
         embers(i, x, y, z, s, false);
@@ -815,6 +890,20 @@ public final class Explosions {
     private final int[] craterSlot = new int[CRATERS];
     /** The tick each crater was dug, and the last real tick: rain and snow gather in a crater as the race goes on. */
     private final int[] craterTick = new int[CRATERS];
+    /** The ground each crater was dug in ({@link Ground#ROAD} and so on) and that ground's colour. */
+    private final int[] craterKind = new int[CRATERS];
+    private final int[] craterBase = new int[CRATERS];
+    /** Scorched rays thrown out from each crater's lip, and how far past the lip they reach at most, of its reach. */
+    static final int RAYS_LEAST = 8;
+    static final int RAYS_MORE = 3;
+    static final float RAY_OUT = 0.75F;
+    static final float RAY_WIDE = 0.09F;
+    /** How much of the ground a ray darkens: lighter than the scorch, so they read as soot thrown out, not spikes. */
+    static final float RAY_COVER = 0.4F;
+    /** For the checks: the rays drawn in the last frame, and the road slabs and turf in the craters' rubble. */
+    public int rays;
+    public int slabs;
+    public int turf;
     private int nowTick;
 
     /*
@@ -827,7 +916,7 @@ public final class Explosions {
     /** Water in a crater: how much of the sky it shows, the rest a dark green-grey, and how much of each pixel it covers. */
     private static final float WATER_SKY = 0.45F;
     private static final int WATER_DARK = 0x1E2A2C;
-    private static final int SNOW_FILL = 0xEEF1F6;
+    private static final int SNOW_FILL = Ground.SNOW_RGB;
     /** How white snow settling turns a crater's bowl and lip, and how much darker rain leaves them, once {@link #FILL_TICKS} have passed. */
     private static final float SNOW_SETTLES = 0.92F;
     private static final float WET_DARKENS = 0.25F;
@@ -864,12 +953,19 @@ public final class Explosions {
         int ground = groundColor;
         int burnt = Rgb.blend(ground, SOOT, 0.7F);
         int earth = Rgb.blend(ground, 0x5A4A38, 0.6F);
+        int kind = craterKind[i];
+        int lip = lipColor(kind, craterBase[i], earth);
+        if (kind != Ground.DIRT) {
+            earth = Rgb.blend(craterBase[i], EARTH, 0.75F); // the bowl: earth under the road, the turf, the snow
+            burnt = Rgb.blend(earth, SOOT, 0.6F);
+        }
         // as the race goes on, snow settles on the bare bowl and lip again; rain darkens them wet
         float settled = settled(i);
         snowCover = Weather.snowing() ? SNOW_SETTLES * settled : 0F;
         if (Weather.raining()) {
             burnt = Rgb.blend(burnt, 0x000000, WET_DARKENS * settled);
             earth = Rgb.blend(earth, 0x000000, WET_DARKENS * settled);
+            lip = Rgb.blend(lip, 0x000000, WET_DARKENS * settled);
         }
         int rings = Math.min(seen.rings(), MAX_RINGS);
         int sides = Math.min(seen.sides(), MAX_SIDES);
@@ -899,6 +995,8 @@ public final class Explosions {
                 }
                 canvas.world(px, py, pz, 4);
             }
+            rays(canvas, i, x, Craters.GROUND, z, (float) Math.sqrt((gx[last] - x) * (gx[last] - x) + (gz[last] - z) * (gz[last] - z)),
+                    RAY_COVER * (1F - snowCover));
             canvas.dither(1F);
             canvas.mark(false);
         }
@@ -918,8 +1016,10 @@ public final class Explosions {
         }
         facets = 0;
         for (int n = 0; n + 1 < rings; n++) {
-            int rgb = seen.inBowl(n) ? burnt : Rgb.blend(earth, burnt,
-                    0.45F * (1F - (n - mouth) / (float) Math.max(1, rings - 2 - mouth)));
+            // out from the mouth the lip turns from scorched earth to the ground it was dug in, torn and thrown up
+            float out = (n - mouth) / (float) Math.max(1, rings - 2 - mouth);
+            int rgb = seen.inBowl(n) ? burnt : Rgb.blend(Rgb.blend(earth, burnt, 0.45F * (1F - out)), lip,
+                    Math.max(0F, Math.min(1F, out * 1.3F - 0.15F)));
             for (int k = 0; k < sides; k++) {
                 int a = n * (sides + 1) + k;
                 int b = a + 1;
@@ -935,10 +1035,54 @@ public final class Explosions {
         fill(i, x, z, slot, sides, mouth);
         if (drawRubble) {
             embers(i, x, y, z, s, true);
-            rubble(canvas, i, slot, rings, sides, mouth, s, earth, burnt);
+            rubble(canvas, i, slot, rings, sides, mouth, s, earth, burnt, lip);
         }
         hidden = hole.hidden;
         hole.draw(canvas);
+    }
+
+    /** The colour of a crater's torn lip on ground {@code kind} of colour {@code base}. */
+    private static int lipColor(int kind, int base, int earth) {
+        return switch (kind) {
+            case Ground.ROAD -> Rgb.times(base, 0.92F);
+            case Ground.GRASS -> Rgb.blend(base, EARTH, 0.25F);
+            case Ground.SNOW -> Rgb.blend(SNOW_FILL, EARTH, 0.18F);
+            default -> earth;
+        };
+    }
+
+    /**
+     * Crater {@code i}'s scorched rays: eight to ten dark tongues thrown out
+     * across the ground from its lip, {@code from} out from its middle at
+     * {@code (x, z)} on ground at height {@code y}, each its own length and
+     * width, see-through ({@code cover}), as a mark on the ground.
+     */
+    private void rays(Canvas canvas, int i, float x, float y, float z, float from, float cover) {
+        if (cover <= 0.02F) {
+            return;
+        }
+        int n = RAYS_LEAST + (int) (facetHash(i, 41, i) * RAYS_MORE);
+        canvas.dither(cover);
+        canvas.color(canvas.fog(Rgb.blend(craterBase[i], 0x141210, 0.85F), x, y, z));
+        for (int k = 0; k < n; k++) {
+            float a = (k + 0.7F * facetHash(k, 43, i)) * 6.2832F / n;
+            float far = from * (1F + RAY_OUT * (0.45F + 0.55F * facetHash(k, 47, i)));
+            float wide = from * RAY_WIDE * (0.6F + 0.8F * facetHash(k, 53, i));
+            float ca = (float) Math.cos(a);
+            float sa = (float) Math.sin(a);
+            float in = from * 0.85F;
+            px[0] = x + ca * in - sa * wide;
+            pz[0] = z + sa * in + ca * wide;
+            px[1] = x + ca * in + sa * wide;
+            pz[1] = z + sa * in - ca * wide;
+            px[2] = x + ca * far;
+            pz[2] = z + sa * far;
+            for (int c = 0; c < 3; c++) {
+                py[c] = y - 0.6F;
+            }
+            canvas.world(px, py, pz, 3);
+            rays++;
+        }
     }
 
     /** Crater {@code j}'s mouth, round {@code (mx, mz)}, as an opening the inside is seen through. */
@@ -1141,8 +1285,9 @@ public final class Explosions {
      * race's ground, in the lattice's cells.
      */
     private void rubble(Canvas canvas, int i, int slot, int rings, int sides, int mouth, float s, int earth,
-            int burnt) {
+            int burnt, int lip) {
         rubble = 0;
+        int kind = craterKind[i];
         int blocks = Math.max(8, (int) (RUBBLE * s));
         boolean ledges = Craters.wide() && mouth >= 2;
         for (int b = 0; b < blocks; b++) {
@@ -1162,7 +1307,16 @@ public final class Explosions {
             float half = RUBBLE_BIG * s * (0.3F + 0.7F * facetHash(b, 7, i)) * 0.5F;
             float tall = half * (0.6F + 0.8F * facetHash(b, 9, i));
             float yaw = facetHash(b, 11, i) * 6.2832F;
-            block(canvas, bx, by + tall * 0.25F, bz, half, tall, yaw, b % 3 == 0 ? burnt : earth,
+            // on the lip the ground it was dug in: slabs of the road (flat, broken), turf, snow; the rest earth
+            boolean ofGround = onLip && kind != Ground.DIRT && b % 3 != 0;
+            if (ofGround && kind == Ground.ROAD) {
+                tall *= 0.45F;
+                half *= 1.25F;
+                slabs++;
+            } else if (ofGround && kind == Ground.GRASS) {
+                turf++;
+            }
+            block(canvas, bx, by + tall * 0.25F, bz, half, tall, yaw, ofGround ? lip : b % 3 == 0 ? burnt : earth,
                     0.85F + 0.25F * facetHash(b, 13, i));
             rubble++;
         }

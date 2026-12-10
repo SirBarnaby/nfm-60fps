@@ -564,7 +564,8 @@ public final class Features {
         // what the look extras tell each other starts empty, whoever wrote it last race (and if it then failed)
         Weather.raceStarts();
         CarLooks.clear(race.cars);
-        CarLooks.keepDebris(null);
+        // every piece that lands stays, whichever extra threw it (the owner, 2026-12-10)
+        Strewn.raceStarts(race);
         java.util.Arrays.fill(broken, false);
         seenVersion = FeatureSettings.version();
         activeCount = 0;
@@ -587,6 +588,7 @@ public final class Features {
         if (seenVersion != FeatureSettings.version()) {
             follow(race);
         }
+        Strewn.RACE.safely(() -> Strewn.RACE.tick(race));
         if (activeCount == 0) {
             return;
         }
@@ -644,6 +646,7 @@ public final class Features {
             }
         }
         activeCount = 0;
+        Strewn.raceEnds();
         relook();
     }
 
@@ -674,7 +677,14 @@ public final class Features {
                 }
             }
         }
+        if (racing) { // after every extra: the pieces lie over their marks, craters and snow
+            queue.owner(STREWN);
+            Strewn.RACE.safely(() -> Strewn.RACE.queue(queue));
+        }
     }
+
+    /** The owner number of the pieces that stay ({@link Strewn}), after every extra's. */
+    private static final int STREWN = ALL.length;
 
     /** How many extras there are, and the id of the one at {@code feature} in the list (for tests that name them). */
     public static int count() {
@@ -688,6 +698,10 @@ public final class Features {
 
     /** Draws item {@code item} of feature {@code feature}. */
     public static void draw(int feature, int item, Canvas canvas) {
+        if (feature == STREWN) {
+            Strewn.RACE.safely(() -> Strewn.RACE.draw(canvas, item));
+            return;
+        }
         if (!active[feature]) {
             return;
         }

@@ -36,11 +36,9 @@ public final class RealismFeature implements Feature, CarLook {
     /** The game's own (the checks make theirs). */
     public static final RealismFeature FEATURE = new RealismFeature();
 
-    /** Items: particles, then debris, then each car's parts. */
+    /** Items: particles, then each car's parts (the debris that stays is drawn by the race's Strewn). */
     static final int PARTICLE = 0;
     static final int PARTICLES = 900;
-    static final int DEBRIS = 1000;
-    static final int DEBRIS_KEPT = 400;
     static final int CAR = 2000;
     static final int PER_CAR = 16;
     static final int FLAME = 4;
@@ -70,7 +68,6 @@ public final class RealismFeature implements Feature, CarLook {
     }
 
     final Particles particles = new Particles(PARTICLES);
-    final Debris debris = new Debris(DEBRIS_KEPT);
     final Debris oil = new Debris(OIL_KEPT);
     /** The models whose fitting the log already has. */
     private final java.util.Set<String> fittedLogged = new java.util.HashSet<>();
@@ -122,10 +119,8 @@ public final class RealismFeature implements Feature, CarLook {
         dice.reset(race.seed, ID);
         damage.start(race);
         particles.clear();
-        debris.clear();
         oil.clear();
         CarLooks.clear(cars);
-        CarLooks.keepDebris(debris);
         for (int c = 0; c < cars; c++) {
             CarState s = states[c];
             s.parts.build(race.shape[c], CarSheets.of(race.modelName[c]), race.wheelDrop[c]);
@@ -165,10 +160,8 @@ public final class RealismFeature implements Feature, CarLook {
 
     @Override
     public void raceEnded(RaceView race) {
-        CarLooks.keepDebris(null);
         CarLooks.clear(cars);
         particles.clear();
-        debris.clear();
         oil.clear();
         racing = false;
     }
@@ -414,21 +407,11 @@ public final class RealismFeature implements Feature, CarLook {
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
         particles.queue(queue, PARTICLE);
-        for (int k = 0; k < debris.count(); k++) {
-            int i = debris.slot(k);
-            if (debris.raised(i)) {
-                debris.position(i, p);
-                // pulled a little towards the eye, so the ramp under it, measured from its middle, is drawn first
-                queue.at(eyeX + (p[0] - eyeX) * 0.85F, eyeY + (p[1] - eyeY) * 0.85F, eyeZ + (p[2] - eyeZ) * 0.85F,
-                        DEBRIS + i);
-            } else {
-                queue.ground(DEBRIS + i);
-            }
-        }
         for (int k = 0; k < oil.count(); k++) {
             int i = oil.slot(k);
             if (oil.raised(i)) {
                 oil.position(i, p);
+                // pulled a little towards the eye, so the ramp under it, measured from its middle, is drawn first
                 queue.at(eyeX + (p[0] - eyeX) * 0.85F, eyeY + (p[1] - eyeY) * 0.85F, eyeZ + (p[2] - eyeZ) * 0.85F,
                         OIL + i);
             } else {
@@ -567,15 +550,8 @@ public final class RealismFeature implements Feature, CarLook {
 
     @Override
     public void draw(Canvas canvas, int item) {
-        if (item < DEBRIS) {
-            particles.draw(canvas, item - PARTICLE);
-            return;
-        }
         if (item < CAR) {
-            int i = item - DEBRIS;
-            if (i >= 0 && i < debris.capacity()) {
-                debris.draw(canvas, i);
-            }
+            particles.draw(canvas, item - PARTICLE);
             return;
         }
         if (item >= OIL) {

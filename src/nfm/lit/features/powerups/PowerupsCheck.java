@@ -60,6 +60,10 @@ public final class PowerupsCheck {
         smoulders();
         nightFlash();
         splashCrater();
+        StrewnCheck.run();
+        ExtrasCheck.waiting(F, "the owner signs off the debris of the ground that stays", "the owner blows up sticks on"
+                + " a road, on grass, on dirt and in snow, drives through what they threw, and says whether it reads as"
+                + " that ground thrown everywhere and lying for the rest of the race");
         ExtrasCheck.waiting(F, "the owner keeps or drops each of the four further enhancements", "the owner sees"
                 + " craters smoulder, an explosion light the night, a car splash a crater and the next checkpoint"
                 + " glow, and says which to keep");

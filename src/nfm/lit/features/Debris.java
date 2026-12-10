@@ -1,9 +1,9 @@
 package nfm.lit.features;
 
 /**
- * Pieces that stay where they fell for the rest of the race (realism,
- * "Debris stays"): bumper bits, glass, clods. A fixed ring: past its
- * capacity the oldest piece goes first. Each piece is a small flat polygon
+ * Marks that stay where they fell, in a fixed ring: past its capacity the
+ * oldest goes first (the spots of oil a leaking car leaves). Thrown pieces
+ * that land are kept by {@link Strewn}, which never takes one away. Each piece is a small flat polygon
  * on the ground, turned its own way. Nothing is allocated after it is made.
  */
 public final class Debris {

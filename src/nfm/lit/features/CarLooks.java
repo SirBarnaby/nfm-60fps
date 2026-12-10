@@ -5,8 +5,8 @@ import java.util.Arrays;
 /**
  * What one extra shows of a car that another draws with: a bent wheel's
  * wobble (the damage extra bends it, the skidmarks make its marks wavy) and
- * where the debris that stays is kept (clods thrown by the skidmarks stay
- * when the damage extra is on). Cleared when a race starts; drawing-only
+ * where the debris that stays is kept (every piece that lands, whichever
+ * extra threw it: {@link Strewn}). Cleared when a race starts; drawing-only
  * state, never part of a race.
  */
 public final class CarLooks {
@@ -16,7 +16,7 @@ public final class CarLooks {
     /** Each wheel's radius, for how often its wobble comes round. */
     private static float[] radius = new float[0];
     /** Where pieces that stay are dropped, or null while no extra keeps them. */
-    private static Debris debris;
+    private static Strewn debris;
     /**
      * While {@link CarLook#bend} is asked about a wheel's polygon: how far
      * the game is about to spin that wheel about its axle and steer it,
@@ -65,12 +65,12 @@ public final class CarLooks {
     }
 
     /** Pieces that land are kept here from now on, or not ({@code null}). */
-    public static void keepDebris(Debris d) {
+    public static void keepDebris(Strewn d) {
         debris = d;
     }
 
     /** Where landed pieces are kept, or null. */
-    public static Debris debris() {
+    public static Strewn debris() {
         return debris;
     }
 }

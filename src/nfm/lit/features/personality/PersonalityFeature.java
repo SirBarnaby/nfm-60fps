@@ -6,9 +6,9 @@ import nfm.lit.audio.Sound3D;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.CarBody;
 import nfm.lit.features.CarLook;
-import nfm.lit.features.CarLooks;
 import nfm.lit.features.CarShape;
-import nfm.lit.features.Debris;
+import nfm.lit.features.CarLooks;
+import nfm.lit.features.Strewn;
 import nfm.lit.features.Dice;
 import nfm.lit.features.DrawQueue;
 import nfm.lit.features.Feature;
@@ -98,7 +98,6 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
     static final float MASHEEN_TIPS = 12F;
     static final float MASHEEN_LEAST = 0.3F;
     static final int CHUNKS = 24;
-    static final int CHUNKS_KEPT = 96;
     /* DR Monstaa */
     /** How much of its radius a squashed tyre loses under the hub at the landing, and what is left of that a tick later. */
     static final float MONSTAA_SQUASH = 0.34F;
@@ -116,7 +115,7 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
     /** Ticks after a hard stop in which releasing the brake lets the air out. */
     static final int KING_BREATH = 19 * 3;
 
-    /** Items: particles from 0, then each car's own drawing, flying chunks, the chunks lying on the road. */
+    /** Items: particles from 0, then each car's own drawing, then flying chunks (those that land lie in the race's Strewn). */
     static final int PARTICLES = 320;
     static final int CAR_ITEM = PARTICLES;
     static final int MOST_CARS = 64;
@@ -124,7 +123,6 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
     static final int GROUND_ITEM = CHUNK_ITEM + CHUNKS;
 
     final Particles particles = new Particles(PARTICLES);
-    final Debris lying = new Debris(CHUNKS_KEPT);
     private final Dice dice = new Dice(0L, ID);
     private RaceView view;
     private int cars;
@@ -222,7 +220,6 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
             }
         }
         particles.clear();
-        lying.clear();
         java.util.Arrays.fill(chunkLive, false);
         chunkNext = 0;
         thonks = 0;
@@ -247,7 +244,6 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
         view = null;
         cars = 0;
         particles.clear();
-        lying.clear();
     }
 
     /* --------------------------------------------------------- each tick */
@@ -494,7 +490,10 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
             chunkTurn[j] += 0.6F;
             if (chunkY[j] >= GROUND) {
                 chunkLive[j] = false;
-                lying.drop(chunkX[j], GROUND, chunkZ[j], chunkSize[j] * 1.5F, chunkRgb[j], 5, chunkTurn[j]);
+                Strewn lying = CarLooks.debris();
+                if (lying != null) { // it stays where it fell, with every other piece
+                    lying.drop(chunkX[j], GROUND, chunkZ[j], chunkSize[j] * 1.5F, chunkRgb[j], 5, chunkTurn[j]);
+                }
                 landed++;
                 for (int n = 0; n < 2; n++) {
                     particles.add(chunkX[j], GROUND - 3F, chunkZ[j], chunkVX[j] * 0.2F + dice.between(-1.5F, 1.5F),
@@ -806,9 +805,6 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
                 queue.near(chunkX[j], chunkY[j], chunkZ[j], CHUNK_ITEM + j);
             }
         }
-        if (lying.count() > 0) {
-            queue.ground(GROUND_ITEM);
-        }
         particles.queue(queue, 0);
     }
 
@@ -832,10 +828,6 @@ public final class PersonalityFeature implements Feature, CarLook, CarBody {
             }
         } else if (item < GROUND_ITEM) {
             chunk(canvas, item - CHUNK_ITEM);
-        } else if (item == GROUND_ITEM) {
-            for (int n = 0; n < lying.count(); n++) {
-                lying.draw(canvas, lying.slot(n));
-            }
         }
     }
 

@@ -457,7 +457,7 @@ public final class Particles {
             vy[i] = beaten ? vy[i] * keep - lift[i] * RAIN_LIFT + RAIN_SINKS : vy[i] * keep - lift[i];
             float under = floor[i] == GROUND ? Craters.SEEN.ground(x[i], z[i]) : floor[i]; // in a crater, its bowl or lip
             if (y[i] > under && vy[i] > 0F) {
-                Debris debris = stays[i] ? CarLooks.debris() : null;
+                Strewn debris = stays[i] ? CarLooks.debris() : null;
                 if (debris != null) {
                     // it stays where it fell
                     debris.drop(x[i], under, z[i], size0[i] * 2F, rgb[i], lift[i] < 0F ? CLOD : 3, spin[i]);

@@ -41,6 +41,7 @@ public final class PhysxCheck {
         c.carShoves();
         c.stagePieces();
         c.wrecksBlastsAndSnow();
+        c.restingLiesOn();
         c.drawn();
         c.facesTurnedToTheEye();
         c.turnsBetweenTicks();
@@ -83,6 +84,8 @@ public final class PhysxCheck {
         v.pieceXY = new int[] {0, 0, 0};
         v.pieceZY = new int[] {0, 17, 90};
         Weather.raceStarts();
+        // PhysX on its own: no store keeps the pieces at rest (restingLiesOn checks the race's)
+        nfm.lit.features.CarLooks.keepDebris(null);
         physx.raceStarted(v);
     }
 
@@ -190,6 +193,50 @@ public final class PhysxCheck {
                         + ExtrasCheck.n(GROUND - rampY) + " at z " + ExtrasCheck.n(rampZ));
         ExtrasCheck.check(F, "a wall stops a piece", wallZ < 2980F,
                 "thrown at 20 a tick at a wall whose near face is at z 2980: it lies at z " + ExtrasCheck.n(wallZ));
+    }
+
+    /**
+     * Every piece that lands stays (powerups, "Every piece that lands stays,
+     * and stays cheap"; the owner, 2026-12-10: "I want all particles to stay,
+     * everywhere"): while the race keeps its pieces, a PhysX piece at rest
+     * leaves PhysX and lies on where it rested, on the flat ground, on a
+     * raised floor and on a ramp, rather than fading away.
+     */
+    private void restingLiesOn() {
+        start(true);
+        int weather = Weather.kind();
+        Weather.set(Weather.DRY); // the flat ground bare: no snow's bed over it, as a check before may have left
+        nfm.lit.features.Craters.SEEN.clear();
+        nfm.lit.features.Strewn.raceStarts(v);
+        float[][] at = {{0F, 180F, 600F, 250F}, {3000F, 100F, 0F, 150F},
+            {-3000F, 120F, 50F, 190F + 50F * (float) Math.tan(Math.toRadians(17D))}};
+        for (float[] a : at) {
+            physx.piece(a[0], a[1], a[2], 12F, 4F, 9F, 0F, 0F, 0F, 0x808080, PhysxFeature.LIES, false);
+        }
+        ticks(19 * 8);
+        nfm.lit.features.Strewn kept = nfm.lit.features.Strewn.RACE;
+        StringBuilder where = new StringBuilder();
+        boolean onFloors = kept.count() == at.length;
+        float[] q = new float[3];
+        for (int i = 0; i < kept.count(); i++) {
+            kept.position(i, q);
+            // the one nearest each place it was dropped: its floor
+            float[] a = at[0];
+            for (float[] b : at) {
+                if (Math.abs(q[0] - b[0]) < Math.abs(q[0] - a[0])) {
+                    a = b;
+                }
+            }
+            float off = q[1] - (a == at[2] ? 190F + (q[2]) * (float) Math.tan(Math.toRadians(17D)) : a[3]);
+            onFloors &= Math.abs(off) < 2F;
+            where.append(where.length() == 0 ? "" : ", ").append(ExtrasCheck.n(off));
+        }
+        nfm.lit.features.Strewn.raceEnds();
+        Weather.set(weather);
+        ExtrasCheck.check(F, "a piece at rest lies on with the race's others", physx.count == 0
+                && physx.handed == at.length && onFloors, physx.handed + " of " + at.length
+                + " pieces at rest handed over, " + physx.count + " left in PhysX; " + kept.count()
+                + " lie, each this far off its floor (the ground, a raised floor, a ramp): " + where);
     }
 
     /** A car wasted throws chunks, an explosion throws chunks, a lump of snow broken out of the bed becomes a block; old pieces make way. */

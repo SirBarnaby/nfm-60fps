@@ -41,7 +41,10 @@ public final class PowerupsFeature implements Feature, CarLook {
     public String craterReport() {
         Explosions e = explosions;
         return e.craters() + " craters left, the last drawn with " + e.facets + " facets turned to the eye, "
-                + e.hidden + " parts hidden below the ground, " + e.rubble + " rubble blocks";
+                + e.hidden + " parts hidden below the ground, " + e.rubble + " rubble blocks, " + e.rays + " rays; "
+                + nfm.lit.features.Strewn.RACE.count() + " pieces lying (" + nfm.lit.features.Strewn.RACE.drawn
+                + " drawn in the last frame, the last blast's ground "
+                + (e.lastThrownKind < 0 ? "none" : nfm.lit.features.Ground.NAMES[e.lastThrownKind]) + ")";
     }
 
     /** The bomb's bang beside a dynamite stick's blast: its fireball, smoke and loudness. */
