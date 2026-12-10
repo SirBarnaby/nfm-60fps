@@ -60,6 +60,35 @@ public final class Particles {
     private final boolean[] isWater;
     /** A lasting cloud: grows quickly, then holds its size and density until near its end ({@link #hold}). */
     private final boolean[] holds;
+    /*
+     * The smoke's swirl (the owner, 2026-12-10: "a lot more dynamic ... like
+     * usual nvidia phsyx smoke demos"): a puff that swirls is carried by a
+     * field of eddies that turn and roll with time (the curl of a few waves,
+     * so it neither gathers nor spreads the smoke, as air does not), heat
+     * lifts it, cooling as it goes, and it may ride a plume's vortex ring,
+     * up its middle and out and down round its edge: a mushroom. A puff of a
+     * lasting cloud only wanders about its place ({@link #wander}), so the
+     * wall keeps its shape while it billows.
+     */
+    private final float[] swirl;
+    private final float[] heat;
+    private final boolean[] wanders;
+    private final float[] ox;
+    private final float[] oy;
+    private final float[] oz;
+    private final int[] plumeOf;
+    /** Plumes: the middle of each one's ring, its radius, how hard it turns, and the floor under it. */
+    public static final int PLUMES = 8;
+    private final float[] plumeX = new float[PLUMES];
+    private final float[] plumeY = new float[PLUMES];
+    private final float[] plumeZ = new float[PLUMES];
+    private final float[] plumeR = new float[PLUMES];
+    private final float[] plumeTurn = new float[PLUMES];
+    private final float[] plumeRise = new float[PLUMES];
+    private int plumes;
+    /** The eddies' clock, ticks: they turn on as it runs. */
+    private float flowTime;
+    private final float[] flow = new float[3];
     private int next;
     private int count;
 
@@ -99,6 +128,13 @@ public final class Particles {
         stays = new boolean[capacity];
         isWater = new boolean[capacity];
         holds = new boolean[capacity];
+        swirl = new float[capacity];
+        heat = new float[capacity];
+        wanders = new boolean[capacity];
+        ox = new float[capacity];
+        oy = new float[capacity];
+        oz = new float[capacity];
+        plumeOf = new int[capacity];
     }
 
     /** Forgets every particle. */
@@ -106,6 +142,8 @@ public final class Particles {
         java.util.Arrays.fill(alive, false);
         count = 0;
         next = 0;
+        plumes = 0;
+        flowTime = 0F;
     }
 
     /** Particles alive now. */
@@ -123,9 +161,9 @@ public final class Particles {
         if (i < 0 || i >= capacity || !alive[i]) {
             return false;
         }
-        out[0] = x[i];
-        out[1] = y[i];
-        out[2] = z[i];
+        out[0] = x[i] + ox[i];
+        out[1] = y[i] + oy[i];
+        out[2] = z[i] + oz[i];
         return true;
     }
 
@@ -200,7 +238,128 @@ public final class Particles {
         stays[i] = false;
         isWater[i] = false;
         holds[i] = false;
+        swirl[i] = 0F;
+        heat[i] = 0F;
+        wanders[i] = false;
+        ox[i] = 0F;
+        oy[i] = 0F;
+        oz[i] = 0F;
+        plumeOf[i] = -1;
         return i;
+    }
+
+    /**
+     * Particle {@code i} is smoke the eddies carry, {@code amount} times their
+     * speed ({@link #SWIRL_SPEED}), lifted by {@code hot} units a tick that
+     * cool away ({@link #COOLS}); riding plume {@code plume} (-1: none).
+     */
+    public void swirl(int i, float amount, float hot, int plume) {
+        if (i >= 0 && i < capacity) {
+            swirl[i] = amount;
+            heat[i] = hot;
+            plumeOf[i] = plume;
+        }
+    }
+
+    /** Particle {@code i} (a lasting cloud's) only wanders about its place as the eddies stir it, never carried off. */
+    public void wander(int i) {
+        if (i >= 0 && i < capacity) {
+            wanders[i] = true;
+        }
+    }
+
+    /**
+     * A plume rises from {@code (px, ground, pz)}, a blast of size {@code size}:
+     * a vortex ring that climbs and widens as it slows. Returns its number
+     * for {@link #swirl}.
+     */
+    public int plume(float px, float ground, float pz, float size) {
+        int p = plumes++ % PLUMES;
+        plumeX[p] = px;
+        plumeY[p] = ground - 60F * size;
+        plumeZ[p] = pz;
+        plumeR[p] = 70F * size;
+        plumeTurn[p] = PLUME_TURN * (float) Math.sqrt(size);
+        plumeRise[p] = PLUME_RISE * (float) Math.sqrt(size);
+        return p;
+    }
+
+    /** How fast the eddies carry a puff of {@link #swirl} 1, units a tick; their two sizes, units. */
+    static final float SWIRL_SPEED = 2.6F;
+    static final float EDDY_BIG = 260F;
+    static final float EDDY_SMALL = 90F;
+    /** A hot puff keeps this share of its heat a tick. */
+    static final float COOLS = 0.975F;
+    /** A plume's ring: how fast it turns at first, how fast it climbs, and what it keeps of both a tick. */
+    static final float PLUME_TURN = 6F;
+    static final float PLUME_RISE = 9F;
+    static final float PLUME_KEEPS = 0.985F;
+    /** How fast a wandering puff is drawn back to its place, a share a tick. */
+    static final float WANDER_BACK = 0.035F;
+
+    /** The eddies' move a tick at {@code (px, py, pz)} into {@link #flow}: the curl of two sizes of waves. */
+    private void eddies(float px, float py, float pz) {
+        flow[0] = 0F;
+        flow[1] = 0F;
+        flow[2] = 0F;
+        eddy(px, py, pz, 1F / EDDY_BIG, 0.011F, 0.6F);
+        eddy(px, py, pz, 1F / EDDY_SMALL, 0.023F, 0.4F);
+    }
+
+    /**
+     * Adds the curl of {@code (sin(a y + p) cos(a z), sin(a z + q) cos(a x),
+     * sin(a x + r) cos(a y))}, its phases turning {@code pace} a tick, times
+     * {@code weight}: a field with no source and no sink, so the smoke it
+     * carries is neither gathered nor spread.
+     */
+    private void eddy(float px, float py, float pz, float a, float pace, float weight) {
+        float t = flowTime * pace;
+        float p = t * 1.3F;
+        float q = t * 0.9F + 2.1F;
+        float r = t * 1.1F + 4.2F;
+        float ax = a * px;
+        float ay = a * py;
+        float az = a * pz;
+        float sxr = (float) Math.sin(ax + r);
+        float cxr = (float) Math.cos(ax + r);
+        float syp = (float) Math.sin(ay + p);
+        float cyp = (float) Math.cos(ay + p);
+        float szq = (float) Math.sin(az + q);
+        float czq = (float) Math.cos(az + q);
+        float sx = (float) Math.sin(ax);
+        float cx = (float) Math.cos(ax);
+        float sy = (float) Math.sin(ay);
+        float cy = (float) Math.cos(ay);
+        float sz = (float) Math.sin(az);
+        float cz = (float) Math.cos(az);
+        flow[0] += weight * (-sxr * sy - czq * cx);
+        flow[1] += weight * (-syp * sz - cxr * cy);
+        flow[2] += weight * (-szq * sx - cyp * cz);
+    }
+
+    /** Plume {@code p}'s ring's move a tick for a puff at {@code (px, py, pz)} into {@link #flow}, added: up its middle, out over its top, down round its edge. */
+    private void ring(int p, float px, float py, float pz) {
+        float dx = px - plumeX[p];
+        float dz = pz - plumeZ[p];
+        float rho = (float) Math.sqrt(dx * dx + dz * dz);
+        float out = rho - plumeR[p];
+        float up = plumeY[p] - py; // above the ring's middle: positive
+        float d2 = out * out + up * up;
+        float core = plumeR[p] * 0.55F;
+        // a vortex: the speed round the ring's tube, highest at its core's edge, falling off outside
+        float speed = plumeTurn[p] * Math.min(1F, (float) Math.sqrt(d2) / core) * core * core / (core * core + d2)
+                * 2F;
+        float len = (float) Math.sqrt(d2) + 1e-3F;
+        // turning so that at the middle (out < 0) the smoke goes up (y down)
+        float alongOut = up / len * speed;
+        float alongUp = -out / len * speed;
+        float ux = rho > 1e-3F ? dx / rho : 0F;
+        float uz = rho > 1e-3F ? dz / rho : 0F;
+        flow[0] += ux * alongOut;
+        flow[2] += uz * alongOut;
+        flow[1] -= alongUp;
+        // and the whole ring climbs with it
+        flow[1] -= plumeRise[p] * 0.8F;
     }
 
     /** Particle {@code i} lands at height {@code y} rather than the flat ground. */
@@ -265,9 +424,19 @@ public final class Particles {
             return;
         }
         boolean rain = Weather.raining();
+        flowTime++;
+        for (int p = 0; p < Math.min(plumes, PLUMES); p++) {
+            plumeY[p] -= plumeRise[p];
+            plumeR[p] += plumeRise[p] * 0.35F;
+            plumeRise[p] *= PLUME_KEEPS;
+            plumeTurn[p] *= PLUME_KEEPS;
+        }
         for (int i = 0; i < capacity; i++) {
             if (!alive[i]) {
                 continue;
+            }
+            if (swirl[i] > 0F) {
+                stir(i, rain);
             }
             boolean beaten = rain && !streak[i] && lift[i] >= 0F && !isWater[i];
             if (beaten) {
@@ -305,6 +474,47 @@ public final class Particles {
         }
     }
 
+    /** Puff {@code i} is carried by the eddies, its heat and its plume this tick. */
+    private void stir(int i, boolean rain) {
+        float px = x[i] + ox[i];
+        float py = y[i] + oy[i];
+        float pz = z[i] + oz[i];
+        eddies(px, py, pz);
+        float k = SWIRL_SPEED * swirl[i];
+        float mx = flow[0] * k;
+        float my = flow[1] * k * 0.7F;
+        float mz = flow[2] * k;
+        if (plumeOf[i] >= 0) {
+            flow[0] = 0F;
+            flow[1] = 0F;
+            flow[2] = 0F;
+            ring(plumeOf[i], px, py, pz);
+            mx += flow[0];
+            my += flow[1];
+            mz += flow[2];
+        }
+        // heat lifts it (y grows downwards), less in the rain, and cools away
+        my -= heat[i] * (rain ? RAIN_LIFT : 1F);
+        heat[i] *= COOLS;
+        if (wanders[i]) {
+            ox[i] += mx - ox[i] * WANDER_BACK;
+            oy[i] += my - oy[i] * WANDER_BACK;
+            oz[i] += mz - oz[i] * WANDER_BACK;
+        } else {
+            x[i] += mx;
+            y[i] += my;
+            z[i] += mz;
+        }
+        // never below its floor
+        float under = floor[i] == GROUND ? Craters.SEEN.ground(x[i], z[i]) : floor[i];
+        if (y[i] + oy[i] > under) {
+            oy[i] = Math.min(oy[i], under - y[i]);
+            if (y[i] > under) {
+                y[i] = under;
+            }
+        }
+    }
+
     /**
      * True if a particle next to a car is drawn as a part of that car, among
      * its polygons by how far it is ({@link DrawQueue#near}), so a puff
@@ -324,9 +534,9 @@ public final class Particles {
         for (int i = 0; i < capacity; i++) {
             if (alive[i]) {
                 if (nearCars) {
-                    queue.near(x[i], y[i], z[i], base + i);
+                    queue.near(x[i] + ox[i], y[i] + oy[i], z[i] + oz[i], base + i);
                 } else {
-                    queue.at(x[i], y[i], z[i], base + i);
+                    queue.at(x[i] + ox[i], y[i] + oy[i], z[i] + oz[i], base + i);
                 }
             }
         }
@@ -348,7 +558,7 @@ public final class Particles {
         if (coverage <= 0.02F) {
             return;
         }
-        canvas.color(canvas.fog(rgb[i], x[i], y[i], z[i]));
+        canvas.color(canvas.fog(rgb[i], x[i] + ox[i], y[i] + oy[i], z[i] + oz[i]));
         canvas.dither(coverage);
         float s = size0[i] + (size1[i] - size0[i]) * grown(i, t);
         if (streak[i]) {
@@ -370,9 +580,12 @@ public final class Particles {
      * particle moved on), so the shape grows and turns smoothly.
      */
     private void facing(int i, float s, float next, int n) {
-        float dx = x[i] - eyeX;
-        float dy = y[i] - eyeY;
-        float dz = z[i] - eyeZ;
+        float px = x[i] + ox[i];
+        float py = y[i] + oy[i];
+        float pz = z[i] + oz[i];
+        float dx = px - eyeX;
+        float dy = py - eyeY;
+        float dz = pz - eyeZ;
         float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (len < 1F) {
             len = 1F;
@@ -402,9 +615,9 @@ public final class Particles {
             float b = a + turn[i];
             float acrossNext = (float) Math.cos(b) * next;
             float upNext = (float) Math.sin(b) * next;
-            cx[k] = x[i] + ax * across + ux * up;
-            cy[k] = y[i] + uy * up;
-            cz[k] = z[i] + az * across + uz * up;
+            cx[k] = px + ax * across + ux * up;
+            cy[k] = py + uy * up;
+            cz[k] = pz + az * across + uz * up;
             mx[k] = vx[i] + ax * (acrossNext - across) + ux * (upNext - up);
             my[k] = vy[i] + uy * (upNext - up);
             mz[k] = vz[i] + az * (acrossNext - across) + uz * (upNext - up);

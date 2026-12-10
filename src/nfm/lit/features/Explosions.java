@@ -37,7 +37,7 @@ public final class Explosions {
     /** Where the particles' draw items start, after the craters'. */
     public static final int PARTICLES_AT = 100;
     /** Draw items one of these needs. */
-    public static final int ITEMS = PARTICLES_AT + 1200;
+    public static final int ITEMS = PARTICLES_AT + 6000;
 
     /** The fireball's colours, from its white-hot middle out. */
     private static final int[] FIRE = {0xFFE48A, 0xFFB43C, 0xFF7A1E, 0xE8501A};
@@ -56,9 +56,7 @@ public final class Explosions {
     private static final float CAR_ASIDE = 7F;
     private static final float CAR_ALONG = 0.12F;
     private static final float WAKE_ALONG = 0.03F;
-    /** The lasting cloud of a size 1 explosion: its puffs, how far out it reaches, how long they hang, their drag. */
-    private static final float CLOUD_PUFFS = 64F;
-    private static final float CLOUD_REACH = 420F;
+    /** How long the lasting cloud's puffs hang, and their drag. */
     private static final float CLOUD_TICKS = 19F * 20F;
     private static final float CLOUD_DRAG = 0.12F;
     private static final float CAR_UP = 200F;
@@ -140,6 +138,8 @@ public final class Explosions {
     /** A race starts: no smoke, no craters, the race's wind. */
     public void start(RaceView r) {
         particles.clear();
+        feeds = 0;
+        java.util.Arrays.fill(feedLeft, 0);
         craters = 0;
         heard = 0;
         dice.reset(r.seed, owner);
@@ -267,67 +267,112 @@ public final class Explosions {
         }
     }
 
-    /**
-     * The smoke: a thick, wide cloud that stands on the ground like a wall
-     * for most of twenty seconds (the owner, 2026-12-01: "much stronger and
-     * wider, physically present like CS:GO smoke, and moved by driving
-     * through it"), a darker column that rises out of it, and a low ring of
-     * smoke and dust rolling out along the ground. The cloud's puffs burst
-     * out to their places in about a second and then hang there, as thick
-     * as they started, until they thin away in the last few seconds; a car
-     * through it shoves a tunnel ({@link #tick}). None of it sinks below
-     * the ground it was made over.
+    /*
+     * The smoke (the owner, 2026-12-01: "much stronger and wider, physically
+     * present like CS:GO smoke, and moved by driving through it"; 2026-12-10:
+     * "a lot more dynamic ... like usual nvidia phsyx smoke demos. A lot
+     * more smoke ... a lot more+a lot smaller particles"): thousands of small
+     * puffs, not a few wide ones, carried by the eddies ({@link Particles#swirl}):
+     * a lasting cloud that stands on the ground like a wall and billows in
+     * place, a hot column fed from the blast for its first second and a half
+     * that climbs and rolls over into a mushroom on its plume's vortex ring,
+     * and a low ring of smoke and dust rolling out along the ground.
      */
+    /** The lasting cloud's puffs for a size 1 blast, how far out it reaches, and how big a puff grows. */
+    static final float WALL_PUFFS = 1500F;
+    static final float WALL_REACH = 390F;
+    public static final float WALL_SIZE = 72F;
+    /** The column: puffs a tick for a size 1 blast, for this many ticks, and how big a puff grows. */
+    static final float COLUMN_PUFFS = 26F;
+    static final int COLUMN_TICKS = 30;
+    static final float COLUMN_SIZE = 66F;
+    /** The ring rolling out along the ground: puffs for a size 1 blast. */
+    static final float RING_PUFFS = 260F;
+    /** Columns being fed at once. */
+    private static final int FEEDS = 8;
+    private final float[] feedX = new float[FEEDS];
+    private final float[] feedY = new float[FEEDS];
+    private final float[] feedZ = new float[FEEDS];
+    private final float[] feedGround = new float[FEEDS];
+    private final float[] feedSize = new float[FEEDS];
+    private final int[] feedLeft = new int[FEEDS];
+    private final int[] feedPlume = new int[FEEDS];
+    private int feeds;
+
     private void smoke(float x, float y, float z, float ground, float size) {
-        int cloud = Math.max(14, (int) (CLOUD_PUFFS * size));
-        float reach = CLOUD_REACH * size;
+        int cloud = Math.max(60, (int) (WALL_PUFFS * size));
+        float reach = WALL_REACH * size;
         for (int k = 0; k < cloud; k++) {
             // a place in a low dome: spread evenly round, more of them out towards the edge
             float a = dice.between(0F, 6.2832F);
-            float out = reach * (float) Math.sqrt(dice.between(0.02F, 1F));
-            float up = (reach * 0.55F) * (1F - out / reach * 0.6F) * dice.between(0.15F, 1F);
+            float out = reach * (float) Math.sqrt(dice.between(0.01F, 1F));
+            float up = (reach * 0.6F) * (1F - out / reach * 0.65F) * dice.between(0.05F, 1F);
             // it bursts out there: with this drag a puff goes its first move over the drag before it stops
             float dx = (float) Math.cos(a) * out * CLOUD_DRAG;
             float dz = (float) Math.sin(a) * out * CLOUD_DRAG;
             float dy = -up * CLOUD_DRAG;
             // lit from above: the top of the cloud pale, its foot darker and dustier
-            float lit = up / (reach * 0.55F);
-            int grey = (int) (100F + 80F * lit + dice.between(-12F, 12F));
-            int rgb = Rgb.blend(grey << 16 | grey << 8 | (grey + 4), groundColor, 0.12F - 0.08F * lit);
+            float lit = up / (reach * 0.6F);
+            int grey = (int) (96F + 86F * lit + dice.between(-16F, 16F));
+            int rgb = Rgb.blend(grey << 16 | grey << 8 | (grey + 4), groundColor, 0.14F - 0.1F * lit);
             // thick at its heart, see-through towards its edge, so it reads as smoke and not as a rock
-            float cover = 0.95F - 0.4F * (out / reach);
-            int puff = particles.add(x + dice.between(-20F, 20F) * size, ground - 30F * size,
+            float cover = 0.92F - 0.42F * (out / reach);
+            float grows = WALL_SIZE * size * dice.between(0.7F, 1.15F);
+            int puff = particles.add(x + dice.between(-20F, 20F) * size, ground - 25F * size,
                     z + dice.between(-20F, 20F) * size, dx, dy, dz, dice.between(CLOUD_TICKS * 0.85F, CLOUD_TICKS),
-                    dice.between(90F, 130F) * size, dice.between(300F, 400F) * size, rgb, cover, CLOUD_DRAG, 0.002F,
-                    false);
+                    grows * 0.3F, grows, rgb, cover, CLOUD_DRAG, 0.002F, false);
             particles.hold(puff);
-            particles.floor(puff, ground - 40F * size);
+            particles.floor(puff, ground - 12F * size);
+            particles.swirl(puff, dice.between(0.35F, 0.6F), 0F, -1);
+            particles.wander(puff);
         }
-        int column = Math.max(6, (int) (16F * size));
-        for (int k = 0; k < column; k++) {
-            float a = dice.between(0F, 6.2832F);
-            float out = dice.between(1.5F, 6F) * size;
-            int grey = (int) dice.between(52F, 90F);
-            int rgb = grey << 16 | (grey - 3) << 8 | (grey - 6);
-            int puff = particles.add(x + dice.between(-60F, 60F) * size, y + dice.between(-40F, 30F) * size,
-                    z + dice.between(-60F, 60F) * size, (float) Math.cos(a) * out, dice.between(-4F, -0.5F),
-                    (float) Math.sin(a) * out, dice.between(150F, 210F), dice.between(60F, 100F) * size,
-                    dice.between(280F, 400F) * size, rgb, 0.85F, 0.07F, 0.025F, false);
-            particles.floor(puff, ground - 20F);
-        }
-        int ring = Math.max(6, (int) (14F * size));
+        // the column, fed from here for its first second and a half
+        int f = feeds++ % FEEDS;
+        feedX[f] = x;
+        feedY[f] = y;
+        feedZ[f] = z;
+        feedGround[f] = ground;
+        feedSize[f] = size;
+        feedLeft[f] = COLUMN_TICKS;
+        feedPlume[f] = particles.plume(x, ground, z, size);
+        feedColumn(f);
+        int ring = Math.max(20, (int) (RING_PUFFS * size));
         float first = dice.between(0F, 6.2832F);
         for (int k = 0; k < ring; k++) {
-            float a = first + k * 6.2832F / ring + dice.between(-0.2F, 0.2F);
-            float out = dice.between(10F, 20F) * size;
-            int grey = (int) dice.between(70F, 110F);
-            int rgb = Rgb.blend(grey << 16 | grey << 8 | grey, groundColor, 0.35F);
-            int puff = particles.add(x + (float) Math.cos(a) * 60F * size, ground - 25F,
-                    z + (float) Math.sin(a) * 60F * size, (float) Math.cos(a) * out, dice.between(-0.6F, 0F),
-                    (float) Math.sin(a) * out, dice.between(140F, 200F), dice.between(60F, 90F) * size,
-                    dice.between(240F, 340F) * size, rgb, 0.7F, 0.09F, 0F, false);
-            particles.floor(puff, ground - 15F);
+            float a = first + k * 6.2832F / ring + dice.between(-0.05F, 0.05F);
+            float out = dice.between(9F, 22F) * size;
+            int grey = (int) dice.between(72F, 116F);
+            int rgb = Rgb.blend(grey << 16 | grey << 8 | grey, groundColor, 0.4F);
+            int puff = particles.add(x + (float) Math.cos(a) * 50F * size, ground - dice.between(8F, 30F),
+                    z + (float) Math.sin(a) * 50F * size, (float) Math.cos(a) * out, dice.between(-0.8F, 0F),
+                    (float) Math.sin(a) * out, dice.between(120F, 200F), dice.between(14F, 22F) * size,
+                    dice.between(50F, 85F) * size, rgb, 0.75F, 0.08F, 0F, false);
+            particles.floor(puff, ground - 6F);
+            particles.swirl(puff, dice.between(0.6F, 1F), 0F, -1);
         }
+    }
+
+    /** A tick of column {@code f}: hot puffs off the blast, climbing on its plume. */
+    private void feedColumn(int f) {
+        float size = feedSize[f];
+        int n = Math.max(4, (int) (COLUMN_PUFFS * size * (0.4F + feedLeft[f] / (float) COLUMN_TICKS)));
+        for (int k = 0; k < n; k++) {
+            float a = dice.between(0F, 6.2832F);
+            float out = dice.between(0F, 85F) * size;
+            // hottest and darkest at first, paler as the fire dies
+            float young = feedLeft[f] / (float) COLUMN_TICKS;
+            int grey = (int) (dice.between(40F, 70F) + 50F * (1F - young));
+            int rgb = grey << 16 | (grey - 3) << 8 | (grey - 6);
+            float grows = COLUMN_SIZE * size * dice.between(0.6F, 1.2F);
+            int puff = particles.add(feedX[f] + (float) Math.cos(a) * out, feedGround[f] - dice.between(10F, 50F) * size,
+                    feedZ[f] + (float) Math.sin(a) * out, (float) Math.cos(a) * dice.between(0.5F, 3F) * size,
+                    dice.between(-6F, -2F) * size, (float) Math.sin(a) * dice.between(0.5F, 3F) * size,
+                    dice.between(170F, 240F), grows * 0.3F, grows, rgb, 0.85F, 0.06F, 0F, false);
+            particles.floor(puff, feedGround[f] - 15F);
+            particles.swirl(puff, dice.between(0.8F, 1.4F), dice.between(9F, 15F) * (0.5F + 0.5F * young) * (float) Math.sqrt(size),
+                    feedPlume[f]);
+        }
+        feedLeft[f]--;
     }
 
     /** Clods of earth thrown up and falling back, and sparks. */
@@ -357,6 +402,11 @@ public final class Explosions {
      * it moves on with the wind.
      */
     public void tick(RaceView r) {
+        for (int f = 0; f < Math.min(feeds, FEEDS); f++) {
+            if (feedLeft[f] > 0) {
+                feedColumn(f);
+            }
+        }
         if (particles.count() == 0) {
             return;
         }

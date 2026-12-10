@@ -7,7 +7,7 @@
 - [x] 2.1 Haze along lit beams, halos at lit tail lights, finer uneven lit streaks, faint crowns at night; check: `ExtrasCheck weather` "at night the beams are a haze ..." and the night stage 10 pictures looked at
 
 ## 3. Smoke
-- [ ] 3.1 Swirling, rising, small puffs, many more; check: `ExtrasCheck powerups` smoke checks, pictures of a blast over twenty seconds looked at
+- [x] 3.1 Swirling, rising, small puffs, many more; check: `ExtrasCheck powerups` "explosion smoke is many small swirling puffs" (2,461 puffs 5 s on, was 94; at most 83 across; the column 1,040 above the ground) and the smoke checks before it, pictures of a blast over twenty seconds looked at
 
 ## 4. Craters
 - [ ] 4.1 Chunky outline and terraced bowl, rubble on the lip, the wheels on the same formula; check: `ExtrasCheck powerups` crater checks, `cloud/crater-drive.sh`

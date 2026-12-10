@@ -49,6 +49,7 @@ public final class PowerupsCheck {
         everyKind();
         explosion();
         smoke();
+        swirlingSmoke();
         wall();
         craters();
         rewind();
@@ -758,6 +759,45 @@ public final class PowerupsCheck {
                         + " (the ground 250); a car through it carried it " + n(car[1] - late[1])
                         + " along and spread it from " + n(late[2]) + " to " + n(car[2])
                         + " across; a second blast 300 beside it moved it " + n(calm[0] - blown[0]) + " away");
+    }
+
+    /**
+     * The smoke is many small puffs moved by eddies (the owner, 2026-12-10: "a
+     * lot more dynamic ... like usual nvidia phsyx smoke demos ... a lot
+     * more+a lot smaller particles"): a stick makes several times the 94 puffs
+     * of before, none wider than 160 (the old cloud's were 300 to 400), a
+     * column climbs more than 300 above the ground within five seconds, and
+     * the eddies carry the rest about.
+     */
+    private static void swirlingSmoke() {
+        RaceView v = new RaceView();
+        v.fit(1);
+        v.cars = 1;
+        v.humans = 1;
+        v.seed = 15L;
+        v.radius[0] = 120;
+        v.x[0] = 50000F;
+        v.y[0] = 220F;
+        Explosions e = new Explosions("check");
+        e.start(v);
+        e.explode(v, 0F, 250F, 0F, 250F, false, 1F, Explosions.BLAST, false);
+        float[] p = new float[3];
+        float highest = 0F;
+        for (int k = 0; k < 95; k++) {
+            e.tick(v);
+        }
+        int puffs = 0;
+        for (int i = 0; i < e.particles.capacity(); i++) {
+            if (e.particles.isPuff(i) && e.particles.position(i, p)) {
+                puffs++;
+                highest = Math.max(highest, 250F - p[1]);
+            }
+        }
+        float widest = Explosions.WALL_SIZE * 1.15F;
+        boolean ok = puffs >= 3 * 94 && widest <= 160F && highest > 300F;
+        check(F, "explosion smoke is many small swirling puffs, a column climbing out of it", ok,
+                puffs + " puffs five seconds on (94 before), the widest " + n(widest) + " across at most, the column "
+                        + n(highest) + " above the ground");
     }
 
     /**
