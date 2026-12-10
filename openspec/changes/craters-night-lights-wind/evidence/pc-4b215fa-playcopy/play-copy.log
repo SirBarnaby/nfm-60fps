@@ -1,0 +1,6 @@
+﻿play copy C:\Users\barna\Desktop\nfm-lit-latest: was 0f1e8aa, now 4b215fa7e4d868eacf89e5439482c2447ed323e3 (git checkout --detach 4b215fa)
+power: on the charger (AC=1), battery 100%, Battery saver off
+no java/javaw/madness64 process was running before the update
+build.ps1 (full) exit 0, last line: Done. Start the game with madness64.exe.
+AOT check: 0 lines starting [ with error; last line: archive is valid
+data\cookies.radq, cache\, replays: untouched (git checkout and build.ps1 only)
