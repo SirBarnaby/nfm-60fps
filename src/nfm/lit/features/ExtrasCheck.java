@@ -93,6 +93,9 @@ public final class ExtrasCheck {
         if (wants(only, "qol")) {
             QolCheck.run();
         }
+        if (wants(only, "depth")) {
+            nfm.lit.SoftDepthCheck.run();
+        }
         if (wants(only, "race")) {
             nfm.lit.HeadingCheck.run("race");
             RaceStartCheck.run(); // last: it leaves the race extras set up for a made-up race

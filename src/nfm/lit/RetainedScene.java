@@ -39,7 +39,7 @@ import java.util.Arrays;
  * no real corner can have. Built on the game thread; once built, read by
  * whichever thread draws it.
  */
-final class RetainedScene {
+final class RetainedScene implements SoftDepth.Corners {
 
     static final int CAMERA = 0;
     static final int CAR = 1;
@@ -345,6 +345,37 @@ final class RetainedScene {
                 out.writeFloat(point < 0 ? Float.NaN : placedZ[point]);
             }
         }
+    }
+
+    /** For software's depth test ({@link SoftDepth}): polygons kept, in the list's order. */
+    @Override
+    public int polygonCount() {
+        return polygonCount;
+    }
+
+    /** Where polygon {@code p}'s exact x corners start in the scene's data. */
+    @Override
+    public int polygonAt(int p) {
+        return polygons[p * 3];
+    }
+
+    /**
+     * Polygon {@code p}'s corner {@code k}'s depth from the camera as
+     * {@link #realize} last placed it, NaN if it has none of its own (as
+     * {@link #writeDepths} gives it).
+     */
+    @Override
+    public float cornerDepth(int p, int k) {
+        int n = polygons[p * 3 + 1];
+        int code = polygons[p * 3 + 2];
+        int point = nfm.lit.gpu.ScenePoints.depthPoint(kinds, codes[code + k], codes[code + n + k]);
+        return point < 0 ? Float.NaN : placedZ[point];
+    }
+
+    /** The nearest depth the game projects at: a corner nearer is drawn as if there. */
+    @Override
+    public float nearestDepth() {
+        return cz;
     }
 
     /* ---------------------------------------------- placing on the card */

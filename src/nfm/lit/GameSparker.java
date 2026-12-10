@@ -1782,6 +1782,44 @@ public class GameSparker extends Panel implements Runnable {
         return t;
     }
 
+    /**
+     * Software's depth test (the owner, 2026-12-10: the order things are
+     * drawn in must be "whatever is logical"): -Dnfm.depthtest=off draws in
+     * the game's order alone, as on the card; the hidden verify runs keep
+     * the game's order, so the golden frames are drawn as they were made.
+     */
+    private static final boolean SOFT_DEPTH = SoftDepth.WANTED && RETAINED && !RaceSession.runsHidden();
+    private final SoftDepth softDepth = new SoftDepth();
+    private final SoftDepth.Corners[] softScenes = new SoftDepth.Corners[2];
+    private final int[] softBases = new int[2];
+
+    /**
+     * A race frame in software, recorded as the card gets it: the kept scene
+     * (or split screen's two panes) filled with the depth test into the
+     * menus' picture as the window shows the race, or, when the frame could
+     * not be kept, its own recording replayed in the game's order.
+     */
+    private void softwareScene() {
+        int count;
+        if (shownRecorder == retainedRecorder && retainedValid) {
+            softScenes[0] = retainedScene;
+            softBases[0] = 0;
+            count = 1;
+        } else if (keptPanes != null && shownRecorder == keptPanes.joined && retainedValid) {
+            for (int p = 0; p < 2; p++) {
+                softScenes[p] = keptPanes.scenes[p];
+                softBases[p] = keptPanes.starts[p];
+            }
+            count = 2;
+        } else {
+            replayScene(shownRecorder);
+            return;
+        }
+        softDepth.fill(shownRecorder.list(), softScenes, softBases, count, GameFacts.sceneWidth,
+                GameFacts.sceneHeight);
+        softDepth.drawInto(rd, sceneToCanvas());
+    }
+
     /** Draws the last race frame the card was given into the menus' picture, in software. */
     private void replayScene(SceneRecorder recorder) {
         AffineTransform toCanvas = sceneToCanvas();
@@ -3558,7 +3596,8 @@ public class GameSparker extends Panel implements Runnable {
      * @return false if this frame has to be drawn the whole way instead
      */
     private boolean drawRetained(SplitRace split, boolean ahead, float alpha) {
-        if (!RETAINED || !gpuSceneFrame || captureRequested || MOTION_TEST != null || keptBlocked) {
+        // a picture of the frame on the card is drawn the whole way, to compare with software's; software's own goes on
+        if (!RETAINED || !gpuSceneFrame || captureRequested && gpuActive || MOTION_TEST != null || keptBlocked) {
             return false;
         }
         if ((!retainedValid || retainedAhead != ahead) && !recordRetained(split, ahead)) {
@@ -9947,7 +9986,9 @@ public class GameSparker extends Panel implements Runnable {
 
                 SplitRace splitFrame = SplitRace.active;
                 // split screen too: each pane from its own camera, both in one recording for the card
-                gpuSceneFrame = scenePhase && GPU_SCENE && gpuActive && !gameUi.debugmode;
+                // software too records the race as the card gets it, to fill it with the card's depth test (SoftDepth)
+                gpuSceneFrame = scenePhase && (GPU_SCENE && gpuActive || SOFT_DEPTH && !gpuActive)
+                        && !gameUi.debugmode;
                 frameMotionNanos = FrameLog.NO_MOTION; // a menu's frame, unless a race's below
                 frameChosenNanos = frameNow;
                 if (scenePhase) {
@@ -9994,6 +10035,10 @@ public class GameSparker extends Panel implements Runnable {
                         // as PoseSpan.motionAt: this tick's moment and as far on as the frame is placed
                         frameMotionNanos = tickStartNanos + Math.round(renderAlpha * (double) currentTickNanos)
                                 + (aheadFrame ? currentTickNanos : 0L);
+                    }
+                    if (gpuSceneFrame && !gpuActive) {
+                        softwareScene();
+                        gpuSceneFrame = false;
                     }
                     if (gpuSceneFrame && shownRecorder.unsupported()) {
                         replayScene(shownRecorder); // drawing the card does not do: this frame in software
