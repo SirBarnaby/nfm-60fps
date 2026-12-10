@@ -68,6 +68,9 @@ final class WeatherSounds {
      * {@code inside}, under the roof of a closed car (the helmet cam);
      * {@code gust} how hard the wind gusts (0 to 1): the rain and the wind
      * are louder in a squall. The tyres are not heard here but at each car.
+     * In snow the wind's loudness and pitch follow the very strength that
+     * carries the flakes and blows the snow off the bed ({@link Gusts}), so
+     * when the wind is heard it is seen (the owner, 2026-12-10).
      */
     static void around(GameHooks hooks, boolean snow, float speed, boolean inside, float gust) {
         if (!hooks.sound3d()) {
@@ -76,8 +79,8 @@ final class WeatherSounds {
         if (snow) {
             hooks.bed(RAIN_BED, null, 0F, 1F);
             hooks.bed(ROOF_BED, null, 0F, 1F);
-            hooks.bed(WIND_BED, WIND, WIND_LEVEL * (0.3F + 0.3F * speed + 0.4F * gust) * (inside ? 0.55F : 1F),
-                    0.92F + 0.2F * speed + 0.12F * gust);
+            hooks.bed(WIND_BED, WIND, WIND_LEVEL * windLoudness(gust, speed) * (inside ? 0.55F : 1F),
+                    0.88F + 0.1F * speed + 0.3F * gust);
         } else {
             // the wind is heard in the rain only while it gusts
             float wind = Math.max(0F, gust - 0.3F) * 0.7F;
@@ -87,6 +90,15 @@ final class WeatherSounds {
                     1F);
             hooks.bed(ROOF_BED, inside ? ROOF : null, inside ? RAIN_LEVEL * 0.6F : 0F, 1F);
         }
+    }
+
+    /**
+     * How loud the snow's wind is, before its level, for the wind's
+     * strength {@code gust} (0 to 1) and the listener's {@code speed}: a
+     * whisper in a lull, full in a gust, a little more at speed.
+     */
+    static float windLoudness(float gust, float speed) {
+        return 0.12F + 0.88F * (float) Math.pow(gust, 0.8D) + 0.15F * Math.min(1F, speed);
     }
 
     /** Nothing more is heard of the weather. */

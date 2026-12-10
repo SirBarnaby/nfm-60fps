@@ -373,6 +373,8 @@ final class Snow {
     private float windX;
     private float windZ;
     private Gusts gusts;
+    /* the wind's push on the powder this tick, as it blows now */
+    private final float[] powderPush = new float[2];
     /** How high each car's floor stands over the ground. */
     private float[] clearance = new float[0];
     /** Since the race started: puffs of powder thrown behind wheels at speed. */
@@ -646,7 +648,8 @@ final class Snow {
         place(r);
         // the powder drifts off with the wind, farther in a gust
         float blow = 2F + 8F * gusts.at(tick);
-        puffs.tick(windX * blow, windZ * blow);
+        gusts.way(tick, windX * blow, windZ * blow, powderPush);
+        puffs.tick(powderPush[0], powderPush[1]);
     }
 
     private void car(RaceView r, int c) {

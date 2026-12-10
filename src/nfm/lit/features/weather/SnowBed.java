@@ -199,6 +199,10 @@ final class SnowBed {
     int drawnWheels;
     int drawnNoses;
     int drawnStreamers;
+    /** For the checks: how much snow the streamers drawn in the last frame show blown off the bed (each one's share seen, added up). */
+    float blownOff;
+    /* a streamer's way, as the wind blew when it rose */
+    private final float[] streamWay = new float[2];
 
     SnowBed(Snow snow) {
         this.snow = snow;
@@ -677,6 +681,7 @@ final class SnowBed {
         drawnWheels = 0;
         drawnNoses = 0;
         drawnStreamers = 0;
+        blownOff = 0F;
         queuedDrifts = 0;
         if (cars == 0) {
             return;
@@ -959,14 +964,16 @@ final class SnowBed {
     /**
      * Streamers of loose snow driven low over the bed with the wind: each
      * a thin winding strip that runs a few seconds and fades, where and
-     * when from the tick alone; more show in a gust.
+     * when from the tick alone; in a lull few, in a gust many, each running
+     * the way the wind blew when it rose ({@link Gusts}: what is heard is
+     * what is seen).
      */
     private void spindrift(Canvas canvas) {
         if (eyeY >= GROUND - 4F || gusts == null) {
             return;
         }
         float gust = gusts.at(tick);
-        float blowing = 0.4F + 0.6F * Math.min(1F, gust * 2F);
+        float blowing = 0.12F + 0.88F * gust;
         float midX = eyeX + look[0] * STREAM_MIDDLE;
         float midZ = eyeZ + look[2] * STREAM_MIDDLE;
         float slope = 0.72F * 16F / 9F * 1.6F;
@@ -977,8 +984,11 @@ final class SnowBed {
             int age = since % period;
             int round = since / period;
             float pace = 22F + 16F * Fall.hash(s, round, 33);
-            float x = midX + wrap(Fall.hash(s, round, 31) * STREAM_SIDE + windX * pace * age - mod(midX), STREAM_SIDE);
-            float z = midZ + wrap(Fall.hash(s, round, 32) * STREAM_SIDE + windZ * pace * age - mod(midZ), STREAM_SIDE);
+            gusts.way(tick - age, windX, windZ, streamWay);
+            float wayX = streamWay[0];
+            float wayZ = streamWay[1];
+            float x = midX + wrap(Fall.hash(s, round, 31) * STREAM_SIDE + wayX * pace * age - mod(midX), STREAM_SIDE);
+            float z = midZ + wrap(Fall.hash(s, round, 32) * STREAM_SIDE + wayZ * pace * age - mod(midZ), STREAM_SIDE);
             float rx = x - eyeX;
             float rz = z - eyeZ;
             float far = rx * look[0] + (GROUND - eyeY) * look[1] + rz * look[2];
@@ -1002,20 +1012,21 @@ final class SnowBed {
                 float s1 = (float) Math.sin(phase + (k + 1) * 1.3F) * 16F;
                 float w0 = wide * (k == 0 ? 0.3F : 1F);
                 float w1 = wide * (k == 2 ? 0.3F : 1F);
-                streamer(0, x, z, a0, s0 - w0, y);
-                streamer(1, x, z, a0, s0 + w0, y);
-                streamer(2, x, z, a1, s1 + w1, y);
-                streamer(3, x, z, a1, s1 - w1, y);
-                canvas.moving(mx, my, mz, windX * pace, 0F, windZ * pace, 4);
+                streamer(0, x, z, wayX, wayZ, a0, s0 - w0, y);
+                streamer(1, x, z, wayX, wayZ, a0, s0 + w0, y);
+                streamer(2, x, z, wayX, wayZ, a1, s1 + w1, y);
+                streamer(3, x, z, wayX, wayZ, a1, s1 - w1, y);
+                canvas.moving(mx, my, mz, wayX * pace, 0F, wayZ * pace, 4);
             }
             drawnStreamers++;
+            blownOff += shows;
         }
     }
 
-    private void streamer(int k, float x, float z, float along, float across, float y) {
-        mx[k] = x + windX * along - windZ * across;
+    private void streamer(int k, float x, float z, float wayX, float wayZ, float along, float across, float y) {
+        mx[k] = x + wayX * along - wayZ * across;
         my[k] = y;
-        mz[k] = z + windZ * along + windX * across;
+        mz[k] = z + wayZ * along + wayX * across;
     }
 
     private static float mod(float v) {

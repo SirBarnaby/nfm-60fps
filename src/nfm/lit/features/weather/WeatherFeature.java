@@ -266,7 +266,7 @@ public final class WeatherFeature implements Feature {
             camVY[p] = race.vy[p];
             camVZ[p] = race.vz[p];
             tail[p] = tailing(race, p);
-            lens[p].tick(race.speedShare(p), tail[p]);
+            lens[p].tick(race.speedShare(p), tail[p], gusts.at(tick));
         }
         dry.tick(race);
         rainLight.tick(race);

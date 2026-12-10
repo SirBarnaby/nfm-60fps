@@ -116,6 +116,7 @@ public final class WeatherCheck {
             c.snowOnTheCars();
             c.snowCleared();
             c.gusts();
+            c.windCarriesTheSnow();
             c.snowAtSpeed();
             c.rainAtSpeed();
             c.storm();
@@ -1356,13 +1357,13 @@ public final class WeatherCheck {
     private void gusts() {
         start(Weather.RAIN);
         Gusts g = weather.gusts;
-        // the closed form added up against the formula itself, tick by tick
+        // the sum kept against the formula itself, tick by tick
         double summed = 0D;
         double worst = 0D;
         float low = 1F;
         float high = 0F;
         for (int t = 0; t < 19 * 300; t++) {
-            summed += (g.at(t) + g.at(t + 1)) / 2D;
+            summed += g.at(t);
             worst = Math.max(worst, Math.abs(g.sum(t + 1) - summed));
             low = Math.min(low, g.at(t));
             high = Math.max(high, g.at(t));
@@ -1374,15 +1375,15 @@ public final class WeatherCheck {
         start(Weather.SNOW);
         float[] snowCalm = fallAt(gustTick(false));
         float[] snowSquall = fallAt(gustTick(true));
-        check(F, "the wind gusts by a formula of the tick", worst < 0.5D && low >= 0F && low < 0.05F && high > 0.7F
+        check(F, "the wind gusts by a formula of the tick", worst < 1e-6D && low >= 0F && low < 0.05F && high > 0.7F
                 && high <= 1F,
-                "from " + n(low) + " in the calm to " + n(high) + " in a squall over five minutes; its closed sum is"
+                "from " + n(low) + " in the calm to " + n(high) + " in a squall over five minutes; its kept sum is"
                         + " within " + n(worst) + " ticks of the formula added up");
-        // the squall's rise as it always was, on each bed before its level in the mix (WeatherSounds.RAIN_LEVEL and
-        // WIND_LEVEL, which lay the beds under the cars): the rain more than 0.1 up, the snow's wind more than 0.2;
-        // and heard in the mix: the rain still plain in the calm (0.1 or more) and at least 2 dB up (x1.26) at the
-        // peak, the wind silent in the calm and heard at more than 0.1, the snow's wind at least 4.4 dB up (x1.67,
-        // as the old rise was from its calm)
+        // the squall's rise, on each bed before its level in the mix (WeatherSounds.RAIN_LEVEL and WIND_LEVEL, which
+        // lay the beds under the cars): the rain more than 0.1 up, the snow's wind more than 0.2; and heard in the
+        // mix: the rain still plain in the calm (0.1 or more) and at least 2 dB up (x1.26) at the peak, the wind
+        // silent in the calm and heard at more than 0.1; the snow's wind a whisper in a lull and three times as
+        // loud in a gust (the owner, 2026-12-10: "if I hear it then it happens")
         float rainBed = WeatherSounds.RAIN_LEVEL;
         float windBed = WeatherSounds.WIND_LEVEL;
         check(F, "a squall brings more rain, slanted further and louder", squall[0] >= calm[0] * 1.2F
@@ -1395,8 +1396,8 @@ public final class WeatherCheck {
                         + n(calm[3]));
         check(F, "a squall drives the snow nearly level", snowSquall[0] >= snowCalm[0] * 1.2F
                 && snowSquall[1] >= snowCalm[1] * 3F && snowSquall[1] > 1F
-                && snowSquall[3] / windBed > snowCalm[3] / windBed + 0.2F && snowCalm[3] >= 0.1F
-                && snowSquall[3] >= snowCalm[3] * 1.67F,
+                && snowSquall[3] / windBed > snowCalm[3] / windBed + 0.2F && snowCalm[3] > 0F
+                && snowSquall[3] >= snowCalm[3] * 3F,
                 n(snowSquall[0]) + " flakes in the picture at the peak, " + n(snowCalm[0]) + " in the calm; they"
                         + " drift " + n(snowSquall[1]) + " for every unit they fall, against " + n(snowCalm[1])
                         + "; the wind at " + n(snowSquall[3]) + " against " + n(snowCalm[3]) + " (the bed before its"
@@ -1405,6 +1406,167 @@ public final class WeatherCheck {
                 + " one in snow and says whether they have the oomph asked for: squalls, lightning and thunder,"
                 + " rooster tails and the wet road's reflections in rain; the bed, drifts, plumes and spindrift in"
                 + " snow");
+    }
+
+    /**
+     * The wind carries the snow, and is heard when it does (weather, "The
+     * wind carries the snow, and is heard when it does"; the owner,
+     * 2026-12-10): over two minutes of a snow race, sampled every tick, the
+     * wind's loudness in the mix, the flakes' sideways move as they are
+     * drawn and the snow blown off the bed; and the same at the same tick
+     * on playback and after going back 50 ticks.
+     */
+    private void windCarriesTheSnow() {
+        start(Weather.SNOW);
+        int ticks = 19 * 120;
+        float[] loud = new float[ticks];
+        float[] side = new float[ticks];
+        float[] blown = new float[ticks];
+        float[] way = new float[ticks];
+        v.tick = 0;
+        for (int t = 0; t < ticks; t++) {
+            ticks(1);
+            frame(0F, 100F, -400F, 0F, 0F);
+            Fall fall = weather.fall;
+            int n = Math.max(1, fall.sidewaysCount);
+            double sx = fall.sidewaysX / n;
+            double sz = fall.sidewaysZ / n;
+            loud[t] = asked.bedGain[WeatherSounds.WIND_BED];
+            side[t] = (float) Math.sqrt(sx * sx + sz * sz);
+            way[t] = (float) Math.atan2(sz, sx);
+            blown[t] = weather.snow.bed.blownOff;
+        }
+        // rises and falls: from under a third of the way between the quietest and the loudest to over two thirds
+        float least = Float.MAX_VALUE;
+        float most = 0F;
+        for (float l : loud) {
+            least = Math.min(least, l);
+            most = Math.max(most, l);
+        }
+        int rises = 0;
+        int state = 0;
+        for (float l : loud) {
+            float at = (l - least) / Math.max(1e-6F, most - least);
+            if (at < 1F / 3F && state != -1) {
+                state = -1;
+            } else if (at > 2F / 3F && state == -1) {
+                state = 1;
+                rises++;
+            }
+        }
+        // the calmest and the gustiest tenth of the time, by how loud the wind is
+        Integer[] order = new Integer[ticks];
+        for (int t = 0; t < ticks; t++) {
+            order[t] = t;
+        }
+        java.util.Arrays.sort(order, (a, b) -> Float.compare(loud[a], loud[b]));
+        int tenth = ticks / 10;
+        float[] calm = tenthOf(order, 0, tenth, loud, side, blown);
+        float[] gusty = tenthOf(order, ticks - tenth, ticks, loud, side, blown);
+        double together = correlation(loud, side);
+        // the way the flakes are carried while it blows (in a lull the sway hides it): how far it veers
+        float wayLeast = Float.MAX_VALUE;
+        float wayMost = -Float.MAX_VALUE;
+        float first = Float.NaN;
+        for (int t = 0; t < ticks; t++) {
+            if (side[t] > (calm[1] + gusty[1]) / 2F) {
+                float w = way[t];
+                if (Float.isNaN(first)) {
+                    first = w;
+                }
+                // kept near the first, so it never jumps a whole turn
+                while (w - first > Math.PI) {
+                    w -= (float) (2D * Math.PI);
+                }
+                while (w - first < -Math.PI) {
+                    w += (float) (2D * Math.PI);
+                }
+                wayLeast = Math.min(wayLeast, w);
+                wayMost = Math.max(wayMost, w);
+            }
+        }
+        float veer = (float) Math.toDegrees(wayMost - wayLeast);
+        check(F, "gusts and lulls over two minutes: the wind heard is the wind that carries the snow",
+                rises >= 6 && calm[0] <= gusty[0] / 3F && gusty[1] >= 3F * calm[1] && gusty[2] > calm[2]
+                        && together >= 0.9D && veer >= 30F,
+                rises + " rises and falls in two minutes; in the calmest tenth the wind at " + n(calm[0])
+                        + " against " + n(gusty[0]) + " in the gustiest, the flakes carried " + n(calm[1])
+                        + " a tick sideways against " + n(gusty[1]) + ", snow blown off the bed " + n(calm[2])
+                        + " against " + n(gusty[2]) + "; loudness and sideways move correlate " + n((float) together)
+                        + "; the wind veers through " + n(veer) + " degrees");
+        // the same every time: a fresh start, and going on 50 ticks and back
+        int at = 19 * 40;
+        float[] once = snowAt(at);
+        float[] again = snowAt(at);
+        start(Weather.SNOW);
+        v.tick = at + 50;
+        ticks(1);
+        frame(0F, 100F, -400F, 0F, 0F);
+        v.tick = at - 1;
+        ticks(1);
+        float[] back = snowFrame();
+        check(F, "the wind and what it carries are the same at the same tick, played back or rolled back",
+                java.util.Arrays.equals(once, again) && java.util.Arrays.equals(once, back) && once.length > 10,
+                (once.length / 3) + " flakes at tick " + at + ": the same " + (java.util.Arrays.equals(once, again)
+                        ? "on playback" : "NOT on playback") + " and " + (java.util.Arrays.equals(once, back)
+                        ? "after going 50 ticks on and back" : "NOT after going on and back"));
+        ExtrasCheck.waiting(F, "the owner signs off the wind", "the owner drives a race in the snow with the 3D sound"
+                + " and says whether each time the wind is heard the snow is seen carried by it");
+    }
+
+    /** Of the ticks {@code order[from..to)}: the wind's loudness, the flakes' sideways move and the snow blown, on average. */
+    private static float[] tenthOf(Integer[] order, int from, int to, float[] loud, float[] side, float[] blown) {
+        float[] out = new float[3];
+        for (int k = from; k < to; k++) {
+            out[0] += loud[order[k]];
+            out[1] += side[order[k]];
+            out[2] += blown[order[k]];
+        }
+        for (int i = 0; i < 3; i++) {
+            out[i] /= Math.max(1, to - from);
+        }
+        return out;
+    }
+
+    private static double correlation(float[] a, float[] b) {
+        double ma = 0D;
+        double mb = 0D;
+        for (int i = 0; i < a.length; i++) {
+            ma += a[i];
+            mb += b[i];
+        }
+        ma /= a.length;
+        mb /= b.length;
+        double ab = 0D;
+        double aa = 0D;
+        double bb = 0D;
+        for (int i = 0; i < a.length; i++) {
+            ab += (a[i] - ma) * (b[i] - mb);
+            aa += (a[i] - ma) * (a[i] - ma);
+            bb += (b[i] - mb) * (b[i] - mb);
+        }
+        return ab / Math.sqrt(Math.max(1e-12D, aa * bb));
+    }
+
+    /** A fresh snow race taken to tick {@code at} in one go: where its flakes are drawn. */
+    private float[] snowAt(int at) {
+        start(Weather.SNOW);
+        v.tick = at - 1;
+        ticks(1);
+        return snowFrame();
+    }
+
+    /** The flakes of a frame from the usual place: each one's low end. */
+    private float[] snowFrame() {
+        frame(0F, 100F, -400F, 0F, 0F);
+        Fall fall = weather.fall;
+        float[] out = new float[fall.shown * 3];
+        for (int i = 0; i < fall.shown; i++) {
+            out[3 * i] = fall.sx[i];
+            out[3 * i + 1] = fall.sy[i];
+            out[3 * i + 2] = fall.sz[i];
+        }
+        return out;
     }
 
     /** Lightning in the rain: a bolt far off, the picture pales (unless the flash is off), thunder follows; none in snow. */
@@ -1570,6 +1732,8 @@ public final class WeatherCheck {
 
     /** The frames the beam check counts the lit drops over. */
     private static final int BEAM_FRAMES = 16;
+    /** Ticks between those frames. */
+    private static final int BEAM_APART = 12;
 
     /**
      * A headlight's beam reaches far and fades out smoothly (weather, "A
@@ -1609,7 +1773,11 @@ public final class WeatherCheck {
             }
             canvas.keeping = true;
             for (int f = 0; f < BEAM_FRAMES; f++) {
-                drive(0F, 0F, true);
+                // frames well apart, so each holds drops or flakes of its own (a flake falls only a few units a
+                // tick: frames a tick apart count the same ones over and over)
+                for (int t = 0; t < BEAM_APART; t++) {
+                    drive(0F, 0F, true);
+                }
                 frame(v.x[0], 40F, v.z[0] - 700F, 0F, 6F);
                 drawnIn(alongDrawn, acrossDrawn, kind == Weather.SNOW);
                 Fall fall = weather.fall;
@@ -1793,8 +1961,10 @@ public final class WeatherCheck {
             if (k <= brightest || wrong != null) {
                 continue;
             }
+            // the counting's own spread (two standard deviations of a count this size) allowed both ways: a slice
+            // is only called rising, or halving, beyond what chance alone gives
             float chance = 1F + 2F / (float) Math.sqrt(Math.max(1, lit[k]));
-            if (lit[k] == 0 || many[k] * 2F < many[k - 1] || mean[k] * 2F < mean[k - 1]) {
+            if (lit[k] == 0 || many[k] * 2F * chance < many[k - 1] || mean[k] * 2F * chance < mean[k - 1]) {
                 wrong = "halving at slice " + (k + 1);
             } else if (many[k] > many[k - 1] * chance || mean[k] > mean[k - 1] * chance) {
                 wrong = "rising at slice " + (k + 1);

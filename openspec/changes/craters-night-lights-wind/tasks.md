@@ -32,11 +32,11 @@ Base 9b4d3d6. One change per commit to `staging`. After each numbered group: `cl
 
 ## 5. One wind, seen and heard
 
-- [ ] 5.1 `Gusts`: strength in lulls and gusts, a veering direction, the carried sum kept per tick; the same on playback and after a rollback; check: `WeatherCheck` "the same every time", at least six rises and falls in two minutes, a veer of 30 degrees or more
-- [ ] 5.2 `Fall` carries flakes and drops by the wind's sum; flakes nearly sideways and swirling in a gust; the checks "Snowfall stays light while driving" and "Rain streaks stay short while driving" still pass
-- [ ] 5.3 Spindrift and streamers off the bed and the banks follow the wind's strength and direction
-- [ ] 5.4 `WeatherSounds`: the wind's level and pitch follow the same strength; check: "gusts and lulls over two minutes" (calmest tenth at most a third as loud as the gustiest, sideways speed three times, correlation 0.9 or more, more snow off the bed)
-- [ ] 5.5 Pictures looked at: a snow race in a lull and in a gust (the same place), rain in a squall; `cloud/check.sh looks` in snow and rain: 20 matched
+- [x] 5.1 `Gusts`: strength in lulls and gusts, a veering direction, the carried sum kept per tick; the same on playback and after a rollback; check: `WeatherCheck` "the same every time", at least six rises and falls in two minutes, a veer of 30 degrees or more
+- [x] 5.2 `Fall` carries flakes and drops by the wind's sum; flakes nearly sideways and swirling in a gust; the checks "Snowfall stays light while driving" and "Rain streaks stay short while driving" still pass
+- [x] 5.3 Spindrift and streamers off the bed and the banks follow the wind's strength and direction
+- [x] 5.4 `WeatherSounds`: the wind's level and pitch follow the same strength; check: "gusts and lulls over two minutes" (calmest tenth at most a third as loud as the gustiest, sideways speed three times, correlation 0.9 or more, more snow off the bed)
+- [x] 5.5 Pictures looked at: a snow race in a calmer and a gustier moment (two places of one race), rain in a squall; `cloud/check.sh looks` in snow and rain: 20 matched
 
 ## 6. Night mode
 

@@ -84,7 +84,10 @@ final class Fall {
     static final float RAIN_GUSTS = 3F;
     static final float SNOW_GUSTS = 5F;
     private static final float GUST_FALLS = 0.25F;
-    static final float CALM = 0.7F;
+    static final float CALM = 0.8F;
+    /** A flake's sway in a lull, and how much more at a gust's peak: it swirls in a gust. */
+    private static final float SWIRL_LULL = 1F;
+    private static final float SWIRL_GUST = 0.6F;
 
     /** A flake is at most this long, units, in the nearest layer: what it is in the calm seen from a standing car. */
     static final float FLAKE_LONG = 3.2F;
@@ -172,6 +175,9 @@ final class Fall {
     private float fall;
     private float driftX;
     private float driftZ;
+    /* the frame's wind: how far it has carried what falls, and which way it pushes now (strength left out) */
+    private final double[] carried = new double[2];
+    private final float[] way = new float[2];
     private int rgb;
     private int nightRgb;
     private int fogRgb;
@@ -207,6 +213,15 @@ final class Fall {
     int shown;
     /** Of the nearest layer's pattern, how many drops fall in the frame being drawn. */
     int fallingNow;
+    /**
+     * For the checks: the layers' drops or flakes looked at in the last
+     * frame, their moves a tick sideways (each over its own pace) added up,
+     * and how many: how hard and which way the wind carries what falls, as
+     * it is drawn.
+     */
+    double sidewaysX;
+    double sidewaysZ;
+    int sidewaysCount;
     /** The longest drop or flake shown in the last frame, units. */
     float longest;
     /** The nearest a drop shown in the last frame is to the eye along the view, and how many were looked at. */
@@ -277,6 +292,9 @@ final class Fall {
         queue.look(look);
         frameTick = tick;
         shown = 0;
+        sidewaysX = 0D;
+        sidewaysZ = 0D;
+        sidewaysCount = 0;
         glittering = 0;
         glitteringRed = 0;
         skyBacked = 0;
@@ -302,6 +320,13 @@ final class Fall {
         }
     }
 
+    /** The wind at {@code tick}: how hard it blows, how far it has carried what falls and which way it pushes now. */
+    private void windNow(int tick) {
+        gust = gusts.at(tick);
+        gusts.carried(tick, reach, driftX, driftZ, carried);
+        gusts.way(tick, driftX, driftZ, way);
+    }
+
     private void layer(int l, int tick, float camVX, float camVY, float camVZ, float slopeX, float slopeY) {
         float side = SIDE[l];
         float high = HIGH[l];
@@ -316,8 +341,9 @@ final class Fall {
         float[] z0 = bz[l];
         float[] p = pace[l];
         // where the wind has carried the drops by now, and how fast it carries them: more in a gust
-        gust = gusts.at(tick);
-        double t = tick + reach * gusts.sum(tick);
+        windNow(tick);
+        double carriedX = carried[0];
+        double carriedZ = carried[1];
         double fell = tick + GUST_FALLS * gusts.sum(tick);
         float blow = 1F + reach * gust;
         float falls = 1F + GUST_FALLS * gust;
@@ -334,13 +360,11 @@ final class Fall {
         float fy = look[1];
         float fz = look[2];
         for (int i = 0; i < falling && shown - litOnly < SHOWN_FALL; i++) {
-            float vx = driftX * p[i];
             float vy = fall * p[i];
-            float vz = driftZ * p[i];
-            float x = midX + wrap((float) ((x0[i] + vx * t - midX) % side), side);
-            float z = midZ + wrap((float) ((z0[i] + vz * t - midZ) % side), side);
-            vx *= blow;
-            vz *= blow;
+            float x = midX + wrap((float) ((x0[i] + p[i] * carriedX - midX) % side), side);
+            float z = midZ + wrap((float) ((z0[i] + p[i] * carriedZ - midZ) % side), side);
+            float vx = way[0] * p[i] * blow;
+            float vz = way[1] * p[i] * blow;
             float rx = x - eyeX;
             float rz = z - eyeZ;
             // level distance first: most drops are out of the layer's stretch whatever their height
@@ -365,8 +389,9 @@ final class Fall {
                 continue;
             }
             if (snow) {
-                // a flake sways about its line: where it is now, and its move from where it was a tick ago
-                float sway = SWAY * (1F + l * 1.5F);
+                // a flake sways about its line: where it is now, and its move from where it was a tick ago; it
+                // swirls more in a gust
+                float sway = SWAY * (1F + l * 1.5F) * (SWIRL_LULL + SWIRL_GUST * gust);
                 float w = 0.11F + 0.05F * p[i];
                 float a = (float) (tick * (double) w) + phase[l][i];
                 float nowX = (float) Math.sin(a) * sway;
@@ -380,6 +405,9 @@ final class Fall {
             if (s > 0F && hash(i, l, 61) >= lights.glitterShare) {
                 s = 0F; // as many are lit as the light there makes: this one is drawn as in the dark
             }
+            sidewaysX += vx / p[i];
+            sidewaysZ += vz / p[i];
+            sidewaysCount++;
             show(x, y, z, vx, vy, vz, d, p[i], camVX, camVY, camVZ, s, lights == null ? rgb : lights.glitterRgb);
         }
     }
@@ -392,8 +420,7 @@ final class Fall {
      * {@link RainLight#glitterShare}), and once where two regions overlap.
      */
     private void lit(int tick, float camVX, float camVY, float camVZ, float slopeX, float slopeY) {
-        gust = gusts.at(tick);
-        double t = tick + reach * gusts.sum(tick);
+        windNow(tick);
         double fell = tick + GUST_FALLS * gusts.sum(tick);
         float blow = 1F + reach * gust;
         float falls = 1F + GUST_FALLS * gust;
@@ -406,8 +433,8 @@ final class Fall {
         // where the tick puts each, once for all the regions, and by cell
         java.util.Arrays.fill(cellFirst, 0);
         for (int i = 0; i < falling; i++) {
-            litX[i] = around(lx[i] + driftX * lpace[i] * t, BEAM_SIDE);
-            litZ[i] = around(lz[i] + driftZ * lpace[i] * t, BEAM_SIDE);
+            litX[i] = around(lx[i] + lpace[i] * carried[0], BEAM_SIDE);
+            litZ[i] = around(lz[i] + lpace[i] * carried[1], BEAM_SIDE);
             litY[i] = around(ly[i] + fall * lpace[i] * fell, BEAM_HIGH);
             cellFirst[cell(litX[i], litZ[i]) + 1]++;
         }
@@ -436,15 +463,29 @@ final class Fall {
             float cornerX = around(midX, BEAM_SIDE);
             float cornerZ = around(midZ, BEAM_SIDE);
             float cornerY = around(top, BEAM_HIGH);
-            int picks = pick(cornerX, halfX, cornerZ, halfZ);
+            // a flake is looked at where its sway has taken it: the drops are picked that far wider, then kept by
+            // where they are, so the sway takes as many into the box as out of it
+            float sway = snow ? SWAY * 2.5F * (SWIRL_LULL + SWIRL_GUST * gust) : 0F;
+            int picks = pick(cornerX, Math.min(halfX + sway, BEAM_SIDE / 2F - 1F), cornerZ,
+                    Math.min(halfZ + sway, BEAM_SIDE / 2F - 1F));
             for (int n = 0; n < picks && shown < SHOWN_LIT; n++) {
                 int i = picked[n];
                 float dx = wrap(litX[i] - cornerX, BEAM_SIDE);
-                if (Math.abs(dx) > halfX) {
-                    continue;
-                }
                 float dz = wrap(litZ[i] - cornerZ, BEAM_SIDE);
-                if (Math.abs(dz) > halfZ) {
+                float vx = way[0] * lpace[i] * blow;
+                float vy = fall * lpace[i] * falls;
+                float vz = way[1] * lpace[i] * blow;
+                if (snow) {
+                    float w = 0.11F + 0.05F * lpace[i];
+                    float a = (float) (tick * (double) w) + lphase[i];
+                    float nowX = (float) Math.sin(a) * sway;
+                    float nowZ = (float) Math.cos(a * 0.83F) * sway;
+                    dx += nowX;
+                    dz += nowZ;
+                    vx += nowX - (float) Math.sin(a - w) * sway;
+                    vz += nowZ - (float) Math.cos((a - w) * 0.83F) * sway;
+                }
+                if (Math.abs(dx) > halfX || Math.abs(dz) > halfZ) {
                     continue;
                 }
                 float down = litY[i] - cornerY;
@@ -462,20 +503,6 @@ final class Fall {
                         || Math.abs(rx * look[6] + ry * look[7] + rz * look[8]) > d * slopeY + 60F
                         || litBefore(r, x, y, z)) {
                     continue;
-                }
-                float vx = driftX * lpace[i] * blow;
-                float vy = fall * lpace[i] * falls;
-                float vz = driftZ * lpace[i] * blow;
-                if (snow) {
-                    float sway = SWAY * 2.5F;
-                    float w = 0.11F + 0.05F * lpace[i];
-                    float a = (float) (tick * (double) w) + lphase[i];
-                    float nowX = (float) Math.sin(a) * sway;
-                    float nowZ = (float) Math.cos(a * 0.83F) * sway;
-                    x += nowX;
-                    z += nowZ;
-                    vx += nowX - (float) Math.sin(a - w) * sway;
-                    vz += nowZ - (float) Math.cos((a - w) * 0.83F) * sway;
                 }
                 float s = lights.glitter(x, y, z);
                 if (s > GLITTERS && hash(i, 0, 59) < lights.glitterShare) {
