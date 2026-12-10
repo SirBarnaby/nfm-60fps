@@ -12,17 +12,19 @@
 # The report: out/sonar/report.md (measures, issues by rule and by file, every
 # issue with its line) and out/sonar/issues.json (the raw issues). The server
 # keeps running afterwards for the dashboard (http://localhost:9000, user admin,
-# password in $SONAR_HOME/admin-password) and for the SonarQube plugin's skills:
-#   source "$SONAR_HOME/cli.env"   then e.g.   sonar list issues -p nfm-lit
-# (sonarqube-cli is installed into ~/.local/share/sonarqube-cli on the first run).
+# password in <server>/nfm/admin-password) and for the SonarQube plugin's skills:
+#   source <server>/nfm/cli.env   then e.g.   sonar list issues -p nfm-lit
+# (<server> is $SONAR_HOME/sonarqube-<version>, by default under /opt/nfm-sonar as
+# root, else ~/.cache/nfm-sonar; the credentials go with the server's database).
 #
-# Linux only, as the rest of cloud/. The server runs on JDK 21 (installed with
-# apt if missing); the scan compiles with the JDK 25 cloud/setup.sh installs.
+# Linux x86-64 only, as the rest of cloud/. The server runs on JDK 21 (installed
+# with apt if missing); the scan compiles with the JDK 25 cloud/setup.sh installs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export JAVA_TOOL_OPTIONS=
 SQ_VERSION=26.11.0.134175
 SCANNER_VERSION=8.5.0.16571
+CLI_VERSION=1.14.0.18819
 DIST=https://binaries.sonarsource.com/Distribution
 # as root the server runs as user sonar, which cannot reach into /root
 SONAR_HOME=${SONAR_HOME:-$([ "$(id -u)" = 0 ] && echo /opt/nfm-sonar || echo "$HOME/.cache/nfm-sonar")}
@@ -32,17 +34,25 @@ jdk=${JDK_HOME:-/usr/lib/jvm/java-25-openjdk-amd64}
 server=$SONAR_HOME/sonarqube-$SQ_VERSION
 sqctl=$server/bin/linux-x86-64/sonar.sh
 scanner=$SONAR_HOME/sonar-scanner-$SCANNER_VERSION
-cli_bin=$HOME/.local/share/sonarqube-cli/bin
+cli_bin=$SONAR_HOME/sonarqube-cli-$CLI_VERSION
+# the admin password and the token belong to the server's own database, so they live and die with it
+creds=$server/nfm
 mkdir -p "$SONAR_HOME"
 
-# download a zip once, check it against SonarSource's sha256, unpack it into $SONAR_HOME
-fetch() {
-    local url=$1 zip=$SONAR_HOME/${1##*/}
-    [ -f "$zip.ok" ] && return
+# download a file from SonarSource and check it against their sha256
+download() {
+    local url=$1 to=$2
     echo "Downloading ${url##*/} ..."
-    curl -fsSL --retry 4 -o "$zip" "$url"
-    [ "$(curl -fsSL --retry 4 "$url.sha256" | cut -c1-64)" = "$(sha256sum "$zip" | cut -c1-64)" ] \
-        || { echo "Checksum of ${zip##*/} does not match SonarSource's."; rm -f "$zip"; exit 1; }
+    curl -fsSL --retry 4 -o "$to" "$url"
+    [ "$(curl -fsSL --retry 4 "$url.sha256" | cut -c1-64)" = "$(sha256sum "$to" | cut -c1-64)" ] \
+        || { echo "Checksum of ${url##*/} does not match SonarSource's."; rm -f "$to"; exit 1; }
+}
+
+# download a zip once and unpack it into $SONAR_HOME
+fetch() {
+    local zip=$SONAR_HOME/${1##*/}
+    [ -f "$zip.ok" ] && return
+    download "$1" "$zip"
     unzip -q -o "$zip" -d "$SONAR_HOME"
     rm -f "$zip"
     touch "$zip.ok"
@@ -51,10 +61,10 @@ fetch() {
 up() { curl -fs "$URL/api/system/status" 2>/dev/null | grep -q '"status":"UP"'; }
 
 # a full JDK 21 for the server: the JRE inside the SonarQube download lacks jdk.jlink, which its Elasticsearch needs
-java21() {
-    local java=/usr/lib/jvm/java-21-openjdk-amd64/bin/java
-    [ -x "$java" ] || apt-get install -y -qq openjdk-21-jdk-headless >/dev/null
-    echo "$java"
+java21=/usr/lib/jvm/java-21-openjdk-amd64/bin/java
+need_java21() {
+    [ -x "$java21" ] || { apt-get update -qq && apt-get install -y -qq openjdk-21-jdk-headless; } >/dev/null 2>&1 || true
+    [ -x "$java21" ] || { echo "SonarQube needs JDK 21 at $java21 (apt package openjdk-21-jdk-headless)."; exit 1; }
 }
 
 # run the server's launcher as a plain user (its Elasticsearch refuses root), with any SONAR_* settings given
@@ -62,14 +72,18 @@ server_cmd() {
     local run=()
     if [ "$(id -u)" = 0 ]; then
         id sonar >/dev/null 2>&1 || useradd -r -m -s /bin/bash sonar
-        [ "$(stat -c %U "$server")" = sonar ] || chown -R sonar "$server"
+        [ "$(stat -c %U "$server")" = sonar ] || { chown -R sonar "$server"; chmod 750 "$server"; }
         run=(runuser -u sonar --)
     fi
-    "${run[@]}" env SONAR_JAVA_PATH="$(java21)" "$@"
+    "${run[@]}" env SONAR_JAVA_PATH="$java21" "$@"
 }
+
+# curl as admin, the password read from a file rather than put on the command line (where ps shows it)
+api() { curl -fsS -K <(printf 'user = "admin:%s"\n' "$(cat "$creds/admin-password")") "$@"; }
 
 start() {
     fetch "$DIST/sonarqube/sonarqube-$SQ_VERSION.zip"
+    need_java21
     if ! up; then
         # settings for this start only, as SONAR_* variables: localhost only, and where Elasticsearch's
         # vm.max_map_count >= 262144 cannot be had, Elasticsearch without mmap
@@ -81,28 +95,41 @@ start() {
         for _ in $(seq 120); do up && break; server_cmd "$sqctl" status >/dev/null || break; sleep 2; done
         up || { echo "SonarQube did not come up; see $server/logs/sonar.log"; tail -20 "$server/logs/sonar.log"; exit 1; }
     fi
-    # first start: replace the default admin password, and make the one token the scan, the report and the CLI use
-    if [ ! -f "$SONAR_HOME/admin-password" ]; then
-        local pw; pw="Nfm-$(head -c 18 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')"
-        curl -fsS -u admin:admin -X POST "$URL/api/users/change_password" \
-            --data-urlencode login=admin --data-urlencode previousPassword=admin --data-urlencode "password=$pw"
-        (umask 077; echo "$pw" > "$SONAR_HOME/admin-password")
+    # first start: replace the default admin password (SonarQube wants 12+ characters with upper and lower
+    # case, a digit and a sign), saved before it is sent so an interrupted run cannot lock the script out
+    mkdir -p -m 700 "$creds"
+    if [ ! -f "$creds/admin-password" ]; then
+        (umask 077; printf %s "Nfm-1$(head -c 18 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')" > "$creds/admin-password.new")
+        curl -fsS -X POST "$URL/api/users/change_password" -K <(printf 'user = "admin:admin"\n') \
+            --data-urlencode login=admin --data-urlencode previousPassword=admin \
+            --data-urlencode "password@$creds/admin-password.new" \
+            || { echo 'SonarQube refused the new admin password.'; exit 1; }
+        mv "$creds/admin-password.new" "$creds/admin-password"
     fi
-    if [ ! -f "$SONAR_HOME/cli.env" ]; then
+    # the one token the scan, the report and the CLI use; made again if the server no longer knows it
+    if [ -f "$creds/cli.env" ]; then
+        source "$creds/cli.env"
+        curl -fsS -u "$SONARQUBE_CLI_TOKEN:" "$URL/api/authentication/validate" | grep -q '"valid":true' || rm "$creds/cli.env"
+    fi
+    if [ ! -f "$creds/cli.env" ]; then
         local token
-        token=$(curl -fsS -u "admin:$(cat "$SONAR_HOME/admin-password")" -X POST "$URL/api/user_tokens/generate" \
-            -d "name=nfm-$(date +%s)" -d type=USER_TOKEN | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+        token=$(api -X POST "$URL/api/user_tokens/generate" -d "name=nfm-$(date +%s)" -d type=USER_TOKEN \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
         (umask 077; printf 'export SONARQUBE_CLI_SERVER=%s\nexport SONARQUBE_CLI_TOKEN=%s\nexport PATH="%s:$PATH"\n' \
-            "$URL" "$token" "$cli_bin" > "$SONAR_HOME/cli.env")
+            "$URL" "$token" "$cli_bin" > "$creds/cli.env")
     fi
-    echo "SonarQube $SQ_VERSION is up at $URL (admin / $SONAR_HOME/admin-password)."
+    echo "SonarQube $SQ_VERSION is up at $URL (admin / $creds/admin-password; CLI: source $creds/cli.env)."
 }
 
+# sonarqube-cli, for the SonarQube plugin's skills: one pinned, checked binary (the scan and report do not need it)
 cli() {
     [ -x "$cli_bin/sonar" ] && return
-    echo 'Installing sonarqube-cli (for the SonarQube plugin skills) ...'
-    curl -fsSL --retry 4 https://raw.githubusercontent.com/SonarSource/sonarqube-cli/refs/heads/master/user-scripts/install.sh \
-        | PROFILE=/dev/null bash >/dev/null || echo 'sonarqube-cli did not install; the scan and report do not need it.'
+    mkdir -p "$cli_bin"
+    if (download "$DIST/sonarqube-cli/$CLI_VERSION/linux/sonarqube-cli-$CLI_VERSION-linux-x86-64.bin" "$cli_bin/sonar.part"); then
+        chmod +x "$cli_bin/sonar.part" && mv "$cli_bin/sonar.part" "$cli_bin/sonar"
+    else
+        echo 'sonarqube-cli did not install; the scan and report do not need it.'
+    fi
 }
 
 scan() {
@@ -117,15 +144,14 @@ scan() {
     "$jdk/bin/javac" -nowarn -g -encoding UTF-8 --release 25 -cp "$(ls lib/*.jar | tr '\n' ':')" \
         -d "$work/classes" "@$work/sources.txt" > "$work/javac.log" 2>&1 \
         || { cat "$work/javac.log"; echo 'Compilation failed.'; exit 1; }
-    source "$SONAR_HOME/cli.env"
+    source "$creds/cli.env"
+    mkdir -p out/sonar
     # the rest of the settings are in sonar-project.properties; waiting for the quality gate waits for the
     # server to finish the analysis, so the report reads the new results (a failed gate is not a failure here)
     SONAR_TOKEN=$SONARQUBE_CLI_TOKEN "$scanner/bin/sonar-scanner" -Dsonar.host.url="$URL" \
         -Dsonar.java.binaries="$work/classes" -Dsonar.working.directory="$work/scannerwork" \
-        -Dsonar.qualitygate.wait=true > "$work/scan.log" 2>&1 \
-        || grep -q 'QUALITY GATE STATUS: FAILED' "$work/scan.log" || { tail -30 "$work/scan.log"; exit 1; }
-    mkdir -p out/sonar
-    cp "$work/scan.log" out/sonar/scan.log
+        -Dsonar.qualitygate.wait=true > out/sonar/scan.log 2>&1 \
+        || grep -q 'QUALITY GATE STATUS: FAILED' out/sonar/scan.log || { tail -30 out/sonar/scan.log; echo 'Scan failed: out/sonar/scan.log'; exit 1; }
     SONAR_TOKEN=$SONARQUBE_CLI_TOKEN report
 }
 
@@ -182,7 +208,7 @@ PY
 case ${1:-scan} in
     scan) scan ;;
     start) start ;;
-    stop) [ -d "$server" ] && server_cmd "$sqctl" stop || echo 'Not installed.' ;;
+    stop) if [ -d "$server" ]; then server_cmd "$sqctl" stop; else echo 'Not installed.'; fi ;;
     status) up && echo "SonarQube is up at $URL." || echo 'SonarQube is not running.' ;;
-    *) sed -n '2,20p' "$0"; exit 2 ;;
+    *) sed -n '2,21p' "$0"; exit 2 ;;
 esac
