@@ -63,13 +63,13 @@ Base 9b4d3d6. One change per commit to `staging`. After each numbered group: `cl
 
 ## 9. Docs
 
-- [ ] 9.1 README (the extras' list, the options table: `-Dnfm.night`, `-Dnfm.autotest.nightpick`), `docs/features/powerups.md`, `weather.md`, `night.md`; the settings row's help
-- [ ] 9.2 Lessons in `docs/solutions`: drawing a hole in a painter's renderer (clip to the mouth through the eye; marks for the ground on the card), one wind for sight and sound, light and shadow as polygons
+- [x] 9.1 README (the extras' list, the options table: `-Dnfm.night`, `-Dnfm.autotest.nightpick`), `docs/features/powerups.md`, `weather.md`, `night.md`; the settings row's help
+- [x] 9.2 Lessons in `docs/solutions`: drawing a hole in a painter's renderer (clip to the mouth through the eye; marks for the ground on the card), one wind for sight and sound, light and shadow as polygons
 
 ## 10. Gates
 
-- [ ] 10.1 Cloud: `cloud/build.sh`; `cloud/check.sh` (20 matched, 0 differed; golden frames same; extras 0 failed); `cloud/check.sh races -Dnfm.verify.rollback=50`; `cloud/check.sh looks` (snow, rain, rain and fog, powerups, night); `openspec validate --specs --strict`; `cloud/crater-drive.sh`
-- [ ] 10.2 Cleanup pass (/simplify) on the code this change touched; the gates of 10.1 again
+- [x] 10.1 Cloud: `cloud/build.sh`; `cloud/check.sh` (20 matched, 0 differed; golden frames same; extras 0 failed); `cloud/check.sh races -Dnfm.verify.rollback=50`; `cloud/check.sh looks` (snow, rain, rain and fog, powerups, night); `openspec validate --specs --strict`; `cloud/crater-drive.sh`
+- [x] 10.2 Cleanup pass (/simplify) on the code this change touched; the gates of 10.1 again
 - [ ] 10.3 PC, through Remote Control in a fresh worktree `nfm-lit-master\out\turn-<date><letter>`, the laptop on the charger with the display awake (this also settles the charger run owed from a31296e): `build.ps1` (the shaders bake), `test\verify-races.ps1`, `-Rollback 50`, `test\spec-check.ps1`, hidden autotest on the card (`-Dnfm.renderer=gpu`): a crater on the road with a car in it (depth shots), night with lights and a car in a beam, rain streaks, wipers, snow in a gust, split `auto,3`, `-Dnfm.projectiontest=40`; the logs committed as `*.log` under this change's `evidence\<commit>\`
 - [ ] 10.4 `test\live.ps1` and `-Split`, `test\perf.ps1`: held by the owner's rule of 2026-12-04 ("Dont test speed atm"); not run
 - [ ] 10.5 The play copy `Desktop\nfm-lit-latest` moved to the checked commit if the game is not running from it (full `build.ps1`, the AOT check; cookies, cache and replays kept)
