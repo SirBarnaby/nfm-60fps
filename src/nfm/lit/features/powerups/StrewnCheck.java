@@ -39,6 +39,7 @@ final class StrewnCheck {
             fourGrounds();
             raceOfBlasts();
             inTheAir();
+            oneHeap();
             everywhere();
             roadAndGrass();
         } finally {
@@ -248,6 +249,30 @@ final class StrewnCheck {
                 allFlying <= Strewn.SHOWN && leftFlying == 0 && some == Strewn.SHOWN,
                 "4,000 in the air over 20,000 lying: " + allFlying + " drawn; once they landed, 500 more in the air: "
                         + some + " drawn (at most " + Strewn.SHOWN + ")");
+    }
+
+    /**
+     * A heap of 100,000 small pieces in one cell in the picture, with one big
+     * block among them so the cell is not passed over: finding the frame's
+     * pieces looks at no more than {@link Strewn#LOOKED_AT} and costs no more
+     * than the 100,000 spread out may (0.6 ms more than none).
+     */
+    private static void oneHeap() {
+        RaceView v = stage(false, GRASS_RGB);
+        float none = cost(v, -15000F, -26000F);
+        Strewn.RACE.dropBlock(-15000F + 300F, 250F, -22000F + 300F, 40F, 14F, 0x5C4A34, 0F);
+        for (int k = 0; k < 100_000; k++) {
+            Strewn.RACE.drop(-15000F + 20F + (k % 300) * 2F, 250F, -22000F + 20F + (k / 300) * 1.8F, 2F, 0x5C4A34,
+                    4, k);
+        }
+        float heap = cost(v, -15000F, -26000F);
+        int looked = Strewn.RACE.looked;
+        float more = heap - none;
+        check(F, "a heap of 100,000 small pieces in one cell in the picture costs no more than the budget allows",
+                looked > 0 && looked <= Strewn.LOOKED_AT && more <= 0.6F && Strewn.RACE.drawn <= Strewn.SHOWN,
+                "a frame looked at " + looked + " pieces (at most " + Strewn.LOOKED_AT + "), drew "
+                        + Strewn.RACE.drawn + ", " + n(heap) + " ms against " + n(none) + " ms among none ("
+                        + n(more) + " more, at most 0.6)");
     }
 
     /** The time, ms, to queue and draw the store's pieces for a frame seen from {@code (x, 120, z)} (the median of 60). */

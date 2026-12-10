@@ -32,6 +32,12 @@ public final class Strewn {
     static final float NEAR = 6000F;
     /** Pieces drawn a frame at most. */
     public static final int SHOWN = 3000;
+    /**
+     * Pieces looked at a frame at most, drawn or too small: however many lie
+     * in the cells in the picture (a heap of small ones in one cell, say),
+     * finding a frame's pieces never costs more than this.
+     */
+    public static final int LOOKED_AT = SHOWN * 8;
     /** A piece smaller than this on the screen (at the race's 720 high view) is left out. */
     static final float LEAST_PX = 1.2F;
     private static final float FOCUS = 500F;
@@ -130,8 +136,9 @@ public final class Strewn {
     private float eyeX;
     private float eyeY;
     private float eyeZ;
-    /** Pieces drawn in the last frame. */
+    /** Pieces drawn in the last frame, and looked at to find them. */
     public int drawn;
+    public int looked;
 
     public Strewn() {
         grow(FIRST);
@@ -544,6 +551,7 @@ public final class Strewn {
      */
     public void queue(DrawQueue queue) {
         drawn = 0;
+        looked = 0;
         frameCells = 0;
         eyeX = queue.eyeX();
         eyeY = queue.eyeY();
@@ -593,11 +601,12 @@ public final class Strewn {
             raisedFrom[n] = picked;
             raisedTo[n] = picked;
             float nearest = Math.max(1F, frameDist[n] - CELL_HALF_ACROSS);
-            if (picked == SHOWN || biggest[s] * FOCUS < LEAST_PX * nearest) {
+            if (picked == SHOWN || looked >= LOOKED_AT || biggest[s] * FOCUS < LEAST_PX * nearest) {
                 continue; // nothing in it big enough to see
             }
             int up = 0;
-            for (int i = heads[s]; i >= 0 && picked + up < SHOWN; i = link[i]) {
+            for (int i = heads[s]; i >= 0 && picked + up < SHOWN && looked < LOOKED_AT; i = link[i]) {
+                looked++;
                 float dx = x[i] - eyeX;
                 float dy = y[i] - eyeY;
                 float dz = z[i] - eyeZ;

@@ -32,6 +32,10 @@ I want all particles to stay, everywhere (and we need to keep it optimized, also
   `Math.cos`/`sin` a piece: 0.37 ms in the cloud, 0.746 ms on the laptop (limit 0.6). Keeping
   each piece's cosine and sine and a table of polygon corners cut it to about 0.1 ms in the
   cloud. A number measured in the cloud is not the PC's: the laptop was twice as slow.
+- **Bound what is looked at, not only what is drawn.** A drawing budget caps the pieces drawn,
+  but a cell kept for one big piece still had every small piece in it walked (the second
+  review). A cap on pieces looked at a frame (eight times the drawing budget) bounds the cost
+  whatever lies in the cells; the check packs 100,000 small chips into one cell.
 - **Culling with the camera's tilted look.** `DrawQueue.look` includes the pitch: its x and z
   are shortened by cos(pitch), and looking down from the around view the cells under and
   just behind the eye are in the picture. Level the way first, and let the eye's height

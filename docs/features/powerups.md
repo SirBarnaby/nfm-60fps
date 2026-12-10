@@ -300,7 +300,12 @@ keep it optimized, also)."
   on 2026-12-04); its limit is 0.6 ms more. The first build took 0.37 ms more
   in the cloud and 0.746 ms more on the PC (over the limit:
   `openspec/changes/two-headlights-debris-stays/evidence/pc-d6fbeef/extras-check.log`);
-  with the picking and the tables, 0.07 to 0.19 ms more in the cloud.
+  with the picking and the tables, 0.07 to 0.19 ms more in the cloud and
+  0.21 to 0.32 ms more on the PC
+  (`openspec/changes/two-headlights-debris-stays/evidence/pc-7205b88/`).
+  At most 24,000 pieces are looked at a frame, drawn or too small, so a heap
+  of small pieces in one cell cannot make finding a frame's pieces dearer:
+  100,000 two-unit chips in one cell cost 0.15 ms more in the cloud.
 - **The crater**: its lip is of the ground it was dug in (slabs of the road,
   flatter and wider, on a road; torn turf on grass; thrown snow in snow), the
   bowl earth, and eight to ten soot rays run out from the lip to about 1.3
