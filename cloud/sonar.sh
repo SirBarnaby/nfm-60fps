@@ -78,7 +78,8 @@ server_cmd() {
     "${run[@]}" env SONAR_JAVA_PATH="$java21" "$@"
 }
 
-# curl as admin, the password read from a file rather than put on the command line (where ps shows it)
+# credentials go to curl through -K, never on its command line (where ps shows them)
+valid() { curl -fsS -K <(printf 'user = "%s"\n' "$1") "$URL/api/authentication/validate" 2>/dev/null | grep -q '"valid":true'; }
 api() { curl -fsS -K <(printf 'user = "admin:%s"\n' "$(cat "$creds/admin-password")") "$@"; }
 
 start() {
@@ -96,24 +97,30 @@ start() {
         up || { echo "SonarQube did not come up; see $server/logs/sonar.log"; tail -20 "$server/logs/sonar.log"; exit 1; }
     fi
     # first start: replace the default admin password (SonarQube wants 12+ characters with upper and lower
-    # case, a digit and a sign), saved before it is sent so an interrupted run cannot lock the script out
+    # case, a digit and a sign). It is saved before it is sent, and a saved one the server already took is kept
     mkdir -p -m 700 "$creds"
     if [ ! -f "$creds/admin-password" ]; then
-        (umask 077; printf %s "Nfm-1$(head -c 18 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')" > "$creds/admin-password.new")
-        curl -fsS -X POST "$URL/api/users/change_password" -K <(printf 'user = "admin:admin"\n') \
-            --data-urlencode login=admin --data-urlencode previousPassword=admin \
-            --data-urlencode "password@$creds/admin-password.new" \
-            || { echo 'SonarQube refused the new admin password.'; exit 1; }
+        if ! { [ -f "$creds/admin-password.new" ] && valid "admin:$(cat "$creds/admin-password.new")"; }; then
+            (umask 077; printf %s "Nfm-1$(head -c 18 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')" > "$creds/admin-password.new")
+            curl -fsS -X POST "$URL/api/users/change_password" -K <(printf 'user = "admin:admin"\n') \
+                --data-urlencode login=admin --data-urlencode previousPassword=admin \
+                --data-urlencode "password@$creds/admin-password.new" || {
+                echo "SonarQube refused the new admin password. Another server may be on port 9000 (stop it), or start"
+                echo "this one over: cloud/sonar.sh stop, then delete $server/data and $creds."
+                exit 1
+            }
+        fi
         mv "$creds/admin-password.new" "$creds/admin-password"
     fi
-    # the one token the scan, the report and the CLI use; made again if the server no longer knows it
+    # the one token the scan, the report and the CLI use; made again (the old one revoked) if the server no longer knows it
     if [ -f "$creds/cli.env" ]; then
         source "$creds/cli.env"
-        curl -fsS -u "$SONARQUBE_CLI_TOKEN:" "$URL/api/authentication/validate" | grep -q '"valid":true' || rm "$creds/cli.env"
+        valid "$SONARQUBE_CLI_TOKEN:" || rm "$creds/cli.env"
     fi
     if [ ! -f "$creds/cli.env" ]; then
         local token
-        token=$(api -X POST "$URL/api/user_tokens/generate" -d "name=nfm-$(date +%s)" -d type=USER_TOKEN \
+        api -X POST "$URL/api/user_tokens/revoke" -d name=nfm-cli 2>/dev/null || true
+        token=$(api -X POST "$URL/api/user_tokens/generate" -d name=nfm-cli -d type=USER_TOKEN \
             | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
         (umask 077; printf 'export SONARQUBE_CLI_SERVER=%s\nexport SONARQUBE_CLI_TOKEN=%s\nexport PATH="%s:$PATH"\n' \
             "$URL" "$token" "$cli_bin" > "$creds/cli.env")
@@ -179,11 +186,14 @@ shown = [('bugs', 'Bugs'), ('vulnerabilities', 'Vulnerabilities'), ('code_smells
          ('security_rating', 'Security rating'), ('sqale_rating', 'Maintainability rating')]
 metrics = ','.join([k for k, _ in shown] + ['ncloc', 'files', 'alert_status'])
 m = {x['metric']: x.get('value', '') for x in get(f'/api/measures/component?component={key}&metricKeys={metrics}')['component']['measures']}
+profiles = ', '.join(f"{q['languageName']}: {q['name']} ({q['activeRuleCount']} rules)"
+                     for q in get(f'/api/qualityprofiles/search?project={key}')['profiles'] if q['language'] == 'java')
 rating = lambda v: 'ABCDE'[int(float(v)) - 1] if v else ''
 json.dump(issues, open('out/sonar/issues.json', 'w'), indent=1)
 path = lambda i: i['component'].split(':', 1)[1]
 out = [f'# SonarQube report for {key} at {commit}', '',
-       f'{m.get("ncloc")} lines of code in {m.get("files")} files. Quality gate: {m.get("alert_status")}.', '',
+       f'{m.get("ncloc")} lines of code in {m.get("files")} files. Quality gate: {m.get("alert_status")}.',
+       f'Rules: SonarQube\'s default quality profile, {profiles}.', '',
        '| Measure | Value |', '| --- | --- |']
 for k, label in shown:
     out.append(f'| {label} | {rating(m.get(k)) if k.endswith("rating") else m.get(k)} |')
