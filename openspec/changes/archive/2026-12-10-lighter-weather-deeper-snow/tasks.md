@@ -20,5 +20,5 @@
 ## 5. Finish
 
 - [x] 5.1 Cloud gates: check.sh (races, golden, extras), looks, rollback 50; pictures (rain day, rain night, snow)
-- [ ] 5.2 PC: build.ps1, verify-races, spec-check, card pictures in snow and night rain, performance run (perf.ps1, owner asked)
-- [ ] 5.3 /simplify, SonarQube (owner asked), blind review `-Base 60e9ac5`
+- [x] 5.2 PC (26b9be4; perf inconclusive: charger came off): build.ps1, verify-races, spec-check, card pictures in snow and night rain, performance run (perf.ps1, owner asked)
+- [x] 5.3 /simplify 605fdc6; SonarQube not installed on the PC or in the cloud; blind review 3571636 needs-attention (perf) `-Base 60e9ac5`
