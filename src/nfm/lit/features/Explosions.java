@@ -39,6 +39,56 @@ public final class Explosions {
     /** Draw items one of these needs. */
     public static final int ITEMS = PARTICLES_AT + 6000;
 
+    /*
+     * Explosions light the night (one of the four further enhancements of
+     * 2026-12-10): with the lamps lit, a blast lights the ground round it,
+     * out to this far for a dynamite stick, and the side of each car near it
+     * turned to it, for this many ticks (about half a second), fading.
+     */
+    public static final float FLASH_REACH = 1000F;
+    public static final int FLASH_TICKS = 10;
+    private static final int FLASHES = 4;
+    private static final int FLASH_RGB = 0xffb45a;
+    /** The flash's rings on the ground, and how much of each pixel the innermost covers at first. */
+    private static final int FLASH_RINGS = 4;
+    private static final float FLASH_COVER = 0.55F;
+    /** Items of the flashes' discs (below the particles). */
+    private static final int FLASH_AT = CRATERS;
+
+    /*
+     * Fresh craters smoulder (one of the four further enhancements of
+     * 2026-12-10): embers glow in the bowl and thin smoke rises from it for
+     * this long in the dry; in rain or snow it steams and is out sooner.
+     */
+    public static final int SMOULDER_TICKS = 19 * 22;
+    public static final int STEAM_TICKS = 19 * 8;
+    private static final int WISP_EVERY = 3;
+    private static final int STEAM_EVERY = 2;
+    private static final int EMBERS = 9;
+    private static final int[] EMBER = {0xFF6A1A, 0xFF9A30, 0xFFC860};
+    private static final int WISP_RGB = 0x55504A;
+    private static final int STEAM_RGB = 0xDCE2E8;
+    /** For the checks: the wisps (or steam) risen from the craters, the last tick one rose, and the embers in the last crater drawn. */
+    public int wisps;
+    public int steam;
+    public int lastWisp = -1;
+    public int embers;
+
+    /*
+     * Splashing a crater (one of the four further enhancements): a wheel
+     * through the water or snow gathered in a bowl, moving at least this
+     * fast, throws it up and lowers the level by this share a tick, at most
+     * to this share of it; it gathers again over the twenty seconds the
+     * bowl filled in ({@link #FILL_TICKS}).
+     */
+    private static final float SPLASH_SPEED = 4F;
+    private static final float SPLASH_LOWERS = 0.025F;
+    private static final float LOWEST = 0.85F;
+    /** The weather's splash sound. */
+    public static final String SPLASH_SOUND = "wx-splash";
+    /** For the checks: drops and lumps thrown out of the craters. */
+    public int splashed;
+
     /** The fireball's colours, from its white-hot middle out. */
     private static final int[] FIRE = {0xFFE48A, 0xFFB43C, 0xFF7A1E, 0xE8501A};
     /** An explosion of size 1 this near a player's car flashes their screen and is heard in Classic sound. */
@@ -95,6 +145,19 @@ public final class Explosions {
     /** The crater was dug in the race ({@link Craters}): drawn as the bowl the wheels drive in. */
     private int craters;
 
+    private final float[] flashX = new float[FLASHES];
+    private final float[] flashY = new float[FLASHES];
+    private final float[] flashZ = new float[FLASHES];
+    private final float[] flashSize = new float[FLASHES];
+    private final int[] flashTick = new int[FLASHES];
+    private int flashes;
+    /** Each car's faces' share of the flashes' light this tick, and how brightly the brightest lights it. */
+    private float[][] flashFaces = new float[0][];
+    private final float[] flashLit = new float[64];
+    private final FaceLight facing = new FaceLight();
+    /** For the checks: the flash rings drawn in the last frame. */
+    public int flashRings;
+
     private int groundColor = SOOT;
     private float eyeX;
     private float eyeY;
@@ -130,6 +193,13 @@ public final class Explosions {
         feeds = 0;
         java.util.Arrays.fill(feedLeft, 0);
         craters = 0;
+        java.util.Arrays.fill(lowered, 0F);
+        wisps = 0;
+        steam = 0;
+        lastWisp = -1;
+        splashed = 0;
+        flashes = 0;
+        java.util.Arrays.fill(flashLit, 0F);
         heard = 0;
         dice.reset(r.seed, owner);
         Wind.of(r.seed, wind);
@@ -202,6 +272,14 @@ public final class Explosions {
         if (flash && nearest < near) {
             hooks.flash();
         }
+        if (r.lightsOn) {
+            int f = flashes++ % FLASHES;
+            flashX[f] = x;
+            flashY[f] = ground;
+            flashZ[f] = z;
+            flashSize[f] = size;
+            flashTick[f] = r.tick;
+        }
         wave(x, y, z, size);
         fireball(x, y - 30F * size, z, size);
         smoke(x, z, ground, size);
@@ -215,6 +293,7 @@ public final class Explosions {
             int dug = Craters.SEEN.at(x, z, 1F);
             craterSlot[i] = dug;
             craterTick[i] = r.tick;
+            lowered[i] = 0F;
             // a crater dug in the race is drawn exactly as the wheels find it; any other a little bigger or smaller
             craterSize[i] = dug >= 0 ? Craters.SEEN.size(dug) : size * dice.between(0.85F, 1.15F);
             cratered = craterSize[i];
@@ -394,6 +473,9 @@ public final class Explosions {
     public void tick(RaceView r) {
         nowTick = r.tick;
         skyColor = r.skyColor;
+        lightCars(r);
+        smoulder();
+        splash(r);
         for (int f = 0; f < Math.min(feeds, FEEDS); f++) {
             if (feedLeft[f] > 0) {
                 feedColumn(f);
@@ -430,6 +512,166 @@ public final class Explosions {
         particles.tick(wind[0], wind[1]);
     }
 
+    /** Crater {@code i}'s smouldering now, 1 when dug to 0 when out; out sooner in rain or snow. */
+    private float smoulderNow(int i) {
+        int age = nowTick - craterTick[i];
+        int life = Weather.raining() || Weather.snowing() ? STEAM_TICKS : SMOULDER_TICKS;
+        return age < 0 || age >= life ? 0F : 1F - age / (float) life;
+    }
+
+    /** Thin smoke rising from each smouldering crater, or steam in the wet. */
+    private void smoulder() {
+        boolean wet = Weather.raining() || Weather.snowing();
+        for (int i = 0; i < Math.min(craters, CRATERS); i++) {
+            float now = smoulderNow(i);
+            if (now <= 0F || (nowTick - craterTick[i]) % (wet ? STEAM_EVERY : WISP_EVERY) != 0) {
+                continue;
+            }
+            float s = craterSize[i];
+            float spread = 90F * s;
+            float x = craterX[i] + dice.between(-spread, spread);
+            float z = craterZ[i] + dice.between(-spread, spread);
+            float y = Craters.SEEN.ground(x, z) - 6F;
+            int rgb = wet ? STEAM_RGB : Rgb.blend(WISP_RGB, groundColor, 0.15F);
+            float grows = (wet ? 70F : 45F) * (0.6F + 0.4F * now);
+            int puff = particles.add(x, y, z, dice.between(-0.6F, 0.6F), -dice.between(1.6F, 2.6F),
+                    dice.between(-0.6F, 0.6F), dice.between(70F, 110F), 8F, grows, rgb,
+                    (wet ? 0.4F : 0.32F) * (0.5F + 0.5F * now), 0.03F, 0.01F, false);
+            particles.swirl(puff, dice.between(0.6F, 1F), 0F, -1);
+            if (wet) {
+                steam++;
+            } else {
+                wisps++;
+            }
+            lastWisp = nowTick;
+        }
+    }
+
+    /** The water or snow in crater {@code i}: how much of its depth it fills now (0 for none). */
+    private float fillShare(int i) {
+        if (craterSlot[i] < 0 || !Weather.raining() && !Weather.snowing()) {
+            return 0F;
+        }
+        return FILL_SHARE * settled(i) * (1F - lowered[i]);
+    }
+
+    /** For the checks: the level of the water or snow in crater {@code i} (as a height), or the ground if none. */
+    public float fillLevel(int i) {
+        float bottom = Craters.SEEN.ground(craterX[i], craterZ[i]);
+        return bottom - (bottom - Craters.GROUND) * fillShare(i);
+    }
+
+    /** Wheels through a crater's water or snow throw it up and lower it; each crater gathers again. */
+    private void splash(RaceView r) {
+        boolean rain = Weather.raining();
+        for (int i = 0; i < Math.min(craters, CRATERS); i++) {
+            lowered[i] = Math.max(0F, lowered[i] - 1F / FILL_TICKS);
+            float share = fillShare(i);
+            if (share <= 0.01F) {
+                continue;
+            }
+            float bottom = Craters.SEEN.ground(craterX[i], craterZ[i]);
+            float level = bottom - (bottom - Craters.GROUND) * share;
+            float reach = Craters.SEEN.mouth(craterSlot[i]);
+            for (int c = 0; c < r.cars; c++) {
+                float speed = r.groundSpeed(c);
+                if (speed < SPLASH_SPEED) {
+                    continue;
+                }
+                for (int w = 0; w < RaceView.WHEELS; w++) {
+                    int at = c * RaceView.WHEELS + w;
+                    float wx = r.wheelX[at];
+                    float wz = r.wheelZ[at];
+                    float dx = wx - craterX[i];
+                    float dz = wz - craterZ[i];
+                    if (!r.contact[at] || dx * dx + dz * dz > reach * reach || r.wheelY[at] < level) {
+                        continue;
+                    }
+                    lowered[i] = Math.min(LOWEST, lowered[i] + SPLASH_LOWERS);
+                    float hard = Math.min(1F, speed / 40F);
+                    for (int d = 0; d < 2 + (int) (4F * hard); d++) {
+                        float vx = r.vx[c] * 0.3F + dice.between(-5F, 5F);
+                        float vz = r.vz[c] * 0.3F + dice.between(-5F, 5F);
+                        int drop = particles.add(wx, level - 4F, wz, vx, -dice.between(4F, 7F + 6F * hard), vz,
+                                dice.between(14F, 22F), rain ? 6F : 14F, rain ? 20F : 40F,
+                                rain ? Rgb.blend(skyColor, 0xFFFFFF, 0.55F) : 0xF2F4F8, rain ? 0.55F : 0.8F, 0.05F,
+                                -0.5F, false);
+                        particles.floor(drop, level);
+                        if (rain) {
+                            particles.water(drop);
+                        }
+                        splashed++;
+                    }
+                    if (nowTick - heardSplash >= 6 && Features.hooks().sound3d()) {
+                        heardSplash = nowTick;
+                        Sound3D.pointSound(wx, level, wz, SPLASH_SOUND, 0.3F + 0.5F * hard,
+                                dice.between(0.9F, 1.12F));
+                    }
+                }
+            }
+        }
+    }
+
+    private final float[] lowered = new float[CRATERS];
+    private int heardSplash = -100;
+
+    /** How brightly flash {@code f} lights now, 1 at the blast to 0 after {@link #FLASH_TICKS}; 0 for none. */
+    private float flashNow(int f) {
+        int age = nowTick - flashTick[f];
+        return f >= Math.min(flashes, FLASHES) || age < 0 || age >= FLASH_TICKS ? 0F
+                : 1F - age / (float) FLASH_TICKS;
+    }
+
+    /** The cars near a flash: the side of each turned to the brightest lighting it. */
+    private void lightCars(RaceView r) {
+        if (flashFaces.length != r.cars) {
+            flashFaces = new float[r.cars][];
+        }
+        for (int c = 0; c < r.cars && c < flashLit.length; c++) {
+            flashLit[c] = 0F;
+            int from = -1;
+            for (int f = 0; f < Math.min(flashes, FLASHES); f++) {
+                float now = flashNow(f);
+                float reach = FLASH_REACH * flashSize[f];
+                float dx = r.x[c] - flashX[f];
+                float dz = r.z[c] - flashZ[f];
+                float d = (float) Math.sqrt(dx * dx + dz * dz);
+                float level = now <= 0F || d >= reach ? 0F : now * (1F - d / reach);
+                if (level > flashLit[c]) {
+                    flashLit[c] = level;
+                    from = f;
+                }
+            }
+            CarShape s = r.shape[c];
+            int planes = s == null ? 0 : s.planes;
+            if (flashFaces[c] == null || flashFaces[c].length < planes) {
+                flashFaces[c] = new float[planes];
+            }
+            if (from < 0) {
+                java.util.Arrays.fill(flashFaces[c], 0F);
+            } else {
+                facing.toward(r, c, flashX[from], flashY[from] - 60F, flashZ[from], flashLit[c], flashFaces[c]);
+            }
+        }
+    }
+
+    /** Car {@code car}'s polygon {@code plane} in {@code rgb}, brightened as far as it is turned to a flash near it. */
+    public int shade(int car, int plane, int rgb) {
+        if (car < 0 || car >= flashFaces.length || car >= flashLit.length || flashLit[car] <= 0F) {
+            return rgb;
+        }
+        float[] f = flashFaces[car];
+        if (f == null || plane < 0 || plane >= f.length || f[plane] <= 0F) {
+            return rgb;
+        }
+        return Rgb.mix(rgb, FLASH_RGB, Math.min(0.7F, f[plane]));
+    }
+
+    /** For the checks: how brightly car {@code car} is lit by a flash this tick. */
+    public float flashLit(int car) {
+        return car >= 0 && car < flashLit.length ? flashLit[car] : 0F;
+    }
+
     /* ------------------------------------------------------------ drawing */
 
     /** Queues the craters and the particles: items {@code base + 0..}{@link #ITEMS}. */
@@ -439,6 +681,12 @@ public final class Explosions {
         eyeZ = queue.eyeZ();
         for (int i = 0; i < Math.min(craters, CRATERS); i++) {
             queue.ground(base + i);
+        }
+        flashRings = 0;
+        for (int f = 0; f < Math.min(flashes, FLASHES); f++) {
+            if (flashNow(f) > 0F) {
+                queue.ground(base + FLASH_AT + f);
+            }
         }
         particles.queue(queue, base + PARTICLES_AT);
     }
@@ -450,7 +698,45 @@ public final class Explosions {
         } else if (item >= 0 && item < CRATERS) {
             drawing = canvas;
             crater(canvas, item);
+        } else if (item >= FLASH_AT && item < FLASH_AT + FLASHES) {
+            flash(canvas, item - FLASH_AT);
         }
+    }
+
+    /** Flash {@code f}'s light on the ground: rings out to its reach, fainter outwards and as it fades. */
+    private void flash(Canvas canvas, int f) {
+        float now = flashNow(f);
+        if (now <= 0F) {
+            return;
+        }
+        float x = flashX[f];
+        float z = flashZ[f];
+        float reach = FLASH_REACH * flashSize[f];
+        canvas.mark(true);
+        canvas.color(canvas.shown(FLASH_RGB, x, flashY[f], z));
+        for (int ring = 0; ring < FLASH_RINGS; ring++) {
+            float in = reach * ring / FLASH_RINGS;
+            float out = reach * (ring + 1) / FLASH_RINGS;
+            float fade = 1F - ring / (float) FLASH_RINGS;
+            canvas.dither(FLASH_COVER * now * fade * fade);
+            for (int k = 0; k < SIDES; k++) {
+                // a ring's piece (the innermost a triangle from the middle)
+                ringCorner(0, x, z, in, k);
+                ringCorner(1, x, z, out, k);
+                ringCorner(2, x, z, out, k + 1);
+                ringCorner(3, x, z, in, k + 1);
+                canvas.world(px, py, pz, ring == 0 ? 3 : 4);
+            }
+            flashRings++;
+        }
+        canvas.mark(false);
+    }
+
+    /** Corner {@code at} of the ring piece being drawn: {@code r} out from {@code (x, z)} at ring corner {@code k}, on the ground (in a crater, on the snow). */
+    private void ringCorner(int at, float x, float z, float r, int k) {
+        px[at] = x + RING_COS[k % SIDES] * r;
+        pz[at] = z + RING_SIN[k % SIDES] * r;
+        py[at] = Craters.SEEN.ground(px[at], pz[at]) - Weather.bedAbove(px[at], pz[at]) - 1F;
     }
 
     /**
@@ -483,6 +769,7 @@ public final class Explosions {
         canvas.world(px, py, pz, SIDES);
         canvas.dither(1F);
         canvas.mark(false);
+        embers(i, x, y, z, s, false);
         // rubble lying on the surface
         hole.begin(eyeX, eyeY, eyeZ, Craters.GROUND);
         rubble = 0;
@@ -556,7 +843,7 @@ public final class Explosions {
     public int below;
     public int pieces;
     public int hidden;
-    /** For the checks: false leaves the rubble out, so what is drawn is the ground's facets alone. */
+    /** For the checks: false leaves the rubble and the embers out, so what is drawn is the ground's facets alone. */
     public boolean drawRubble = true;
 
     /**
@@ -647,6 +934,7 @@ public final class Explosions {
         }
         fill(i, x, y, z, s, slot, sides, mouth);
         if (drawRubble) {
+            embers(i, x, y, z, s, true);
             rubble(canvas, i, slot, rings, sides, mouth, s, earth, burnt);
         }
         below = hole.below;
@@ -738,7 +1026,7 @@ public final class Explosions {
         }
         float bottom = Craters.SEEN.ground(x, z);
         float depth = bottom - Craters.GROUND;
-        float share = FILL_SHARE * settled(i);
+        float share = fillShare(i);
         if (depth < 4F || share <= 0.01F) {
             return;
         }
@@ -791,6 +1079,49 @@ public final class Explosions {
                 }
                 hole.add(px, py, pz, 4, dimple, 0.6F, HoleClip.ON_HOLE);
             }
+        }
+    }
+
+    /**
+     * Crater {@code i}'s embers while it smoulders in the dry: small glowing
+     * flakes on its bottom, flickering, dimmer as it dies down; in the hole
+     * ({@code inHole}, cut to what is seen through its mouth) or as marks
+     * on a scorch.
+     */
+    private void embers(int i, float x, float y, float z, float s, boolean inHole) {
+        embers = 0;
+        float now = smoulderNow(i);
+        if (now <= 0F || Weather.raining() || Weather.snowing()) {
+            return;
+        }
+        for (int e = 0; e < EMBERS; e++) {
+            float a = facetHash(e, 3, i) * 6.2832F;
+            float out = 70F * s * (float) Math.sqrt(facetHash(e, 5, i));
+            float cx = x + (float) Math.cos(a) * out;
+            float cz = z + (float) Math.sin(a) * out;
+            float flicker = 0.55F + 0.45F * facetHash(e, nowTick / 2, i);
+            float w = (6F + 6F * facetHash(e, 7, i)) * s;
+            for (int c = 0; c < 3; c++) {
+                double turn = a + c * 2.0944D;
+                px[c] = cx + (float) Math.cos(turn) * w;
+                pz[c] = cz + (float) Math.sin(turn) * w;
+                // on the bowl's floor, or on the scorch (on a raised road too)
+                py[c] = (inHole ? Craters.SEEN.ground(px[c], pz[c]) : y) - 1.2F;
+            }
+            int rgb = drawing.shown(EMBER[e % EMBER.length], cx, py[0], cz);
+            float cover = Math.min(1F, (0.35F + 0.65F * (float) Math.sqrt(now)) * flicker);
+            if (inHole) {
+                hole.add(px, py, pz, 3, rgb, cover, HoleClip.IN_HOLE);
+            } else {
+                drawing.mark(true);
+                drawing.color(rgb);
+                drawing.dither(cover);
+                drawing.glow(now);
+                drawing.world(px, py, pz, 3);
+                drawing.glow(0F);
+                drawing.mark(false);
+            }
+            embers++;
         }
     }
 

@@ -1,6 +1,7 @@
 package nfm.lit.features.wrecks;
 
 import nfm.lit.features.Canvas;
+import nfm.lit.features.CarLook;
 import nfm.lit.features.Dice;
 import nfm.lit.features.DrawQueue;
 import nfm.lit.features.Explosions;
@@ -21,7 +22,7 @@ import nfm.lit.features.RaceView;
  * ... for wrecking people? We dont need that"): a wasted car sounds as it
  * always did. With the switch off a wasted car burns as it always did.
  */
-public final class WrecksFeature implements Feature {
+public final class WrecksFeature implements Feature, CarLook {
 
     public static final String ID = "wrecks";
     public static final WrecksFeature FEATURE = new WrecksFeature();
@@ -116,5 +117,22 @@ public final class WrecksFeature implements Feature {
     @Override
     public void draw(Canvas canvas, int item) {
         explosions.draw(canvas, item);
+    }
+
+    /* explosions light the night: the side of a car near a blast turned to it */
+
+    @Override
+    public int color(int car, int plane, int rgb) {
+        return explosions.shade(car, plane, rgb);
+    }
+
+    @Override
+    public int lamp() {
+        return -1;
+    }
+
+    @Override
+    public boolean bend(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY, int[] outZ) {
+        return false;
     }
 }

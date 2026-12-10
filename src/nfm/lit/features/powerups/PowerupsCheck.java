@@ -3,6 +3,7 @@ package nfm.lit.features.powerups;
 import static nfm.lit.features.ExtrasCheck.check;
 import static nfm.lit.features.ExtrasCheck.n;
 
+import nfm.lit.features.CarShape;
 import nfm.lit.features.CheckCanvas;
 import nfm.lit.features.CheckRace;
 import nfm.lit.features.Craters;
@@ -56,6 +57,12 @@ public final class PowerupsCheck {
         craters();
         seenThroughTheMouth();
         chunkyCraters();
+        smoulders();
+        nightFlash();
+        splashCrater();
+        ExtrasCheck.waiting(F, "the owner keeps or drops each of the four further enhancements", "the owner sees"
+                + " craters smoulder, an explosion light the night, a car splash a crater and the next checkpoint"
+                + " glow, and says which to keep");
         ExtrasCheck.waiting(F, "the owner signs off the explosion smoke", "the owner blows up a stick and says whether"
                 + " the smoke is many small puffs that rise, curl and roll, like a PhysX smoke demo");
         ExtrasCheck.waiting(F, "the owner signs off the craters", "the owner blows up sticks, two in the same place,"
@@ -725,6 +732,236 @@ public final class PowerupsCheck {
      * driving through it drags it along and shoves it aside; a second
      * explosion blows it outwards.
      */
+    /** One car far off, for the explosions' look checks. */
+    private static RaceView lone() {
+        RaceView v = new RaceView();
+        v.fit(1);
+        v.cars = 1;
+        v.humans = 1;
+        v.seed = 15L;
+        v.radius[0] = 120;
+        v.x[0] = 50000F;
+        v.y[0] = 220F;
+        return v;
+    }
+
+    /**
+     * Craters smoulder (effects, "Four further enhancements"): a stick in the
+     * dry leaves embers in its bowl and thin smoke rising for 15 to 30
+     * seconds; one in the rain steams and is out within 10.
+     */
+    private static void smoulders() {
+        int[] last = new int[2];
+        int[] risen = new int[2];
+        int[] embersAt = new int[3];
+        for (int wet = 0; wet < 2; wet++) {
+            Weather.set(wet == 1 ? Weather.RAIN : Weather.DRY);
+            RaceView v = lone();
+            Explosions e = new Explosions("check");
+            e.start(v);
+            e.explode(v, 0F, 250F, 0F, 250F, true, 1F, null, false);
+            for (int k = 1; k <= 19 * 40; k++) {
+                v.tick = k;
+                e.tick(v);
+                if (wet == 0 && (k == 19 * 5 || k == 19 * 35)) {
+                    embersAt[k == 19 * 5 ? 0 : 1] = drawCraters(e, v);
+                }
+                if (wet == 1 && k == 19 * 5) {
+                    embersAt[2] = drawCraters(e, v);
+                }
+            }
+            last[wet] = e.lastWisp;
+            risen[wet] = wet == 1 ? e.steam : e.wisps;
+        }
+        Weather.set(Weather.DRY);
+        float dryOut = last[0] / 19F;
+        float wetOut = last[1] / 19F;
+        check(F, "craters smoulder: embers and thin smoke for 15 to 30 seconds in the dry; steam in the rain, out"
+                + " within 10", dryOut >= 15F && dryOut <= 30F && risen[0] >= 50 && embersAt[0] > 0
+                        && embersAt[1] == 0 && wetOut > 0F && wetOut <= 10F && risen[1] >= 30 && embersAt[2] == 0,
+                "in the dry " + risen[0] + " wisps, the last after " + n(dryOut) + " s, " + embersAt[0]
+                        + " embers drawn at 5 s and " + embersAt[1] + " at 35 s; in the rain " + risen[1]
+                        + " puffs of steam, the last after " + n(wetOut) + " s, " + embersAt[2] + " embers");
+    }
+
+    /** Draws explosions {@code e}'s craters as a frame from above them would; the embers in the last drawn. */
+    private static int drawCraters(Explosions e, RaceView v) {
+        DrawQueue queue = new DrawQueue();
+        queue.begin(0F, -600F, -1500F, v.tick);
+        queue.view(0, 0F, 20F, 16F / 9F);
+        queue.owner(0);
+        e.queue(queue, 0);
+        CheckCanvas canvas = new CheckCanvas();
+        canvas.reset();
+        e.embers = 0;
+        for (int i = 0; i < Math.min(e.craters(), Explosions.CRATERS); i++) {
+            e.draw(canvas, i);
+        }
+        return e.embers;
+    }
+
+    /**
+     * Explosions light the night (effects): a stick at night 500 from a car
+     * lights the ground to 1,000 round it and the car's side turned to it,
+     * for about half a second; by day nothing.
+     */
+    private static void nightFlash() {
+        float[] lit = new float[2];
+        int[] rings = new int[2];
+        int nearSide = 0;
+        int farSide = 0;
+        int afterwards = -1;
+        float reach = 0F;
+        for (int day = 0; day < 2; day++) {
+            RaceView v = lone();
+            v.lightsOn = day == 0;
+            v.x[0] = 500F;
+            v.z[0] = 0F;
+            v.shape[0] = box();
+            Explosions e = new Explosions("check");
+            e.start(v);
+            e.explode(v, 0F, 250F, 0F, 250F, false, 1F, null, false);
+            v.tick = 1;
+            e.tick(v);
+            lit[day] = e.flashLit(0);
+            rings[day] = flashFrame(e, v);
+            if (day == 0) {
+                nearSide = e.shade(0, 2, 0x404040) >> 16 & 0xff; // its left side, turned to the blast (red)
+                farSide = e.shade(0, 3, 0x404040) >> 16 & 0xff;
+                reach = Explosions.FLASH_REACH;
+                for (int k = 2; k <= Explosions.FLASH_TICKS + 1; k++) {
+                    v.tick = k;
+                    e.tick(v);
+                }
+                afterwards = flashFrame(e, v);
+            }
+        }
+        check(F, "explosions light the night: the ground to 1,000 round a blast and a car's side turned to it, for"
+                + " about half a second; nothing by day", lit[0] > 0.3F && rings[0] > 0 && nearSide > farSide + 30
+                        && afterwards == 0 && lit[1] == 0F && rings[1] == 0 && reach == 1000F,
+                "at night a car 500 away lit " + n(lit[0]) + ", its near side " + Integer.toHexString(nearSide)
+                        + " against its far side " + Integer.toHexString(farSide) + "; " + rings[0]
+                        + " rings of light on the ground out to " + n(reach) + ", " + afterwards + " after "
+                        + Explosions.FLASH_TICKS + " ticks (" + n(Explosions.FLASH_TICKS / 19F) + " s); by day "
+                        + n(lit[1]) + " and " + rings[1] + " rings");
+    }
+
+    /** Draws a frame of explosions {@code e}'s flashes; the rings drawn. */
+    private static int flashFrame(Explosions e, RaceView v) {
+        DrawQueue queue = new DrawQueue();
+        queue.begin(0F, -600F, -2500F, v.tick);
+        queue.view(0, 0F, 15F, 16F / 9F);
+        queue.owner(0);
+        e.queue(queue, 0);
+        queue.sort();
+        CheckCanvas canvas = new CheckCanvas();
+        canvas.reset();
+        DrawQueue.Drawer drawer = (f, item) -> e.draw(canvas, item);
+        queue.before(Integer.MAX_VALUE, false, drawer);
+        queue.end(drawer);
+        return e.flashRings;
+    }
+
+    /** A car as a box 40 wide, 20 high and 100 long: its back, front, left side, right side and roof. */
+    private static CarShape box() {
+        float[][] polys = {
+            {-20, -20, -50, 20, -20, -50, 20, 0, -50, -20, 0, -50},
+            {-20, -20, 50, 20, -20, 50, 20, 0, 50, -20, 0, 50},
+            {-20, -20, -50, -20, -20, 50, -20, 0, 50, -20, 0, -50},
+            {20, -20, -50, 20, -20, 50, 20, 0, 50, 20, 0, -50},
+            {-20, -20, -50, 20, -20, -50, 20, -20, 50, -20, -20, 50},
+        };
+        CarShape s = new CarShape();
+        s.fit(polys.length, polys.length * 4);
+        s.minX = s.minY = s.minZ = Float.MAX_VALUE;
+        s.maxX = s.maxY = s.maxZ = -Float.MAX_VALUE;
+        int at = 0;
+        for (int i = 0; i < polys.length; i++) {
+            s.first[i] = at;
+            s.count[i] = 4;
+            s.rgb[i] = 0x404040;
+            s.wheel[i] = -1;
+            for (int k = 0; k < 4; k++, at++) {
+                s.x[at] = polys[i][k * 3];
+                s.y[at] = polys[i][k * 3 + 1];
+                s.z[at] = polys[i][k * 3 + 2];
+                s.minX = Math.min(s.minX, s.x[at]);
+                s.maxX = Math.max(s.maxX, s.x[at]);
+                s.minY = Math.min(s.minY, s.y[at]);
+                s.maxY = Math.max(s.maxY, s.y[at]);
+                s.minZ = Math.min(s.minZ, s.z[at]);
+                s.maxZ = Math.max(s.maxZ, s.z[at]);
+            }
+        }
+        return s;
+    }
+
+    /**
+     * Splashing a crater (effects): a car through a crater full of rain,
+     * and one full of snow, throws it up at its wheels, the level drops, and
+     * it gathers again within 20 seconds.
+     */
+    private static void splashCrater() {
+        StringBuilder said = new StringBuilder();
+        boolean ok = true;
+        for (int kind : new int[] {Weather.RAIN, Weather.SNOW}) {
+            Weather.set(kind);
+            Craters.RACE.clear();
+            CheckRace t = new CheckRace(1, 4);
+            Craters.RACE.dig(t, 0F, 0F, 250F, 1F);
+            Craters.SEEN.copy(Craters.RACE);
+            RaceView v = lone();
+            Explosions e = new Explosions("check");
+            e.start(v);
+            e.explode(v, 0F, 250F, 0F, 250F, true, 1F, null, false);
+            int k = 0;
+            for (; k < 19 * 21; k++) {
+                v.tick = k + 1;
+                e.tick(v);
+            }
+            float full = e.fillLevel(0);
+            // through the middle at 20 a tick, all four wheels on the bowl's floor
+            for (int step = 0; step < 6; step++, k++) {
+                v.tick = k + 1;
+                v.x[0] = 0F;
+                v.z[0] = -60F + step * 20F;
+                v.vz[0] = 20F;
+                for (int w = 0; w < RaceView.WHEELS; w++) {
+                    int at = w;
+                    v.wheelX[at] = (w & 1) == 0 ? -25F : 25F;
+                    v.wheelZ[at] = v.z[0] + (w < 2 ? 40F : -40F);
+                    v.wheelY[at] = Craters.SEEN.ground(v.wheelX[at], v.wheelZ[at]);
+                    v.contact[at] = true;
+                }
+                e.tick(v);
+            }
+            float low = e.fillLevel(0);
+            int thrown = e.splashed;
+            v.x[0] = 50000F;
+            v.vz[0] = 0F;
+            java.util.Arrays.fill(v.contact, false);
+            for (int w = 0; w < RaceView.WHEELS; w++) {
+                v.wheelX[w] = 50000F;
+            }
+            for (int back = 0; back < 19 * 20; back++, k++) {
+                v.tick = k + 1;
+                e.tick(v);
+            }
+            float again = e.fillLevel(0);
+            boolean fine = thrown > 0 && low > full + 1F && Math.abs(again - full) < 0.5F;
+            ok &= fine;
+            said.append(said.isEmpty() ? "" : "; ").append(kind == Weather.RAIN ? "water" : "snow").append(": ")
+                    .append(thrown).append(" thrown, the level ").append(n(250F - full)).append(" below the ground,")
+                    .append(" dropped to ").append(n(250F - low)).append(", back to ").append(n(250F - again))
+                    .append(" in 20 s");
+        }
+        Weather.set(Weather.DRY);
+        Craters.RACE.clear();
+        Craters.SEEN.clear();
+        check(F, "splashing a crater: water or snow thrown up at the wheels, the level drops, it gathers again"
+                + " within 20 seconds", ok, said.toString());
+    }
+
     private static void smoke() {
         RaceView v = new RaceView();
         v.fit(1);

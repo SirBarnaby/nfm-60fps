@@ -263,6 +263,89 @@ final class FeatureBridge {
             view.pieceZY[p] = trackers.zy[p];
         }
         bumps(scene, objects);
+        gates(checkpoints, scene, objects);
+    }
+
+    /** The stage's checkpoints, for each car's next gate (RaceView.nextGate). */
+    private static CheckPoints points;
+    /** For each of the checkpoints' points, the gate it is (RaceView.gates), or -1 for a point of the path. */
+    private static int[] gateOf = new int[0];
+
+    /** The checkpoint gates among the stage's points, each as wide as its model ({@code scene}'s object marked with it). */
+    private static void gates(CheckPoints checkpoints, ContO[] scene, int objects) {
+        points = checkpoints;
+        int n = checkpoints == null ? 0 : checkpoints.n;
+        gateOf = new int[n];
+        view.gates = 0;
+        int most = checkpoints == null ? 0 : checkpoints.nsp;
+        if (view.gateX.length < most) {
+            view.gateX = new float[most];
+            view.gateY = new float[most];
+            view.gateZ = new float[most];
+            view.gateAcrossX = new boolean[most];
+            view.gateHalf = new float[most];
+            view.gateTall = new float[most];
+        }
+        for (int p = 0; p < n; p++) {
+            gateOf[p] = -1;
+            if (checkpoints.typ[p] <= 0 || view.gates >= most) {
+                continue;
+            }
+            int g = view.gates++;
+            gateOf[p] = g;
+            view.gateX[g] = checkpoints.x[p];
+            view.gateY[g] = checkpoints.y[p];
+            view.gateZ[g] = checkpoints.z[p];
+            view.gateAcrossX[g] = checkpoints.typ[p] == 1;
+            view.gateHalf[g] = 300F;
+            view.gateTall[g] = 300F;
+            for (int i = 0; scene != null && i < Math.min(objects, scene.length); i++) {
+                ContO gate = scene[i];
+                if (gate != null && gate.checkpoint == g + 1) {
+                    // the model's own extent: across it (its x, turned with it) and up
+                    float half = 0F;
+                    float top = Float.MAX_VALUE;
+                    float foot = -Float.MAX_VALUE;
+                    for (int k = 0; k < gate.npl; k++) {
+                        Plane plane = gate.p[k];
+                        for (int c = 0; c < plane.n; c++) {
+                            half = Math.max(half, Math.abs(plane.ox[c]));
+                            top = Math.min(top, plane.oy[c]);
+                            foot = Math.max(foot, plane.oy[c]);
+                        }
+                    }
+                    if (half > 0F) {
+                        view.gateY[g] = gate.y + foot;
+                        view.gateHalf[g] = half;
+                        view.gateTall[g] = Math.max(60F, foot - top);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    /** The checkpoint gates the stage last loaded has (for the autotest's log). */
+    static int gates() {
+        return view.gates;
+    }
+
+    /** The gate car {@code m} is to pass next, as the game's own standings find it, or -1. */
+    private static int nextGate(Madness m) {
+        CheckPoints c = points;
+        if (c == null || c.n == 0 || view.gates == 0) {
+            return -1;
+        }
+        int p = m.pcleared + 1;
+        for (int k = 0; k < c.n; k++, p++) {
+            if (p >= c.n) {
+                p = 0;
+            }
+            if (c.typ[p] > 0) {
+                return p < gateOf.length ? gateOf[p] : -1;
+            }
+        }
+        return -1;
     }
 
     /** The raised parts of the stage's flat road pieces among its first {@code objects}, as triangles in the world (RaceView.bumps). */
@@ -570,6 +653,7 @@ final class FeatureBridge {
             view.nitrous[c] = burns > 0;
             view.nitrousDouble[c] = burns > 1;
             view.repaired[c] = c < repairedNow.length && repairedNow[c];
+            view.nextGate[c] = nextGate(m);
             view.radius[c] = o.maxR;
             view.wheelDrop[c] = o.grat;
             wheels(c, m, o, trackers);

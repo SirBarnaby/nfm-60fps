@@ -5,6 +5,7 @@ import nfm.lit.features.Canvas;
 import nfm.lit.features.Dice;
 import nfm.lit.features.DrawQueue;
 import nfm.lit.features.Explosions;
+import nfm.lit.features.CarLook;
 import nfm.lit.features.Feature;
 import nfm.lit.features.FeatureSettings;
 import nfm.lit.features.Features;
@@ -29,7 +30,7 @@ import nfm.lit.features.RaceView;
  * road and the game's own white flash for one near a player (the Explosion
  * flash switch).
  */
-public final class PowerupsFeature implements Feature {
+public final class PowerupsFeature implements Feature, CarLook {
 
     public static final String ID = "powerups";
     /** The switch of the blast's white flash, under the powerups. */
@@ -417,5 +418,22 @@ public final class PowerupsFeature implements Feature {
         } else {
             drawing.box(canvas, item - BOX);
         }
+    }
+
+    /* explosions light the night: the side of a car near a blast turned to it */
+
+    @Override
+    public int color(int car, int plane, int rgb) {
+        return explosions.shade(car, plane, rgb);
+    }
+
+    @Override
+    public int lamp() {
+        return -1;
+    }
+
+    @Override
+    public boolean bend(int car, int plane, int[] x, int[] y, int[] z, int n, int[] outX, int[] outY, int[] outZ) {
+        return false;
     }
 }

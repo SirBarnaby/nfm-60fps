@@ -5,6 +5,7 @@ import nfm.lit.features.CarLamps;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.Craters;
 import nfm.lit.features.DrawQueue;
+import nfm.lit.features.FaceLight;
 import nfm.lit.features.RaceView;
 import nfm.lit.features.Rgb;
 import nfm.lit.features.Weather;
@@ -104,16 +105,13 @@ final class NightLights {
     float[][] rz = new float[0][];
     float[] rearCover = new float[0];
     boolean[] rear = new boolean[0];
-    /* a car in a beam: how brightly lit, and the way to the lamps (unit, world) */
+    /* a car in a beam: how brightly lit */
     float[] litLevel = new float[0];
-    private float[] toLampX = new float[0];
-    private float[] toLampY = new float[0];
-    private float[] toLampZ = new float[0];
     /* each car's faces' share of that light, worked out for the cars lit */
     private float[][] faceLight = new float[0][];
     private final float[] p = new float[3];
     private final float[] q = new float[3];
-    private final float[] n = new float[3];
+    private final FaceLight facing = new FaceLight();
     private final float[] angles = new float[MOST_SECTORS + 2];
     private final float[] edgeT = new float[MOST_EDGES];
     private final float[] edgeA = new float[2 * MOST_EDGES];
@@ -171,9 +169,6 @@ final class NightLights {
         rearCover = new float[cars];
         rear = new boolean[cars];
         litLevel = new float[cars];
-        toLampX = new float[cars];
-        toLampY = new float[cars];
-        toLampZ = new float[cars];
         faceLight = new float[cars][];
         for (int c = 0; c < cars; c++) {
             CarLamps.find(r.shape[c], r.radius[c], lampLocal, c * CarLamps.LAMPS * 3);
@@ -569,36 +564,8 @@ final class NightLights {
             return;
         }
         int h0 = from * CarLamps.LAMPS * 3;
-        float lx = (lamp[h0] + lamp[h0 + 3]) / 2F - r.x[c];
-        float ly = (lamp[h0 + 1] + lamp[h0 + 4]) / 2F - r.y[c];
-        float lz = (lamp[h0 + 2] + lamp[h0 + 5]) / 2F - r.z[c];
-        float len = (float) Math.sqrt(lx * lx + ly * ly + lz * lz);
-        toLampX[c] = lx / len;
-        toLampY[c] = ly / len;
-        toLampZ[c] = lz / len;
-        CarShape s = r.shape[c];
-        float midX = (s.minX + s.maxX) / 2F;
-        float midY = (s.minY + s.maxY) / 2F;
-        float midZ = (s.minZ + s.maxZ) / 2F;
-        r.toWorld(c, 0F, 0F, 0F, q);
-        for (int i = 0; i < s.planes; i++) {
-            if (s.normal(i, n) <= 0F) {
-                continue;
-            }
-            s.middle(i, p);
-            // outward: away from the model's middle
-            if (n[0] * (p[0] - midX) + n[1] * (p[1] - midY) + n[2] * (p[2] - midZ) < 0F) {
-                n[0] = -n[0];
-                n[1] = -n[1];
-                n[2] = -n[2];
-            }
-            r.toWorld(c, n[0], n[1], n[2], p);
-            float wx = p[0] - q[0];
-            float wy = p[1] - q[1];
-            float wz = p[2] - q[2];
-            float facing = wx * toLampX[c] + wy * toLampY[c] + wz * toLampZ[c];
-            faces[i] = facing > 0F ? facing * best : 0F;
-        }
+        facing.toward(r, c, (lamp[h0] + lamp[h0 + 3]) / 2F, (lamp[h0 + 1] + lamp[h0 + 4]) / 2F,
+                (lamp[h0 + 2] + lamp[h0 + 5]) / 2F, best, faces);
     }
 
     /** As {@link #blocked}, along car {@code c}'s angle {@code a}, but not stopped by car {@code but}. */

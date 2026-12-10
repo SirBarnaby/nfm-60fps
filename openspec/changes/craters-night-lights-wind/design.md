@@ -194,16 +194,18 @@ on a wall's face; the shadow beyond the wall is.) It is worked out once a tick, 
 
 ### 10. The four further enhancements
 
-1. **Smouldering craters** (`Explosions`): for about 22 seconds a fresh bowl has ember facets that flicker (drawn in
-   their own colour, not darkened by the night; `Canvas.glow`) and feeds a few thin smoke wisps a second into the
-   particles; in rain it steams white and is out in 8; under `powerups`.
+1. **Smouldering craters** (`Explosions`): for 22 seconds a fresh bowl has ember flakes on its floor that flicker
+   (drawn in their own light, not darkened by the night) and feeds a thin smoke wisp every three ticks into the
+   particles; in rain or snow it steams white and is out in 8; under `powerups` (and the wrecks' blasts).
 2. **Explosions light the night** (`Explosions` with `view.lightsOn`): for 10 ticks a warm disc in fading bands lies on
    the ground to 1,000 units round the blast (a mark) and the cars inside are brightened on the side turned to it.
 3. **Splashing a crater** (`Explosions` with the weather): a wheel below the level of the water or snow gathered in a
    bowl, at speed, throws spray or snow (the weather's splash particles and sound) and lowers the level, which
    gathers again over 20 seconds.
-4. **The next checkpoint glows** (`NightFeature`, lamps lit): `FeatureBridge` gives the view the checkpoints' places
-   and each player's next one; its posts carry a soft glow, the others a faint one.
+4. **The next checkpoint glows** (`NightFeature`, lamps lit): `FeatureBridge` gives the view the checkpoint gates
+   (middle, which way they span, the model's own width and height) and each car's next one, as the game's standings
+   find it (`Madness.pcleared`); that gate's posts and the ground across it glow, the others' faintly; each pane shows
+   its own player's.
 
 ### 11. Speed, the card, the races
 

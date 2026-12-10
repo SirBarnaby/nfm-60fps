@@ -10,6 +10,7 @@ import java.util.List;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.CheckCanvas;
 import nfm.lit.features.Craters;
+import nfm.lit.features.DrawQueue;
 import nfm.lit.features.ExtrasCheck;
 import nfm.lit.features.FeatureSettings;
 import nfm.lit.features.RaceView;
@@ -41,6 +42,7 @@ public final class NightCheck {
             sevenCars();
             carInBeam();
             wallInBeam();
+            nextGateGlows();
         } finally {
             FeatureSettings.set(F, was);
         }
@@ -367,5 +369,57 @@ public final class NightCheck {
         }
         check(F, "a wall in a beam: no light on the ground beyond it", beyond <= 630.5F && over > 1000F,
                 "the light ends at z " + n(beyond) + " before a wall from z 630; over a low one it reaches z " + n(over));
+    }
+
+    /** Draws a frame of player {@code player}'s from {@code (0, 100, -2000)} of the gates' glow; the gates drawn. */
+    private static int gateFrame(GateGlow glow, RaceView v, int player) {
+        DrawQueue queue = new DrawQueue();
+        queue.begin(0F, 100F, -2000F, v.tick);
+        queue.view(player, 0F, 0F, 16F / 9F);
+        queue.owner(0);
+        glow.queue(queue, 0);
+        queue.sort();
+        CheckCanvas canvas = new CheckCanvas();
+        canvas.reset();
+        DrawQueue.Drawer drawer = (f, item) -> glow.draw(canvas, item);
+        queue.before(Integer.MAX_VALUE, false, drawer);
+        queue.end(drawer);
+        return glow.drawn;
+    }
+
+    /** At night the next checkpoint glows more than the others and the glow moves on as each is passed; by day none. */
+    private static void nextGateGlows() {
+        RaceView v = night(2);
+        v.humans = 2;
+        v.gates = 3;
+        v.gateX = new float[] {0F, 2000F, -2000F};
+        v.gateY = new float[] {Craters.GROUND, Craters.GROUND, Craters.GROUND};
+        v.gateZ = new float[] {2000F, 5000F, 8000F};
+        v.gateAcrossX = new boolean[] {true, true, false};
+        v.gateHalf = new float[] {300F, 300F, 300F};
+        v.gateTall = new float[] {250F, 250F, 250F};
+        GateGlow glow = new GateGlow();
+        glow.start(v);
+        v.nextGate[0] = 0;
+        v.nextGate[1] = 2;
+        glow.tick(v);
+        int drawn = gateFrame(glow, v, 0);
+        int first = glow.brightestGate;
+        float bright = glow.brightest;
+        gateFrame(glow, v, 1);
+        int second = glow.brightestGate;
+        v.nextGate[0] = 1; // the first passed
+        glow.tick(v);
+        gateFrame(glow, v, 0);
+        int moved = glow.brightestGate;
+        v.lightsOn = false;
+        glow.tick(v);
+        int byDay = gateFrame(glow, v, 0);
+        check(F, "the next checkpoint glows at night, more than the others, and moves on as each is passed; none by"
+                + " day", drawn == 3 && first == 0 && bright >= 4F * GateGlow.OTHER && second == 2 && moved == 1
+                        && byDay == 0,
+                drawn + " gates drawn, the brightest gate " + first + " (covering " + n(bright) + " against "
+                        + n(GateGlow.OTHER) + " for the others); player 2's brightest " + second + "; after gate 0 is"
+                        + " passed the brightest " + moved + "; by day " + byDay + " drawn");
     }
 }

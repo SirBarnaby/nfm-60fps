@@ -8580,7 +8580,8 @@ public class GameSparker extends Panel implements Runnable {
                     // night mode's proof: the stage read at night (or not), its lamps and its stars
                     System.out.println("[autotest] the race: stage " + raceCheckpoints.stage + (Medium.lightson
                             ? ", lamps lit, " + Medium.stars() + " stars" : ", lamps off, no stars")
-                            + (nfm.lit.features.night.NightFeature.darkens() ? ", made night by night mode" : ""));
+                            + (nfm.lit.features.night.NightFeature.darkens() ? ", made night by night mode" : "")
+                            + ", " + FeatureBridge.gates() + " checkpoint gates");
                 }
                 lastPhase = phase;
                 phaseSettledAt = now;

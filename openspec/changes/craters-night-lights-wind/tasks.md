@@ -55,10 +55,10 @@ Base 9b4d3d6. One change per commit to `staging`. After each numbered group: `cl
 
 ## 8. The four further enhancements
 
-- [ ] 8.1 Smouldering craters; check: `PowerupsCheck` "craters smoulder" (embers and wisps for 15 to 30 seconds in the dry, steam and out within 10 in rain)
-- [ ] 8.2 Explosions light the night; check: "explosions light the night" (ground within 1,000 and the car's near side brighter for about half a second at night, nothing by day)
-- [ ] 8.3 Splashing a crater; check: "splashing a crater" (spray or snow at the wheels, the level drops, back within 20 seconds)
-- [ ] 8.4 The next checkpoint glows; check: `NightCheck` "the next checkpoint glows" (more than the others, moves on when passed, none by day)
+- [x] 8.1 Smouldering craters; check: `PowerupsCheck` "craters smoulder" (embers and wisps for 15 to 30 seconds in the dry, steam and out within 10 in rain)
+- [x] 8.2 Explosions light the night; check: "explosions light the night" (ground within 1,000 and the car's near side brighter for about half a second at night, nothing by day)
+- [x] 8.3 Splashing a crater; check: "splashing a crater" (spray or snow at the wheels, the level drops, back within 20 seconds)
+- [x] 8.4 The next checkpoint glows; check: `NightCheck` "the next checkpoint glows" (more than the others, moves on when passed, none by day)
 - [ ] 8.5 Pictures of each looked at
 
 ## 9. Docs

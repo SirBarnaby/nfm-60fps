@@ -22,7 +22,8 @@ import nfm.lit.features.StageAir;
  * <p>
  * With either value on, every racer whose lamps are lit lights the road
  * ahead and the cars and walls in its beams, shadowed by what stands in
- * them, and glows red behind ({@link NightLights}).
+ * them, and glows red behind ({@link NightLights}); and the checkpoint each
+ * player is to pass next glows ({@link GateGlow}).
  */
 public final class NightFeature implements Feature, CarLook {
 
@@ -53,9 +54,12 @@ public final class NightFeature implements Feature, CarLook {
     private static final int FAN = 0;
     private static final int REAR = 1000;
     private static final int GLARE = 2000;
+    private static final int GATES = 3000;
 
     /** Every racer's lights and the shadows in them. */
     final NightLights lights = new NightLights();
+    /** At night the next checkpoint glows. */
+    final GateGlow gates = new GateGlow();
     /** The stage being read says {@code lightson}: night already. */
     private boolean nightFile;
     /** The stage being read, or last read, is turned into night. */
@@ -121,26 +125,32 @@ public final class NightFeature implements Feature, CarLook {
     @Override
     public void raceStarted(RaceView race) {
         lights.start(race);
+        gates.start(race);
     }
 
     @Override
     public void afterTick(RaceView race) {
         lights.tick(race);
+        gates.tick(race);
     }
 
     @Override
     public void raceEnded(RaceView race) {
         lights.end();
+        gates.end();
     }
 
     @Override
     public void queue(DrawQueue queue) {
         lights.queue(queue, FAN, REAR, GLARE);
+        gates.queue(queue, GATES);
     }
 
     @Override
     public void draw(Canvas canvas, int item) {
-        if (item >= GLARE) {
+        if (item >= GATES) {
+            gates.draw(canvas, item - GATES);
+        } else if (item >= GLARE) {
             lights.drawGlare(canvas, item - GLARE);
         } else if (item >= REAR) {
             lights.drawRear(canvas, item - REAR);

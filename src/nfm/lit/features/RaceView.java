@@ -47,6 +47,20 @@ public final class RaceView {
      * either way is a wall, any other angle a ramp tilted that many degrees.
      */
     public int pieces;
+    /**
+     * The stage's checkpoint gates, filled when the stage loads, in the order
+     * they are passed: each one's middle on the ground, whether it spans x
+     * ({@code gateAcrossX}) or z, how far it reaches either way of its
+     * middle and how tall it stands. Each car's next gate to pass is
+     * {@link #nextGate}.
+     */
+    public int gates;
+    public float[] gateX = new float[0];
+    public float[] gateY = new float[0];
+    public float[] gateZ = new float[0];
+    public boolean[] gateAcrossX = new boolean[0];
+    public float[] gateHalf = new float[0];
+    public float[] gateTall = new float[0];
     public float[] pieceX = new float[0];
     public float[] pieceY = new float[0];
     public float[] pieceZ = new float[0];
@@ -124,6 +138,8 @@ public final class RaceView {
     public boolean[] nitrousDouble = new boolean[0];
     /** The car went through a repair hoop this tick: all its damage is fixed. */
     public boolean[] repaired = new boolean[0];
+    /** The gate ({@link #gates}) each car is to pass next, or -1. */
+    public int[] nextGate = new int[0];
     /** Each car's model as loaded (its polygons), filled when the race starts. */
     public CarShape[] shape = new CarShape[0];
 
@@ -229,6 +245,7 @@ public final class RaceView {
         nitrous = new boolean[n];
         nitrousDouble = new boolean[n];
         repaired = new boolean[n];
+        nextGate = new int[n];
         CarShape[] shapes = new CarShape[n];
         for (int c = 0; c < n; c++) {
             shapes[c] = c < shape.length ? shape[c] : new CarShape();
