@@ -36,9 +36,13 @@ final class NightLights {
     /** How far a fan reaches, units, and how far it opens to each side of the car's nose, radians (17 degrees). */
     static final float REACH = 1400F;
     static final float HALF = (float) Math.toRadians(17D);
-    /** The fan's bands, from the lamps out, and how much of each pixel each covers. */
+    /**
+     * The fan's bands, from the lamps out, and how much of each pixel each covers: a fifth less than at
+     * first, so the lit road does not pull the eye from the race (the owner, 2026-12-10: the headlights
+     * effect "looks great, but if it wasnt so heavily distracting from the game").
+     */
     static final float[] BAND = {0F, 110F, 280F, 520F, 860F, REACH};
-    static final float[] COVER = {0.42F, 0.34F, 0.26F, 0.17F, 0.09F};
+    static final float[] COVER = {0.34F, 0.27F, 0.21F, 0.14F, 0.07F};
     /**
      * Each lamp's hot core: sectors this near the middle of its fan are
      * this much brighter in the nearer bands, so the two lamps' cores show

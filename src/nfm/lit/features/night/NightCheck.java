@@ -44,9 +44,24 @@ public final class NightCheck {
             wallInBeam();
             twoBeams();
             nextGateGlows();
+            lighterOnTheRoad();
         } finally {
             FeatureSettings.set(F, was);
         }
+    }
+
+    /**
+     * The headlights' light on the road is a fifth lighter than at first and still fades out band by band (the
+     * owner, 2026-12-10: the headlights effect "looks great, but if it wasnt so heavily distracting from the game").
+     */
+    private static void lighterOnTheRoad() {
+        boolean fades = true;
+        for (int b = 1; b < NightLights.COVER.length; b++) {
+            fades &= NightLights.COVER[b] < NightLights.COVER[b - 1];
+        }
+        check(F, "the headlights' light on the road is lighter, fading out band by band",
+                NightLights.COVER[0] <= 0.35F && fades, "the nearest band covers " + NightLights.COVER[0]
+                        + " of its pixels (0.42 before), the farthest " + NightLights.COVER[NightLights.COVER.length - 1]);
     }
 
     /** Stage 1 by day and at night; the night stages the same either way; every stage darker at night. */
