@@ -1,0 +1,7 @@
+﻿PC crater check of 2da2411 (2da2411d44683cf6048c75788d7750826988e013), worktree nfm-lit-master\out\turn-1210d, 2026-12-10
+Power: on the charger (AC=1), battery 99%, Battery saver off; display kept awake during runs.
+build.ps1 -Quick: Done. (no AOT; no shader changed since 0f1e8aa)
+crater runs r1-r4: all exit 0, reached the race, no exception; crater visible: r1 no, r2 no, r3 no, r4 no (crater-card.log)
+powerups line (all four): [autotest] powerups: 1 craters left, the last drawn with 262 facets turned to the eye, 0 parts hidden below the ground, 26 rubble blocks
+r1 vs r2 late road area: 2.48% of pixels differ
+weather-pick.log: weather pick: passed (every press stepped the weather or the stage alone, Snow kept after a restart)

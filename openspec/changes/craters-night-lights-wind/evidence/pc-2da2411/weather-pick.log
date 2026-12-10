@@ -1,0 +1,23 @@
+﻿[weather pick] first run (exit code 0): down,right,padup,paddown,padright,left,padleft,clickdown,clickup,up,up
+  [autotest] stage select opened: stage 1, weather Dry, day
+  [autotest] after down: stage 1, weather Rain, day
+  [autotest] after right: stage 2, weather Rain, day
+  [autotest] after padup: stage 2, weather Dry, day
+  [autotest] after paddown: stage 2, weather Rain, day
+  [autotest] after padright: stage 3, weather Rain, day
+  [autotest] after left: stage 2, weather Rain, day
+  [autotest] after padleft: stage 1, weather Rain, day
+  [autotest] after clickdown: stage 1, weather Rain and fog, day
+  [autotest] after clickup: stage 1, weather Rain, day
+  [autotest] after up: stage 1, weather Dry, day
+  [autotest] after up: stage 1, weather Snow, day
+  [autotest] weather pick: ok, 11 presses
+  [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads
+[weather pick] again run (exit code 0): down,up
+  [autotest] stage select opened: stage 1, weather Snow, day
+  [autotest] after down: stage 1, weather Dry, day
+  [autotest] after up: stage 1, weather Snow, day
+  [autotest] weather pick: ok, 2 presses
+  [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads
+weather pick: passed (every press stepped the weather or the stage alone, Snow kept after a restart)
+exit code 0

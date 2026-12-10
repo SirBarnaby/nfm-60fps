@@ -1,0 +1,42 @@
+﻿Crater check on the card, staging 2da2411, 2026-12-10. Same race four times, hidden: -Dnfm.window=1920x1080 -Dnfm.features=powerups -Dnfm.seed=7 -Dnfm.autotest.stage=1 -Dnfm.autotest.keys=0:U,6:,30:C
+
+== r1 (-Dnfm.renderer=gpu)
+[+5.0s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 923 ms)
+[+23.7s] [Info] [nfm.lit.GameSparker] Race seed 7
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[autotest] powerups: 1 craters left, the last drawn with 262 facets turned to the eye, 0 parts hidden below the ground, 26 rubble blocks
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+exceptions: 0
+crater visible on the road ahead: NO - crater-r1\73-ingame-18600ms-gpu.png and 88-ingame-25900ms-gpu.png: flat road, ramp ahead; road area 7100 ms vs 18600 ms differs in 0.11%
+
+== r2 (-Dnfm.renderer=software)
+[+18.7s] [Info] [nfm.lit.GameSparker] Race seed 7
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[autotest] powerups: 1 craters left, the last drawn with 262 facets turned to the eye, 0 parts hidden below the ground, 26 rubble blocks
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[+6.7s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.3 s, half within 39.8 ms, 99% within 68.9 ms, longest 69 ms, 1 late, 2 screenshot frames left out, software 100%
+exceptions: 0
+crater visible on the road ahead: NO - crater-r2\42-ingame-18400ms.png and 53-ingame-25800ms.png: flat road (31-ingame-11100ms.png shows the blast dust over the road ahead)
+
+== r3 (-Dnfm.renderer=gpu -Dnfm.depthtest=off)
+[+3.9s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 661 ms)
+[+22.6s] [Info] [nfm.lit.GameSparker] Race seed 7
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[autotest] powerups: 1 craters left, the last drawn with 262 facets turned to the eye, 0 parts hidden below the ground, 26 rubble blocks
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+exceptions: 0
+crater visible on the road ahead: NO - crater-r3\69-ingame-18400ms-gpu.png: flat road
+
+== r4 (-Dnfm.renderer=gpu -Dnfm.night=night -Dnfm.weather=snow)
+[+4.3s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 932 ms)
+[+21.7s] [Info] [nfm.lit.GameSparker] Race seed 7
+[autotest] the race: stage 1, lamps lit, 40 stars, made night by night mode, 2 checkpoint gates
+[autotest] powerups: 1 craters left, the last drawn with 262 facets turned to the eye, 0 parts hidden below the ground, 26 rubble blocks
+[autotest] the race: stage 1, lamps lit, 40 stars, made night by night mode, 2 checkpoint gates
+exceptions: 0
+crater visible on the road ahead: NO - crater-r4\66-ingame-18600ms-gpu.png: snow bed and ruts, a damaged computer car and sparks, no scorched bowl or rubble on the road ahead
+
+r1 vs r2, late shots (no same-named late shot: timings differ; the car stands still after tick 6, so the nearest pair):
+crater-r1\73-ingame-18600ms-gpu.png vs crater-r2\42-ingame-18400ms-window.png (both 1920x1080), road area (lower 64%, left 88%, every 2nd pixel, diff >30): 2.48% differ (7252 of 292370) - computer cars' places and the HUD; the road matches.
+
+Answer: on this PC the crater bowl is drawn in neither the card's picture nor the software renderer's, although every run logs 1 crater with 262 facets turned to the eye and 26 rubble blocks.
