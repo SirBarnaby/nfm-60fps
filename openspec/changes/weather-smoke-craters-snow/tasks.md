@@ -10,9 +10,9 @@
 - [x] 3.1 Swirling, rising, small puffs, many more; check: `ExtrasCheck powerups` "explosion smoke is many small swirling puffs" (2,461 puffs 5 s on, was 94; at most 83 across; the column 1,040 above the ground) and the smoke checks before it, pictures of a blast over twenty seconds looked at
 
 ## 4. Craters
-- [ ] 4.1 Chunky outline and terraced bowl, rubble on the lip, the wheels on the same formula; check: `ExtrasCheck powerups` crater checks, `cloud/crater-drive.sh`
-- [ ] 4.2 Craters compound; check: a second blast in a crater leaves it deeper and wider
-- [ ] 4.3 Water and snow collect in craters; check: `ExtrasCheck weather` crater checks, pictures
+- [x] 4.1 Chunky outline and terraced bowl, rubble on the lip, the wheels on the same formula; check: `ExtrasCheck powerups` crater checks, `cloud/crater-drive.sh`
+- [x] 4.2 Craters compound; check: a second blast in a crater leaves it deeper and wider
+- [x] 4.3 Water and snow collect in craters; check: `ExtrasCheck weather` crater checks, pictures
 
 ## 5. Deep snow
 - [ ] 5.1 Finish `snow-holes-depth-test` (docs 7.1, gates 8, archive); check: as its tasks say

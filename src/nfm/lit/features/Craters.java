@@ -115,8 +115,8 @@ public final class Craters {
      * for none.
      */
     public float dig(RaceTick race, float px, float pz, float ground, float want) {
-        if (!Features.rule(Features.CRATERS) || ground < GROUND - 0.5F) {
-            return 0F; // a race recorded before craters were dug, or a raised road, a ramp, a roof
+        if (!Features.rule(Features.CRATERS) || ground < GROUND - 0.5F && !near(px, pz, 0F)) {
+            return 0F; // a race recorded before craters were dug, or a raised road, a ramp, a roof (a crater's lip is ground)
         }
         float room = race.clearOfPieces(px, pz, LIP_END * want + CLEAR) - CLEAR;
         float s = Math.min(want, room / LIP_END);
@@ -133,33 +133,84 @@ public final class Craters {
 
     /**
      * The ground's height at {@code (px, pz)} off the stage's pieces: the
-     * flat ground, lower in a crater's bowl and higher on its lip. Where
-     * craters overlap the deepest bowl wins, then the highest lip.
-     * Exactly {@link #GROUND} away from every crater.
+     * flat ground, lower in a crater's bowl and higher on its lip. Craters
+     * compound (the owner, 2026-12-10: "They should also compound"): where
+     * bowls overlap their depths add up, to at most {@link #DEEPEST} times a
+     * stick's; where none is, the highest lip. Exactly {@link #GROUND} away
+     * from every crater.
      */
     public float ground(float px, float pz) {
         int n = count();
         if (n == 0) {
             return GROUND;
         }
-        float deepest = 0F;
+        float deep = 0F;
         float highest = 0F;
         for (int i = 0; i < n; i++) {
             float s = size[i];
             float dx = px - x[i];
             float dz = pz - z[i];
-            float reach = LIP_END * s;
+            float reach = LIP_END * s * (1F + RAGGED);
             if (dx > reach || dx < -reach || dz > reach || dz < -reach) {
                 continue;
             }
-            float d = dip((float) StrictMath.sqrt(dx * dx + dz * dz), s);
-            if (d > deepest) {
-                deepest = d;
+            float d = dip(dx, dz, s, i);
+            if (d > 0F) {
+                deep += d;
             } else if (d < highest) {
                 highest = d;
             }
         }
-        return GROUND + (deepest > 0F ? deepest : highest);
+        return GROUND + (deep > 0F ? Math.min(deep, DEEPEST * DEPTH) : highest);
+    }
+
+    /** Overlapping bowls add up to at most this many times a stick's depth. */
+    public static final float DEEPEST = 1.8F;
+    /**
+     * A crater is chunky, as the holes in Red Faction (the owner, 2026-12-10:
+     * "Take as inspiratoin the chunky Red Faction 1 explosion holes"): its
+     * outline is ragged, its radius out by up to this share and in by as much
+     * in {@link #LOBES} straight-edged lobes round it, each crater its own;
+     * and its bowl's wall stands in {@link #TERRACES} ledges, this share of
+     * its depth in steps, the rest the smooth bowl.
+     */
+    public static final float RAGGED = 0.16F;
+    public static final int LOBES = 11;
+    public static final int TERRACES = 3;
+    public static final float STEPPED = 0.45F;
+
+    /**
+     * How far out crater {@code i}'s outline reaches towards {@code (dx, dz)}
+     * from its middle, as a share of a round one's: from 1 - {@link #RAGGED}
+     * to 1 + {@link #RAGGED}, straight between its lobes' corners. Its own,
+     * from where it was dug, so the same every run.
+     */
+    public float outline(int i, float dx, float dz) {
+        if (dx == 0F && dz == 0F) {
+            return 1F;
+        }
+        double turn = (StrictMath.atan2(dz, dx) / (2D * StrictMath.PI) + 1D) * LOBES;
+        int k = (int) turn;
+        float t = (float) (turn - k);
+        int seed = (int) x[i] * 73856093 ^ (int) z[i] * 19349663;
+        float a = lobe(seed, k % LOBES);
+        float b = lobe(seed, (k + 1) % LOBES);
+        return 1F + RAGGED * (a + (b - a) * t);
+    }
+
+    /** Lobe {@code k}'s reach, -1 to 1, for a crater of {@code seed}. */
+    private static float lobe(int seed, int k) {
+        int h = seed ^ k * 83492791;
+        h ^= h >>> 13;
+        h *= 0x5bd1e995;
+        h ^= h >>> 15;
+        return (h & 0xffff) / 32767.5F - 1F;
+    }
+
+    /** How far below the flat ground crater {@code i} (size {@code s}) is at {@code (dx, dz)} from its middle: {@link #dip(float, float)} along its ragged outline. */
+    public float dip(float dx, float dz, float s, int i) {
+        float r = (float) StrictMath.sqrt(dx * dx + dz * dz);
+        return dip(r / outline(i, dx, dz), s);
     }
 
     /**
@@ -186,7 +237,7 @@ public final class Craters {
         for (int i = 0; i < count(); i++) {
             float dx = px - x[i];
             float dz = pz - z[i];
-            float r = LIP_END * size[i] + margin;
+            float r = LIP_END * size[i] * (1F + RAGGED) + margin;
             if (dx * dx + dz * dz < r * r) {
                 return true;
             }
@@ -206,7 +257,13 @@ public final class Craters {
         float mouth = MOUTH * s;
         if (r < mouth) {
             float t = r / mouth;
-            return DEPTH * s * (1F - t * t);
+            float smooth = 1F - t * t;
+            // in ledges: flat for most of each step, then a steep riser down to the next
+            float q = smooth * TERRACES;
+            int ledge = (int) q;
+            float rise = Math.max(0F, Math.min(1F, (q - ledge - 0.7F) / 0.3F));
+            float stepped = (ledge + rise * rise * (3F - 2F * rise)) / TERRACES;
+            return DEPTH * s * ((1F - STEPPED) * smooth + STEPPED * stepped);
         }
         float crest = CREST * s;
         if (r < crest) {

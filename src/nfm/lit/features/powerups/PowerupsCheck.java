@@ -12,6 +12,7 @@ import nfm.lit.features.Features;
 import nfm.lit.features.GameHooks;
 import nfm.lit.features.RaceInts;
 import nfm.lit.features.RaceView;
+import nfm.lit.features.Weather;
 
 /**
  * The powerups' checks ({@link nfm.lit.features.ExtrasCheck}): the race
@@ -52,6 +53,7 @@ public final class PowerupsCheck {
         swirlingSmoke();
         wall();
         craters();
+        chunkyCraters();
         rewind();
     }
 
@@ -868,9 +870,10 @@ public final class PowerupsCheck {
         float cx = Craters.RACE.x(0);
         float cz = Craters.RACE.z(0);
         float middle = t.ground(cx, 0F, cz);
-        float mouth = t.ground(cx + Craters.MOUTH, 0F, cz);
-        float crest = t.ground(cx, 0F, cz - Craters.CREST);
-        float past = t.ground(cx + Craters.LIP_END + 1F, 0F, cz);
+        // the outline is ragged: its mouth and crest lie farther out or nearer in each way, by up to Craters.RAGGED
+        float mouth = t.ground(cx + Craters.MOUTH * Craters.RACE.outline(0, 1F, 0F), 0F, cz);
+        float crest = t.ground(cx, 0F, cz - Craters.CREST * Craters.RACE.outline(0, 0F, -1F));
+        float past = t.ground(cx + Craters.LIP_END * (1F + Craters.RAGGED) + 1F, 0F, cz);
         boolean bowl = dug && middle == 350F && Math.abs(mouth - 250F) < 0.01F && Math.abs(crest - 225F) < 0.01F
                 && past == 250F && blastAt >= 0 && r.eventX[blastAt] == cx && r.eventZ[blastAt] == cz;
         check(F, "a dynamite stick digs a bowl 100 deep and 560 across in a lip 25 high, the ground the wheels find",
@@ -892,16 +895,17 @@ public final class PowerupsCheck {
         float deepest = 0F;
         float highest = 1000F;
         float off = 0F;
-        int facets = 0;
-        for (float[] c : canvas.kept) {
-            boolean scorch = c.length / 3 > 4;
-            facets += scorch ? 0 : 1;
-            for (int k = 0; k < c.length / 3 && !scorch; k++) {
+        int facets = e.facets;
+        // the scorched patch, then the facets; the rubble after them stands on the ground, not in it
+        for (float[] c : canvas.kept.subList(1, Math.min(canvas.kept.size(), 1 + facets))) {
+            for (int k = 0; k < c.length / 3; k++) {
                 deepest = Math.max(deepest, c[k * 3 + 1]);
                 highest = Math.min(highest, c[k * 3 + 1]);
                 off = Math.max(off, Math.abs(c[k * 3 + 1] - Craters.RACE.ground(c[k * 3], c[k * 3 + 2])));
             }
         }
+        int rubble = e.rubble;
+        int dry = e.filled;
         Craters.SEEN.clear();
         check(F, "the crater is drawn as faceted bowl and lip where the wheels go", facets >= 200 && deepest == 350F
                 && Math.abs(highest - 225F) < 1F && off < 0.01F, facets + " facets from " + n(highest) + " to "
@@ -960,6 +964,111 @@ public final class PowerupsCheck {
         visit.endVisiting();
         check(F, "a race starts with nothing of the last race's craters in its state", left[0] == 0,
                 left[0] + " values of the last race's craters left");
+    }
+
+    /**
+     * Craters are chunky and compound, and rain and snow gather in them (the
+     * owner, 2026-12-10): a ragged outline, a bowl in ledges, rubble on the
+     * lip; a second blast in a crater digs it deeper and wider; water or snow
+     * rises in it as the race goes on.
+     */
+    private static void chunkyCraters() {
+        CheckRace t = new CheckRace(2, 4);
+        Craters.RACE.clear();
+        Craters.RACE.dig(t, 0F, 0F, 250F, 1F);
+        // ragged: the mouth's reach round it, and ledges down its wall
+        float least = Float.MAX_VALUE;
+        float most = 0F;
+        for (int k = 0; k < 64; k++) {
+            double a = k * Math.PI / 32D;
+            float reach = Craters.RACE.outline(0, (float) Math.cos(a), (float) Math.sin(a));
+            least = Math.min(least, reach);
+            most = Math.max(most, reach);
+        }
+        int ledges = 0;
+        float last = Craters.RACE.ground(0F, 0F);
+        boolean flat = false;
+        for (float r = 4F; r < Craters.MOUTH * (1F - Craters.RAGGED); r += 4F) {
+            float g = Craters.RACE.ground(0F, r);
+            boolean now = Math.abs(g - last) < 0.6F && g > 260F;
+            ledges += now && !flat ? 1 : 0;
+            flat = now;
+            last = g;
+        }
+        float one = Craters.RACE.ground(75F, 0F);
+        float oneFar = across();
+        // compound: a second blast beside the first's middle, inside its bowl
+        float second = Craters.RACE.dig(t, 150F, 0F, t.ground(150F, 0F, 0F), 1F);
+        float two = Craters.RACE.ground(75F, 0F);
+        float twoFar = across();
+        Craters.RACE.dig(t, 75F, 0F, t.ground(75F, 0F, 0F), 1F);
+        float three = Craters.RACE.ground(75F, 0F);
+        check(F, "craters are chunky and compound: a ragged outline, a bowl in ledges, deeper and wider for each blast in it",
+                most - least > Craters.RAGGED && ledges >= 2 && second == 1F && two > one + 50F
+                        && twoFar > oneFar + 100F && three > two && three <= 250F + Craters.DEEPEST * Craters.DEPTH,
+                "its mouth " + n(least * Craters.MOUTH) + " to " + n(most * Craters.MOUTH) + " out, " + ledges
+                        + " ledges; the ground 75 from its middle " + n(one) + ", " + n(two) + " after a second blast 150 on, "
+                        + n(three) + " after a third (deepest " + n(250F + Craters.DEEPEST * Craters.DEPTH)
+                        + "); " + n(oneFar) + " across, then " + n(twoFar));
+
+        // rubble on the lip, and rain and snow gathering in the bowl as the race goes on
+        Craters.RACE.clear();
+        Craters.RACE.dig(t, 0F, 0F, 250F, 1F);
+        Craters.SEEN.copy(Craters.RACE);
+        int weather = Weather.kind();
+        RaceView v = view(t);
+        v.skyColor = 0x8090A0;
+        v.tick = 100;
+        Explosions e = new Explosions("check");
+        e.start(v);
+        e.explode(v, 0F, 250F, 0F, 250F, true, 1F, Explosions.BLAST, false);
+        int[] rain = gathered(e, v, Weather.RAIN, 100);
+        int[] rainLater = gathered(e, v, Weather.RAIN, 100 + 20 * 60);
+        int[] snowLater = gathered(e, v, Weather.SNOW, 100 + 20 * 60);
+        int[] dryLater = gathered(e, v, Weather.DRY, 100 + 20 * 60);
+        Weather.set(weather);
+        Craters.SEEN.clear();
+        Craters.RACE.clear();
+        float bottom = 350F;
+        float full = bottom - Explosions.FILL_SHARE * 100F;
+        check(F, "rubble lies on a crater's lip, and rain and snow gather in it as the race goes on",
+                rain[1] >= 16 && rain[0] == 0 && rainLater[0] > 0 && snowLater[0] > 0 && dryLater[0] == 0
+                        && Math.abs(rainLater[2] - full) < 1F && Math.abs(snowLater[2] - full) < 1F,
+                rain[1] + " rubble blocks; water " + rain[0] + " polygons just after the blast, " + rainLater[0]
+                        + " twenty seconds on at " + rainLater[2] + " (bottom " + n(bottom) + "), snow " + snowLater[0]
+                        + " at " + snowLater[2] + ", in the dry " + dryLater[0]);
+    }
+
+    /** How wide along x the craters dent the ground, through x = 75. */
+    private static float across() {
+        float left = 75F;
+        while (left > -3000F && Craters.RACE.ground(left, 0F) != Craters.GROUND) {
+            left -= 2F;
+        }
+        float right = 75F;
+        while (right < 3000F && Craters.RACE.ground(right, 0F) != Craters.GROUND) {
+            right += 2F;
+        }
+        return right - left;
+    }
+
+    /** Draws the crater in {@code weather} at {@code tick}: water or snow polygons, rubble blocks, the level's height. */
+    private static int[] gathered(Explosions e, RaceView v, int weather, int tick) {
+        Weather.set(weather);
+        v.tick = tick;
+        e.tick(v);
+        DrawQueue queue = new DrawQueue();
+        queue.begin(0F, -400F, -1500F, 0);
+        e.queue(queue, 0);
+        CheckCanvas canvas = new CheckCanvas();
+        canvas.keeping = true;
+        e.draw(canvas, 0);
+        int level = 0;
+        if (e.filled > 0) {
+            float[] c = canvas.kept.get(1 + e.facets);
+            level = Math.round(c[1]);
+        }
+        return new int[] {e.filled, e.rubble, level};
     }
 
     /** The middle of the cloud's held puffs, x and z. */
