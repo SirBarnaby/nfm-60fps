@@ -178,27 +178,44 @@ taillights."
   and falls back, with a fleck to each side, drawn over the car. Cars
   farther than 2,200 units or behind the eye are left out.
 
-## Gusts and squalls (`Gusts`)
+## The wind (`Gusts`)
 
-"Rain and snow have more oomph" (Owner, 2026-11-27). The wind rises and
-falls through a race: two slow waves, one of 9 to 14 seconds and one of 23
-to 37, both from the race's seed, multiplied, so most of the time it is
-calm and every half minute or so a squall comes through for a few seconds.
-It is a formula of the tick alone (`Gusts.at`, 0 to 1, a quarter on
-average; `Gusts.sum` is the same added up from the start, in closed form),
-so what falls stays a pattern that follows from the tick and a race
-replayed gusts the same.
+"Rain and snow have more oomph" (Owner, 2026-11-27); "Wind should carry
+snow a bit, it should move snowfall, and wind should be dynamic so if I
+hear it then it happens" (Owner, 2026-12-10). One wind blows through a
+race, and everything the weather does with wind reads it, so what is heard
+is what is seen.
 
-- **What falls**: in the calm 70% of the drops are shown, in a squall all
-  of them (4350 rain drops near, 5400 and 3900 farther; 3000 flakes), and
-  they fall a quarter faster. At its peak a squall carries rain four times
-  as far sideways as the steady wind does, snow six times: a blizzard
-  blows nearly level. Rain's streaks are wider and denser in a gust.
-- **Sound**: the rain is a quarter louder in a squall and the wind is
-  heard in it (rain: only above a third of a squall; snow: always, 0.4
-  louder at the peak).
-- **Puffs**: the snow's and the spray's puffs drift 2 to 10 times the
-  steady wind.
+- **How strong** (`Gusts.at`, 0 to 1): three waves from the race's seed,
+  of 6 to 8.5, 14 to 20 and 34 to 48 seconds, weighted 1, 0.75 and 0.9,
+  summed and passed through a smoothstep curve, so it rises into a gust
+  and falls into a lull rather than blinking, with a gust every 20 to 40
+  seconds and lulls nearly calm.
+- **Which way** (`Gusts.way`): the race's steady wind (`Wind`), turned up
+  to 50 degrees either way by two slower waves (20 to 30 and 45 to 70
+  seconds), most in a gust.
+- **How far it has carried things** (`Gusts.carried`, `Gusts.sum`): the
+  running sums of the strength and the way, kept tick by tick (memoised,
+  grown as the race goes on), so a flake's place is a formula of the tick:
+  a race replayed or rolled back blows the same.
+- **What falls**: in the calm 80% of the drops are shown, in a gust all of
+  them; snow is carried sideways along the wind, many times further in a
+  gust than in a lull, and swirls a little less in a gust (its sway is
+  taken over by the wind). Lit flakes are picked wider by their sway and
+  kept by where they end up, so a beam's edge stays full.
+- **Spindrift and powder** (`SnowBed`, `Snow`): spindrift blows over the
+  bed with the wind (12% of it in a lull, all of it in a gust), each
+  streamer along the way the wind blew when it rose; the powder a car
+  throws is turned by the wind.
+- **Sound**: the wind is heard as loud as it blows: `0.12 + 0.88 gust^0.8`
+  plus a little more at speed, its pitch rising in a gust; the rain is a
+  quarter louder in one.
+- **The screen**: the drops running on it lean with the gust.
+
+`WeatherCheck` "gusts and lulls over two minutes" measures it over a
+replayed race (gusts and lulls, the snow carried far further sideways in a
+gust, the spindrift with it, the wind's loudness following its strength)
+and "the same every time" plays it back and rolls it back.
 
 ## The thunderstorm (`Storm`)
 
@@ -263,6 +280,11 @@ see-through body, a bright glint at its upper left and a darker rim below.
 the distance, the car on the ground and moving) its spray reaches the
 screen: up to 2.6 more drops a tick right behind it, most of them fine ones
 that dry within a second.
+
+**Streaks** ("enhance rain streaks on the screen", Owner, 2026-12-10): a
+drop that runs leaves the wet way it came, a see-through strip tapering
+back from the drop through the last seven places it passed (one every three
+ticks); more drops run, and faster, at speed, and the wind leans them.
 
 In the chase views the drops lie over the whole picture, under the HUD. In
 the helmet cam they are on the windscreen: over the bonnet, under the car's
@@ -341,8 +363,10 @@ speed: speed shows in the level.
 
 ## Wipers (`Wiping`, `features/Wipers`)
 
-In rain (with or without fog; not in snow) every car with a windscreen
-wipes it. `Wipers.build` finds the windscreen on the car's model as the
+In rain (with or without fog) and in snow every car with a windscreen
+wipes it ("add back windscreen wiper that was visible on car previously",
+Owner, 2026-12-10: the blades are thicker now, at least 1.1 units and 6.5%
+of the glass, so they are seen again from the chase camera). `Wipers.build` finds the windscreen on the car's model as the
 damage extra does (the glass that faces forward most over the biggest area,
 with every pane in its plane), and places two blades on it that wipe the
 same way: pivots at 47% and 93% of the way across the foot of the glass,

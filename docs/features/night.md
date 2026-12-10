@@ -29,6 +29,48 @@ weather's rain and snow show in the cars' lights. A stage whose file says
 Every day stage at night is as dark as stage 14 or darker in sky, ground and
 fog (`NightCheck`).
 
+## Every racer's lights (`NightLights`)
+
+"All racers should get functional lights. Not just me" and "dynamic
+shadows from headlights" (Owner, 2026-12-10). While the lamps are lit (a
+night stage, or night mode; the switch at Lights or Night), every car's
+lamps work, worked out once a tick from where each car's model puts them
+(`CarLamps`, shared with the weather's lit rain):
+
+- **Headlights**: a fan of light on the ground ahead of each car with
+  working headlights, 17 degrees either way, out to 1,400 units in five
+  bands that fade (0.42 of each pixel near, 0.09 at the end, fainter at its
+  edges), warm white in its own light (`Canvas.shown`: the night does not
+  darken it), lying on the ground, in craters and on the snow bed's top, a
+  mark moving with the car between ticks. Only while the car stands on the
+  ground (not on a ramp or a piece, not in the air).
+- **Shadows**: the fan's angles are an even grid plus the silhouette of
+  each other car and each wall of the stage taller than the lamps in it,
+  so each sector between two angles is lit out to the nearest blocker on
+  its middle ray, each side of it to the blocker on that side's ray: a car
+  in a beam leaves a shadow that moves with it, and no light lies beyond a
+  wall. A car standing in another's beam has the faces turned to the lamps
+  brightened towards their warm white (`FaceLight`, by how squarely each
+  face is turned), more near the lamps.
+- **Tail lights**: a red half disc on the ground behind each car with
+  working tail lights, 125 out, 0.16 of each pixel, 0.34 while it brakes.
+- **Glare**: a small bright star on each lit lamp turned to the eye, white
+  at the front, red behind (brighter braking), glowing on an HDR display.
+- Broken lamps (Damage and heat) and a wasted car light nothing; by day
+  nothing of this is drawn.
+- **The rain and snow in the lights**: each lit region has an even share
+  of the frame's lit drops, so the first car's beams cannot take them all
+  (`WeatherCheck` "no car is favoured").
+
+## The next checkpoint glows (`GateGlow`)
+
+One of the four further enhancements (Owner, 2026-12-10: "Think of 4 more
+enhancements"; each for the owner to keep or drop). While the lamps are
+lit, the checkpoint gate each player is to pass next (as the game's
+standings find it) glows: its two posts, as tall as the gate's model, in a
+soft halo round a bright core, and the ground across it; the other gates
+only faintly. Each pane of split screen shows its own player's.
+
 ## Picking it
 
 - The settings' Extras tab: the **Night** row (Off, Lights, Night).

@@ -190,7 +190,42 @@ bomb dropped, bang).
   earth darkens wet; in snow snow rises the same and settles white over
   the bowl, the lip and the scorch. A crater not dug (in the air near a
   road) is
-  drawn as before, a scorched shallow dent. Clods and sparks land on it,
+  drawn as before, a scorched shallow dent.
+- Wide craters (the owner, 2026-12-10: "wider and bigger, but not as deep,
+  and a bit chunkier like Red Faction. A bit randomized in shape ... Not
+  circles"; recording format 12, `Features.WIDE_CRATERS`; races recorded
+  before keep the shape above): a stick's crater is 60 deep, its mouth a
+  14-cornered polygon about 880 across (440 out, `Craters.MOUTH`), its
+  crest 528 out and its lip back on the flat ground by 660; each crater is
+  stretched 1.3 to 1.6 times and turned its own way, and each ring of
+  corners is a little deeper or shallower than the next, so no two are
+  alike. The ground is the flat triangles between the corners
+  (`Craters.ground`), so the wheels drive on exactly what is drawn.
+- How a crater is seen ("you can see inside of crater rendering from user
+  perspective"): every triangle is split where it meets the flat ground,
+  faces turned away from the eye are left out, and the part below the
+  ground is cut to the mouths as the eye sees them (`HoleClip`: carried
+  along the eye's rays to the ground plane, clipped to each mouth's fan,
+  carried back), then drawn in layers: the inside the far first, the water
+  or snow in it, the lip and the rubble. On the card the flat road and
+  ground patches beside a crater are marks, so they never hide the bowl.
+- Craters smoulder (one of the four further enhancements of 2026-12-10,
+  each for the owner to keep or drop): for 22 seconds a fresh crater has
+  nine ember flakes flickering on its floor (on its scorch where no bowl
+  was dug), in their own light so they glow at night, dimmer as it dies
+  down, and a thin wisp of smoke rises from it every three ticks; in rain
+  or snow it steams white instead and is out in 8 seconds.
+- Explosions light the night (another of the four): with the lamps lit, a
+  blast lays four rings of warm light on the ground (in craters, on the
+  snow) out to 1,000 units for a stick, fading outwards and over 10 ticks
+  (about half a second), and the side of each car within that turned to
+  the blast is brightened (`Explosions.shade`, through the powerups' and
+  the wrecks' `CarLook`; `FaceLight`). Nothing by day.
+- Splashing a crater (another of the four): in rain or snow, a wheel of a
+  car moving 4 units a tick or more through the water or snow gathered in
+  a crater throws it up at the wheel (drops or lumps, the weather's splash
+  sound) and lowers the level by 2.5% a tick, at most to 15% of it; the
+  crater gathers it again within 20 seconds. Clods and sparks land on it,
   the rain splashes in it, snow drifts are not drawn over it and a
   blast's snow is thrown onto its crest (`Craters.SEEN`, the race's
   craters after the last real tick).
