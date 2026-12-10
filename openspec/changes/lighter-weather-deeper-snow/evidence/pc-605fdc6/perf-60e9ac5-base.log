@@ -1,0 +1,6 @@
+﻿WARNING: Running on battery: the numbers wander. Plug in for a fair measurement.
+[perf] run 1: median 140.9 fps, 99% frame gap 21.2 ms
+[perf] run 2: median 129.5 fps, 99% frame gap 25.1 ms
+[perf] run 3: median 202.5 fps, 99% frame gap 10.8 ms
+[perf] DESKTOP-AO4OVQB, battery: 202.5 fps against 344.4 (-41.2%), 99% gap 10.8 ms against 4.6
+[perf] slower than the baseline, but on battery that is not judged: plug in and run again

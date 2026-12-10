@@ -1,0 +1,3 @@
+﻿Power at start (2026-12-10 23:3x): Online (charger), battery 100%. Display and system kept awake (SetThreadExecutionState) for the whole round.
+Card runs a-e ran on the charger (perf.ps1's first run right after them still read mains).
+The charger was unplugged during the first perf.ps1 run of 605fdc6 (runs 2-3 fell from 324.7 to ~160 fps); the base run and the paired reruns were on battery (82% when noticed).

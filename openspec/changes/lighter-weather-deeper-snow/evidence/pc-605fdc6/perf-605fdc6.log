@@ -1,0 +1,5 @@
+﻿[perf] run 1: median 324.7 fps, 99% frame gap 11.1 ms
+[perf] run 2: median 160.5 fps, 99% frame gap 17.9 ms
+[perf] run 3: median 158.3 fps, 99% frame gap 19.6 ms
+[perf] DESKTOP-AO4OVQB, mains: 324.7 fps against 281.8 (+15.2%), 99% gap 11.1 ms against 6.8
+[perf] SLOWER than the baseline: frame gaps up more than 20%

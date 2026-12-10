@@ -1,0 +1,4 @@
+﻿SonarQube check on DESKTOP-AO4OVQB, 2026-12-10: not available, nothing installed.
+sonar-scanner: not on PATH. sonar: not on PATH. sonarqube-cli: not on PATH. sonarlint: not on PATH.
+http://localhost:9000/api/system/status: timed out; nothing listens on port 9000.
+No %USERPROFILE%\.sonar or .sonarlint folder. No SonarQube MCP tools in this session.
