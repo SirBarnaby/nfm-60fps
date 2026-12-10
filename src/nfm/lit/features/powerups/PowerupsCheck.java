@@ -1023,9 +1023,9 @@ public final class PowerupsCheck {
         e.start(v);
         e.explode(v, 0F, 250F, 0F, 250F, true, 1F, Explosions.BLAST, false);
         int[] rain = gathered(e, v, Weather.RAIN, 100);
-        int[] rainLater = gathered(e, v, Weather.RAIN, 100 + 20 * 60);
-        int[] snowLater = gathered(e, v, Weather.SNOW, 100 + 20 * 60);
-        int[] dryLater = gathered(e, v, Weather.DRY, 100 + 20 * 60);
+        int[] rainLater = gathered(e, v, Weather.RAIN, 100 + 20 * 20);
+        int[] snowLater = gathered(e, v, Weather.SNOW, 100 + 20 * 20);
+        int[] dryLater = gathered(e, v, Weather.DRY, 100 + 20 * 20);
         Weather.set(weather);
         Craters.SEEN.clear();
         Craters.RACE.clear();

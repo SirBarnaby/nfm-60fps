@@ -551,11 +551,16 @@ public final class Explosions {
      * rises from its bottom to this share of its depth over this many ticks.
      */
     public static final float FILL_SHARE = 0.4F;
-    static final float FILL_TICKS = 19F * 60F;
+    static final float FILL_TICKS = 19F * 20F;
     /** Water in a crater: how much of the sky it shows, the rest a dark green-grey, and how much of each pixel it covers. */
     private static final float WATER_SKY = 0.45F;
     private static final int WATER_DARK = 0x1E2A2C;
     private static final int SNOW_FILL = 0xEEF1F6;
+    /** How white snow settling turns a crater's bowl and lip, and how much darker rain leaves them, once {@link #FILL_TICKS} have passed. */
+    private static final float SNOW_SETTLES = 0.92F;
+    private static final float WET_DARKENS = 0.25F;
+    /** How much of the crater being drawn snow covers now. */
+    private float snowCover;
     /** Rubble on a crater's lip: blocks, and how big a stick's are. */
     static final int RUBBLE = 16;
     static final float RUBBLE_BIG = 30F;
@@ -580,14 +585,24 @@ public final class Explosions {
         int ground = groundColor;
         int burnt = Rgb.blend(ground, SOOT, 0.7F);
         int earth = Rgb.blend(ground, 0x5A4A38, 0.6F);
-        canvas.dither(0.55F);
-        canvas.color(canvas.fog(Rgb.blend(ground, 0x141210, 0.8F), x, y, z));
-        for (int k = 0; k < SIDES; k++) {
-            px[k] = x + RING_COS[k] * SCORCH * s;
-            py[k] = y - 0.5F;
-            pz[k] = z + RING_SIN[k] * SCORCH * s;
+        // as the race goes on, snow settles on the bare bowl and lip again; rain darkens them wet
+        float settled = Math.min(1F, Math.max(0F, (nowTick - craterTick[i]) / FILL_TICKS));
+        snowCover = Weather.snowing() ? SNOW_SETTLES * settled : 0F;
+        if (Weather.raining()) {
+            burnt = Rgb.blend(burnt, 0x000000, WET_DARKENS * settled);
+            earth = Rgb.blend(earth, 0x000000, WET_DARKENS * settled);
         }
-        canvas.world(px, py, pz, SIDES);
+        // the scorched patch, see-through; fresh snow covers it again
+        if (snowCover < 0.85F) {
+            canvas.dither(0.55F * (1F - snowCover));
+            canvas.color(canvas.fog(Rgb.blend(ground, 0x141210, 0.8F), x, y, z));
+            for (int k = 0; k < SIDES; k++) {
+                px[k] = x + RING_COS[k] * SCORCH * s;
+                py[k] = y - 0.5F;
+                pz[k] = z + RING_SIN[k] * SCORCH * s;
+            }
+            canvas.world(px, py, pz, SIDES);
+        }
         canvas.dither(1F);
         int rings = 0;
         for (float share : BOWL_RINGS) {
@@ -677,7 +692,9 @@ public final class Explosions {
                 nz = -nz;
             }
         }
-        canvas.color(canvas.fog(Rgb.lit(rgb, nx, ny, nz), (gx[a] + gx[c]) * 0.5F, (gy[a] + gy[c]) * 0.5F,
+        // Rgb.light takes a face's normal turned into it (the light's own way round): the facet's is out of the ground
+        canvas.color(canvas.fog(Rgb.blend(Rgb.lit(rgb, -nx, -ny, -nz), Rgb.lit(SNOW_FILL, -nx, -ny, -nz), snowCover),
+                (gx[a] + gx[c]) * 0.5F, (gy[a] + gy[c]) * 0.5F,
                 (gz[a] + gz[c]) * 0.5F));
         canvas.world(px, py, pz, m);
     }
@@ -718,7 +735,7 @@ public final class Explosions {
             fillZ[k] = z + BOWL_SIN[k] * lo;
         }
         int rgb = rain ? Rgb.blend(WATER_DARK, skyColor, WATER_SKY) : SNOW_FILL;
-        canvas.color(canvas.fog(Rgb.lit(rgb, 0F, -1F, 0F), x, level, z));
+        canvas.color(canvas.fog(Rgb.lit(rgb, 0F, 1F, 0F), x, level, z)); // level, facing up (see facet)
         canvas.dither(rain ? 0.9F : 1F);
         for (int k = 0; k < BOWL_SIDES; k++) {
             px[0] = x;
@@ -807,7 +824,7 @@ public final class Explosions {
                 continue; // turned away
             }
             float nl = (float) Math.sqrt(nx * nx + nz * nz) + 1e-4F;
-            canvas.color(canvas.fog(Rgb.lit(lit, nx / nl, 0F, nz / nl), mx, by, mz));
+            canvas.color(canvas.fog(Rgb.lit(lit, -nx / nl, 0F, -nz / nl), mx, by, mz)); // turned into it (see facet)
             px[0] = cxs[f];
             py[0] = by;
             pz[0] = czs[f];
@@ -823,7 +840,7 @@ public final class Explosions {
             canvas.world(px, py, pz, 4);
         }
         if (eyeY < top) {
-            canvas.color(canvas.fog(Rgb.lit(lit, 0F, -1F, 0F), bx, top, bz));
+            canvas.color(canvas.fog(Rgb.lit(lit, 0F, 1F, 0F), bx, top, bz));
             for (int f = 0; f < 4; f++) {
                 px[f] = cxs[f];
                 py[f] = top;

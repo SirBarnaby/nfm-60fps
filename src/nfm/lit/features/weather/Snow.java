@@ -1277,7 +1277,7 @@ final class Snow {
             int dug = Craters.SEEN.at(x, z, 1F);
             // a crater dug in the race: its bowl and lip are bare of what lay there, the heaps thrown onto its crest
             float from = dug >= 0 ? Craters.CREST * Craters.SEEN.size(dug) : reach * 0.85F;
-            float to = dug >= 0 ? Craters.LIP_END * Craters.SEEN.size(dug) : reach * 1.1F;
+            float to = dug >= 0 ? Craters.LIP_END * Craters.SEEN.size(dug) * (1F + Craters.RAGGED) : reach * 1.1F;
             sweep(x, z, dug >= 0 ? to : reach * 0.8F);
             float turn = dice.between(0F, 6.2831855F);
             for (int k = 0; k < BLAST_HEAPS; k++) {
@@ -1298,6 +1298,18 @@ final class Snow {
         seenBlasts = now;
     }
 
+    /** True if any corner of trail piece {@code i} lies within {@code r} of {@code (x, z)}. */
+    private boolean rutWithin(int i, float x, float z, float r) {
+        for (int k = 0; k < 4; k++) {
+            float dx = rutX[i * 4 + k] - x;
+            float dz = rutZ[i * 4 + k] - z;
+            if (dx * dx + dz * dz < r * r) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The heaps, trails and imprints within {@code r} of {@code (x, z)} are thrown out: the snow there is fresh again. */
     private void sweep(float x, float z, float r) {
         for (int i = 0; i < HEAPS; i++) {
@@ -1309,9 +1321,7 @@ final class Snow {
             }
         }
         for (int i = 0; i < RUTS; i++) {
-            float dx = rutX[i * 4] - x;
-            float dz = rutZ[i * 4] - z;
-            if (rutLive[i] && dx * dx + dz * dz < r * r) {
+            if (rutLive[i] && rutWithin(i, x, z, r)) {
                 rutLive[i] = false;
                 ruts--;
                 if (rutWide[i]) {
