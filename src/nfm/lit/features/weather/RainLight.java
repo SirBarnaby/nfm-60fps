@@ -639,6 +639,172 @@ final class RainLight {
         }
     }
 
+    /*
+     * The light itself in the wet air (the owner, 2026-12-10: "make rain look
+     * better in the headlights/taillights"): a headlight's beam is a faint
+     * warm haze in the rain or the snow, brightest at the lamp and fading
+     * out as its light does ({@link #fade}), drawn as two crossed sheets
+     * along it (one level, one turned to the eye) so it reads from behind
+     * the car as well as from the side; a tail light a soft red halo, more
+     * while the car brakes. See-through and faint: the drops in it carry
+     * the light, the haze says where it is.
+     */
+    /** How much of each pixel the haze covers at the lamp, and how far out it is drawn (its light is faint past that). */
+    static final float HAZE = 0.16F;
+    static final float HAZE_LONG = 0.75F * BEAM_LONG;
+    /** Sheets of haze along a beam, and how wide a sheet is for the beam's width there. */
+    static final int HAZE_PARTS = 6;
+    static final float HAZE_WIDE = 0.7F;
+    /** A tail light's halo: how far it reaches, braking and not, and how much it covers at its middle (by night; by day a third). */
+    static final float HALO = 46F;
+    static final float BRAKE_HALO = 70F;
+    static final float HALO_COVER = 0.42F;
+    /** The cars that have haze items. */
+    static final int HAZE_CARS = 90;
+    /** How far towards white a crown on a car is by night, from the night sky. */
+    static final float CROWN_NIGHT = 0.45F;
+    /** For the checks: haze sheets and halos drawn in the last frame. */
+    int hazed;
+    int haloed;
+
+    /** Queues car {@code c}'s haze and halos ({@code base + c}), for each car near enough whose lamps light: over the car. */
+    void queueHaze(DrawQueue queue, int base) {
+        hazed = 0;
+        haloed = 0;
+        for (int n = 0; n < nearCount; n++) {
+            int c = near[n];
+            if (c < HAZE_CARS && (lampsOn && heads[c] || tails[c] && (lampsOn || braking[c]))) {
+                queue.after(c, base + c);
+            }
+        }
+    }
+
+    /** Draws car {@code c}'s beams' haze and its tail lights' halos. */
+    void drawHaze(Canvas canvas, int c) {
+        if (c < 0 || c >= cars || !lit[c]) {
+            return;
+        }
+        if (lampsOn && heads[c]) {
+            for (int k = 0; k < 2; k++) {
+                beamHaze(canvas, c, k);
+            }
+        }
+        if (tails[c] && (lampsOn || braking[c])) {
+            float reach = braking[c] ? BRAKE_HALO : HALO;
+            float cover = HALO_COVER * (braking[c] ? 1.3F : 1F) * (lampsOn ? 1F : 1F / 3F);
+            for (int k = 2; k < LAMPS; k++) {
+                halo(canvas, c, k, reach, cover);
+            }
+        }
+        canvas.glow(0F);
+        canvas.dither(1F);
+    }
+
+    /** Headlight {@code k} of car {@code c}: its sheets of haze, the nearest part to the lamp the brightest. */
+    private void beamHaze(Canvas canvas, int c, int k) {
+        int at = (c * LAMPS + k) * 3;
+        float nx = nose[c * 3];
+        float ny = nose[c * 3 + 1] + BEAM_DIPS;
+        float nz = nose[c * 3 + 2];
+        float ax = across[c * 2];
+        float az = across[c * 2 + 1];
+        for (int part = 0; part < HAZE_PARTS; part++) {
+            float a0 = HAZE_LONG * part / HAZE_PARTS;
+            float a1 = HAZE_LONG * (part + 1) / HAZE_PARTS;
+            float light = fade((a0 + a1) * 0.5F, 0F);
+            float cover = HAZE * light;
+            if (cover < 0.015F) {
+                break;
+            }
+            float x0 = lamp[at] + nx * a0;
+            float y0 = lamp[at + 1] + ny * a0;
+            float z0 = lamp[at + 2] + nz * a0;
+            float x1 = lamp[at] + nx * a1;
+            float y1 = lamp[at + 1] + ny * a1;
+            float z1 = lamp[at + 2] + nz * a1;
+            float w0 = (LAMP_WIDE + a0 * BEAM_OPENS) * HAZE_WIDE;
+            float w1 = (LAMP_WIDE + a1 * BEAM_OPENS) * HAZE_WIDE;
+            int rgb = canvas.fog(HEAD_RGB, (x0 + x1) * 0.5F, (y0 + y1) * 0.5F, (z0 + z1) * 0.5F);
+            canvas.color(rgb);
+            canvas.glow(0.5F * light);
+            // level, across the nose: seen from above and behind
+            canvas.dither(cover * 0.6F);
+            sheet(canvas, x0, y0, z0, x1, y1, z1, ax * w0, 0F, az * w0, ax * w1, 0F, az * w1, c);
+            // turned to the eye about the beam's middle line: seen from the side
+            float mxx = (x0 + x1) * 0.5F - eyeX;
+            float myy = (y0 + y1) * 0.5F - eyeY;
+            float mzz = (z0 + z1) * 0.5F - eyeZ;
+            float bx = ny * mzz - nz * myy;
+            float by = nz * mxx - nx * mzz;
+            float bz = nx * myy - ny * mxx;
+            float bl = (float) Math.sqrt(bx * bx + by * by + bz * bz);
+            if (bl > 1e-3F) {
+                float t0 = (LAMP_TALL + a0 * BEAM_TALL) * 2F / bl;
+                float t1 = (LAMP_TALL + a1 * BEAM_TALL) * 2F / bl;
+                canvas.dither(cover * 0.5F);
+                sheet(canvas, x0, y0, z0, x1, y1, z1, bx * t0, by * t0, bz * t0, bx * t1, by * t1, bz * t1, c);
+            }
+            hazed++;
+        }
+    }
+
+    /** A sheet from {@code (x0..)} to {@code (x1..)}, {@code (w0..)} and {@code (w1..)} to each side at its ends, moving with car {@code c}. */
+    private void sheet(Canvas canvas, float x0, float y0, float z0, float x1, float y1, float z1, float wx0,
+            float wy0, float wz0, float wx1, float wy1, float wz1, int c) {
+        hx[0] = x0 - wx0;
+        hy[0] = y0 - wy0;
+        hz[0] = z0 - wz0;
+        hx[1] = x0 + wx0;
+        hy[1] = y0 + wy0;
+        hz[1] = z0 + wz0;
+        hx[2] = x1 + wx1;
+        hy[2] = y1 + wy1;
+        hz[2] = z1 + wz1;
+        hx[3] = x1 - wx1;
+        hy[3] = y1 - wy1;
+        hz[3] = z1 - wz1;
+        for (int n = 0; n < 4; n++) {
+            hmx[n] = carVX[c];
+            hmy[n] = carVY[c];
+            hmz[n] = carVZ[c];
+        }
+        canvas.moving(hx, hy, hz, hmx, hmy, hmz, 4);
+    }
+
+    /** Tail light {@code k} of car {@code c}: a soft red halo turned to the eye, a ring of fainter light round a brighter middle. */
+    private void halo(Canvas canvas, int c, int k, float reach, float cover) {
+        int at = (c * LAMPS + k) * 3;
+        float x = lamp[at];
+        float y = lamp[at + 1];
+        float z = lamp[at + 2];
+        canvas.color(canvas.fog(TAIL_RGB, x, y, z));
+        for (int ring = 0; ring < 2; ring++) {
+            float r = reach * (ring == 0 ? 1F : 0.45F);
+            canvas.glow(ring == 0 ? 0.3F : 0.8F);
+            canvas.dither(cover * (ring == 0 ? 0.45F : 1F));
+            for (int n = 0; n < 6; n++) {
+                double a = n * Math.PI / 3D + 0.26D;
+                float across = (float) Math.cos(a) * r;
+                float up = (float) Math.sin(a) * r;
+                hx[n] = x + look[3] * across + look[6] * up;
+                hy[n] = y + look[4] * across + look[7] * up;
+                hz[n] = z + look[5] * across + look[8] * up;
+                hmx[n] = carVX[c];
+                hmy[n] = carVY[c];
+                hmz[n] = carVZ[c];
+            }
+            canvas.moving(hx, hy, hz, hmx, hmy, hmz, 6);
+        }
+        haloed++;
+    }
+
+    private final float[] hx = new float[6];
+    private final float[] hy = new float[6];
+    private final float[] hz = new float[6];
+    private final float[] hmx = new float[6];
+    private final float[] hmy = new float[6];
+    private final float[] hmz = new float[6];
+
     /**
      * Draws the crowns bouncing off car {@code c} this tick: at each site
      * whose turn it is, a little spike of water standing up and falling
@@ -653,8 +819,9 @@ final class RainLight {
         float d = (float) Math.sqrt(dx * dx + dz * dz);
         // farther off a crown is drawn larger, or it would be less than a pixel
         float scale = 1F + d / 600F;
-        canvas.color(Rgb.mix(skyRgb, 0xffffff, 0.88F));
-        canvas.dither(0.9F * (1F - 0.7F * d / SEEN));
+        // in the stage's light: by night a crown is only a faint glint, not a white spike
+        canvas.color(Rgb.mix(skyRgb, 0xffffff, lampsOn ? CROWN_NIGHT : 0.88F));
+        canvas.dither((lampsOn ? 0.6F : 0.9F) * (1F - 0.7F * d / SEEN));
         for (int k = 0; k < SITES; k++) {
             int period = 2 + (k * 5 + c) % 4;
             if ((tick + k * 3 + c) % period != 0) {
@@ -665,7 +832,7 @@ final class RainLight {
             float y = site[at + 1];
             float z = site[at + 2];
             float w = 1.2F * scale;
-            float h = (5F + 4F * Fall.hash(k, tick, c)) * scale;
+            float h = (3.5F + 3F * Fall.hash(k, tick, c)) * scale;
             cx[0] = x - look[3] * w;
             cy[0] = y;
             cz[0] = z - look[5] * w;

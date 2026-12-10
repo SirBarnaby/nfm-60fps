@@ -106,8 +106,17 @@ final class Fall {
      */
     static final float LIT_TINT = 2F;
     static final float LIT_COVERS = 7F;
-    static final float LIT_WIDER = 1F;
+    static final float LIT_WIDER = 0.3F;
     static final float LIT_GLOW = 0.8F;
+    /**
+     * The least a drop glints in a light, of the most (each drop has its own
+     * share, from its size), so the lit streaks are a scatter of brighter
+     * and dimmer ones as in a real beam, not one even sheet; and a lit
+     * streak tapers this much to its tail, a fine line (the owner,
+     * 2026-12-10: the rain in the lights "feels a bit weird").
+     */
+    static final float GLINT_LEAST = 0.45F;
+    static final float LIT_TAPER = 0.7F;
     /**
      * A lit flake: a flake has no streak to carry the light, so it is this
      * much wider again for each share of light, still as long as it is wide.
@@ -182,6 +191,8 @@ final class Fall {
     private final float[] backing = new float[SHOWN];
     final float[] shine = new float[SHOWN];
     final int[] shineRgb = new int[SHOWN];
+    /** How brightly each drop shown glints in a light, for its own size: some catch it more than others, so a beam is not one even sheet. */
+    private final float[] glint = new float[SHOWN];
     /** The cars' lights the rain or the snow catches. */
     RainLight lights;
     /** For the checks, in the last frame drawn: drops or flakes lit by a car's light, and raindrops against the sky. */
@@ -580,6 +591,8 @@ final class Fall {
         int i = shown++;
         shine[i] = lit;
         shineRgb[i] = litRgb;
+        float f = size * 97.13F;
+        glint[i] = GLINT_LEAST + (1F - GLINT_LEAST) * (f - (float) Math.floor(f));
         nearest = Math.min(nearest, d);
         sx[i] = x;
         sy[i] = y;
@@ -662,7 +675,7 @@ final class Fall {
                 // it glitters in the light it falls through, as brightly as that light; at the faintest it glitters
                 // in, it looks as in the dark (the light's own drops, not seen in the dark, not at all)
                 float look = litLook(s);
-                canvas.color(Rgb.mix(colour, shineRgb[i], Math.min(1F, LIT_TINT * look)));
+                canvas.color(Rgb.mix(colour, shineRgb[i], Math.min(1F, LIT_TINT * look * glint[i])));
                 canvas.glow(LIT_GLOW * look);
                 canvas.dither(Math.min(1F, (i < litOnly ? 0F : cover) + LIT_COVERS * look));
                 litLast = true;
@@ -734,8 +747,8 @@ final class Fall {
             cz[3] = hz - az;
             return;
         }
-        // a streak tapers to its tail
-        float taper = 0.35F;
+        // a streak tapers to its tail; a lit one less, a fine bright line
+        float taper = shine[i] > GLITTERS ? LIT_TAPER : 0.35F;
         cx[0] = sx[i] - ax;
         cy[0] = sy[i] - ay;
         cz[0] = sz[i] - az;

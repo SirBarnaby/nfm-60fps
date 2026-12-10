@@ -121,6 +121,7 @@ public final class WeatherCheck {
             c.wetRoad();
             c.litFall();
             c.lampsThatLight();
+            c.lightInTheAir();
             c.beamFades();
             c.faintByDay();
             c.bedAnywhere();
@@ -1786,6 +1787,49 @@ public final class WeatherCheck {
                         + " brake lamps drawn (Damage and heat off) " + noBrakeLamps + " drops and "
                         + noBrakeLampsSnow + " flakes lit by day while braking, at night " + nightBraking
                         + " red while braking and " + nightRolling + " rolling");
+    }
+
+    /**
+     * The light itself in the wet air (the owner, 2026-12-10): at night a
+     * standing car's headlights are a haze along their beams and its tail
+     * lights red halos, seen from ahead and from behind, in rain and snow;
+     * by day a rolling car shows neither, a braking one only its halos; a
+     * lit streak is a fine line, its drops glinting unevenly.
+     */
+    private void lightInTheAir() {
+        int[] nightRain = haze(Weather.RAIN, true, false);
+        int[] nightSnow = haze(Weather.SNOW, true, false);
+        int[] dayRolling = haze(Weather.RAIN, false, false);
+        int[] dayBraking = haze(Weather.RAIN, false, true);
+        night = false;
+        check(F, "at night the beams are a haze and the tail lights red halos in the rain and snow; by day only a"
+                + " braking car's halos",
+                nightRain[0] >= 8 && nightRain[1] >= 2 && nightSnow[0] >= 8 && nightSnow[1] >= 2
+                        && dayRolling[0] == 0 && dayRolling[1] == 0 && dayBraking[0] == 0 && dayBraking[1] >= 2
+                        && Fall.LIT_WIDER <= 0.5F && Fall.GLINT_LEAST < 0.7F,
+                "night rain: " + nightRain[0] + " haze sheets, " + nightRain[1] + " halos; night snow: "
+                        + nightSnow[0] + ", " + nightSnow[1] + "; by day rolling " + dayRolling[0] + ", "
+                        + dayRolling[1] + ", braking " + dayBraking[0] + ", " + dayBraking[1]
+                        + "; a lit streak " + Fall.LIT_WIDER + " wider, its glint from " + Fall.GLINT_LEAST);
+    }
+
+    /** Haze sheets ({@code [0]}) and halos ({@code [1]}) drawn of a car in weather {@code kind}, seen from ahead and from behind. */
+    private int[] haze(int kind, boolean atNight, boolean brake) {
+        night = atNight;
+        start(kind);
+        v.down[0] = brake;
+        v.speed[0] = brake ? 8F : 0F;
+        drive(brake ? 8F : 0F, 0F, true);
+        int[] out = new int[2];
+        frame(v.x[0], 140F, v.z[0] + 700F, 180F, 6F);
+        out[0] += weather.rainLight.hazed;
+        out[1] += weather.rainLight.haloed;
+        frame(v.x[0], 120F, v.z[0] - 500F, 0F, 6F);
+        out[0] += weather.rainLight.hazed;
+        out[1] += weather.rainLight.haloed;
+        v.down[0] = false;
+        v.speed[0] = 0F;
+        return out;
     }
 
     /**

@@ -50,6 +50,8 @@ public final class WeatherFeature implements Feature {
     static final int SNOW_ROAD_ITEM = 98;
     static final int SPLASH_ITEM = 100;
     static final int LENS_ITEM = 101;
+    /** The haze of each car's headlights and the halos of its tail lights (cars 0 to 89). */
+    static final int HAZE_ITEMS = 110;
     static final int SPRAY_ITEMS = 200;
     static final int WIPER_ITEMS = 1200;
     static final int HELMET_WIPER_ITEM = 1300;
@@ -375,6 +377,7 @@ public final class WeatherFeature implements Feature {
         inside[p] = helmet && HelmetCam.FEATURE.closed(p);
         // first: the fall asks it where the lights catch what falls (and in the rain, crowns bounce off the cars)
         rainLight.queue(queue, RAIN_CAR_ITEMS, kind != Weather.SNOW);
+        rainLight.queueHaze(queue, HAZE_ITEMS);
         fall.queue(queue, tick, camVX[p], camVY[p], camVZ[p], FALL_ITEMS);
         // on the ground, in this order: the dry spots, the rain's splashes over them
         if (dry.any()) {
@@ -408,6 +411,8 @@ public final class WeatherFeature implements Feature {
     public void draw(Canvas canvas, int item) {
         if (item >= FALL_ITEMS && item < FALL_ITEMS + Fall.SHELLS) {
             fall.draw(canvas, item - FALL_ITEMS);
+        } else if (item >= HAZE_ITEMS && item < SPRAY_ITEMS) {
+            rainLight.drawHaze(canvas, item - HAZE_ITEMS);
         } else if (item == SPLASH_ITEM) {
             fall.splashes(canvas);
         } else if (item == DRY_ITEM) {
