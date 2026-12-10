@@ -150,7 +150,7 @@ public final class Craters {
             float s = size[i];
             float dx = px - x[i];
             float dz = pz - z[i];
-            float reach = LIP_END * s * (1F + RAGGED);
+            float reach = LIP_END * s * MOST_OUT;
             if (dx > reach || dx < -reach || dz > reach || dz < -reach) {
                 continue;
             }
@@ -178,6 +178,8 @@ public final class Craters {
     public static final int LOBES = 11;
     public static final int TERRACES = 3;
     public static final float STEPPED = 0.45F;
+    /** The farthest a ragged outline reaches, as a share of a round one's. */
+    public static final float MOST_OUT = 1F + RAGGED;
 
     /**
      * How far out crater {@code i}'s outline reaches towards {@code (dx, dz)}
@@ -208,7 +210,7 @@ public final class Craters {
     }
 
     /** How far below the flat ground crater {@code i} (size {@code s}) is at {@code (dx, dz)} from its middle: {@link #dip(float, float)} along its ragged outline. */
-    public float dip(float dx, float dz, float s, int i) {
+    private float dip(float dx, float dz, float s, int i) {
         float r = (float) StrictMath.sqrt(dx * dx + dz * dz);
         return dip(r / outline(i, dx, dz), s);
     }
@@ -237,7 +239,7 @@ public final class Craters {
         for (int i = 0; i < count(); i++) {
             float dx = px - x[i];
             float dz = pz - z[i];
-            float r = LIP_END * size[i] * (1F + RAGGED) + margin;
+            float r = LIP_END * size[i] * MOST_OUT + margin;
             if (dx * dx + dz * dz < r * r) {
                 return true;
             }

@@ -771,6 +771,18 @@ final class RainLight {
         canvas.moving(hx, hy, hz, hmx, hmy, hmz, 4);
     }
 
+    /* a halo's hexagon, its corners turned a little off square */
+    private static final float[] HEX_COS = new float[6];
+    private static final float[] HEX_SIN = new float[6];
+
+    static {
+        for (int n = 0; n < 6; n++) {
+            double a = n * Math.PI / 3D + 0.26D;
+            HEX_COS[n] = (float) Math.cos(a);
+            HEX_SIN[n] = (float) Math.sin(a);
+        }
+    }
+
     /** Tail light {@code k} of car {@code c}: a soft red halo turned to the eye, a ring of fainter light round a brighter middle. */
     private void halo(Canvas canvas, int c, int k, float reach, float cover) {
         int at = (c * LAMPS + k) * 3;
@@ -783,9 +795,8 @@ final class RainLight {
             canvas.glow(ring == 0 ? 0.3F : 0.8F);
             canvas.dither(cover * (ring == 0 ? 0.45F : 1F));
             for (int n = 0; n < 6; n++) {
-                double a = n * Math.PI / 3D + 0.26D;
-                float across = (float) Math.cos(a) * r;
-                float up = (float) Math.sin(a) * r;
+                float across = HEX_COS[n] * r;
+                float up = HEX_SIN[n] * r;
                 hx[n] = x + look[3] * across + look[6] * up;
                 hy[n] = y + look[4] * across + look[7] * up;
                 hz[n] = z + look[5] * across + look[8] * up;

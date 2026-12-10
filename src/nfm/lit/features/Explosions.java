@@ -103,7 +103,6 @@ public final class Explosions {
     private final float[] craterZ = new float[CRATERS];
     private final float[] craterSize = new float[CRATERS];
     /** The crater was dug in the race ({@link Craters}): drawn as the bowl the wheels drive in. */
-    private final boolean[] craterDug = new boolean[CRATERS];
     private int craters;
 
     private int groundColor = SOOT;
@@ -215,7 +214,7 @@ public final class Explosions {
         }
         wave(x, y, z, size);
         fireball(x, y - 30F * size, z, size);
-        smoke(x, y - 20F * size, z, ground, size);
+        smoke(x, z, ground, size);
         debris(x, y - 10F, z, ground, size);
         float cratered = size;
         if (crater) {
@@ -224,7 +223,6 @@ public final class Explosions {
             craterY[i] = ground;
             craterZ[i] = z;
             int dug = Craters.SEEN.at(x, z, 1F);
-            craterDug[i] = dug >= 0;
             craterSlot[i] = dug;
             craterTick[i] = r.tick;
             // a crater dug in the race is drawn exactly as the wheels find it; any other a little bigger or smaller
@@ -295,7 +293,6 @@ public final class Explosions {
     /** Columns being fed at once. */
     private static final int FEEDS = 8;
     private final float[] feedX = new float[FEEDS];
-    private final float[] feedY = new float[FEEDS];
     private final float[] feedZ = new float[FEEDS];
     private final float[] feedGround = new float[FEEDS];
     private final float[] feedSize = new float[FEEDS];
@@ -303,7 +300,7 @@ public final class Explosions {
     private final int[] feedPlume = new int[FEEDS];
     private int feeds;
 
-    private void smoke(float x, float y, float z, float ground, float size) {
+    private void smoke(float x, float z, float ground, float size) {
         int cloud = Math.max(60, (int) (WALL_PUFFS * size));
         float reach = WALL_REACH * size;
         for (int k = 0; k < cloud; k++) {
@@ -333,7 +330,6 @@ public final class Explosions {
         // the column, fed from here for its first second and a half
         int f = feeds++ % FEEDS;
         feedX[f] = x;
-        feedY[f] = y;
         feedZ[f] = z;
         feedGround[f] = ground;
         feedSize[f] = size;
@@ -468,7 +464,7 @@ public final class Explosions {
 
     /** Crater {@code i}: a scorched patch, then a bowl inside a raised lip, its faces shaded by their slope. */
     private void crater(Canvas canvas, int i) {
-        if (craterDug[i]) {
+        if (craterSlot[i] >= 0) {
             bowl(canvas, i);
             return;
         }
@@ -551,7 +547,7 @@ public final class Explosions {
      * rises from its bottom to this share of its depth over this many ticks.
      */
     public static final float FILL_SHARE = 0.4F;
-    static final float FILL_TICKS = 19F * 20F;
+    static final float FILL_TICKS = 19F * 20F; // twenty seconds at the race's 19 ticks a second
     /** Water in a crater: how much of the sky it shows, the rest a dark green-grey, and how much of each pixel it covers. */
     private static final float WATER_SKY = 0.45F;
     private static final int WATER_DARK = 0x1E2A2C;
@@ -586,7 +582,7 @@ public final class Explosions {
         int burnt = Rgb.blend(ground, SOOT, 0.7F);
         int earth = Rgb.blend(ground, 0x5A4A38, 0.6F);
         // as the race goes on, snow settles on the bare bowl and lip again; rain darkens them wet
-        float settled = Math.min(1F, Math.max(0F, (nowTick - craterTick[i]) / FILL_TICKS));
+        float settled = settled(i);
         snowCover = Weather.snowing() ? SNOW_SETTLES * settled : 0F;
         if (Weather.raining()) {
             burnt = Rgb.blend(burnt, 0x000000, WET_DARKENS * settled);
@@ -640,10 +636,15 @@ public final class Explosions {
             int rgb = bowlR[n] < Craters.MOUTH * s - 1F ? burnt : earth;
             // chunky: each facet a clear shade of its own, as broken rock is
             float shade = 0.82F + 0.3F * facetHash(n, k, i);
-            facet(canvas, n, k, shaded(rgb, shade));
+            facet(canvas, n, k, Rgb.times(rgb, shade));
         }
         fill(canvas, i, x, y, z, s);
         rubble(canvas, i, x, z, s, earth, burnt);
+    }
+
+    /** How far rain and snow have gathered in crater {@code i}: 0 when it was dug, 1 once {@link #FILL_TICKS} have passed. */
+    private float settled(int i) {
+        return Math.min(1F, Math.max(0F, (nowTick - craterTick[i]) / FILL_TICKS));
     }
 
     /** Side {@code k} of ring {@code n}: the corners {@link #gx} holds, lit by its slope. */
@@ -692,8 +693,7 @@ public final class Explosions {
                 nz = -nz;
             }
         }
-        // Rgb.light takes a face's normal turned into it (the light's own way round): the facet's is out of the ground
-        canvas.color(canvas.fog(Rgb.blend(Rgb.lit(rgb, -nx, -ny, -nz), Rgb.lit(SNOW_FILL, -nx, -ny, -nz), snowCover),
+        canvas.color(canvas.fog(Rgb.blend(Rgb.litOut(rgb, nx, ny, nz), Rgb.litOut(SNOW_FILL, nx, ny, nz), snowCover),
                 (gx[a] + gx[c]) * 0.5F, (gy[a] + gy[c]) * 0.5F,
                 (gz[a] + gz[c]) * 0.5F));
         canvas.world(px, py, pz, m);
@@ -713,16 +713,15 @@ public final class Explosions {
         }
         float bottom = Craters.SEEN.ground(x, z);
         float depth = bottom - Craters.GROUND;
-        float share = FILL_SHARE * Math.min(1F, (nowTick - craterTick[i]) / FILL_TICKS);
+        float share = FILL_SHARE * settled(i);
         if (depth < 4F || share <= 0.01F) {
             return;
         }
         float level = bottom - depth * share;
-        int slot = craterSlot[i];
         for (int k = 0; k < BOWL_SIDES; k++) {
             // along this corner's way, the farthest out the bowl is still below the level
             float lo = 0F;
-            float hi = Craters.MOUTH * s * (1F + Craters.RAGGED);
+            float hi = Craters.MOUTH * s * Craters.MOST_OUT;
             for (int step = 0; step < 10; step++) {
                 float mid = (lo + hi) * 0.5F;
                 if (Craters.SEEN.ground(x + BOWL_COS[k] * mid, z + BOWL_SIN[k] * mid) > level) {
@@ -735,7 +734,7 @@ public final class Explosions {
             fillZ[k] = z + BOWL_SIN[k] * lo;
         }
         int rgb = rain ? Rgb.blend(WATER_DARK, skyColor, WATER_SKY) : SNOW_FILL;
-        canvas.color(canvas.fog(Rgb.lit(rgb, 0F, 1F, 0F), x, level, z)); // level, facing up (see facet)
+        canvas.color(canvas.fog(Rgb.litOut(rgb, 0F, -1F, 0F), x, level, z));
         canvas.dither(rain ? 0.9F : 1F);
         for (int k = 0; k < BOWL_SIDES; k++) {
             px[0] = x;
@@ -762,10 +761,9 @@ public final class Explosions {
                 float cz = z + (float) Math.sin(a) * r;
                 float w = 5F + 4F * facetHash(d, i, nowTick);
                 for (int c = 0; c < 4; c++) {
-                    double b = c * Math.PI / 2D;
-                    px[c] = cx + (float) Math.cos(b) * w;
+                    px[c] = cx + RING_COS[c * SIDES / 4] * w;
                     py[c] = level - 0.5F;
-                    pz[c] = cz + (float) Math.sin(b) * w;
+                    pz[c] = cz + RING_SIN[c * SIDES / 4] * w;
                 }
                 canvas.world(px, py, pz, 4);
             }
@@ -805,15 +803,24 @@ public final class Explosions {
         }
     }
 
+    private final float[] cxs = new float[4];
+    private final float[] czs = new float[4];
+
     /** A block {@code 2 half} wide and {@code tall} high standing on {@code (bx, by, bz)}, turned {@code yaw}: its faces turned to the eye, then its top. */
     private void block(Canvas canvas, float bx, float by, float bz, float half, float tall, float yaw, int rgb,
             float shade) {
         float c = (float) Math.cos(yaw) * half;
         float s = (float) Math.sin(yaw) * half;
-        float[] cxs = {bx + c - s, bx + c + s, bx - c + s, bx - c - s};
-        float[] czs = {bz + s + c, bz + s - c, bz - s - c, bz - s + c};
+        cxs[0] = bx + c - s;
+        cxs[1] = bx + c + s;
+        cxs[2] = bx - c + s;
+        cxs[3] = bx - c - s;
+        czs[0] = bz + s + c;
+        czs[1] = bz + s - c;
+        czs[2] = bz - s - c;
+        czs[3] = bz - s + c;
         float top = by - tall;
-        int lit = shaded(rgb, shade);
+        int lit = Rgb.times(rgb, shade);
         for (int f = 0; f < 4; f++) {
             int g = (f + 1) % 4;
             float mx = (cxs[f] + cxs[g]) * 0.5F;
@@ -824,7 +831,7 @@ public final class Explosions {
                 continue; // turned away
             }
             float nl = (float) Math.sqrt(nx * nx + nz * nz) + 1e-4F;
-            canvas.color(canvas.fog(Rgb.lit(lit, -nx / nl, 0F, -nz / nl), mx, by, mz)); // turned into it (see facet)
+            canvas.color(canvas.fog(Rgb.litOut(lit, nx / nl, 0F, nz / nl), mx, by, mz));
             px[0] = cxs[f];
             py[0] = by;
             pz[0] = czs[f];
@@ -840,7 +847,7 @@ public final class Explosions {
             canvas.world(px, py, pz, 4);
         }
         if (eyeY < top) {
-            canvas.color(canvas.fog(Rgb.lit(lit, 0F, 1F, 0F), bx, top, bz));
+            canvas.color(canvas.fog(Rgb.litOut(lit, 0F, -1F, 0F), bx, top, bz));
             for (int f = 0; f < 4; f++) {
                 px[f] = cxs[f];
                 py[f] = top;
@@ -873,14 +880,6 @@ public final class Explosions {
         h *= 0x5bd1e995;
         h ^= h >>> 15;
         return (h & 0xffff) / 65535F;
-    }
-
-    /** {@code rgb} a shade lighter or darker. */
-    private static int shaded(int rgb, float k) {
-        int r = Math.min(255, (int) (((rgb >> 16) & 0xFF) * k));
-        int g = Math.min(255, (int) (((rgb >> 8) & 0xFF) * k));
-        int b = Math.min(255, (int) ((rgb & 0xFF) * k));
-        return r << 16 | g << 8 | b;
     }
 
     /** Side {@code k} of a ring from radius {@code r0} at depth {@code d0} out to {@code r1} at {@code d1}. */

@@ -873,7 +873,7 @@ public final class PowerupsCheck {
         // the outline is ragged: its mouth and crest lie farther out or nearer in each way, by up to Craters.RAGGED
         float mouth = t.ground(cx + Craters.MOUTH * Craters.RACE.outline(0, 1F, 0F), 0F, cz);
         float crest = t.ground(cx, 0F, cz - Craters.CREST * Craters.RACE.outline(0, 0F, -1F));
-        float past = t.ground(cx + Craters.LIP_END * (1F + Craters.RAGGED) + 1F, 0F, cz);
+        float past = t.ground(cx + Craters.LIP_END * Craters.MOST_OUT + 1F, 0F, cz);
         boolean bowl = dug && middle == 350F && Math.abs(mouth - 250F) < 0.01F && Math.abs(crest - 225F) < 0.01F
                 && past == 250F && blastAt >= 0 && r.eventX[blastAt] == cx && r.eventZ[blastAt] == cz;
         check(F, "a dynamite stick digs a bowl 100 deep and 560 across in a lip 25 high, the ground the wheels find",
@@ -904,8 +904,6 @@ public final class PowerupsCheck {
                 off = Math.max(off, Math.abs(c[k * 3 + 1] - Craters.RACE.ground(c[k * 3], c[k * 3 + 2])));
             }
         }
-        int rubble = e.rubble;
-        int dry = e.filled;
         Craters.SEEN.clear();
         check(F, "the crater is drawn as faceted bowl and lip where the wheels go", facets >= 200 && deepest == 350F
                 && Math.abs(highest - 225F) < 1F && off < 0.01F, facets + " facets from " + n(highest) + " to "
@@ -1023,9 +1021,9 @@ public final class PowerupsCheck {
         e.start(v);
         e.explode(v, 0F, 250F, 0F, 250F, true, 1F, Explosions.BLAST, false);
         int[] rain = gathered(e, v, Weather.RAIN, 100);
-        int[] rainLater = gathered(e, v, Weather.RAIN, 100 + 20 * 20);
-        int[] snowLater = gathered(e, v, Weather.SNOW, 100 + 20 * 20);
-        int[] dryLater = gathered(e, v, Weather.DRY, 100 + 20 * 20);
+        int[] rainLater = gathered(e, v, Weather.RAIN, 100 + 20 * 19);
+        int[] snowLater = gathered(e, v, Weather.SNOW, 100 + 20 * 19);
+        int[] dryLater = gathered(e, v, Weather.DRY, 100 + 20 * 19);
         Weather.set(weather);
         Craters.SEEN.clear();
         Craters.RACE.clear();

@@ -44,6 +44,16 @@ public final class Rgb {
         return -(nx * LIGHT_X + ny * LIGHT_Y + nz * LIGHT_Z);
     }
 
+    /**
+     * {@code rgb} lit for a face whose normal {@code (nx, ny, nz)} points out
+     * of it (up is {@code (0, -1, 0)}): {@link #lit} with the normal turned
+     * round, as {@link #light} takes it the light's own way round, so a face
+     * open to the sky is lit full.
+     */
+    public static int litOut(int rgb, float nx, float ny, float nz) {
+        return lit(rgb, -nx, -ny, -nz);
+    }
+
     /** {@code rgb} lit by the light from above: a face turned to it full, one turned away darker. */
     public static int lit(int rgb, float nx, float ny, float nz) {
         float k = 0.62F + 0.38F * Math.max(-0.4F, Math.min(1F, light(nx, ny, nz)));

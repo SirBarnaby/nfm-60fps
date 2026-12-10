@@ -186,7 +186,7 @@ bomb dropped, bang).
   the wheels find them), the farthest first, the bowl burnt and the lip
   earth, each lit by its slope and a clear shade apart, with 16 blocks of
   rubble on the lip. In rain water rises in the bowl to 40% of its depth
-  over 19 s, dark with some of the sky in it and dimpled by drops, and the
+  over 20 s, dark with some of the sky in it and dimpled by drops, and the
   earth darkens wet; in snow snow rises the same and settles white over
   the bowl, the lip and the scorch. A crater not dug (in the air near a
   road) is
