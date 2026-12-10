@@ -123,6 +123,7 @@ public final class WeatherCheck {
             c.wetRoad();
             c.litFall();
             c.noCarFavoured();
+            c.playerLitAsAlone();
             c.lampsThatLight();
             c.lightInTheAir();
             ExtrasCheck.waiting(F, "the owner signs off the rain in the lights", "the owner drives a night race in"
@@ -1753,12 +1754,13 @@ public final class WeatherCheck {
             v.wasted[c] = false;
         }
         weather.raceStarted(v);
+        weather.fall.countShared = true;
         int[] lit = new int[5];
         for (int f = 0; f < 6; f++) {
             ticks(BEAM_APART);
             frame(0F, 40F, -900F, 0F, 8F);
             for (int c = 0; c < 5; c++) {
-                lit[c] += c < weather.fall.litByCar.length ? weather.fall.litByCar[c] : 0;
+                lit[c] += c < weather.fall.sharedByCar.length ? weather.fall.sharedByCar[c] : 0;
             }
         }
         int least = Integer.MAX_VALUE;
@@ -1769,6 +1771,54 @@ public final class WeatherCheck {
                 + " player's lit drops", lit[0] > 0 && least * 2 >= lit[0],
                 "lit drops by car over 6 frames " + java.util.Arrays.toString(lit) + ", the least " + least
                         + " against the player's " + lit[0]);
+    }
+
+    /**
+     * The rain in the player's lights is as full as when only the player lit
+     * it (weather; the owner, 2026-12-10: "the amount of raindrops that
+     * headlights highlight has lessened"): seven cars side by side at night
+     * in the rain, the eye behind the player's, the drops the player's
+     * lights light counted over six frames with every car's lamps lit and
+     * with only the player's (the others wasted): with all lit at least 95%
+     * of alone, and the least lit other car still half the player's.
+     */
+    private void playerLitAsAlone() {
+        int[][] lit = new int[2][7];
+        for (int run = 0; run < 2; run++) {
+            night = true;
+            start(Weather.RAIN);
+            v.fit(7);
+            v.cars = 7;
+            for (int c = 0; c < 7; c++) {
+                v.x[c] = c == 0 ? 0F : (c % 2 == 0 ? -1F : 1F) * 380F * ((c + 1) / 2);
+                v.y[c] = 220F;
+                v.z[c] = 0F;
+                v.topSpeed[c] = 200F;
+                v.grounded[c] = true;
+                v.wasted[c] = run == 1 && c > 0;
+            }
+            weather.raceStarted(v);
+            weather.fall.countShared = true;
+            for (int f = 0; f < 6; f++) {
+                ticks(BEAM_APART);
+                frame(0F, 40F, -900F, 0F, 8F);
+                for (int c = 0; c < 7; c++) {
+                    lit[run][c] += c < weather.fall.sharedByCar.length ? weather.fall.sharedByCar[c] : 0;
+                }
+            }
+        }
+        int least = Integer.MAX_VALUE;
+        for (int c = 1; c < 7; c++) {
+            if (Math.abs(v.x[c]) <= 2000F) {
+                least = Math.min(least, lit[0][c]);
+            }
+        }
+        boolean full = lit[1][0] > 0 && lit[0][0] >= 0.95F * lit[1][0];
+        check(F, "the rain in the player's lights is as full as when only the player lit it, the others still half the"
+                + " player's", full && least * 2 >= lit[0][0],
+                "the player's lit drops over 6 frames: " + lit[0][0] + " with all seven cars lit, " + lit[1][0]
+                        + " with only the player's (" + n(lit[1][0] == 0 ? 0F : 100F * lit[0][0] / lit[1][0])
+                        + "%); the least lit other car " + least + "; all " + java.util.Arrays.toString(lit[0]));
     }
 
     /** The frames the beam check counts the lit drops over. */

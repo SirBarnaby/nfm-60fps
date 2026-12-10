@@ -50,10 +50,18 @@ final class Fall {
     static final int SHELLS = 64;
     /** The flat ground's height. */
     static final float GROUND = 250F;
-    /** At most this many drops of the three layers are drawn in a frame, and at most this many more lit by the cars. */
+    /**
+     * At most this many drops of the three layers are drawn in a frame; at
+     * most {@link #SHOWN_LIT} more lit by the lights of the car nearest the
+     * eye (the player's: as many as when only it lit the rain, weather,
+     * "The rain in the player's lights is as full as when only the player
+     * lit it"), and as many by each other car's, all the others together at
+     * most {@link #SHOWN_LIT_OTHERS}.
+     */
     static final int SHOWN_FALL = 3000;
     static final int SHOWN_LIT = 2400;
-    static final int SHOWN = SHOWN_FALL + SHOWN_LIT;
+    static final int SHOWN_LIT_OTHERS = 4800;
+    static final int SHOWN = SHOWN_FALL + SHOWN_LIT + SHOWN_LIT_OTHERS;
     /**
      * The drops only seen in the cars' light: a pattern of its own, this
      * many over a square this wide and from the ground this high, looked at
@@ -213,6 +221,18 @@ final class Fall {
     int shown;
     /** For the checks: the drops lit in the last frame by each car's light. */
     int[] litByCar = new int[0];
+    /**
+     * For the checks only: when set, each lit drop shown is also counted in
+     * {@link #sharedByCar} for every car whose light holds it, not only for
+     * the car whose region showed it first, so a car beside another is not
+     * counted short where their beams cross.
+     */
+    boolean countShared;
+    /** The lit drops in each car's light this frame, a drop two cars light counted for both (see {@link #countShared}). */
+    int[] sharedByCar = new int[0];
+    /* in a frame: each car's budget of lit drops, and how many of its regions are still to look at */
+    private int[] litBudget = new int[0];
+    private int[] regionsLeft = new int[0];
     /** Of the nearest layer's pattern, how many drops fall in the frame being drawn. */
     int fallingNow;
     /**
@@ -450,11 +470,19 @@ final class Fall {
         float far = LIT_FAR;
         if (litByCar.length < lights.cars) {
             litByCar = new int[lights.cars];
+            litBudget = new int[lights.cars];
+            regionsLeft = new int[lights.cars];
+            sharedByCar = new int[lights.cars];
         }
         java.util.Arrays.fill(litByCar, 0);
-        for (int r = 0; r < lights.regions && shown < SHOWN_LIT; r++) {
-            // each region an even share of what is left, so no car's light takes all of it (the first car's did)
-            int cap = shown + Math.max(1, (SHOWN_LIT - shown) / (lights.regions - r));
+        java.util.Arrays.fill(sharedByCar, 0);
+        budgets();
+        for (int r = 0; r < lights.regions; r++) {
+            // each region of a car an even share of what is left of that car's budget
+            int car = lights.regionCar[r];
+            int left = litBudget[car] - litByCar[car];
+            int cap = shown + (left <= 0 ? 0 : Math.max(1, left / Math.max(1, regionsLeft[car])));
+            regionsLeft[car]--;
             float midX = lights.regionX[r];
             float midY = lights.regionY[r];
             float midZ = lights.regionZ[r];
@@ -516,8 +544,36 @@ final class Fall {
                 if (s > GLITTERS && hash(i, 0, 59) < lights.glitterShare) {
                     show(x, y, z, vx, vy, vz, d, lpace[i], camVX, camVY, camVZ, s, lights.glitterRgb);
                     litByCar[lights.regionCar[r]]++;
+                    if (countShared) {
+                        share(r, x, y, z);
+                    }
                 }
             }
+        }
+    }
+
+    /**
+     * Each car's budget of lit drops this frame ({@link #litBudget}) and
+     * its regions ({@link #regionsLeft}): the car nearest the eye
+     * {@link #SHOWN_LIT}, as when its light alone lit the rain; each other
+     * car with a lit region an even share of {@link #SHOWN_LIT_OTHERS}, at
+     * most as much as the nearest's.
+     */
+    private void budgets() {
+        java.util.Arrays.fill(regionsLeft, 0);
+        for (int r = 0; r < lights.regions; r++) {
+            regionsLeft[lights.regionCar[r]]++;
+        }
+        int eyeCar = lights.nearestCar();
+        int others = 0;
+        for (int c = 0; c < lights.cars; c++) {
+            if (c != eyeCar && regionsLeft[c] > 0) {
+                others++;
+            }
+        }
+        int each = others == 0 ? 0 : Math.min(SHOWN_LIT, SHOWN_LIT_OTHERS / others);
+        for (int c = 0; c < lights.cars; c++) {
+            litBudget[c] = regionsLeft[c] == 0 ? 0 : c == eyeCar ? SHOWN_LIT : each;
         }
     }
 
@@ -570,6 +626,20 @@ final class Fall {
     }
 
     /** Whether a lit region before {@code r} holds the drop at {@code (x, y, z)} in its light: it was shown there. */
+    /** Counts the drop at {@code (x, y, z)} that region {@code r} showed in {@link #sharedByCar} for each car whose light holds it. */
+    private void share(int r, float x, float y, float z) {
+        int car = lights.regionCar[r];
+        sharedByCar[car]++;
+        long counted = 1L << car;
+        for (int q = 0; q < lights.regions; q++) {
+            int c = lights.regionCar[q];
+            if ((counted & 1L << c) == 0 && inRegion(q, x, y, z)) {
+                sharedByCar[c]++;
+                counted |= 1L << c;
+            }
+        }
+    }
+
     private boolean litBefore(int r, float x, float y, float z) {
         for (int q = 0; q < r; q++) {
             if (inRegion(q, x, y, z)) {

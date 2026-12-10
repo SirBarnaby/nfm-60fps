@@ -482,6 +482,22 @@ final class RainLight {
         return best;
     }
 
+    /** The car whose headlamp is nearest the eye (the player's, from the chase camera or the helmet). */
+    int nearestCar() {
+        int best = 0;
+        float bestD = Float.MAX_VALUE;
+        for (int c = 0; c < cars; c++) {
+            float dx = lamp[c * LAMPS * 3] - eyeX;
+            float dz = lamp[c * LAMPS * 3 + 2] - eyeZ;
+            float d = dx * dx + dz * dz;
+            if (d < bestD) {
+                bestD = d;
+                best = c;
+            }
+        }
+        return best;
+    }
+
     private boolean close(int c, float far) {
         float dx = lamp[c * LAMPS * 3] - eyeX;
         float dz = lamp[c * LAMPS * 3 + 2] - eyeZ;
