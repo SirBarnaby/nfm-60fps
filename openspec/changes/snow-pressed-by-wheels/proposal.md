@@ -31,7 +31,7 @@ Three concept pictures (made with code in the cloud: this environment has no ima
 (none)
 
 ### Modified Capabilities
-- `weather`: ADDED "Wheels press the snow, the body only where it is lower", "Ruts and heaps in the snow are smooth", "The wind shapes the snow in waves across the map", "Snow lies on ramps and obstacles", "The stage's far land and pieces suit the weather", "The other AI judges the snow"; MODIFIED "Snow lies about forty centimetres deep at most, and cars plough through it", "Snow has depth, as in the first picture", "Snow lies in the world, about forty centimetres deep", "Trails in the snow keep up with the car, and the berms it drives through lie flat".
+- `weather`: ADDED "Wheels press the snow, the body only where it is lower", "Ruts and heaps in the snow are smooth", "The wind shapes the snow in waves across the map", "Snow lies on ramps and obstacles", "The stage's far land and pieces suit the weather"; MODIFIED "Snow lies about forty centimetres deep at most, and cars plough through it", "Snow has depth, as in the first picture", "Snow lies in the world, about forty centimetres deep", "Trails in the snow keep up with the car, and the berms it drives through lie flat".
 - `picture`: ADDED "Both renderers draw what is nearest, for every addition".
 
 Existing specs touched: weather, picture, done-and-testing (the check), performance (nothing new drawn far).
