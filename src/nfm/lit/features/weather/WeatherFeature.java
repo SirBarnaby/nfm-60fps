@@ -238,7 +238,10 @@ public final class WeatherFeature implements Feature {
             }
             snow.groundRgb = ground >= 0 ? ground : Snow.LIT;
             float lies = SNOW_ROADS_START + (1F - SNOW_ROADS_START) * depth;
-            hooks.cover(Air.SNOW_WHITE, SNOW_ON_ROADS * lies, SNOW_ON_CARS * lies);
+            // the game lays the cover over colours already in the stage's light: at night the snow's white must be
+            // dimmed as the bed is, or the roads and cars shine as by day where the bed leaves them bare (a crater)
+            int white = race.lightsOn ? snow.field.inLight(Air.SNOW_WHITE) : Air.SNOW_WHITE;
+            hooks.cover(white, SNOW_ON_ROADS * lies, SNOW_ON_CARS * lies);
             hooks.shadow(snow.field.shadow());
         } else if (coveredAt != -2) {
             coveredAt = -2;

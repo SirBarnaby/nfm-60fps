@@ -343,12 +343,17 @@ final class SnowField {
      * faded into the stage's fog.
      */
     int show(Canvas canvas, int rgb, float x, float y, float z) {
-        return canvas.shown(light >= 1F ? rgb : Rgb.times(rgb, light), x, y, z);
+        return canvas.shown(inLight(rgb), x, y, z);
+    }
+
+    /** Snow colour {@code rgb} in the stage's light, as {@link #show} has it before the fog. */
+    int inLight(int rgb) {
+        return light >= 1F ? rgb : Rgb.times(rgb, light);
     }
 
     /** A car's shadow on the snow in the stage's light, as {@link #show} has it before the fog (the game fades a shadow itself). */
     int shadow() {
-        return light >= 1F ? CAR_SHADOW : Rgb.times(CAR_SHADOW, light);
+        return inLight(CAR_SHADOW);
     }
 
     /** True if {@code (x, z)} lies on a road. */
