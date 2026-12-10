@@ -43,9 +43,12 @@ final class Snow {
     /**
      * After the ring, room for each car's newest piece of channel, from its
      * last piece to where the car is now, so a channel runs right up to the
-     * car that cuts it.
+     * car that cuts it; then each of those cars' wheels' newest piece of
+     * trail, so a wheel's trail runs right up to the wheel. Between ticks
+     * their far ends move on with the car ({@link Ahead#stretch}).
      */
-    static final int HEADS = 16;
+    static final int BODY_HEADS = 16;
+    static final int HEADS = BODY_HEADS * (1 + RaceView.WHEELS);
     /** A car whose middle lies within this share of a channel's half-width from its middle runs on in that channel. */
     static final float IN_CHANNEL = 0.5F;
     /** A car's own channel cut in the last this many ticks is not one it runs on in. */
@@ -106,8 +109,8 @@ final class Snow {
      * picture's size, 2026-12-06: from the trench floor to the tallest
      * block's top about a third of the car's width).
      */
-    static final float BERM_HIGH = 2.2F;
-    static final float BERM_MOST = 26F;
+    static final float BERM_HIGH = 1.6F;
+    static final float BERM_MOST = 22F;
     static final float BERM_OUT = 3.6F;
     static final float BERM_LEAST_WIDE = 18F;
     static final float BERM_MOST_WIDE = 44F;
@@ -274,6 +277,8 @@ final class Snow {
     private final boolean[] rutWide = new boolean[RUTS + HEADS];
     /** Whether a wheel's piece is pressed into a channel's packed floor, and whether the wheels now are. */
     private final boolean[] rutPressed = new boolean[RUTS + HEADS];
+    /** A channel piece's berms a car has driven through (1 the side of corners 0 and 3, 2 the other): flattened. */
+    private final byte[] rutFlat = new byte[RUTS + HEADS];
     private boolean pressedNow;
     /**
      * A channel's tyre grooves: how far each lies out from its middle and how
@@ -684,6 +689,7 @@ final class Snow {
             int at = c * RaceView.WHEELS + w;
             if (!r.contact[at] || r.wasted[c]) {
                 rutOpen[at] = false;
+                wheelHead(at, 0F, 0F, 0F, 0F, 0F);
                 continue;
             }
             touching++;
@@ -693,6 +699,7 @@ final class Snow {
             underNow = r.groundRgb[at] != 0 ? r.groundRgb[at] : UNDER;
             if (r.onRamp[at] || !trails || w < 2 && c >= humans) {
                 rutOpen[at] = false;
+                wheelHead(at, 0F, 0F, 0F, 0F, 0F);
             } else {
                 float top = ploughs ? PACK : Math.abs(y - GROUND) < 1F ? rise : OFF_GROUND;
                 // in a channel, pressed into its floor a strip in from its wall (as in the picture)
@@ -704,6 +711,7 @@ final class Snow {
                 }
                 rut(at, x - acrossX * in, y, z - acrossZ * in, tyre[c],
                         Math.max(RUT_STEP_LEAST, Math.min(RUT_STEP_MOST, speed * 2F)), top, top, false);
+                wheelHead(at, x - acrossX * in, y, z - acrossZ * in, tyre[c] / 2F, top);
             }
             // powder behind the rear wheels at speed: a plume that hangs and blows off with the wind
             float plume = Math.max(0F, Math.min(1F, (speed - PLUME_FROM) / (PLUME_FULL - PLUME_FROM)));
@@ -786,6 +794,9 @@ final class Snow {
         }
         if (down >= 2 && trails && Math.abs(under - GROUND) < 1F) {
             roads.through(r, c, halfWide[c], dice); // a bank it drives into breaks
+        }
+        if (down >= 1 && trails) {
+            throughBerms(r, c);
         }
         if (trunk[c] >= 0F) {
             trunk[c] = Math.min(1F, trunk[c] + 1F / TRUNK_FILLS);
@@ -925,6 +936,7 @@ final class Snow {
         float ox = -dz / len * half;
         float oz = dx / len * half;
         rutLive[i] = true;
+        rutFlat[i] = 0;
         rutCut[i] = cut;
         rutTop[i] = top;
         rutWide[i] = body;
@@ -956,17 +968,54 @@ final class Snow {
      * same start as that piece's.
      */
     private void head(int c, int at, float x, float y, float z, float half, float cut, float top) {
-        if (c >= HEADS) {
-            return;
+        if (c < BODY_HEADS) {
+            head(RUTS + c, at, x, y, z, half, cut, top, true);
         }
-        int i = RUTS + c;
+    }
+
+    /**
+     * Wheel trail {@code at}'s newest piece: from its last piece to the
+     * wheel at {@code (x, y, z)}, {@code half} to either side; none while it
+     * leaves no trail ({@code half} 0).
+     */
+    private void wheelHead(int at, float x, float y, float z, float half, float top) {
+        if (at < BODY_HEADS * RaceView.WHEELS) {
+            head(RUTS + BODY_HEADS + at, at, x, y, z, half, top, top, false);
+        }
+    }
+
+    private void head(int i, int at, float x, float y, float z, float half, float cut, float top, boolean body) {
         float dx = x - lastX[at];
         float dz = z - lastZ[at];
         if (half <= 0F || !rutOpen[at] || dx * dx + dz * dz < 1F) {
             rutLive[i] = false;
             return;
         }
-        piece(i, at, x, y, z, half, cut, top, true);
+        piece(i, at, x, y, z, half, cut, top, body);
+    }
+
+    /** The car whose newest piece trail piece {@code i} is, or -1 for a piece of the ring. */
+    private static int headCar(int i) {
+        if (i < RUTS) {
+            return -1;
+        }
+        int h = i - RUTS;
+        return h < BODY_HEADS ? h : (h - BODY_HEADS) / RaceView.WHEELS;
+    }
+
+    /**
+     * The polygons drawn next are trail piece {@code i}'s: a car's newest piece moves its far end on with the
+     * car between ticks; any other stays where it lies. {@link Ahead#still} after.
+     */
+    private void moveWithCar(int i) {
+        int c = headCar(i);
+        if (c < 0 || c * 3 + 2 >= carV.length) {
+            eye.still();
+            return;
+        }
+        int k = i * 4;
+        eye.stretch((rutX[k] + rutX[k + 1]) / 2F, (rutZ[k] + rutZ[k + 1]) / 2F, (rutX[k + 2] + rutX[k + 3]) / 2F,
+                (rutZ[k + 2] + rutZ[k + 3]) / 2F, carV[c * 3], carV[c * 3 + 1], carV[c * 3 + 2]);
     }
 
     /**
@@ -974,6 +1023,53 @@ final class Snow {
      * by another car, or by trail {@code at} itself more than
      * {@link #OWN_RECENT} ticks ago.
      */
+    /**
+     * Car {@code c} on the ground drives through the berms of the channels it crosses or runs beside: each one
+     * its body overlaps is flattened, so a berm never stands through a car (the owner, 2026-12-10: snow objects
+     * "render somewhat bad. In front of other objects, they render": a car cutting across another's channel was
+     * drawn with the berm standing through its body). A car running in a channel leaves its berms standing.
+     */
+    private void throughBerms(RaceView r, int c) {
+        float x = r.x[c];
+        float z = r.z[c];
+        float along = Math.max(nose[c], tail[c]);
+        float body = halfWide[c];
+        float near = along + body + BERM_MOST_WIDE + RUT_STEP_MOST * 2F;
+        for (int i = 0; i < RUTS; i++) {
+            if (!rutLive[i] || !rutWide[i] || rutFlat[i] == 3) {
+                continue;
+            }
+            int k = i * 4;
+            float fx = x - rutX[k];
+            float fz = z - rutZ[k];
+            if (fx * fx + fz * fz > near * near) {
+                continue;
+            }
+            float sx = (rutX[k] + rutX[k + 1]) / 2F;
+            float sz = (rutZ[k] + rutZ[k + 1]) / 2F;
+            float ux = (rutX[k + 3] + rutX[k + 2]) / 2F - sx;
+            float uz = (rutZ[k + 3] + rutZ[k + 2]) / 2F - sz;
+            float len = (float) Math.sqrt(ux * ux + uz * uz);
+            float ox = rutX[k] - rutX[k + 1];
+            float oz = rutZ[k] - rutZ[k + 1];
+            float wide = (float) Math.sqrt(ox * ox + oz * oz);
+            if (len < 1F || wide < 1F) {
+                continue;
+            }
+            float on = ((x - sx) * ux + (z - sz) * uz) / len;
+            if (on < -along || on > len + along) {
+                continue; // not beside this piece
+            }
+            float half = wide / 2F;
+            float off = ((x - sx) * ox + (z - sz) * oz) / wide; // towards the side of corners 0 and 3
+            float a = Math.abs(off);
+            if (a < IN_CHANNEL * half || a - body > half + BERM_MOST_WIDE) {
+                continue; // running in it, or clear of its berms
+            }
+            rutFlat[i] |= (byte) (off > 0F ? 1 : 2);
+        }
+    }
+
     private boolean inChannel(int at, float x, float z) {
         for (int i = 0; i < RUTS; i++) {
             if (!rutLive[i] || !rutWide[i] || rutCar[i] == at && tick - rutTick[i] < OWN_RECENT) {
@@ -1503,8 +1599,10 @@ final class Snow {
         }
         float dx = rutX[i * 4] - eyeX;
         float dz = rutZ[i * 4] - eyeZ;
+        moveWithCar(i);
         channel(canvas, i, 1F - (tick - rutTick[i]) / (float) RUT_FILLS, groundShown(),
                 dx * dx + dz * dz < CHUNKY * CHUNKY, CUT_SIDES, 1 << bySide[item]);
+        eye.still();
         canvas.dither(1F);
     }
 
@@ -1572,7 +1670,9 @@ final class Snow {
                 }
                 canvas.color(field.show(canvas, far, cx[0], cy[0], cz[0]));
                 canvas.dither((rutWide[i] ? 0.5F : 1F) * RUT_COVER * left);
+                moveWithCar(i);
                 eye.world(canvas, cx, cy, cz, 4);
+                eye.still();
                 drawnRuts++;
             }
             java.util.Arrays.sort(near, 0, count);
@@ -1766,7 +1866,9 @@ final class Snow {
                 cz[k] = holeZ[k];
             }
             canvas.color(field.show(canvas, floor, cx[0], y, cz[0]));
+            moveWithCar(i);
             eye.world(canvas, cx, cy, cz, 4);
+            eye.still();
         }
     }
 
@@ -1817,12 +1919,14 @@ final class Snow {
         canvas.dither(1F);
         for (int n = count - 1; n >= 0; n--) {
             int i = (int) near[n];
+            moveWithCar(i);
             if (openEnd[i]) {
                 endFace(canvas, i, true, lit);
             }
             if (openStart[i]) {
                 endFace(canvas, i, false, lit);
             }
+            eye.still();
         }
     }
 
@@ -1882,7 +1986,9 @@ final class Snow {
         for (int n = count - 1; n >= 0; n--) {
             int i = (int) near[n];
             boolean chunky = Float.intBitsToFloat((int) (near[n] >>> 32)) < CHUNKY * CHUNKY;
+            moveWithCar(i);
             relief(canvas, i, 1F - (tick - rutTick[i]) / (float) RUT_FILLS, white, chunky, parts);
+            eye.still();
             if ((parts & CUT_SIDES) != 0) {
                 drawnRuts++;
             }
@@ -2026,6 +2132,7 @@ final class Snow {
      * left out.
      */
     private void channel(Canvas canvas, int i, float left, int white, boolean chunky, int parts, int sides) {
+        sides &= ~rutFlat[i]; // the berms a car drove through lie flat
         int at = i * 4;
         float ax = rutX[at + 1] - rutX[at];
         float az = rutZ[at + 1] - rutZ[at];
@@ -2487,6 +2594,15 @@ final class Snow {
         cy[2] = y2;
         cz[2] = z2;
         eye.world(canvas, cx, cy, cz, 3);
+    }
+
+    /** For the checks: the channel pieces with a berm a car drove through. */
+    int flattened() {
+        int n = 0;
+        for (int i = 0; i < RUTS; i++) {
+            n += rutLive[i] && rutFlat[i] != 0 ? 1 : 0;
+        }
+        return n;
     }
 
     /** Faces of the trails left out in the last frame as turned from the eye. */

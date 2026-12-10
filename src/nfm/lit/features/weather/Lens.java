@@ -2,6 +2,7 @@ package nfm.lit.features.weather;
 
 import nfm.lit.features.Canvas;
 import nfm.lit.features.Dice;
+import nfm.lit.features.Rgb;
 
 /**
  * The drops on one player's screen in the rain (weather, "Wipers and
@@ -15,6 +16,12 @@ import nfm.lit.features.Dice;
  * runs leaves a streak (the owner, 2026-12-10: "enhance rain streaks on the
  * screen"): the wet way it came, a see-through strip tapering back from the
  * drop through the places it passed; more of them run, and faster, at speed.
+ * <p>
+ * As on real glass (the owner, 2026-12-10: the rain streaks on the screen
+ * "dont look the best"), a running drop goes in fits: it catches and creeps,
+ * then slips on, so its way wanders; its streak is a faint wet film, darker
+ * at its edge than the glass, with a few beads left along it, never a bright
+ * line.
  */
 final class Lens {
 
@@ -23,12 +30,23 @@ final class Lens {
     static final int TRAIL = 7;
     static final int TRAIL_EVERY = 3;
     /** Drops landing a tick in clear air standing still, added at full speed, and added right behind another car. */
-    static final float RAIN_RATE = 0.4F;
-    static final float RAIN_SPEED_RATE = 0.6F;
-    static final float RAIN_TAIL_RATE = 2.6F;
+    static final float RAIN_RATE = 0.3F;
+    static final float RAIN_SPEED_RATE = 0.45F;
+    static final float RAIN_TAIL_RATE = 2F;
     static final float SNOW_RATE = 0.16F;
     static final float SNOW_SPEED_RATE = 0.2F;
     static final float SNOW_TAIL_RATE = 0.6F;
+    /**
+     * A running drop catches on the glass this often a tick, for between these many ticks, and creeps at this
+     * share of its pace while caught.
+     */
+    static final float CATCHES = 0.03F;
+    static final int CATCH_LEAST = 2;
+    static final int CATCH_MOST = 7;
+    static final float CREEPS = 0.3F;
+    /** How much of each pixel a streak's film covers at the drop, and its beads. */
+    static final float FILM = 0.16F;
+    static final float BEADS = 0.3F;
     /** The middle the air pushes drops away from, shares of the picture. */
     private static final float MIDDLE_X = 0.5F;
     private static final float MIDDLE_Y = 0.45F;
@@ -42,6 +60,8 @@ final class Lens {
     private final float[] runs = new float[MAX];
     private final float[] vx = new float[MAX];
     private final float[] vy = new float[MAX];
+    /** Ticks a running drop stays caught on the glass. */
+    private final int[] caught = new int[MAX];
     /** Each drop's streak: the places it passed, the newest first, and how many. */
     private final float[] trailX = new float[MAX * TRAIL];
     private final float[] trailY = new float[MAX * TRAIL];
@@ -52,6 +72,8 @@ final class Lens {
     private final boolean[] fine = new boolean[MAX];
     private final boolean[] alive = new boolean[MAX];
     private final Dice dice = new Dice(0L, "weather lens");
+    /** Whether a running drop catches on the glass: its own stream, so where drops land is as without it. */
+    private final Dice catches = new Dice(0L, "weather lens catches");
     private float owed;
     private int oldest;
     int count;
@@ -62,6 +84,7 @@ final class Lens {
 
     void reset(long seed, int player, boolean snowing) {
         dice.reset(seed + player, "weather lens");
+        catches.reset(seed + player, "weather lens catches");
         java.util.Arrays.fill(alive, false);
         count = 0;
         owed = 0F;
@@ -95,8 +118,15 @@ final class Lens {
             if (runs[i] > 0F) {
                 // the air at speed pushes it out from the middle; its weight pulls it down; the wind leans it
                 float push = 0.04F * speed * runs[i];
-                vx[i] += ((x[i] - MIDDLE_X) * push + lean * runs[i] - vx[i]) * 0.3F;
-                vy[i] += ((y[i] - MIDDLE_Y) * push + 0.013F * runs[i] * r[i] / 0.02F - vy[i]) * 0.3F;
+                // it goes in fits: caught on the glass it creeps, then slips on
+                if (caught[i] > 0) {
+                    caught[i]--;
+                } else if (catches.next() < CATCHES) {
+                    caught[i] = CATCH_LEAST + (int) (catches.next() * (CATCH_MOST - CATCH_LEAST + 1));
+                }
+                float pace = caught[i] > 0 ? CREEPS : 1F;
+                vx[i] += (((x[i] - MIDDLE_X) * push + lean * runs[i]) * pace - vx[i]) * 0.3F;
+                vy[i] += (((y[i] - MIDDLE_Y) * push + 0.013F * runs[i] * r[i] / 0.02F) * pace - vy[i]) * 0.3F;
                 if (age[i] % TRAIL_EVERY == 0F) {
                     // the streak: the place it is leaving
                     int at = i * TRAIL;
@@ -235,6 +265,7 @@ final class Lens {
         age[i] = 0F;
         vx[i] = 0F;
         vy[i] = 0F;
+        caught[i] = 0;
         trailLength[i] = 0;
         // spray from the car ahead is mostly fine drops that dry at once
         fine[i] = dice.next() < 0.3F + 0.5F * tail;
@@ -276,12 +307,12 @@ final class Lens {
                 continue;
             }
             if (trailLength[i] > 0) {
-                streak(canvas, i, aspect, size, body, fade);
+                streak(canvas, i, aspect, size, body, rim, fade);
             }
             // a running drop is drawn out along its way
             float stretch = runs[i] > 0F ? Math.min(1.2F, (Math.abs(vx[i]) * aspect + Math.abs(vy[i])) / size) : 0F;
             canvas.color(body);
-            canvas.dither((fine[i] ? 0.42F : 0.3F) * fade);
+            canvas.dither((fine[i] ? 0.34F : 0.24F) * fade);
             round(x[i], y[i], rx, size, fine[i] ? 6 : 8, stretch);
             canvas.screen(px, py, fine[i] ? 6 : 8);
             if (fine[i]) {
@@ -309,11 +340,12 @@ final class Lens {
     }
 
     /**
-     * Drop {@code i}'s streak: a see-through strip from the drop back
-     * through the places it passed, as wide as the drop at its head and
-     * narrowing to a thread, in the drops' colour.
+     * Drop {@code i}'s streak: a faint film from the drop back through the
+     * places it passed, a little narrower than the drop at its head and
+     * narrowing to a thread, darker than the glass ({@code rim}); and on it a
+     * bead of water left behind at every other place, in the drops' colour.
      */
-    private void streak(Canvas canvas, int i, float aspect, float size, int body, float fade) {
+    private void streak(Canvas canvas, int i, float aspect, float size, int body, int rim, float fade) {
         int n = trailLength[i] + 1; // the drop, then its streak's places: at most 8, 16 corners
         for (int j = 0; j < n; j++) {
             float ax = pointX(i, j);
@@ -329,7 +361,7 @@ final class Lens {
                 dy = 1F;
                 len = 1F;
             }
-            float half = size * 0.55F * (1F - 0.8F * j / (float) Math.max(1, n - 1));
+            float half = size * 0.4F * (1F - 0.85F * j / (float) Math.max(1, n - 1));
             float ox = -dy / len * half / aspect;
             float oy = dx / len * half;
             px[j] = ax + ox;
@@ -337,9 +369,17 @@ final class Lens {
             px[2 * n - 1 - j] = ax - ox;
             py[2 * n - 1 - j] = ay - oy;
         }
-        canvas.color(body);
-        canvas.dither(0.26F * fade);
+        canvas.color(Rgb.mix(body, rim, 0.6F));
+        canvas.dither(FILM * fade);
         canvas.screen(px, py, 2 * n);
+        // the beads it left: small, older ones smaller
+        canvas.color(body);
+        canvas.dither(BEADS * fade);
+        for (int j = 2; j < n; j += 2) {
+            float bead = size * 0.24F * (1F - 0.5F * j / (float) n);
+            round(pointX(i, j), pointY(i, j), bead / aspect, bead, 5, 0F);
+            canvas.screen(px, py, 5);
+        }
     }
 
     /** Point {@code j} of drop {@code i}'s streak: the drop itself, then the places it passed, the newest first. */

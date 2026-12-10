@@ -115,10 +115,10 @@ final class Fall {
      * never broken into dots; the light's own drops, not seen in the dark,
      * covering only that); this much wider; and glowing this much for it.
      */
-    static final float LIT_TINT = 2F;
-    static final float LIT_COVERS = 7F;
+    static final float LIT_TINT = 1.5F;
+    static final float LIT_COVERS = 3F;
     static final float LIT_WIDER = 0.3F;
-    static final float LIT_GLOW = 0.8F;
+    static final float LIT_GLOW = 0.4F;
     /**
      * The least a drop glints in a light, of the most (each drop has its own
      * share, from its size), so the lit streaks are a scatter of brighter
@@ -140,6 +140,13 @@ final class Fall {
      */
     static final float NIGHT_DROPS = 0.35F;
     static final float NIGHT_FLAKES = 0.45F;
+    /**
+     * How much of each pixel a near drop and a near flake cover in the dark (the fall in the calm, before the
+     * fog thins it): light enough that the race reads through it (the owner, 2026-12-10: "the game is so
+     * barely visible with rain. Its too heavy").
+     */
+    static final float DROP_COVER = 0.32F;
+    static final float FLAKE_COVER = 0.62F;
     /** The longest a raindrop's streak gets at any speed, units, in the nearest layer. */
     static final float RAIN_LONG = 40F;
 
@@ -769,7 +776,7 @@ final class Fall {
         boolean night = lights != null && lights.lampsOn();
         float far = Math.min(1F, shell * shell / FAR[LAYERS - 1]);
         int colour = Rgb.mix(night ? nightRgb : rgb, fogRgb, 0.75F * far);
-        float cover = (snow ? 0.95F - 0.4F * far : 0.55F + 0.15F * gust - 0.3F * far)
+        float cover = (snow ? FLAKE_COVER * (1F - 0.42F * far) : DROP_COVER * (1F + 0.3F * gust - 0.55F * far))
                 * (night ? snow ? NIGHT_FLAKES : NIGHT_DROPS : 1F);
         canvas.color(colour);
         canvas.dither(cover);
@@ -918,7 +925,7 @@ final class Fall {
         float y = Craters.SEEN.ground(x, z) - 0.5F; // the flat ground, or a crater's bowl or lip
         float fade = 1F - age / (float) SPLASH_TICKS;
         canvas.color(Rgb.mix(rgb, fogRgb, 0.5F * Math.min(1F, d / SITE_FAR)));
-        canvas.dither(0.5F * fade);
+        canvas.dither(0.35F * fade);
         for (int k = 0; k < 6; k++) {
             float a = k * 1.0472F;
             float c = (float) Math.cos(a);

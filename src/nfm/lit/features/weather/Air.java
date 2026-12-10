@@ -26,6 +26,14 @@ final class Air {
     static final float SNOW_HIDES = 0.88F;
     static final float SNOW_HIDES_MORE = 0.1F;
 
+    /**
+     * How much nearer the fog starts in plain rain and in snow, of the stage's own (rain and fog keeps its
+     * thick fog): a little, so the far road still reads (the owner, 2026-12-10: "the game is so barely
+     * visible with rain").
+     */
+    static final float RAIN_FADE = 0.85F;
+    static final float SNOW_FADE = 0.8F;
+
     /** How much of the ground's colour snow {@code depth} deep (0 to 1) hides. */
     static float hides(float depth) {
         return SNOW_HIDES + SNOW_HIDES_MORE * Math.max(0F, Math.min(1F, depth));
@@ -73,8 +81,8 @@ final class Air {
                 c[2] = Math.round(c[2] * 0.83F);
             }
             case StageAir.FADE -> c[0] = fog ? Math.max(1200, Math.min(1800, Math.round(c[0] * 0.25F)))
-                    : Math.round(c[0] * 0.7F);
-            case StageAir.DENSITY -> c[0] = fog ? 2 : Math.max(2, c[0] - 1);
+                    : Math.round(c[0] * RAIN_FADE);
+            case StageAir.DENSITY -> c[0] = fog ? 2 : c[0];
             default -> {
             }
         }
@@ -90,8 +98,8 @@ final class Air {
             case StageAir.CLOUDS -> pale(c, 0.6F);
             case StageAir.GROUND -> put(c, Rgb.mix(rgb(c), SNOW_WHITE, hides(WeatherFeature.SNOW_START)));
             case StageAir.POLYS -> put(c, Rgb.mix(rgb(c), SNOW_SHADE, hides(WeatherFeature.SNOW_START)));
-            case StageAir.FADE -> c[0] = Math.round(c[0] * 0.6F);
-            case StageAir.DENSITY -> c[0] = Math.max(2, c[0] - 2);
+            case StageAir.FADE -> c[0] = Math.round(c[0] * SNOW_FADE);
+            case StageAir.DENSITY -> c[0] = Math.max(2, c[0] - 1);
             default -> {
             }
         }

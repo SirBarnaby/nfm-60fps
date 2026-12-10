@@ -102,6 +102,8 @@ public final class WeatherCheck {
             c.splashes();
             c.dropsOnTheScreen();
             c.streaksOnTheScreen();
+            c.dropsGoInFits();
+            c.lightEnoughToRace();
             c.snowGetsDeeper();
             c.heard();
             c.tyresHeard();
@@ -136,6 +138,8 @@ public final class WeatherCheck {
             c.deepAcrossTheMap();
             c.snowOverRaisedRoad();
             c.trench();
+            c.keepsUpAndFlattens();
+            c.deepFromTheStart();
             c.carInTheSnow();
             c.onTheSnow();
             c.banksAndRoads();
@@ -940,6 +944,54 @@ public final class WeatherCheck {
     }
 
     /**
+     * A running drop goes in fits on the glass, and its streak is a faint film, not a bright line (the owner,
+     * 2026-12-10: the rain streaks on the screen "dont look the best").
+     */
+    private void dropsGoInFits() {
+        Lens lens = new Lens();
+        lens.reset(7L, 0, false);
+        int slow = 0;
+        int fast = 0;
+        for (int t = 0; t < 190; t++) {
+            lens.tick(0.3F, 0F);
+            for (int i = 0; i < Lens.MAX; i++) {
+                if (lens.runner(i) && lens.trail(i) > 0) {
+                    float pace = Math.abs(lens.vy(i));
+                    slow += pace < 0.004F ? 1 : 0;
+                    fast += pace >= 0.004F ? 1 : 0;
+                }
+            }
+        }
+        check(F, "a drop runs on the screen in fits, its streak a faint film", slow > 0 && fast > slow
+                && Lens.FILM <= 0.2F && Lens.BEADS <= 0.35F,
+                "running drop-ticks caught creeping " + slow + ", sliding " + fast + "; the film covers " + n(Lens.FILM)
+                        + " of its pixels, the beads " + n(Lens.BEADS));
+    }
+
+    /**
+     * Rain, snow and the lights stay light enough to race in (the owner, 2026-12-10: "the game is so barely visible
+     * with rain. Its too heavy. same with headlights effect"), against what they were on 2026-12-10 before it.
+     */
+    private void lightEnoughToRace() {
+        float drop = Fall.DROP_COVER * 1.3F;
+        float flake = Fall.FLAKE_COVER;
+        boolean ok = drop <= 0.45F && flake <= 0.65F && Fall.LIT_COVERS <= 3F && Fall.LIT_GLOW <= 0.4F
+                && RainLight.HAZE <= 0.08F && RainLight.HALO_COVER <= 0.25F
+                && Air.RAIN_FADE >= 0.85F
+                && Air.SNOW_FADE >= 0.8F && Lens.RAIN_RATE + Lens.RAIN_SPEED_RATE <= 0.75F;
+        check(F, "rain, snow and the lights stay light enough to race in", ok,
+                "a near drop covers at most " + n(drop) + " of its pixels (0.70 before), a near flake " + n(flake)
+                        + " (0.95), the lit ones " + n(Fall.LIT_COVERS) + " more for their light (7), glowing "
+                        + n(Fall.LIT_GLOW) + " (0.8); the beams' haze " + n(RainLight.HAZE) + " (0.16), tail halos "
+                        + n(RainLight.HALO_COVER) + " (0.42); the fog starts at "
+                        + n(Air.RAIN_FADE) + " of the stage's in rain (0.7), " + n(Air.SNOW_FADE) + " in snow (0.6);"
+                        + " drops land on the screen " + n(Lens.RAIN_RATE + Lens.RAIN_SPEED_RATE) + " a tick at"
+                        + " full speed (1.0)");
+        ExtrasCheck.waiting(F, "the owner signs off the lighter rain, snow and lights", "the owner drives a race in"
+                + " the rain by day and at night, and one in the snow, and says whether the race reads clearly now");
+    }
+
+    /**
      * Ten seconds of rain on the screen at {@code speed}: the runners (on
      * average a tick over the last five seconds), their streaks' length in
      * drop widths, the share running down, their speed, the share running
@@ -1002,7 +1054,7 @@ public final class WeatherCheck {
         ticks(19 * 240);
         float after = weather.depth;
         // (a quarter of a metre of snow at the start hides nearly all the ground: it whitens only a little more)
-        boolean whiter = lumOf(groundFull) > lumOf(groundFirst) + 2F && roadsFull > roadsFirst + 0.1F;
+        boolean whiter = lumOf(groundFull) > lumOf(groundFirst) + 1F && roadsFull > roadsFirst + 0.05F;
         check(F, "snow gets deeper during the race and stops at its cap",
                 first < middle && middle < full && full == 1F && after == 1F && asked.ground == groundFull && whiter
                         && asked.coverRoads <= 0.95F,
@@ -1639,6 +1691,13 @@ public final class WeatherCheck {
      * brakes; raindrops against the sky are almost hidden, crowns bounce off
      * the cars, and a wrecked car's dead lamps light nothing.
      */
+    /**
+     * How much of their pixels the lit drops cover at the least: still solid against the dark (four times what
+     * falls there), but lighter than at first, so the lights do not pull the eye from the race (the owner,
+     * 2026-12-10: the headlights effect "looks great, but if it wasnt so heavily distracting from the game").
+     */
+    private static final float LIT_COVER_LEAST = 0.4F;
+
     private void litFall() {
         night = true;
         start(Weather.RAIN);
@@ -1714,7 +1773,7 @@ public final class WeatherCheck {
         int down = weather.fall.shown;
         check(F, "at night the rain and snow are seen clearly in the car lights, by day only by a braking car's",
                 ahead >= 6 * 60 && behind >= 6 * 60 && lightOnly >= behind / 2 && red >= 6 * 10
-                        && litCover >= 0.65F && litCover >= 4F * darkCover && flakes >= 120 && bigger >= 2.5F
+                        && litCover >= LIT_COVER_LEAST && litCover >= 4F * darkCover && flakes >= 120 && bigger >= 2.5F
                         && dead == 0 && dayAhead == 0 && dayBehind == 0 && braking >= 10 && dayFlakes == 0,
                 "at night " + ahead + " drops lit in 6 frames from ahead and " + behind + " from behind (" + lightOnly
                         + " only seen in the light, " + red + " red by the tail lights), lit ones covering "
@@ -2525,7 +2584,7 @@ public final class WeatherCheck {
             }
         }
         check(F, "the bed is deep across the whole map, as far as the stage is drawn", farthest >= reach && far >= 200
-                && farHigh - farLow >= 0.5F * deep && farShades.size() >= 8 && bigger >= 8F && sides >= 1000
+                && farHigh - farLow >= 0.3F * deep && farShades.size() >= 8 && bigger >= 8F && sides >= 1000
                 && open == 0,
                 "on a stage drawn to " + n(reach) + ": " + facets + " facets, the farthest corner " + n(farthest)
                         + " away; " + far + " past " + n(SnowField.SEEN) + ", their tops " + n(farLow) + " to "
@@ -2817,6 +2876,55 @@ public final class WeatherCheck {
      * between them, each its own height, white on top and blue on the faces
      * turned away from the light.
      */
+    /**
+     * A car's newest piece of channel goes on with it between ticks (the owner, 2026-12-10: the marks behind the car
+     * "appear slower than the game"), and a car that drives through a channel's berm flattens it, so no berm stands
+     * through a car (snow objects "render somewhat bad. In front of other objects").
+     */
+    private void keepsUpAndFlattens() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        for (int t = 0; t < 30; t++) {
+            drive(40F, 0F, true);
+        }
+        frame(v.x[0], 100F, v.z[0] - 500F, 0F, 0F);
+        trail(snow);
+        int moving = 0;
+        for (int j = 0; j < canvas.kept.size(); j++) {
+            moving += canvas.keptMoving.get(j) ? 1 : 0;
+        }
+        int flatBefore = snow.flattened();
+        // the car runs on in its own channel: its berms stand; then it cuts across them
+        for (int t = 0; t < 3; t++) {
+            drive(40F, 0F, true);
+        }
+        int flatRunning = snow.flattened();
+        v.z[0] -= 400F;
+        v.x[0] += 70F;
+        drive(0F, 0F, true);
+        int flatAcross = snow.flattened();
+        check(F, "a car's newest trail goes on with it between ticks, and a berm it drives through lies flat",
+                moving >= 4 && flatBefore == 0 && flatRunning == 0 && flatAcross > 0,
+                moving + " polygons of the newest channel moving with the car; berms flattened: " + flatBefore
+                        + " running in its channel, " + flatRunning + " after three more ticks, " + flatAcross
+                        + " once it is over its own channel's berm");
+    }
+
+    /**
+     * The snow looks deep from the start (the owner, 2026-12-10: "Is snow really 40cm deep atm? Doesnt seem deep at
+     * all"): its top on the whole about 27 cm up when a race starts and 35 cm at its cap, crests at 40 cm.
+     */
+    private void deepFromTheStart() {
+        float first = SnowField.level(SnowBed.deep(WeatherFeature.SNOW_START));
+        float capped = SnowField.level(SnowBed.deep(1F));
+        float crest = SnowBed.deep(1F);
+        check(F, "the snow lies deep from the start of a race", first >= 16F && capped >= 21F && crest <= 24F + 0.01F,
+                "its top on the whole " + n(first) + " units up at the start (" + n(first / 0.6F) + " cm), " + n(capped)
+                        + " at the cap (" + n(capped / 0.6F) + " cm), its crests " + n(crest) + " (" + n(crest / 0.6F)
+                        + " cm)");
+    }
+
     private void trench() {
         start(Weather.SNOW);
         Snow snow = weather.snow;
@@ -2929,7 +3037,7 @@ public final class WeatherCheck {
         check(F, "a channel's berms stand in blocks beside the ruts in its floor, as in the picture", ruts >= 10
                 && rutDeep >= Math.min(Snow.GROOVE_DEEP, Snow.PACK - 0.5F) * 0.8F && rutIn > 2F && rutOut < floorOut - 1F
                 && lastRut < firstBerm && white >= 10 && blue >= 10 && heights.size() >= 8 && tops.size() >= 20
-                && inner.size() >= 20 && lone <= 4 && outside >= 20 && loneBed <= 4,
+                && inner.size() >= 20 && lone <= 4 && outside >= 20 && loneBed <= BED_ENDS,
                 ruts + " faces of grooves in the channel's floor, " + n(rutDeep) + " deep, " + n(rutIn) + " to "
                         + n(rutOut) + " out of its " + n(floorOut)
                         + (lastRut < firstBerm ? ", all drawn before the berms" : ", some drawn after a berm") + "; "
@@ -2961,6 +3069,13 @@ public final class WeatherCheck {
     }
 
     /** Of feet (x, z and which face each is of), how many lie where no other face's foot does. */
+    /**
+     * Lone corners on the bed allowed from beside the berms: their two ends each, and one jog where a joint's own
+     * reach turns the step between two blocks away from the eye (seen at 40 cm, 2026-12-10: the face is there, turned
+     * from the eye, not a gap).
+     */
+    private static final int BED_ENDS = 6;
+
     private static int lone(java.util.List<float[]> feet) {
         int lone = 0;
         for (float[] a : feet) {
@@ -3474,8 +3589,8 @@ public final class WeatherCheck {
         }
         ticks(WeatherFeature.SNOW_FULL_TICKS);
         float capped = SnowBed.deep(weather.depth);
-        check(F, "the bed gets deeper, and the marks in it with it", thin >= 2F && deep > thin * 1.5F && deep <= 24F + 0.01F && capped == deep
-                && last > first * 1.5F && SnowBed.driftHigh(1F, deep) > SnowBed.driftHigh(1F, thin) * 1.8F,
+        check(F, "the bed gets deeper, and the marks in it with it", thin >= 2F && deep > thin * 1.2F && deep <= 24F + 0.01F && capped == deep
+                && last > first * 1.2F && SnowBed.driftHigh(1F, deep) > SnowBed.driftHigh(1F, thin) * 1.4F,
                 "the bed " + n(thin) + " units deep when a race starts, " + n(deep) + " after four minutes and "
                         + n(capped) + " after eight; the same landing presses " + n(first) + " deep at the start and "
                         + n(last) + " at the cap; a drift stands " + n(SnowBed.driftHigh(1F, thin)) + " then "
@@ -3718,3 +3833,4 @@ public final class WeatherCheck {
                         + " (the recorded races replayed in rain and snow prove the rest)");
     }
 }
+

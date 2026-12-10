@@ -82,7 +82,7 @@ public final class WeatherFeature implements Feature {
     }
 
     /** How deep the snow lies when a race starts (of its cap), and the ticks of snowfall that bring it to the cap: four minutes. */
-    static final float SNOW_START = 0.3F;
+    static final float SNOW_START = 0.5F;
     static final int SNOW_FULL_TICKS = 19 * 240;
     /**
      * How much of a road's and a car's upward faces full snow hides (the

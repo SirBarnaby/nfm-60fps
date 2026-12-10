@@ -628,7 +628,7 @@ final class RainLight {
      * the light, the haze says where it is.
      */
     /** How much of each pixel the haze covers at the lamp, and how far out it is drawn (its light is faint past that). */
-    static final float HAZE = 0.16F;
+    static final float HAZE = 0.07F;
     static final float HAZE_LONG = 0.75F * BEAM_LONG;
     /** Sheets of haze along a beam, and how wide a sheet is for the beam's width there. */
     static final int HAZE_PARTS = 6;
@@ -636,7 +636,7 @@ final class RainLight {
     /** A tail light's halo: how far it reaches, braking and not, and how much it covers at its middle (by night; by day a third). */
     static final float HALO = 46F;
     static final float BRAKE_HALO = 70F;
-    static final float HALO_COVER = 0.42F;
+    static final float HALO_COVER = 0.24F;
     /** The cars that have haze items. */
     static final int HAZE_CARS = 90;
     /** How far towards white a crown on a car is by night, from the night sky. */

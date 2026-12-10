@@ -35,12 +35,12 @@ final class SnowBed {
 
     /**
      * How deep the bed is, units (60 to a metre): {@code THIN} and as much of {@code DEEPENS} as the snow's
-     * depth, about a quarter of a metre when a race starts and forty centimetres at its cap (the owner,
+     * depth, its top on the whole about 28 cm up when a race starts and 36 cm at its cap, the crests 40 cm (the owner,
      * 2026-12-01: "accumulate during the race"; 2026-12-03, picked "Deep like the picture", which lifted the
      * cap of about ten centimetres).
      */
-    static final float THIN = 10F;
-    static final float DEEPENS = 14F;
+    static final float THIN = 14F;
+    static final float DEEPENS = 10F;
 
     /** The bed's depth in units for the snow's depth 0 to 1. */
     static float deep(float depth) {

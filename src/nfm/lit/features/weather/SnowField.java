@@ -99,9 +99,9 @@ final class SnowField {
     /** The facets' shading is worked out as if they were this many times steeper. */
     static final float SHOWS = 9F;
     /** A corner lies this share of the bed's depth up, or more, to all of it on a drift's crest. */
-    static final float LOWEST = 0.35F;
+    static final float LOWEST = 0.6F;
     /** The bed's top on the whole lies this share of its depth up (where the roads' ruts lie and the trails are cut from). */
-    static final float LEVEL_UP = 0.75F;
+    static final float LEVEL_UP = 0.9F;
     /** The drifts' ridges lie this far apart, their crests this share of the way across (give or take {@link #CREST_MORE}), the steep lee side beyond. */
     static final float DRIFT_GAP = 300F;
     static final float CREST = 0.62F;

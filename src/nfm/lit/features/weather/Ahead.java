@@ -74,12 +74,67 @@ final class Ahead {
         if (m < 3) {
             return false;
         }
-        if (whole) {
+        if (!whole) {
+            cut++;
+        }
+        if (stretching) {
+            stretch(canvas, whole ? x : ox, whole ? y : oy, whole ? z : oz, whole ? n : m);
+        } else if (whole) {
             canvas.world(x, y, z, n);
         } else {
             canvas.world(ox, oy, oz, m);
-            cut++;
         }
         return true;
+    }
+
+    /*
+     * A car's newest piece of trail runs from where its trail got to up to the car as it was at the last tick;
+     * between ticks the car moves on, so the piece's far end goes with it ("skidmarks from behind car dont appear
+     * dynamically, they appear slower than the game", the owner, 2026-12-10): each corner moves by the car's move
+     * a tick times how far along the piece it lies, the start fixed, the end with the car.
+     */
+    private boolean stretching;
+    private float fromX;
+    private float fromZ;
+    private float alongX;
+    private float alongZ;
+    private float carVX;
+    private float carVY;
+    private float carVZ;
+    private final float[] mx = new float[Canvas.MAX_CORNERS];
+    private final float[] my = new float[Canvas.MAX_CORNERS];
+    private final float[] mz = new float[Canvas.MAX_CORNERS];
+
+    /**
+     * The polygons drawn until {@link #still} belong to a piece from {@code (x0, z0)} to {@code (x1, z1)} whose
+     * end moves {@code (vx, vy, vz)} a tick.
+     */
+    void stretch(float x0, float z0, float x1, float z1, float vx, float vy, float vz) {
+        float ax = x1 - x0;
+        float az = z1 - z0;
+        float len2 = ax * ax + az * az;
+        stretching = len2 >= 1F;
+        fromX = x0;
+        fromZ = z0;
+        alongX = stretching ? ax / len2 : 0F;
+        alongZ = stretching ? az / len2 : 0F;
+        carVX = vx;
+        carVY = vy;
+        carVZ = vz;
+    }
+
+    /** The polygons drawn from now on are fixed in the world. */
+    void still() {
+        stretching = false;
+    }
+
+    private void stretch(Canvas canvas, float[] x, float[] y, float[] z, int n) {
+        for (int i = 0; i < n; i++) {
+            float t = Math.max(0F, Math.min(1F, (x[i] - fromX) * alongX + (z[i] - fromZ) * alongZ));
+            mx[i] = carVX * t;
+            my[i] = carVY * t;
+            mz[i] = carVZ * t;
+        }
+        canvas.moving(x, y, z, mx, my, mz, n);
     }
 }
