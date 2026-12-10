@@ -61,7 +61,8 @@ function Invoke-Run([string]$name, [string]$picks) {
 # The weather a run's stage select ended on ('' if it did not get that far), and whether the race was run in it.
 function Get-Picked([string[]]$lines) {
     $last = @($lines | Where-Object { $_ -match '^\[autotest\] (after |stage select opened)' }) | Select-Object -Last 1
-    if ($last -notmatch 'weather (.+)$') { return '' }
+    # the line ends with the time of day picked (", day" or ", night", night mode of 2026-12-10)
+    if ($last -notmatch 'weather ([^,]+)(, (day|night))?$') { return '' }
     return $Matches[1]
 }
 
@@ -98,7 +99,7 @@ foreach ($run in @(@{ name = 'first'; lines = $first }, @{ name = 'again'; lines
 $opened = @($again -match '^\[autotest\] stage select opened:') | Select-Object -First 1
 if (-not $picked) {
     $faults += 'the first run picked no weather'
-} elseif ($opened -notmatch ('weather ' + [regex]::Escape($picked) + '$')) {
+} elseif ($opened -notmatch ('weather ' + [regex]::Escape($picked) + '(, (day|night))?$')) {
     $faults += "the weather was not kept: the first run picked $picked, then $(if ($opened) { $opened } else { 'the stage select never opened' })"
 }
 
