@@ -1,0 +1,14 @@
+﻿play copy C:\Users\barna\Desktop\nfm-lit-latest
+was a31296e, now 0f1e8aaefc192b47adfa25db48b30099add2cdf7 (checkout --detach 0f1e8aa, the tested commit)
+no java/javaw/madness64 process was running before the update
+build.ps1 exit 0, last lines:
+-XX:AOTConfiguration=madness.aot.config -XX:AOTMode=create
+AOT cache: madness.aot, 41 MB.
+Done. Start the game with madness64.exe.
+AOT check: 0 lines starting [ with error
+AOT check last lines:
+Number of shared symbols: 92094
+VM version: OpenJDK 64-Bit Server VM (26+35-2893) for windows-amd64 JRE (26+35-2893), built on 2026-02-12T17:04:02Z with MS VC++ 17.13 (VS2022)
+
+archive is valid
+data\cookies.radq, cache\, replays: untouched (git checkout and build.ps1 only)
