@@ -270,23 +270,13 @@ public class Plane {
      * the cover by {@link FeatureBridge#sidesTops} of it (a lamp's left as it is). Itself when no extra sets either.
      */
     static int weathered(int rgb, int holds, boolean car, boolean wheel, boolean lamp) {
-        int red = rgb >> 16 & 0xff;
-        int green = rgb >> 8 & 0xff;
-        int blue = rgb & 0xff;
         int cover = (wheel ? 0 : car ? FeatureBridge.coverCars : FeatureBridge.coverRoads) * holds >> 8;
         if (cover != 0) {
-            red += (FeatureBridge.coverRed - red) * cover >> 8;
-            green += (FeatureBridge.coverGreen - green) * cover >> 8;
-            blue += (FeatureBridge.coverBlue - blue) * cover >> 8;
+            rgb = FrameScaler.mix(rgb, FeatureBridge.coverRed << 16 | FeatureBridge.coverGreen << 8 | FeatureBridge.coverBlue,
+                    cover);
         }
         int share = car || lamp ? 0 : FeatureBridge.sidesShare * (256 - (holds * (256 - FeatureBridge.sidesTops) >> 8)) >> 8;
-        if (share != 0) {
-            int sides = FeatureBridge.sidesRgb;
-            red += ((sides >> 16 & 0xff) - red) * share >> 8;
-            green += ((sides >> 8 & 0xff) - green) * share >> 8;
-            blue += ((sides & 0xff) - blue) * share >> 8;
-        }
-        return red << 16 | green << 8 | blue;
+        return share == 0 ? rgb : FrameScaler.mix(rgb, FeatureBridge.sidesRgb, share);
     }
 
     /** Called with the race seed when a stage is set up, see {@link Medium#seedRace(long)}. */
@@ -1654,11 +1644,10 @@ public class Plane {
 
                 // the road's colour as its top is drawn: under what lies on it in the weather (snow, the wet of rain)
                 level = t.zy[piece] == 0 && t.xy[piece] == 0;
-                int[] road = t.c[piece];
-                int cover = FeatureBridge.coverRoads;
-                red = (int) ((road[0] + ((FeatureBridge.coverRed - road[0]) * cover >> 8)) / 1.5D);
-                green = (int) ((road[1] + ((FeatureBridge.coverGreen - road[1]) * cover >> 8)) / 1.5D);
-                blue = (int) ((road[2] + ((FeatureBridge.coverBlue - road[2]) * cover >> 8)) / 1.5D);
+                int[] road = FeatureBridge.covered(t.c[piece]);
+                red = (int) (road[0] / 1.5D);
+                green = (int) (road[1] / 1.5D);
+                blue = (int) (road[2] / 1.5D);
                 break;
             }
 

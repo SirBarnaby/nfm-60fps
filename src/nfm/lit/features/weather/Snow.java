@@ -49,17 +49,8 @@ final class Snow {
     /** The light comes from this way across the ground (as the heaps are lit). */
     static final float LIGHT_X = 0.6F;
     static final float LIGHT_Z = -0.8F;
-    /**
-     * A channel's colours, from the picture (before the stage's light): its
-     * walls its deep blue {@link #TRENCH} (a little deeper than the
-     * picture's, which the falling snow's haze brings back to it), its
-     * blocks' steps between that and white; its blocks' sides this far to
-     * the bed's shadow, their tops white; its packed floor this far to the
-     * bed's shadow (the picture's level snow), the shaded faces of its
-     * grooves the picture's {@link #GROOVE}.
-     */
+    /** The picture's deep blue of pressed snow (before the stage's light), a little deeper than the picture's, which the falling snow's haze brings back to it. */
     static final int TRENCH = 0x7d9fc8;
-    static final int GROOVE = 0x87a7ca;
     /** Faster than this a car's rear wheels throw a plume of powder, units a tick, and the speed at which it is fullest. */
     static final float PLUME_FROM = 30F;
     static final float PLUME_FULL = 130F;
@@ -487,8 +478,9 @@ final class Snow {
         boolean hard = landed && lastAir[c] >= HARD_LANDING;
         int touching = 0;
         boolean trails = c < humans || nearPlayer(r, c);
+        boolean down = SnowBed.lying(r, c); // on its side or roof
         // only the flat ground has the bed to press (a stage's piece above it, or a crater, has a thin layer)
-        boolean presses = trails && !r.wasted[c] && (r.grounded[c] || SnowBed.lying(r, c))
+        boolean presses = trails && !r.wasted[c] && (r.grounded[c] || down)
                 && Math.abs(groundUnder(r, c) - GROUND) < 1F && !field.overBump(r.x[c], r.z[c]);
         double yaw = Math.toRadians(r.xz[c]);
         float acrossX = (float) Math.cos(yaw);
@@ -584,12 +576,12 @@ final class Snow {
         }
         // the body presses the snow only where it is lower than the snow: now, and a tick on
         float bedHere = field.height(r.x[c], r.z[c]);
-        boolean upright = !SnowBed.lying(r, c);
+        boolean upright = !down;
         if (presses && shapes[c] != null && clearanceNow(r, c) < SnowBed.deep(depth) + 1F) {
             if (upright && profileBins[c] > 1) {
                 plough(r, c);
             } else {
-                body(r, c);
+                body(c);
             }
             if (speed > 10F && dice.next() < 0.06F + 0.006F * (bedHere - clearance[c])) {
                 // ploughing: now and then a lump breaks off the snow at its nose
@@ -625,7 +617,7 @@ final class Snow {
         if (trunk[c] >= 0F) {
             trunk[c] = Math.min(1F, trunk[c] + 1F / TRUNK_FILLS);
         }
-        lying(r, c, speed);
+        lying(r, c, down, speed);
         if (hard) {
             arch[c] *= 0.3F;
             if (trunk[c] > 0.1F) {
@@ -762,9 +754,7 @@ final class Snow {
      * polygons (not its wheels') with a corner lower than the snow can stand
      * ({@link #clearanceNow} worked out its axes), as it lies.
      */
-    private void body(RaceView r, int c) {
-        float dx = 0F;
-        float dz = 0F;
+    private void body(int c) {
         CarShape s = shapes[c];
         float under = GROUND - SnowBed.deep(depth) * (1F + SnowPress.HEAP_MOST) - 1F;
         for (int i = 0; i < s.planes; i++) {
@@ -775,9 +765,9 @@ final class Snow {
             boolean low = false;
             for (int k = 0; k < n; k++) {
                 int at = s.first[i] + k;
-                px[k] = axisX[0] + axisX[1] * s.x[at] + axisX[2] * s.y[at] + axisX[3] * s.z[at] + dx;
+                px[k] = axisX[0] + axisX[1] * s.x[at] + axisX[2] * s.y[at] + axisX[3] * s.z[at];
                 py[k] = axisY[0] + axisY[1] * s.x[at] + axisY[2] * s.y[at] + axisY[3] * s.z[at];
-                pz[k] = axisZ[0] + axisZ[1] * s.x[at] + axisZ[2] * s.y[at] + axisZ[3] * s.z[at] + dz;
+                pz[k] = axisZ[0] + axisZ[1] * s.x[at] + axisZ[2] * s.y[at] + axisZ[3] * s.z[at];
                 low |= py[k] > under;
             }
             if (low) {
@@ -840,11 +830,7 @@ final class Snow {
     }
 
     /** A car on its side or roof, sliding: it pushes snow ahead of it and leaves it where it stops. */
-    private void lying(RaceView r, int c, float speed) {
-        double roll = Math.toRadians(r.xy[c]);
-        double pitch = Math.toRadians(r.zy[c]);
-        boolean down = (r.capsized[c] || Math.cos(roll) * Math.cos(pitch) < LYING) && r.y[c] > GROUND - 100F
-                && Math.abs(r.vy[c]) < 9F;
+    private void lying(RaceView r, int c, boolean down, float speed) {
         if (down && speed > 3F) {
             pushed[c] = Math.min(1F, pushed[c] + speed * 0.0016F * (0.5F + 0.5F * depth));
             if (dice.next() < 0.6F) {
@@ -1199,102 +1185,6 @@ final class Snow {
     float lift(float y) {
         return Math.abs(y - GROUND) < 1F ? SnowField.level(SnowBed.deep(depth)) : 0F;
     }
-
-
-
-    /* a channel floor's points across, from wall foot to wall foot: shares of the width and how deep each lies */
-    private final float[] across = new float[8];
-
-    /** A berm block's corners across it at each end: the floor, the bevel's foot, the top's two edges, the bed outside. */
-    private static final int BLOCK_ACROSS = 5;
-
-    /* a berm's corners: across it at its first end, then at its second (a wheel's berm 4 each, a block 5) */
-    private final float[] bx4 = new float[2 * BLOCK_ACROSS];
-    private final float[] by4 = new float[2 * BLOCK_ACROSS];
-    private final float[] bz4 = new float[2 * BLOCK_ACROSS];
-
-
-    /**
-     * A face of a trail through four corners, lit by its slope as the bed's
-     * facets are and only {@code open} of that where little light reaches;
-     * none if it is turned from the eye.
-     */
-    private void face(Canvas canvas, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2,
-            float z2, float x3, float y3, float z3, int lit, int shade, float open) {
-        // its normal, either way, and whether the eye is on the side of it that faces up
-        float ux = x1 - x0;
-        float uy = y1 - y0;
-        float uz = z1 - z0;
-        float vx = x3 - x0;
-        float vy = y3 - y0;
-        float vz = z3 - z0;
-        float nx = uy * vz - uz * vy;
-        float ny = uz * vx - ux * vz;
-        float nz = ux * vy - uy * vx;
-        if (ny > 0F) {
-            nx = -nx;
-            ny = -ny;
-            nz = -nz;
-        }
-        if ((eyeX - x0) * nx + (eyeY - y0) * ny + (eyeZ - z0) * nz <= 0F) {
-            drawnBack++;
-            return;
-        }
-        float facing = SnowField.facing(1F, x0, -y0, z0, x1, -y1, z1, x3, -y3, z3) * open;
-        canvas.color(field.show(canvas, Rgb.mix(shade, lit, facing), x0, y0, z0));
-        cx[0] = x0;
-        cy[0] = y0;
-        cz[0] = z0;
-        cx[1] = x1;
-        cy[1] = y1;
-        cz[1] = z1;
-        cx[2] = x2;
-        cy[2] = y2;
-        cz[2] = z2;
-        cx[3] = x3;
-        cy[3] = y3;
-        cz[3] = z3;
-        eye.world(canvas, cx, cy, cz, 4);
-    }
-
-    /** A face of a berm through three corners, lit by its slope as heaped snow ({@link SnowField#heaped}); none if it is turned from the eye. */
-    private void face(Canvas canvas, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2,
-            float z2, int lit, int shade) {
-        float ux = x1 - x0;
-        float uy = y1 - y0;
-        float uz = z1 - z0;
-        float vx = x2 - x0;
-        float vy = y2 - y0;
-        float vz = z2 - z0;
-        float nx = uy * vz - uz * vy;
-        float ny = uz * vx - ux * vz;
-        float nz = ux * vy - uy * vx;
-        if (ny > 0F) {
-            nx = -nx;
-            ny = -ny;
-            nz = -nz;
-        }
-        if ((eyeX - x0) * nx + (eyeY - y0) * ny + (eyeZ - z0) * nz <= 0F) {
-            drawnBack++;
-            return;
-        }
-        float up = -ny / (float) Math.sqrt(nx * nx + ny * ny + nz * nz + 1e-12F);
-        float facing = SnowField.heaped(SnowField.facing(1F, x0, -y0, z0, x1, -y1, z1, x2, -y2, z2), up);
-        canvas.color(field.show(canvas, Rgb.mix(shade, lit, facing), x0, y0, z0));
-        cx[0] = x0;
-        cy[0] = y0;
-        cz[0] = z0;
-        cx[1] = x1;
-        cy[1] = y1;
-        cz[1] = z1;
-        cx[2] = x2;
-        cy[2] = y2;
-        cz[2] = z2;
-        eye.world(canvas, cx, cy, cz, 3);
-    }
-
-    /** Faces of the trails left out in the last frame as turned from the eye. */
-    int drawnBack;
 
     /** Draws heap {@code i}. */
     void drawHeap(Canvas canvas, int i) {

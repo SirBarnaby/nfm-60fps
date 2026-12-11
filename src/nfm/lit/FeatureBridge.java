@@ -226,32 +226,29 @@ final class FeatureBridge {
     static int hillsRgb;
     static int hillsShare;
     private static final int[] hill = new int[3];
-
     private static final int[] covered = new int[3];
 
     /** A road piece's colour {@code rgb} (red, green, blue) under what lies on it in the weather: itself when nothing does. */
     static int[] covered(int[] rgb) {
-        int cover = coverRoads;
-        if (cover == 0) {
-            return rgb;
-        }
-        covered[0] = rgb[0] + ((coverRed - rgb[0]) * cover >> 8);
-        covered[1] = rgb[1] + ((coverGreen - rgb[1]) * cover >> 8);
-        covered[2] = rgb[2] + ((coverBlue - rgb[2]) * cover >> 8);
-        return covered;
+        return toward(rgb, coverRed << 16 | coverGreen << 8 | coverBlue, coverRoads, covered);
     }
 
     /** A far hill's colour {@code rgb} (red, green, blue) as the weather grades it: itself when no extra does. */
     static int[] hills(int[] rgb) {
-        int share = hillsShare;
+        return toward(rgb, hillsRgb, hillsShare, hill);
+    }
+
+    /** {@code rgb} (red, green, blue) {@code share}/256 of the way to {@code target} (0xRRGGBB) into {@code out}; {@code rgb} itself at 0. */
+    private static int[] toward(int[] rgb, int target, int share, int[] out) {
         if (share == 0) {
             return rgb;
         }
-        hill[0] = rgb[0] + (((hillsRgb >> 16 & 0xff) - rgb[0]) * share >> 8);
-        hill[1] = rgb[1] + (((hillsRgb >> 8 & 0xff) - rgb[1]) * share >> 8);
-        hill[2] = rgb[2] + (((hillsRgb & 0xff) - rgb[2]) * share >> 8);
-        return hill;
+        out[0] = rgb[0] + (((target >> 16 & 0xff) - rgb[0]) * share >> 8);
+        out[1] = rgb[1] + (((target >> 8 & 0xff) - rgb[1]) * share >> 8);
+        out[2] = rgb[2] + (((target & 0xff) - rgb[2]) * share >> 8);
+        return out;
     }
+
     /** How far over the ground each race car's shadow lies (deep snow), as an extra last said; 0 on the ground. */
     private static final float[] shadowAbove = new float[FramePose.SLOTS];
 

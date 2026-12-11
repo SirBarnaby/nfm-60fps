@@ -17,19 +17,15 @@ import nfm.lit.features.Weather;
  * whole map"): it lies everywhere, a few units deep at the start and
  * deeper as the race goes on, and the cars change it. Looks only.
  * <ul>
- * <li>A car's shape pressed into it: where a car lands, comes to rest on
- * its side or roof, is wasted, or stood a while as the snow fell around
- * it, its own outline stays as a hollow with walls.
  * <li>Drifts: low ridges the wind has blown up, all over the map, on the
  * road and far off it, higher as the bed deepens. A car through one
  * flattens it; the snowfall builds it up again.
- * <li>The snow about a car: its wheels stand in the bed, snow banked
- * around each, and a car whose floor is lower than the bed is deep pushes
- * a wave of snow ahead of its nose.
+ * <li>The snow at a car's nose: a car whose floor is lower than the bed is
+ * deep pushes a wave of snow ahead of it.
  * <li>Spindrift: streamers of loose snow the wind drives low over the
  * bed, more of them in a gust.
  * </ul>
- * The trails and the channel a body cuts are {@link Snow}'s.
+ * What the wheels and bodies press into it is {@link SnowPress}'s.
  */
 final class SnowBed {
 
@@ -47,15 +43,9 @@ final class SnowBed {
         return THIN + DEEPENS * Math.max(0F, Math.min(1F, depth));
     }
 
-    /* ---------------------------------------------------------- imprints */
-
-    static final int IMPRINTS = 192;
-    /** Corners of a car's outline. */
+    /** Corners of a shape drawn at once. */
     static final int CORNERS = 12;
     private static final float GROUND = 250F;
-
-    private final boolean[] printLive = new boolean[IMPRINTS];
-    int imprints;
 
     /* ------------------------------------------------------------ drifts */
 
@@ -96,11 +86,8 @@ final class SnowBed {
 
     /* ----------------------------------------------------------- the cars */
 
-    /** Nearer than this to the eye the snow about a car's wheels and nose is drawn. */
+    /** Nearer than this to the eye the wave at a car's nose is drawn. */
     static final float ABOUT_CARS = 3000F;
-    /** Items per car: one for each wheel, one for the wave at its nose. */
-    static final int PER_CAR = 8;
-    private static final int NOSE = 4;
     /** A car cutting more than this into the bed, units (by its speed), pushes a wave of snow at its nose. */
     private static final float PLOUGHS = 0.5F;
 
@@ -112,7 +99,6 @@ final class SnowBed {
     private float windZ;
     private Gusts gusts;
     private int[] lastAir = new int[0];
-    private int[] stood = new int[0];
     /* each car after the last tick, for what is drawn about it */
     private float[] carX = new float[0];
     private float[] carY = new float[0];
@@ -126,15 +112,11 @@ final class SnowBed {
     private float[] tailZ = new float[0];
     /** How deep the car's body cuts into the bed while it ploughs, units; 0 while it does not. */
     float[] plough = new float[0];
-    private float[] wheelX = new float[0];
-    private float[] wheelY = new float[0];
-    private float[] wheelZ = new float[0];
 
     private float eyeX;
     private float eyeY;
     private float eyeZ;
     private final float[] look = new float[9];
-    private final float[] p = new float[3];
     private final float[] cx = new float[CORNERS];
     private final float[] cy = new float[CORNERS];
     private final float[] cz = new float[CORNERS];
@@ -144,11 +126,6 @@ final class SnowBed {
     private final float[] px = new float[16];
     private final float[] py = new float[16];
     private final float[] pz = new float[16];
-    private final float[] hx = new float[16];
-    private final float[] hz = new float[16];
-    /* four corners of an imprint's floor cut out of the bed */
-    private final float[] qx = new float[4];
-    private final float[] qz = new float[4];
 
     int drawnDrifts;
     int drawnFaces;
@@ -203,9 +180,7 @@ final class SnowBed {
 
     void stop() {
         cars = 0;
-        imprints = 0;
         queuedDrifts = 0;
-        java.util.Arrays.fill(printLive, false);
     }
 
     /* -------------------------------------------------------------- tick */
@@ -395,11 +370,10 @@ final class SnowBed {
     /* ------------------------------------------------------------ drawing */
 
     /**
-     * Queues the bed: the imprints and the spindrift as one ground item
-     * ({@code groundItem}), the drifts by distance (from {@code driftBase}),
-     * and about each car near the eye the snow at its wheels and nose (from
-     * {@code wheelBase}, {@link #PER_CAR} a car): behind the car what is on
-     * its far side, over it what is on the near side.
+     * Queues the bed: the spindrift as one ground item ({@code groundItem}),
+     * the drifts by distance (from {@code driftBase}), and the wave at the
+     * nose of each car near the eye that ploughs ({@code wheelBase} and the
+     * car), among the car's own polygons.
      */
     void queue(DrawQueue queue, int groundItem, int driftBase, int wheelBase) {
         eyeX = queue.eyeX();
@@ -465,7 +439,7 @@ final class SnowBed {
                 float forwards = carVX[c] * headX[c] + carVZ[c] * headZ[c] >= 0F ? 1F : -1F;
                 float reach = forwards > 0F ? noseZ[c] + 14F : tailZ[c] - 14F;
                 queue.within(c, -1, carX[c] + headX[c] * reach, carY[c] - 8F, carZ[c] + headZ[c] * reach,
-                        wheelBase + c * PER_CAR + NOSE);
+                        wheelBase + c);
             }
         }
     }
@@ -567,21 +541,17 @@ final class SnowBed {
         if (i < 0 || i >= queuedDrifts) {
             return;
         }
-        onBed = true; // its feet and crest on the waves of the bed under them, not floating over a trough
-        ridge(canvas, dX[i], GROUND - SnowField.level(deep), dZ[i], dAX[i], dAZ[i], dLong[i], dWide[i], dHigh[i], 0F,
-                0F);
-        onBed = false;
+        // its feet and crest on the waves of the bed under them, not at one height floating over a trough
+        ridge(canvas, dX[i], Float.NaN, dZ[i], dAX[i], dAZ[i], dLong[i], dWide[i], dHigh[i], 0F, 0F);
         drawnDrifts++;
     }
 
-    /** Draws item {@code item} of a car's: the snow banked about one of its wheels, or the wave at its nose. */
-    void drawAbout(Canvas canvas, int item) {
-        int c = item / PER_CAR;
-        int k = item % PER_CAR;
+    /** Draws the wave of snow at car {@code c}'s nose, if it ploughs. */
+    void drawAbout(Canvas canvas, int c) {
         if (c < 0 || c >= cars) {
             return;
         }
-        if (k == NOSE && plough[c] > PLOUGHS) {
+        if (plough[c] > PLOUGHS) {
             float forwards = carVX[c] * headX[c] + carVZ[c] * headZ[c] >= 0F ? 1F : -1F;
             float out = (forwards > 0F ? noseZ[c] : -tailZ[c]) + 8F;
             float x = carX[c] + headX[c] * forwards * out;
@@ -594,7 +564,7 @@ final class SnowBed {
     }
 
     /**
-     * A ridge of snow: its middle at {@code (x, y, z)} on the ground, its
+     * A ridge of snow: its middle at {@code (x, y, z)} on the ground (y NaN: standing on the bed), its
      * crest along {@code (ax, az)}, half its length {@code l} and width
      * {@code w}, {@code h} high; sides in three stretches to each side of the
      * crest (short ones: the game leaves out a polygon that reaches the
@@ -606,6 +576,10 @@ final class SnowBed {
             float vx, float vz) {
         float nx = -az;
         float nz = ax;
+        if (Float.isNaN(y)) {
+            bedMiddle = snow.field.height(x, z);
+            waveMiddle = SnowField.top(x, z, deep);
+        }
         point(0, x, y, z, ax, az, nx, nz, -l, 0F, 0F);
         point(1, x, y, z, ax, az, nx, nz, l, 0F, 0F);
         // four stations along it: to each side its foot, between them its crest, highest off the middle
@@ -630,14 +604,17 @@ final class SnowBed {
     private static final float[] WIDE = {0.8F, 1F, 1F, 0.76F};
     private static final float[] HIGH = {0.55F, 1F, 0.92F, 0.5F};
 
-    /** The ridge being drawn stands on the bed's top under each of its points (a drift), not at one height. */
-    private boolean onBed;
+    /* a ridge standing on the bed (its y NaN): the bed's top drawn at its middle, and the waves' there */
+    private float bedMiddle;
+    private float waveMiddle;
 
     private void point(int k, float x, float y, float z, float ax, float az, float nx, float nz, float along,
             float across, float up) {
         px[k] = x + ax * along + nx * across;
         pz[k] = z + az * along + nz * across;
-        py[k] = (onBed ? GROUND - snow.field.height(px[k], pz[k]) : y) - up;
+        // on the bed: as the bed is drawn at its middle, and the waves' rise and fall from there to each point
+        float ground = Float.isNaN(y) ? GROUND - bedMiddle - (SnowField.top(px[k], pz[k], deep) - waveMiddle) : y;
+        py[k] = ground - up;
     }
 
     /** One face of a shape that bulges nowhere inwards, if it is turned to the eye: its corners {@code a, b, c} and {@code e} (-1 for three). */

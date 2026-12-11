@@ -78,8 +78,7 @@ final class SoftDepth {
     private int clipX1;
     private int clipY1;
 
-    /** For the checks: polygons with a depth of their own, and pixels hidden by a nearer one, in the last fill. */
-    int deep;
+    /** For the checks: pixels hidden by a nearer one in the last fill. */
     int hidden;
 
     /** The picture filled last, {@code width} by {@code height}; valid until the next fill. */
@@ -97,7 +96,6 @@ final class SoftDepth {
         fit(w, h);
         Arrays.fill(pixels, 0, w * h, 0);
         Arrays.fill(nearest, 0, w * h, 0F);
-        deep = 0;
         hidden = 0;
         pass(list, scenes, bases, count, true);
         for (int i = 0; i < w * h; i++) {
@@ -226,7 +224,6 @@ final class SoftDepth {
                     }
                     if (first) {
                         if (depth && fill && !mark && !clamped && cover == 255) {
-                            deep++;
                             fillPolygon(n, true, true, rgb, cover);
                         }
                     } else if (fill) {
@@ -321,7 +318,15 @@ final class SoftDepth {
             if (m < 2) {
                 continue;
             }
-            Arrays.sort(crossings, 0, m);
+            if (m == 2) { // a convex polygon's two edges: no sort needed
+                if (crossings[1] < crossings[0]) {
+                    float swap = crossings[0];
+                    crossings[0] = crossings[1];
+                    crossings[1] = swap;
+                }
+            } else {
+                Arrays.sort(crossings, 0, m);
+            }
             int row = (y + offY) * width + offX;
             for (int c = 0; c + 1 < m; c += 2) {
                 int x0 = Math.max(clipX0 - offX, (int) Math.ceil(crossings[c] - 0.5F));

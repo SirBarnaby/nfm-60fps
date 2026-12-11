@@ -99,7 +99,7 @@ final class SnowField {
     /** The facets' shading is worked out as if they were this many times steeper. */
     static final float SHOWS = 9F;
     /** A corner lies this share of the bed's depth up, or more, to all of it on a drift's crest. */
-    static final float LOWEST = 0.5F;
+    static final float LOWEST = 0.55F;
     /** The bed's top on the whole lies this share of its depth up (where the roads' ruts lie and the trails are cut from). */
     static final float LEVEL_UP = 0.9F;
     /**
@@ -112,7 +112,7 @@ final class SnowField {
     static final float CREST = 0.74F;
     static final float CREST_MORE = 0.05F;
     /** A ridge's crest stands at least this share of its full height along its length, rising and dying away above it. */
-    static final float RIDGE_LOWEST = 0.55F;
+    static final float RIDGE_LOWEST = 0.6F;
     /** A ridge rises and dies away along itself over about this far; it bends this far to either side over {@link #BENDS}. */
     static final float DRIFT_LONG = 1500F;
     static final float BEND = 70F;
@@ -248,10 +248,8 @@ final class SnowField {
                         }
                     }
                     // and every corner that lies on the road itself (a road narrower than a facet is long)
-                    float ca = (ia + JITTER * 2F * (Fall.hash(ia, ib, 43) - 0.5F)) * ALONG;
-                    float cb = (ib + JITTER * 2F * (Fall.hash(ia, ib, 44) - 0.5F)) * ACROSS;
-                    float px = ca * alongX - cb * alongZ;
-                    float pz = ca * alongZ + cb * alongX;
+                    float px = cornerX(ia, ib);
+                    float pz = cornerZ(ia, ib);
                     if (px >= road.boxX0[i] && px <= road.boxX1[i] && pz >= road.boxZ0[i] && pz <= road.boxZ1[i]) {
                         roads.add(key(ia, ib));
                     }
@@ -772,7 +770,7 @@ final class SnowField {
                 && !bumped.containsKey(key(ia + 1, ib)) && !bumped.containsKey(key(ia, ib + 1))
                 && !bumped.containsKey(key(ia + 1, ib + 1)));
         shows = band == 0 ? SHOWS : SHOWS * FAR_SHOWS * step;
-        soft = 1F - (1F - SOFTEST) * Math.max(0F, Math.min(1F, (far - SOFT_NEAR) / (SOFT_FAR - SOFT_NEAR)));
+        soft = soft(far);
         if (splits(band, ia, ib)) {
             // split from corner 00 to 11
             triangle(canvas, eye, 0, 1, 3, lit, shade);
@@ -793,12 +791,26 @@ final class SnowField {
         place(sx, sz, sh, k, a, b);
     }
 
+    /** How far toward level snow's a facet's shade lies {@code far} from the eye ({@link #SOFTEST} at {@link #SOFT_FAR} and on): 1 is all its own. */
+    static float soft(float far) {
+        return 1F - (1F - SOFTEST) * Math.max(0F, Math.min(1F, (far - SOFT_NEAR) / (SOFT_FAR - SOFT_NEAR)));
+    }
+
+    /** Band 0's corner {@code (a, b)}'s place, a little off the grid: x, and z ({@link #cornerZ}). */
+    private static float cornerX(int a, int b) {
+        return (a + JITTER * 2F * (Fall.hash(a, b, 43) - 0.5F)) * ALONG * alongX
+                - (b + JITTER * 2F * (Fall.hash(a, b, 44) - 0.5F)) * ACROSS * alongZ;
+    }
+
+    private static float cornerZ(int a, int b) {
+        return (a + JITTER * 2F * (Fall.hash(a, b, 43) - 0.5F)) * ALONG * alongZ
+                + (b + JITTER * 2F * (Fall.hash(a, b, 44) - 0.5F)) * ACROSS * alongX;
+    }
+
     /** Band 0's corner {@code (a, b)} into {@code x}, {@code z} and {@code h} at {@code k}: its place, a little off the grid, and its height. */
     private void place(float[] x, float[] z, float[] h, int k, int a, int b) {
-        float ca = (a + JITTER * 2F * (Fall.hash(a, b, 43) - 0.5F)) * ALONG;
-        float cb = (b + JITTER * 2F * (Fall.hash(a, b, 44) - 0.5F)) * ACROSS;
-        x[k] = ca * alongX - cb * alongZ;
-        z[k] = ca * alongZ + cb * alongX;
+        x[k] = cornerX(a, b);
+        z[k] = cornerZ(a, b);
         h[k] = corner(a, b, x[k], z[k], !roads.isEmpty() && roads.contains(key(a, b)));
     }
 
