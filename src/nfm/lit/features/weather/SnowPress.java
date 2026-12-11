@@ -60,11 +60,11 @@ final class SnowPress {
     static final float WIDTH_WANDER = 0.22F;
     static final float WANDER = 42F;
     static final float WALL_WANDER = 0.3F;
-    static final float LUMPS = 2F;
+    static final float LUMPS = 1F;
     static final float LUMP = 20F;
-    static final float CLUMPS_LEAST = 0.35F;
-    static final float CLUMPS_MORE = 1.3F;
-    static final float CLUMP = 15F;
+    static final float CLUMPS_LEAST = 0.6F;
+    static final float CLUMPS_MORE = 0.7F;
+    static final float CLUMP = 28F;
     /**
      * A sliding tyre gathers the snow it pushes sideways and drops it ahead
      * of itself on the outside of the slide ({@link #hill}): a hill this many
@@ -93,15 +93,15 @@ final class SnowPress {
     /** How far a tile's skirt hangs under its edge. */
     static final float SKIRT = 3F;
     /** A face's slope shows this many times steeper in its light (the bed's facets show {@link SnowField#SHOWS} times). */
-    static final float SHOWS = 3F;
+    static final float SHOWS = 2F;
     /** A corner's light is worked out from the slope over this many cells each way. */
-    static final int LIGHT_REACH = 2;
+    static final int LIGHT_REACH = 3;
     /** Snow pressed this far under the bed shows the trench's blue fully (the picture's walls and floors). */
     static final float BLUE_DEEP = 14F;
     static final float BLUE = 0.35F;
     /** A heap this high shows its top this much whiter. */
     static final float WHITER_HIGH = 6F;
-    static final float WHITER = 0.25F;
+    static final float WHITER = 0.12F;
     /** Less than this between the top shown and the bed is no change. */
     private static final float SAME = 0.05F;
     private static final float NONE = Float.MAX_VALUE;
@@ -970,7 +970,16 @@ final class SnowPress {
         int c = a + s * (CELLS + 1);
         int d = c + s;
         // split along the diagonal whose ends stand nearer the same height: the rut's walls run smooth
-        if (Math.abs(tops[a] - tops[d]) <= Math.abs(tops[b] - tops[c])) {
+        float ad = Math.abs(tops[a] - tops[d]);
+        float bc = Math.abs(tops[b] - tops[c]);
+        // where that diagonal runs along the wall (its ends alike, the other's not) each face takes its own
+        // corners' light, a band along the wall; where neither does (a wall along the cells' rows) both faces
+        // take the cell's, or the two would differ every half cell along it: a row of teeth
+        own = Math.abs(ad - bc) / (ad + bc + 1e-3F);
+        cellRelief = (litTop[a] + litTop[b] + litTop[c] + litTop[d] - litBed[a] - litBed[b] - litBed[c] - litBed[d])
+                / 4F;
+        cellChange = (tops[a] - beds[a] + tops[b] - beds[b] + tops[c] - beds[c] + tops[d] - beds[d]) / 4F;
+        if (ad <= bc) {
             face(canvas, eye, x0, z0, a, b, d, lit, shade, soft);
             face(canvas, eye, x0, z0, a, d, c, lit, shade, soft);
         } else {
@@ -979,12 +988,18 @@ final class SnowPress {
         }
     }
 
+    /* the cell being drawn: how much each face takes its own corners' light (1) or the cell's (0), and the cell's */
+    private float own;
+    private float cellRelief;
+    private float cellChange;
+
     /**
      * One face of a cell, through its corners {@code a, b, c}: lit as the bed's facet under it plus what the
      * pressing and heaping changed of the light at its corners (each corner lit by the slope about it, so a rut's
      * wall shades smoothly along it however it crosses the cells, with no teeth where the diagonals change), its
      * shade {@code soft} of its own ({@link SnowField#soft}), tinted by how far its corners were pressed or heaped.
-     * Each face takes its own three corners, not its cell's four: a rut across the cells steps half a cell at a time.
+     * A face takes its own three corners where its cell's split runs along a wall (a rut across the cells steps half
+     * a cell at a time, not a whole one), its cell's four where it does not ({@link #own}).
      */
     private void face(Canvas canvas, Ahead eye, float x0, float z0, int a, int b, int c, int lit, int shade,
             float soft) {
@@ -1018,8 +1033,10 @@ final class SnowPress {
         float f = SnowField.facing(SnowField.SHOWS, cx[0], beds[a], cz[0], cx[1], beds[b], cz[1], cx[2], beds[c], cz[2]);
         float same = Math.max(Math.abs(tops[a] - beds[a]),
                 Math.max(Math.abs(tops[b] - beds[b]), Math.abs(tops[c] - beds[c])));
-        float relief = same < SAME ? 0F : (litTop[a] + litTop[b] + litTop[c] - litBed[a] - litBed[b] - litBed[c]) / 3F;
-        float change = (tops[a] - beds[a] + tops[b] - beds[b] + tops[c] - beds[c]) / 3F;
+        float relief = same < SAME ? 0F : own * (litTop[a] + litTop[b] + litTop[c] - litBed[a] - litBed[b] - litBed[c])
+                / 3F + (1F - own) * cellRelief;
+        float change = own * (tops[a] - beds[a] + tops[b] - beds[b] + tops[c] - beds[c]) / 3F
+                + (1F - own) * cellChange;
         if (relief != 0F) {
             f = Math.max(0F, Math.min(1F, f + relief));
         }

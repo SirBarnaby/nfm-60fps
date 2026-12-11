@@ -617,9 +617,10 @@ it sits in the snow.
     drift leaves. No rut is machined: smooth lumps over the snow
     (`SnowPress.lumps`, value noise on the world's grid) make its width
     wander 22% either way over 42 units, its walls 30% softer or crisper,
-    its floor lumpy by 2 units low to high over 20 (inside the 2 units a
-    6-unit step may change), and its lips heap in clumps from 0.35 to 1.65
-    of their height over 15. A wheel sliding more than a quarter of the
+    its floor lumpy by 1 unit low to high over 20 (pressed snow lies nearly
+    flat: 2 until 11 Dec 2026), and its lips heap in clumps from 0.6 to 1.3
+    of their height over 28 (0.35 to 1.65 over 15 until 11 Dec 2026, when
+    the other AI saw "repeating triangular ridges" like "ice shards"). A wheel sliding more than a quarter of the
     way to fully gathers 0.12 of what it pushes across each tick into one
     hill (`SnowPress.hill`) 2.6 half-widths out on the outside, just ahead
     of where it will be, 2.4 half-widths long along the car and 1.1 wide,
@@ -644,14 +645,18 @@ it sits in the snow.
     under its edges (lit as the bed under the tile, so where it shows it
     shows as the bed) so no crack shows between details. Each triangle is
     lit as the bed's facet under it plus what the pressing changed of the
-    light at its own three corners (each corner lit by the slope two cells
-    either way about it, 3 times steeper, so a rut's wall shades smoothly
-    along it and the two faces of a cell are lit nearly alike: no row of
-    teeth along a rut across the cells' diagonals), turned towards the
-    trench's blue the deeper it is pressed (eased in, 0.35 of it 14 under
-    the bed, so the faces at a rut's edge barely differ from the bed)
-    and a quarter whiter where it is heaped; faces turned from the eye are
-    left out. Ahead of a
+    light at its corners (each corner lit by the slope three cells either
+    way about it, twice as steep: two cells and 3 times until 11 Dec 2026),
+    turned towards the trench's blue the deeper it is pressed (eased in,
+    0.35 of it 14 under the bed, so the faces at a rut's edge barely differ
+    from the bed) and an eighth whiter where it is heaped (a quarter until
+    11 Dec 2026). Where the cell's split runs along a wall (its diagonal's
+    ends alike, the other's not) each triangle takes its own three corners,
+    a band along the wall; where it does not (a wall along the cells' rows)
+    both take the cell's four, by how much the two diagonals differ: until
+    11 Dec 2026 each always took its own, and a rut along the rows showed a
+    row of light and dark teeth every half cell. Faces turned from the eye
+    are left out. Ahead of a
     pressing car a lid of bed-coloured snow runs to where its wheels will
     be, moving with the car, so the rut never shows ahead of it.
 - **Shadows on snow**: a car's shadow on level snow (the ground, a level
