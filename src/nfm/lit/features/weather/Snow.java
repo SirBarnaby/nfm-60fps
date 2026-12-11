@@ -100,6 +100,9 @@ final class Snow {
 
     /** Ticks of driving that pack the wheel arches full, and of snowfall that fill an open back. */
     static final int ARCH_FILLS = 19 * 30;
+    /** The snow in an arch lies this share of the tyre's half width out from its middle, and goes this far to the bed's shaded blue. */
+    static final float ARCH_IN = 0.25F;
+    static final float ARCH_SHADE = 0.35F;
     static final int TRUNK_FILLS = 19 * 45;
     /** How full an open back is when a race starts in snow. */
     static final float TRUNK_START = 0.4F;
@@ -1274,14 +1277,18 @@ final class Snow {
     private int humans = 1;
 
     /**
-     * Snow packed over each wheel on the side of car {@code c} that faces
-     * the eye: a thin crescent above the tyre, in the plane of the wheel's
-     * outer face.
+     * Snow packed into each wheel's arch on the side of car {@code c} that
+     * faces the eye: a thin crescent hugging the top of the tyre, a little
+     * inside its outer face, so the tyre and the body in front of it hide it
+     * but where the arch is open, in the shade under the body (in the
+     * wheel's outer face it stood out over the tyre seen from above: "a
+     * sharp white wedge overlaps the front wheel", the other AI, 11 Dec 2026).
      */
     private void arches(Canvas canvas, int c, CarShape s, float ex) {
         float full = arch[c];
         int at = c * 12;
-        canvas.color(field.show(canvas, LIT, pose[at], pose[at + 1], pose[at + 2]));
+        canvas.color(field.show(canvas, Rgb.mix(LIT, SnowField.SHADOW, ARCH_SHADE), pose[at], pose[at + 1],
+                pose[at + 2]));
         canvas.dither(1F);
         for (int w = 0; w < RaceView.WHEELS; w++) {
             float r = s.wheelRadius[w];
@@ -1292,9 +1299,9 @@ final class Snow {
             if (out * ex < Math.abs(s.hubX[w])) {
                 continue; // the far side's are behind the car
             }
-            float x = s.hubX[w] + out * (s.wheelHalfWidth[w] + 0.6F);
-            float inner = r * 1.03F;
-            float outer = r * (1.08F + 0.2F * full);
+            float x = s.hubX[w] + out * s.wheelHalfWidth[w] * ARCH_IN;
+            float inner = r * 1.02F;
+            float outer = r * (1.06F + 0.12F * full);
             // from 50 degrees ahead of the top to 50 behind it, thickest at the top
             for (int k = 0; k < 4; k++) {
                 double a = Math.toRadians(-50D + k * 100D / 3D);

@@ -436,8 +436,12 @@ Looks and sound only, from the race's copy; in snow, not in rain.
   with it) and leaves it where it stops, a full heap after about two
   seconds' slide; the lump is heard (a recording, through the 3D sound).
 - **Wheel arches**: snow packs into them while a car drives on the ground,
-  full after thirty seconds: a white crescent over each wheel on the side
-  towards the eye.
+  full after thirty seconds: a thin crescent hugging the top of each tyre
+  on the side towards the eye, a quarter of the tyre's half width out from
+  its middle, so the tyre and the body in front of it hide it but where the
+  arch is open, 35% of the way to the bed's shaded blue (`Snow.ARCH_IN`,
+  `ARCH_SHADE`; until 11 Dec 2026 a white one in the tyre's outer face,
+  which the other AI saw as "a sharp white wedge" over the front wheel).
 - **Open backs**: DR Monstaa's bed and M A S H E E N's rear deck (found on
   the model: the biggest level panel behind all the glass) are two fifths
   full when a race starts in snow and full after 45 seconds: a mound whose
