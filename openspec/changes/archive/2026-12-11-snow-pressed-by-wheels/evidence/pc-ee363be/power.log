@@ -1,0 +1,2 @@
+2026-12-11T06:25:03.8565027+02:00 start: Win32_Battery BatteryStatus=2 (2 = on AC) charge=100%; PowerLineStatus=Online; keep-awake loop SetThreadExecutionState(0x80000003) every 30 s for at most 90 min, process 30592; head ee363be Snow: shorter bed facets so the ridges wander, frostier steep faces on pieces
+end 2026-12-11T07:06:33.7288712+02:00: power Online, battery 100%, keep-awake 30592 stopped

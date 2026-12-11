@@ -1,0 +1,64 @@
+== codex realism 2026-12-11T06:59:58.3325522+02:00
+command: codex exec --sandbox read-only -m gpt-6-luna <prompt> -i <each picture>
+pictures, in order:
+  %TEMP%\nfm-1211d\a-snow\33-ingame-2900ms-gpu.png
+  %TEMP%\nfm-1211d\b-slide\108-ingame-20500ms-gpu.png
+  %TEMP%\nfm-1211d\c-side\46-ingame-6900ms-gpu.png
+  %TEMP%\nfm-1211d\c-side\25-ingame-1900ms-gpu.png
+  %TEMP%\nfm-1211d\e-night10\66-ingame-7400ms-gpu.png
+  %TEMP%\nfm-1211d\g1-split-gpu\55-race2-02800ms-gpu.png
+prompt: These are screenshots from a racing game in deep snow: tyre ruts behind cars, a car that slid sideways, cars from the side, the snow surface across the map, a night stage and split screen. Does the snow look realistic, like real deep snow after cars drove and drifted through it? For each picture say what looks real and what looks wrong (how deep the ruts are, the walls of the ruts, the heap a sliding car pushes up, any snow drawn in front of a car that should be behind it, choppy or blocky shapes, colours that do not fit), most important first, and rate the realism from 1 to 10.
+== answer
+Reading additional input from stdin...
+OpenAI Codex v0.171.0
+--------
+workdir: %USERPROFILE%\Desktop\nfm-lit-master\out\turn-1211d
+model: gpt-6-luna
+provider: openai
+approval: untrusted
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a26378-eba3-7b61-a856-6097b15cdd34
+--------
+user
+These are screenshots from a racing game in deep snow: tyre ruts behind cars, a car that slid sideways, cars from the side, the snow surface across the map, a night stage and split screen. Does the snow look realistic, like real deep snow after cars drove and drifted through it? For each picture say what looks real and what looks wrong (how deep the ruts are, the walls of the ruts, the heap a sliding car pushes up, any snow drawn in front of a car that should be behind it, choppy or blocky shapes, colours that do not fit), most important first, and rate the realism from 1 to 10.
+warning: Configured value for `approval_policy` is disallowed by requirements; falling back to required value UnlessTrusted. Details: invalid value for `approval_policy`: `Never` is not in the allowed set [UnlessTrusted, OnRequest] (set by enterprise-managed requirements Baseline (e5b3b5b4-966c-4e69-b751-ffad4b179dda))
+warning: clamping SessionEnd hook timeout to 3s in %USERPROFILE%\.codex\plugins\cache\openai-codex\codex\1.0.6\hooks\hooks.json
+2026-12-11T05:00:00.546081Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp\", scope=\"user:read account:read\"" })
+2026-12-11T05:00:00.998589Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.context7.com/.well-known/oauth-protected-resource/mcp\"" })
+codex
+**Overall: the scenes read clearly as snowy, but the tracks look more like sharp, faceted effects than deep snow compressed and pushed by tires.** Real deep-snow ruts usually have a pressed-down center, irregular rounded edges, and softer banks of displaced snow. A sideways car can build a wedge or berm, but it should connect to the path of the tires.
+
+1. **Image 1 — 4/10.** The broad pale surface, blue shadows, and two tracks behind the car establish a convincing snowy setting. The tracks look much too tall and sharply edged: their repeating triangular ridges resemble ice shards more than snow pushed aside by tires. The surrounding surface is also very evenly faceted, so it reads as a patterned terrain mesh.
+
+2. **Image 2 — 3/10.** The wall and scattered snow give the scene a good sense of place, and the tracks do appear behind the car. But the ruts are broad, high, and lumpy, with a stippled or sparkling texture that looks like a rendering effect rather than packed snow. The sharp-edged snow patches on the ground add to the blocky look.
+
+3. **Image 3 — 3/10.** The car’s sideways angle and long trail suggest a drift, and the cool shadows fit the snowy setting. The trail is the main problem: it forms a huge, regular band of sharp triangular peaks, without a believable compressed path or a clear mound of snow pushed up by the sliding car. The ground’s large angular patches look more like polygons than snowdrifts.
+
+4. **Image 4 — 4/10.** The curved tracks across the broad snowfield are plausible in direction, and the distant cars help establish scale. Here, though, the ruts look like thin, crisp grooves with little displaced snow at their edges. The isolated chunks and long, hard-edged surface shapes also feel blocky.
+
+5. **Image 5 — 3/10.** The night palette and darker ground help communicate a different stage, and the car’s red lights add a useful contrast. The ruts remain conspicuously jagged, with a large, geometric wake behind the car; the bright speckled area above it doesn’t read clearly as snow pushed by the tires. The purple sky and gray snow also make the surface feel less like snow than in the other images.
+
+6. **Image 6 — 4/10.** Both cars have visible tracks behind them, and the separate views make their paths easy to compare. The ruts are less overwhelming at this scale, but still look like sharp, repeated ridges rather than compacted tracks with soft berms. The snow surface and wall are quite faceted, and the tracks behind the lower car form broad clumps without a clear, natural connection to the tires.
+
+**Most consistent fixes:** make the rut centers look compressed, soften and vary the banks along their edges, and reduce the repeated triangular peaks. For the sideways slide, a lower, uneven berm that builds along the car’s direction of travel would sell the displaced snow better.
+tokens used
+**Overall: the scenes read clearly as snowy, but the tracks look more like sharp, faceted effects than deep snow compressed and pushed by tires.** Real deep-snow ruts usually have a pressed-down center, irregular rounded edges, and softer banks of displaced snow. A sideways car can build a wedge or berm, but it should connect to the path of the tires.
+
+39,601
+1. **Image 1 — 4/10.** The broad pale surface, blue shadows, and two tracks behind the car establish a convincing snowy setting. The tracks look much too tall and sharply edged: their repeating triangular ridges resemble ice shards more than snow pushed aside by tires. The surrounding surface is also very evenly faceted, so it reads as a patterned terrain mesh.
+
+2. **Image 2 — 3/10.** The wall and scattered snow give the scene a good sense of place, and the tracks do appear behind the car. But the ruts are broad, high, and lumpy, with a stippled or sparkling texture that looks like a rendering effect rather than packed snow. The sharp-edged snow patches on the ground add to the blocky look.
+
+3. **Image 3 — 3/10.** The car’s sideways angle and long trail suggest a drift, and the cool shadows fit the snowy setting. The trail is the main problem: it forms a huge, regular band of sharp triangular peaks, without a believable compressed path or a clear mound of snow pushed up by the sliding car. The ground’s large angular patches look more like polygons than snowdrifts.
+
+4. **Image 4 — 4/10.** The curved tracks across the broad snowfield are plausible in direction, and the distant cars help establish scale. Here, though, the ruts look like thin, crisp grooves with little displaced snow at their edges. The isolated chunks and long, hard-edged surface shapes also feel blocky.
+
+5. **Image 5 — 3/10.** The night palette and darker ground help communicate a different stage, and the car’s red lights add a useful contrast. The ruts remain conspicuously jagged, with a large, geometric wake behind the car; the bright speckled area above it doesn’t read clearly as snow pushed by the tires. The purple sky and gray snow also make the surface feel less like snow than in the other images.
+
+6. **Image 6 — 4/10.** Both cars have visible tracks behind them, and the separate views make their paths easy to compare. The ruts are less overwhelming at this scale, but still look like sharp, repeated ridges rather than compacted tracks with soft berms. The snow surface and wall are quite faceted, and the tracks behind the lower car form broad clumps without a clear, natural connection to the tires.
+
+**Most consistent fixes:** make the rut centers look compressed, soften and vary the banks along their edges, and reduce the repeated triangular peaks. For the sideways slide, a lower, uneven berm that builds along the car’s direction of travel would sell the displaced snow better.
+== exit 0
+scores (image 1-6): 4 3 3 4 3 4, mean 3.50 (last round 229b81a: 4 3 3 2 4 3, mean 3.17)
