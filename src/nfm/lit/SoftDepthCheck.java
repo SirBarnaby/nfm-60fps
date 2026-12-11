@@ -58,6 +58,7 @@ public final class SoftDepthCheck {
         c.markHidesNothing();
         c.noDepthInOrder();
         c.lineBehind();
+        c.keptScenePlaced();
     }
 
     /** A square {@code x0..x1} by {@code y0..y1} at {@code depth} (NaN: none) in {@code rgb}. */
@@ -114,6 +115,46 @@ public final class SoftDepthCheck {
         int shared = fill(30, 20);
         ExtrasCheck.check(F, "a polygon with no depth is drawn in the game's order", shared == FAR,
                 "shared pixel " + Integer.toHexString(shared));
+    }
+
+    /**
+     * A polygon recorded with no exact corners is drawn in the game's order alone, with no depth test (as on
+     * the card): only a screen overlay may be one. While a scene is kept for a tick every polygon drawn, the
+     * game's and every extra's, is recorded with its corners placed (exact), so none of the race's can cover
+     * what is nearer by being queued later; after the scene (the HUD) they are the screen's own.
+     */
+    private void keptScenePlaced() {
+        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(W, H,
+                java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g = image.createGraphics();
+        SceneRecorder recorder = new SceneRecorder();
+        RetainedScene scene = new RetainedScene();
+        int[] xs = {4, 40, 40, 4};
+        int[] ys = {4, 4, 40, 40};
+        int[] ops = new int[3];
+        try {
+            scene.begin();
+            recorder.begin(g);
+            Precise.begin(recorder, scene);
+            recorder.fillPolygon(xs, ys, 4);
+            recorder.drawPolygon(xs, ys, 4);
+            Precise.end();
+            recorder.fillPolygon(xs, ys, 4); // after the scene: the HUD's
+            int[] data = recorder.list().data();
+            int placed = 2 + 4 * xs.length;
+            ops[0] = data[0];
+            ops[1] = data[placed];
+            ops[2] = data[2 * placed];
+        } finally {
+            Precise.end();
+            g.dispose();
+        }
+        ExtrasCheck.check(F, "every polygon drawn while a scene is kept is placed, none drawn in order alone",
+                ops[0] == SceneList.FILL_POLYGON_EXACT && ops[1] == SceneList.DRAW_POLYGON_EXACT
+                        && ops[2] == SceneList.FILL_POLYGON,
+                "in the scene a fill as " + ops[0] + " and a line as " + ops[1] + " (placed: "
+                        + SceneList.FILL_POLYGON_EXACT + ", " + SceneList.DRAW_POLYGON_EXACT + "), after it a fill as "
+                        + ops[2] + " (" + SceneList.FILL_POLYGON + ")");
     }
 
     private void lineBehind() {

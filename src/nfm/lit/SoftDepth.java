@@ -17,7 +17,11 @@ import nfm.lit.gpu.SceneList;
  * back by 1% and a unit; then the list is drawn in the game's order, each
  * polygon only where it is no farther than that. A polygon with a corner
  * that has no depth (a sky band, a corner worked out on the screen) is drawn
- * everywhere, as in the game's order alone; a mark (a car's shadow), a line
+ * everywhere, as in the game's order alone, and so is one recorded with no
+ * exact corners at all ({@code FILL_POLYGON}, {@code DRAW_POLYGON}): only a
+ * screen overlay drawn after the kept scene (the HUD) is one, as while a
+ * scene is kept {@link SceneRecorder} places every polygon's corners
+ * ({@code SoftDepthCheck} checks it); a mark (a car's shadow), a line
  * and a see-through polygon are tested but keep no depth; a see-through one
  * is blended by its cover, as software always drew it. So whatever lies
  * nearest is what shows, in software as on the card, whatever order the
