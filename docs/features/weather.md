@@ -495,13 +495,16 @@ it sits in the snow.
   11 Dec 2026, when the ridges still read as long straight stripes), their corners up to
   0.15 of a cell off their places, each split into two flat-shaded
   triangles. The corners stand on the waves the wind has cut: ridges across
-  the wind, 450 apart (six cells), bending 110 units either way over 2600
-  and wandering 40 more over 650, so no two run side by side for long;
+  the wind, 450 apart (six cells), bending 150 units either way over 2200
+  and wandering 90 more over 520, so no two run side by side for long
+  (110 over 2600 and 40 over 650 until 11 Dec 2026, when they still read as
+  long regular stripes);
   along the wind each rises over about three quarters of the way to its
   crest (0.74, give or take 0.05) and falls more steeply on its lee, rounded
   over the crest and in the trough (a smoothstep), from 0.55 of
   the bed's depth in a trough to all of it on the crest, the crest rising and
-  dying away along the ridge over about 1500 (0.6 to all of its height),
+  dying away along the ridge over about 1100 (0.6 to all of its height;
+  1500 until 11 Dec 2026),
   give or take 4% at each corner (the same every frame and every race; the
   wind of the race's start sets their way). On a road the snow is the bed's
   own, packed down to 0.3 of that relief about the bed's level; a corner on
@@ -659,7 +662,10 @@ it sits in the snow.
   test).
 - **Drifts**: low dunes lie over the open ground, one in about seven of
   ten cells of 900 units, 240 to 500 long and up to 18 high, lying across
-  the wind and standing on the bed's waves under them; none on or beside the stage's pieces. A car through one
+  the wind and standing on the bed's waves under them; none on or beside the stage's pieces. Each face
+  is lit as the bed's facets are (`SnowField.facing`, the same shades and steepening), so a drift is a
+  swell of the bed and not a white pillow laid on it (until 11 Dec 2026 they were lit by a light of their
+  own, paler than the bed). A car through one
   flattens it in a burst of powder and lumps, heard as a soft hit; it has
   drifted up again after 45 seconds.
 - **What is nearest shows** (Owner, 2026-12-10: "What should render on top

@@ -114,12 +114,12 @@ final class SnowField {
     /** A ridge's crest stands at least this share of its full height along its length, rising and dying away above it. */
     static final float RIDGE_LOWEST = 0.6F;
     /** A ridge rises and dies away along itself over about this far; it bends this far to either side over {@link #BENDS}. */
-    static final float DRIFT_LONG = 1500F;
-    static final float BEND = 110F;
-    static final float BENDS = 2600F;
+    static final float DRIFT_LONG = 1100F;
+    static final float BEND = 150F;
+    static final float BENDS = 2200F;
     /** And wanders this far to either side over {@link #WIGGLES}, so no two ridges run side by side for long. */
-    static final float WIGGLE = 40F;
-    static final float WIGGLES = 650F;
+    static final float WIGGLE = 90F;
+    static final float WIGGLES = 520F;
     /** Each corner's height is off its drift's by up to this share of the bed's depth, so no two facets are alike. */
     static final float ROUGH = 0.04F;
     /** On a road the drifts are packed down to this share of their relief about the bed's level. */

@@ -58,10 +58,6 @@ final class SnowBed {
     static final float DRIFT_HIGH = 18F;
     static final int REGROWS = 19 * 45;
     private static final int FLAT = 256;
-    private static final int DEEP_SHADE = 0x93a2ba;
-    /** A drift's side turned fully to the light goes this far to white, one turned from it this far to {@link #DEEP_SHADE}: soft snow, not slabs. */
-    private static final float LIT_SIDE = 0.4F;
-    private static final float SHADED_SIDE = 0.45F;
 
     private final Set<Long> blocked = new HashSet<>();
     private final long[] flatKey = new long[FLAT];
@@ -644,11 +640,13 @@ final class SnowBed {
         if (len < 1e-4F) {
             return;
         }
-        // the bed's own colour where it lies level; whiter turned to the light, in shade turned from it
-        float bright = Math.max(0F, Math.min(1F, 0.6F + 1.5F * (nx * Snow.LIGHT_X + nz * Snow.LIGHT_Z) / len));
-        int base = Rgb.mix(snow.groundRgb, Snow.LIT, 0.35F);
-        int rgb = bright >= 0.6F ? Rgb.mix(base, 0xffffff, (bright - 0.6F) / 0.4F * LIT_SIDE)
-                : Rgb.mix(base, DEEP_SHADE, (0.6F - bright) / 0.6F * SHADED_SIDE);
+        // lit as the bed's own facets are (the same light, shades and steepening), so a drift is a swell of
+        // the bed and not a white pillow laid on it
+        float f = SnowField.facing(SnowField.SHOWS, px[a], GROUND - py[a], pz[a], px[b], GROUND - py[b], pz[b],
+                px[c], GROUND - py[c], pz[c]);
+        float far = (float) Math.sqrt((px[a] - eyeX) * (px[a] - eyeX) + (pz[a] - eyeZ) * (pz[a] - eyeZ));
+        int rgb = Rgb.mix(SnowField.shade(SnowField.WHITE), SnowField.lit(SnowField.WHITE),
+                SnowField.LEVEL + (f - SnowField.LEVEL) * SnowField.soft(far));
         canvas.color(snow.field.show(canvas, rgb, px[a], py[a], pz[a]));
         canvas.dither(1F);
         int n = e < 0 ? 3 : 4;
