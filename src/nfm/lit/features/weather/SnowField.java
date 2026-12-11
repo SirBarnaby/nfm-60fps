@@ -97,7 +97,7 @@ final class SnowField {
     /** Where the fog starts as drawn, units, while no stage has said: stage 1's in snow. */
     private static final float FOG_FROM = 3000F;
     /** The facets' shading is worked out as if they were this many times steeper. */
-    static final float SHOWS = 4.5F;
+    static final float SHOWS = 3.8F;
     /** A corner lies this share of the bed's depth up, or more, to all of it on a drift's crest. */
     static final float LOWEST = 0.55F;
     /** The bed's top on the whole lies this share of its depth up (where the roads' ruts lie and the trails are cut from). */

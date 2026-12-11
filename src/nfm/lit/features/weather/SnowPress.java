@@ -47,6 +47,34 @@ final class SnowPress {
     static final float HEAP_SHARE = 0.5F;
     static final float SLIDE_MORE = 1.6F;
     static final float SLIDE_LESS = 0.7F;
+    /**
+     * Real ruts are never machined (the other AI, 2026-12-11: "evenly
+     * machined troughs"): a rut's width wanders by this share either way over
+     * {@link #WANDER} units, its walls stand softer or crisper by
+     * {@link #WALL_WANDER}, its floor lies lumpy, {@link #LUMPS} units from
+     * low to high over {@link #LUMP} (within the 2 units a 6-unit step the
+     * rut's smoothness allows), and its lips heap in clumps from
+     * {@link #CLUMPS_LEAST} to {@link #CLUMPS_LEAST} + {@link #CLUMPS_MORE}
+     * of their height over {@link #CLUMP}.
+     */
+    static final float WIDTH_WANDER = 0.22F;
+    static final float WANDER = 42F;
+    static final float WALL_WANDER = 0.3F;
+    static final float LUMPS = 2F;
+    static final float LUMP = 20F;
+    static final float CLUMPS_LEAST = 0.35F;
+    static final float CLUMPS_MORE = 1.3F;
+    static final float CLUMP = 15F;
+    /**
+     * A sliding tyre gathers the snow it pushes sideways and drops it ahead
+     * of itself on the outside of the slide ({@link #hill}): a hill this many
+     * tyre half-widths out from its middle, {@link #HILL_LONG} half-widths
+     * long and {@link #HILL_WIDE} wide, which moves out with the slide and
+     * stays where it ends.
+     */
+    static final float HILL_OUT = 2.6F;
+    static final float HILL_LONG = 2.4F;
+    static final float HILL_WIDE = 1.1F;
     /** A body presses the snow to this far under itself. */
     static final float BODY_UNDER = 1F;
     /** A body's polygon steeper than this (its normal's upward share) presses along its edges only. */
@@ -65,7 +93,9 @@ final class SnowPress {
     /** How far a tile's skirt hangs under its edge. */
     static final float SKIRT = 3F;
     /** A face's slope shows this many times steeper in its light (the bed's facets show {@link SnowField#SHOWS} times). */
-    static final float SHOWS = 3.5F;
+    static final float SHOWS = 3F;
+    /** A corner's light is worked out from the slope over this many cells each way. */
+    static final int LIGHT_REACH = 2;
     /** Snow pressed this far under the bed shows the trench's blue fully (the picture's walls and floors). */
     static final float BLUE_DEEP = 14F;
     static final float BLUE = 0.35F;
@@ -387,7 +417,7 @@ final class SnowPress {
      */
     void wheel(float x0, float z0, float x1, float z1, float half, float floor0, float floor1, float heapRight,
             float heapLeft, float rightX, float rightZ) {
-        float reach = half * HEAP_TO;
+        float reach = half * HEAP_TO * (1F + WIDTH_WANDER);
         float ax = x1 - x0;
         float az = z1 - z0;
         float len2 = ax * ax + az * az;
@@ -396,21 +426,69 @@ final class SnowPress {
                     float s = len2 < 1e-3F ? 0F : Math.max(0F, Math.min(1F, ((x - x0) * ax + (z - z0) * az) / len2));
                     float dx = x - (x0 + ax * s);
                     float dz = z - (z0 + az * s);
-                    float u = (float) Math.sqrt(dx * dx + dz * dz) / half;
-                    if (u < WALL_TOP) {
-                        float floor = floor0 + (floor1 - floor0) * s;
-                        float wall = smooth((u - FLOOR_EDGE) / (WALL_TOP - FLOOR_EDGE));
+                    // how far out, in tyre half-widths: the rut wanders wider and narrower along its way
+                    float u = (float) Math.sqrt(dx * dx + dz * dz)
+                            / (half * (1F + WIDTH_WANDER * (2F * lumps(x, z, WANDER, 1) - 1F)));
+                    float wallTop = WALL_TOP * (1F + WALL_WANDER * (2F * lumps(x, z, WANDER, 2) - 1F));
+                    if (u < wallTop) {
+                        float floor = floor0 + (floor1 - floor0) * s + LUMPS * (lumps(x, z, LUMP, 3) - 0.5F);
+                        float wall = smooth((u - FLOOR_EDGE) / (wallTop - FLOOR_EDGE));
                         float bed = bed(t, i, j);
-                        pressTo(t, i, j, floor + (bed - floor) * wall);
+                        pressTo(t, i, j, Math.min(bed, floor) + Math.max(0F, bed - floor) * wall);
                     }
                     if (u > HEAP_FROM && u < HEAP_TO) {
                         float side = dx * rightX + dz * rightZ >= 0F ? heapRight : heapLeft;
                         float c = (float) (0.5 * (1.0 - Math.cos(2.0 * Math.PI * (u - HEAP_FROM) / (HEAP_TO - HEAP_FROM))));
-                        if (side * c > SAME) {
-                            heapTo(t, i, j, side * c);
+                        float h = side * c * (CLUMPS_LEAST + CLUMPS_MORE * lumps(x, z, CLUMP, 4));
+                        if (h > SAME) {
+                            heapTo(t, i, j, h);
                         }
                     }
                 });
+    }
+
+    /**
+     * A sliding tyre's gathered snow, {@code high} over the snow at most,
+     * dropped as a hill about {@code (x, z)}, long along {@code (alongX,
+     * alongZ)} (the car's way) and lumpy: a tyre {@code half} wide each side.
+     */
+    void hill(float x, float z, float alongX, float alongZ, float half, float high) {
+        float l = half * HILL_LONG;
+        float w = half * HILL_WIDE;
+        float reach = Math.max(l, w);
+        corners(x - reach, z - reach, x + reach, z + reach, (t, i, j, cx, cz) -> {
+            float dx = cx - x;
+            float dz = cz - z;
+            float a = (dx * alongX + dz * alongZ) / l;
+            float b = (dx * alongZ - dz * alongX) / w;
+            float e = a * a + b * b;
+            if (e < 1F) {
+                float round = 1F - e;
+                float h = high * round * (float) Math.sqrt(round) * (CLUMPS_LEAST + CLUMPS_MORE * lumps(cx, cz, CLUMP, 5));
+                if (h > SAME) {
+                    heapTo(t, i, j, h);
+                }
+            }
+        });
+    }
+
+    /** Smooth lumps over the snow, 0 to 1, a new value every {@code size} units each way ({@code seed} picks which). */
+    static float lumps(float x, float z, float size, int seed) {
+        float u = x / size;
+        float v = z / size;
+        int i = (int) Math.floor(u);
+        int j = (int) Math.floor(v);
+        float fu = u - i;
+        float fv = v - j;
+        fu = fu * fu * (3F - 2F * fu);
+        fv = fv * fv * (3F - 2F * fv);
+        float h00 = Fall.hash(i, j, 90 + seed);
+        float h10 = Fall.hash(i + 1, j, 90 + seed);
+        float h01 = Fall.hash(i, j + 1, 90 + seed);
+        float h11 = Fall.hash(i + 1, j + 1, 90 + seed);
+        float top = h00 + (h10 - h00) * fu;
+        float bottom = h01 + (h11 - h01) * fu;
+        return top + (bottom - top) * fv;
     }
 
     private static float smooth(float t) {
@@ -768,15 +846,17 @@ final class SnowPress {
 
     /**
      * How lit corner (i, j) of heights {@code h} is by the slope about it
-     * (from the corners a step each way, within i0..i1, j0..j1), made
-     * {@link #SHOWS} times steeper: a rut's wall lit smoothly along it, however
-     * it crosses the cells.
+     * (from the corners {@link #LIGHT_REACH} steps each way, within i0..i1,
+     * j0..j1), made {@link #SHOWS} times steeper: a rut's wall lit smoothly
+     * along it, however it crosses the cells, and the two faces of a cell
+     * lit nearly alike, so no row of teeth shows along a rut that runs
+     * across the cells' diagonals.
      */
     private static float corner(float[] h, int i, int j, int i0, int i1, int j0, int j1, int s) {
-        int ia = Math.max(i0, i - s);
-        int ib = Math.min(i1, i + s);
-        int ja = Math.max(j0, j - s);
-        int jb = Math.min(j1, j + s);
+        int ia = Math.max(i0, i - LIGHT_REACH * s);
+        int ib = Math.min(i1, i + LIGHT_REACH * s);
+        int ja = Math.max(j0, j - LIGHT_REACH * s);
+        int jb = Math.min(j1, j + LIGHT_REACH * s);
         int row = CELLS + 1;
         float dx = (h[j * row + ib] - h[j * row + ia]) / ((ib - ia) * CELL) * SHOWS;
         float dz = (h[jb * row + i] - h[ja * row + i]) / ((jb - ja) * CELL) * SHOWS;
@@ -934,7 +1014,8 @@ final class SnowPress {
         }
         int rgb = Rgb.mix(shade, lit, SnowField.LEVEL + (f - SnowField.LEVEL) * soft);
         if (change < 0F) {
-            rgb = Rgb.mix(rgb, Snow.TRENCH, BLUE * Math.min(1F, -change / BLUE_DEEP));
+            // eased in, so the faces at a rut's edge, a corner or two of them pressed, barely differ from the bed
+            rgb = Rgb.mix(rgb, Snow.TRENCH, BLUE * smooth(-change / BLUE_DEEP));
         } else if (change > 0F) {
             rgb = Rgb.mix(rgb, lit, WHITER * Math.min(1F, change / WHITER_HIGH));
         }

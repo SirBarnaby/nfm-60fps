@@ -58,3 +58,20 @@ front, so the trench showed over the cars.
   most ramps bare; a slope from the face's normal (Newell's sums, either winding) covers them.
 - **A grade must darken, not just mix.** Mixing a dark warm hill toward a grey sky in rain made it
   brighter; the target must be darker than what it grades.
+- **Light from a wider slope, not a finer grid.** At 229b81a the other AI still saw "evenly
+  machined troughs" with rows of teeth along the lips: each corner was lit by the slope one cell
+  either way, so along a lip that crosses the cells' diagonals the two faces of a cell still
+  differed. Lighting each corner by the slope two cells either way, easing the trench's blue in at
+  the rut's edge, and letting the rut's width, walls, floor and lips wander with smooth world-space
+  lumps (`SnowPress.lumps`) took the teeth and the machined look away for no more faces.
+- **A slide hill must be ahead of the tyre, not beside it.** Heaps laid beside a sliding wheel's
+  path were pressed flat by the next tick's path, which moves sideways into them: a slide left a
+  pressed patch and no hill. Gathering what the tyre pushes across and dropping it as one hill just
+  ahead of it on the outside (`SnowPress.hill`) lets the hill move out with the slide and stay where
+  it ends.
+- **Every polygon has a place in depth.** The blind review found polygons with no corner depth (sky
+  bands, the game's dust and wreck shapes) drawn in order with no test. Sky and ground bands are
+  farthest (hidden by anything with a depth, hiding nothing); a shape the game works out on screen
+  takes its anchor's depth, as near as its object reaches (`RetainedScene.reach`), so a wreck's
+  shapes are hidden only by what is in front of all of it; only what lies on the lens (drops,
+  wipers, a flash) is drawn where its extra queues it, at the eye.

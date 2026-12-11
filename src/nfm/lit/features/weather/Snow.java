@@ -71,6 +71,14 @@ final class Snow {
     static final float LANDING_MOST = 0.55F;
     /** A wheel sliding across this fast (units a tick) slides fully: the snow it pushes goes all the more to that side. */
     static final float SLIDE_FULL = 14F;
+    /**
+     * A wheel sliding more than this share of {@link #SLIDE_FULL} gathers the
+     * snow it pushes across, this share of it a tick, into one hill ahead of
+     * itself on the outside (SnowPress.hill), up to the hill a third of the
+     * bed's depth allows.
+     */
+    static final float HILL_FROM = 0.25F;
+    static final float GATHERS = 0.12F;
 
     /* ------------------------------------------------------------- heaps */
 
@@ -186,6 +194,8 @@ final class Snow {
     private float[] wheelLastX = new float[0];
     private float[] wheelLastZ = new float[0];
     private float[] wheelFloor = new float[0];
+    /** Per wheel: the snow it has gathered sliding, how high a hill it makes (units). */
+    private float[] gathered = new float[0];
     /** The road's packed snow and its ruts, and the banks along it. */
     final SnowRoads roads = new SnowRoads(this);
     /** The eye of the frame being drawn: the trails are cut where they come too near it. */
@@ -273,8 +283,10 @@ final class Snow {
             wheelLastX = new float[cars * RaceView.WHEELS];
             wheelLastZ = new float[cars * RaceView.WHEELS];
             wheelFloor = new float[cars * RaceView.WHEELS];
+            gathered = new float[cars * RaceView.WHEELS];
         }
         java.util.Arrays.fill(wheelOn, false);
+        java.util.Arrays.fill(gathered, 0F);
         if (bodyOn.length < cars) {
             bodyOn = new boolean[cars];
             bodyX = new float[cars];
@@ -499,6 +511,7 @@ final class Snow {
             int at = c * RaceView.WHEELS + w;
             if (!r.contact[at] || r.wasted[c]) {
                 wheelOn[at] = false;
+                gathered[at] = 0F;
                 continue;
             }
             touching++;
@@ -524,6 +537,16 @@ final class Snow {
                 // pressed on to where it will be a tick on, so the rut reaches it in every frame between ticks
                 press.wheel(x0, z0, x + r.wheelVX[at], z + r.wheelVZ[at], tyre[c] / 2F, f0, floor,
                         sideways >= 0F ? out : in, sideways >= 0F ? in : out, acrossX, acrossZ);
+                // sliding, it gathers what it pushes across into one hill just ahead of it on the outside: the hill
+                // moves out with the slide, grows as it goes on, and stays where the slide ends
+                if (slide > HILL_FROM) {
+                    gathered[at] = Math.min(bed * SnowPress.HEAP_MOST, gathered[at] + GATHERS * slide * pushed);
+                    float outward = (sideways >= 0F ? 1F : -1F) * tyre[c] / 2F * SnowPress.HILL_OUT;
+                    press.hill(x + r.wheelVX[at] + acrossX * outward, z + r.wheelVZ[at] + acrossZ * outward, headX,
+                            headZ, tyre[c] / 2F, gathered[at]);
+                } else {
+                    gathered[at] = 0F;
+                }
                 wheelOn[at] = true;
                 wheelLastX[at] = x + r.wheelVX[at];
                 wheelLastZ[at] = z + r.wheelVZ[at];
@@ -531,6 +554,7 @@ final class Snow {
                 frontPressed |= w < 2;
             } else {
                 wheelOn[at] = false;
+                gathered[at] = 0F;
             }
             // powder behind the rear wheels at speed: a plume that hangs and blows off with the wind
             float plume = Math.max(0F, Math.min(1F, (speed - PLUME_FROM) / (PLUME_FULL - PLUME_FROM)));

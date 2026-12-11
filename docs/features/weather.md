@@ -504,10 +504,11 @@ it sits in the snow.
   slope from one side (the sun from across the ridges), in the picture's
   colours: towards the light near white (`SnowField.WHITE`), away from it
   a pale blue (`SnowField.SHADOW`, #aec3e4), level snow in between, so the
-  long slopes lie white and the lees blue, the slope shaded as if 4.5 times
+  long slopes lie white and the lees blue, the slope shaded as if 3.8 times
   steeper than it is (9 times, a deeper blue and a shard every 300 until
   11 Dec 2026, when the other AI rated the snow "jagged, faceted ice"
-  3 of 10); a darker stage's light dims
+  3 of 10; then 4.5, until it saw "long, regular, triangular stripes");
+  a darker stage's light dims
   every colour of the snow as one, and its fog fades it (`Canvas.shown`).
   None is drawn from under the ground; round a crater near the eye an
   octagon is cut out of it where the crater's lip ends
@@ -598,7 +599,18 @@ it sits in the snow.
     each edge, the wall running on up into it; a sliding wheel
     heaps up to 2.6 times as much on the side it slides to and 0.3 on the
     other, never more than a third of the bed's depth: the little hill a
-    drift leaves. A computer car presses with its rear wheels.
+    drift leaves. No rut is machined: smooth lumps over the snow
+    (`SnowPress.lumps`, value noise on the world's grid) make its width
+    wander 22% either way over 42 units, its walls 30% softer or crisper,
+    its floor lumpy by 2 units low to high over 20 (inside the 2 units a
+    6-unit step may change), and its lips heap in clumps from 0.35 to 1.65
+    of their height over 15. A wheel sliding more than a quarter of the
+    way to fully gathers 0.12 of what it pushes across each tick into one
+    hill (`SnowPress.hill`) 2.6 half-widths out on the outside, just ahead
+    of where it will be, 2.4 half-widths long along the car and 1.1 wide,
+    lumpy too, a third of the bed's depth high at most: it moves out with
+    the slide, grows while it lasts and stays where it ends. A computer car
+    presses with its rear wheels.
   - **Bodies**: an upright car's underside is measured across its body (the
     lowest of it every 3 units across), and each tick that profile is swept
     along its path: where it is lower than the snow, the snow is pressed to
@@ -617,10 +629,12 @@ it sits in the snow.
     under its edges (lit as the bed under the tile, so where it shows it
     shows as the bed) so no crack shows between details. Each triangle is
     lit as the bed's facet under it plus what the pressing changed of the
-    light at its own three corners (each corner lit by the slope about it,
-    3.5 times steeper, so a rut's wall shades smoothly along it and a rut
-    across the cells steps half a cell at a time), turned towards the
-    trench's blue the deeper it is pressed (0.35 of it 14 under the bed)
+    light at its own three corners (each corner lit by the slope two cells
+    either way about it, 3 times steeper, so a rut's wall shades smoothly
+    along it and the two faces of a cell are lit nearly alike: no row of
+    teeth along a rut across the cells' diagonals), turned towards the
+    trench's blue the deeper it is pressed (eased in, 0.35 of it 14 under
+    the bed, so the faces at a rut's edge barely differ from the bed)
     and a quarter whiter where it is heaped; faces turned from the eye are
     left out. Ahead of a
     pressing car a lid of bed-coloured snow runs to where its wheels will
