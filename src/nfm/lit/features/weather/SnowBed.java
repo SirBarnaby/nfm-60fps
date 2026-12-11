@@ -59,6 +59,9 @@ final class SnowBed {
     static final int REGROWS = 19 * 45;
     private static final int FLAT = 256;
     private static final int DEEP_SHADE = 0x93a2ba;
+    /** A drift's side turned fully to the light goes this far to white, one turned from it this far to {@link #DEEP_SHADE}: soft snow, not slabs. */
+    private static final float LIT_SIDE = 0.4F;
+    private static final float SHADED_SIDE = 0.45F;
 
     private final Set<Long> blocked = new HashSet<>();
     private final long[] flatKey = new long[FLAT];
@@ -644,8 +647,8 @@ final class SnowBed {
         // the bed's own colour where it lies level; whiter turned to the light, in shade turned from it
         float bright = Math.max(0F, Math.min(1F, 0.6F + 1.5F * (nx * Snow.LIGHT_X + nz * Snow.LIGHT_Z) / len));
         int base = Rgb.mix(snow.groundRgb, Snow.LIT, 0.35F);
-        int rgb = bright >= 0.6F ? Rgb.mix(base, 0xffffff, (bright - 0.6F) / 0.4F * 0.85F)
-                : Rgb.mix(base, DEEP_SHADE, (0.6F - bright) / 0.6F * 0.75F);
+        int rgb = bright >= 0.6F ? Rgb.mix(base, 0xffffff, (bright - 0.6F) / 0.4F * LIT_SIDE)
+                : Rgb.mix(base, DEEP_SHADE, (0.6F - bright) / 0.6F * SHADED_SIDE);
         canvas.color(snow.field.show(canvas, rgb, px[a], py[a], pz[a]));
         canvas.dither(1F);
         int n = e < 0 ? 3 : 4;

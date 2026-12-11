@@ -45,7 +45,7 @@ final class SnowField {
     /** A facet is this long along the drifts and this wide across them; each corner lies up to this share of one off its place. */
     static final float ALONG = 300F;
     static final float ACROSS = 75F;
-    static final float JITTER = 0.25F;
+    static final float JITTER = 0.15F;
     private static final float DIAGONAL = (float) Math.sqrt(ALONG * ALONG + ACROSS * ACROSS);
     /**
      * The facets are {@link #ALONG} by {@link #ACROSS} out to this far. Past
@@ -97,28 +97,31 @@ final class SnowField {
     /** Where the fog starts as drawn, units, while no stage has said: stage 1's in snow. */
     private static final float FOG_FROM = 3000F;
     /** The facets' shading is worked out as if they were this many times steeper. */
-    static final float SHOWS = 9F;
+    static final float SHOWS = 4.5F;
     /** A corner lies this share of the bed's depth up, or more, to all of it on a drift's crest. */
     static final float LOWEST = 0.55F;
     /** The bed's top on the whole lies this share of its depth up (where the roads' ruts lie and the trails are cut from). */
     static final float LEVEL_UP = 0.9F;
     /**
-     * The drifts' ridges lie this far apart (four facets across each), their crests this share of the way across
+     * The drifts' ridges lie this far apart (six facets across each), their crests this share of the way across
      * (give or take {@link #CREST_MORE}): a long gentle slope up from the wind, the steep lee side beyond, as
      * wind-blown snow lies (the owner, 2026-12-10: "if wind carries snow, then it can be a little bit mimicking
      * the waves").
      */
-    static final float DRIFT_GAP = 4F * ACROSS;
+    static final float DRIFT_GAP = 6F * ACROSS;
     static final float CREST = 0.74F;
     static final float CREST_MORE = 0.05F;
     /** A ridge's crest stands at least this share of its full height along its length, rising and dying away above it. */
     static final float RIDGE_LOWEST = 0.6F;
     /** A ridge rises and dies away along itself over about this far; it bends this far to either side over {@link #BENDS}. */
     static final float DRIFT_LONG = 1500F;
-    static final float BEND = 70F;
+    static final float BEND = 110F;
     static final float BENDS = 2600F;
+    /** And wanders this far to either side over {@link #WIGGLES}, so no two ridges run side by side for long. */
+    static final float WIGGLE = 40F;
+    static final float WIGGLES = 650F;
     /** Each corner's height is off its drift's by up to this share of the bed's depth, so no two facets are alike. */
-    static final float ROUGH = 0.07F;
+    static final float ROUGH = 0.04F;
     /** On a road the drifts are packed down to this share of their relief about the bed's level. */
     static final float ROAD_RELIEF = 0.3F;
     private static final float GROUND = 250F;
@@ -135,7 +138,7 @@ final class SnowField {
      * 1:1").
      */
     static final int WHITE = 0xf4f8fe;
-    static final int SHADOW = 0x9fb9df;
+    static final int SHADOW = 0xaec3e4;
     static final float SHADED = 0.95F;
     /** How far towards white the facet turned most to the light goes. */
     static final float BRIGHT = 0.6F;
@@ -398,12 +401,13 @@ final class SnowField {
      */
     static float top(float x, float z, float deepNow) {
         float a = along(x, z);
-        float b = across(x, z) + BEND * (smooth(a / BENDS, 74) * 2F - 1F);
+        float b = across(x, z) + BEND * (smooth(a / BENDS, 74) * 2F - 1F) + WIGGLE * (smooth(a / WIGGLES, 76) * 2F - 1F);
         float p = b / DRIFT_GAP;
         int k = (int) Math.floor(p);
         float t = p - k;
         float crest = CREST + CREST_MORE * (Fall.hash(k, 0, 71) - 0.5F) * 2F;
         float s = t < crest ? t / crest : (1F - t) / (1F - crest);
+        s = s * s * (3F - 2F * s); // rounded over its crest and in its trough, as soft snow lies
         // the ridge rises and dies away along itself
         float high = RIDGE_LOWEST + (1F - RIDGE_LOWEST)
                 * smooth(a / (DRIFT_LONG * (0.7F + 0.6F * Fall.hash(k, 0, 72))) + 17F * Fall.hash(k, 0, 73), k);
