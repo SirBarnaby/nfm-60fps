@@ -65,7 +65,7 @@ from PIL import Image, ImageDraw
 
 FILL, DRAW, FILL_RECT, FILL_X, DRAW_X = 2, 3, 4, 6, 7
 TAG, PANE, MARK = 8, 10, 12
-NO_DEPTH, MARKED = 1, 2  # the card's depth flags (SceneGeometry: a vertex's role / ROLE_NO_DEPTH)
+NO_DEPTH, MARKED, FAR = 1, 2, 3  # the card's depth flags (SceneGeometry: a vertex's role / ROLE_NO_DEPTH)
 UNTAGGED = 2**31 - 1
 ITEMS = -(2**30)
 W, H = 1280, 720
@@ -258,8 +258,8 @@ def analyse_scene(path, names, only=None, card=True):
         colour[sl][mm] = ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)
         top[sl][mm] = k
         masks[k] = m
-        if z is None or len(z) != len(xy) or np.isnan(z).any():
-            continue  # no depth (a sky or ground band, a corner kept as drawn)
+        if z is None or len(z) != len(xy) or not np.isfinite(z).all():
+            continue  # no depth written (a sky or ground band, behind everything; a corner on the lens)
         if (z < NEAR_Z).any():
             tested[k] = plane(xy, np.maximum(z, NEAR_Z))  # reaching the eye: writes no depth
             continue
@@ -372,8 +372,9 @@ def picture(colour, wrong, path):
 
 
 def flag_check(polys, flags):
-    """Whether the card gives each of the scene's polygons the depth flag its corners' depths say (1 no depth: a
-    corner with none; 2 a mark laid on a surface; 0 its depth written): how many were checked, how many differ and
+    """Whether the card gives each of the scene's polygons the depth flag its corners' depths say (3 behind
+    everything: a corner on a sky or ground band, infinitely far; 1 on the lens: a corner with no depth; 2 a mark
+    laid on a surface; 0 its depth written): how many were checked, how many differ and
     the first that does (where its corners start, the flag wanted, the card's); None for a probe without them."""
     if flags is None:
         return None
@@ -382,7 +383,7 @@ def flag_check(polys, flags):
     for _, _, z, _, marked, at in polys:
         if at is None or z is None:
             continue  # not in the recording: no depth here, none on the card (all its corners worked out there)
-        want = NO_DEPTH if np.isnan(z).any() else MARKED if marked else 0
+        want = FAR if np.isinf(z).any() else NO_DEPTH if np.isnan(z).any() else MARKED if marked else 0
         got = flags.get(at)
         checked += 1
         if got != want:

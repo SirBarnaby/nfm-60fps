@@ -55,6 +55,8 @@ final class RetainedScene implements SoftDepth.Corners {
     /** A corner of a tumbling piece, turned about its middle as it moves (see {@link #turning}). */
     static final int TURNING = 9;
 
+    /** Where a CAMERA or CAR_AT point keeps how much nearer what it stands for reaches (see {@link #reach}). */
+    private static final int REACH = 6;
     /** A CAR point's wheel height standing for "a body corner on springs" (it has no wheel): see carBody. */
     static final float BODY = 1.0e9F;
 
@@ -329,8 +331,8 @@ final class RetainedScene implements SoftDepth.Corners {
      * each polygon's corners' depths from the camera as {@link #realize} last
      * placed them. The polygon count, then per polygon where its exact x
      * corners start in the scene's data, its corner count and each corner's
-     * depth: NaN for a corner kept as recorded, on a sky or ground band's
-     * edge or worked out on screen only, which have no depth of their own
+     * depth ({@link #cornerDepth}): NaN for a corner kept as a value (on the
+     * lens), infinite for one on a sky or ground band's edge
      * (ScenePoints#depthPoint, as the card's depth test has it).
      */
     void writeDepths(java.io.DataOutputStream out) throws java.io.IOException {
@@ -341,8 +343,7 @@ final class RetainedScene implements SoftDepth.Corners {
             out.writeInt(polygons[p]);
             out.writeInt(n);
             for (int k = 0; k < n; k++) {
-                int point = nfm.lit.gpu.ScenePoints.depthPoint(kinds, codes[code + k], codes[code + n + k]);
-                out.writeFloat(point < 0 ? Float.NaN : placedZ[point]);
+                out.writeFloat(depthOf(nfm.lit.gpu.ScenePoints.depthPoint(kinds, codes[code + k], codes[code + n + k])));
             }
         }
     }
@@ -361,15 +362,48 @@ final class RetainedScene implements SoftDepth.Corners {
 
     /**
      * Polygon {@code p}'s corner {@code k}'s depth from the camera as
-     * {@link #realize} last placed it, NaN if it has none of its own (as
-     * {@link #writeDepths} gives it).
+     * {@link #realize} last placed it: NaN for a corner kept as a value,
+     * which lies on the lens, and infinite for one on a sky or ground band's
+     * edge, which lies behind everything (ScenePoints#depthPoint).
      */
     @Override
     public float cornerDepth(int p, int k) {
         int n = polygons[p * 3 + 1];
         int code = polygons[p * 3 + 2];
-        int point = nfm.lit.gpu.ScenePoints.depthPoint(kinds, codes[code + k], codes[code + n + k]);
-        return point < 0 ? Float.NaN : placedZ[point];
+        return depthOf(nfm.lit.gpu.ScenePoints.depthPoint(kinds, codes[code + k], codes[code + n + k]));
+    }
+
+    /**
+     * The depth of point {@code point} as {@link nfm.lit.gpu.ScenePoints#depthPoint} names it: a corner worked
+     * out on screen as near as what it belongs to reaches ({@link #reach}), as the card has it (the projected
+     * vertex shader's place).
+     */
+    private float depthOf(int point) {
+        if (point == nfm.lit.gpu.ScenePoints.FARTHEST) {
+            return Float.POSITIVE_INFINITY;
+        }
+        if (point < 0) {
+            return Float.NaN;
+        }
+        int kind = kinds[point];
+        if (kind != SCREEN && kind != SCREEN_TRAIL) {
+            return placedZ[point];
+        }
+        int anchor = (int) points[point * STRIDE];
+        int anchorKind = kinds[anchor];
+        return placedZ[point] - (anchorKind == CAMERA || anchorKind == CAR_AT ? points[anchor * STRIDE + REACH] : 0F);
+    }
+
+    /**
+     * Point {@code anchor} (one in the world or by a car's middle) stands for
+     * something that reaches {@code reach} nearer the camera than it (a car,
+     * a burning wreck): the corners worked out on screen that belong to it
+     * are as near as that, for the depth test, so its shapes hide only what
+     * is behind all of it and are hidden only by what is in front of all of
+     * it, as the game's order drew them among its own parts.
+     */
+    void reach(int anchor, float reach) {
+        points[anchor * STRIDE + REACH] = reach;
     }
 
     /** The nearest depth the game projects at: a corner nearer is drawn as if there. */

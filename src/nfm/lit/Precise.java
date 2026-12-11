@@ -430,13 +430,19 @@ final class Precise {
         }
     }
 
-    /** The point the corners worked out on screen move with, or -1 if none. */
+    /**
+     * The point the corners worked out on screen move with, or -1 if none:
+     * for an object (a car, its burning wreck), its middle, and for the depth
+     * test as near as the object reaches (RetainedScene.reach), so its shapes
+     * lie in front of what is behind all of it.
+     */
     private static int anchor() {
         if (anchorPoint < 0 && anchorObject != null && retained != null) {
             ContO o = anchorObject;
             anchorPoint = objectSlot >= 0
-                    ? retained.car(objectSlot, 0F, 0F, 0F, 0, 0, 0)
+                    ? retained.carAt(objectSlot, 0F, 0F, 0F)
                     : retained.camera(o.x - Medium.x + objX, o.y - Medium.y + objY, o.z - Medium.z + objZ, 1, Medium.cz);
+            retained.reach(anchorPoint, o.maxR);
         }
         return anchorPoint;
     }

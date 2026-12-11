@@ -29,28 +29,28 @@ public final class ScenePoints {
     public static final int STRIDE = 8;
 
     /**
-     * True if a corner at a point of {@code kind} has a depth of its own
-     * for the card's depth test (see Shaders.DEPTH_FS): not the edge of a
-     * sky or ground band, nor a corner the game worked out on screen only
-     * (a dust puff, a burning wreck's shape), which is kept about what it
-     * belongs to but has none of its own depth. The draw-order probe reads
-     * depths by the same rule (RetainedScene.writeDepths).
+     * What {@link #depthPoint} gives for a corner on a sky or ground band's
+     * edge: it lies behind everything, so whatever has a depth hides it and
+     * it hides nothing (the owner, 2026-12-10: whatever is nearest shows).
      */
-    public static boolean hasDepth(int kind) {
-        return kind != HORIZON && kind != SCREEN && kind != SCREEN_TRAIL;
-    }
+    public static final int FARTHEST = -2;
 
     /**
      * The point a corner takes its depth from, the one its x comes from,
      * else its y's ({@code codeX}, {@code codeY}: a point's number twice and
      * which coordinate, -1 for none, as recorded), with {@code kinds} the
-     * points' kinds; -1 if it has no depth of its own ({@link #hasDepth}).
-     * The one rule the card's depth test (SceneGeometry) and the draw-order
-     * probe (RetainedScene.writeDepths) read a corner's depth by.
+     * points' kinds: -1 for a corner kept as a value, which lies on the lens
+     * (a drop on it, a flash) and so in front of everything;
+     * {@link #FARTHEST} for one on a sky or ground band's edge. A corner the
+     * game worked out on screen (a dust puff, a burning wreck's shape) has
+     * the depth of what it belongs to, as near as that reaches
+     * (RetainedScene.reach). The one rule the card's depth test
+     * (SceneGeometry) and software's (RetainedScene.cornerDepth, which the
+     * draw-order probe reads too) read a corner's depth by.
      */
     public static int depthPoint(int[] kinds, int codeX, int codeY) {
         int point = codeX >= 0 ? codeX >> 1 : codeY >= 0 ? codeY >> 1 : -1;
-        return point >= 0 && hasDepth(kinds[point]) ? point : -1;
+        return point < 0 ? -1 : kinds[point] == HORIZON ? FARTHEST : point;
     }
     /** Car slots the shader has constants for: as many as a race can have. */
     public static final int CAR_SLOTS = 51;

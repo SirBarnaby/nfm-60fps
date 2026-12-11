@@ -7,8 +7,10 @@ import nfm.lit.gpu.SceneList;
  * Checks software's depth test ({@link SoftDepth}) on scenes made up here
  * (picture, "Both renderers draw what is nearest, for every addition"):
  * whatever lies nearest shows whatever order it was queued in; a mark is
- * tested but hides nothing; a polygon with no depth of its own is drawn in
- * the game's order; a line behind a surface is hidden.
+ * tested but hides nothing; a sky band lies behind everything and a drop on
+ * the lens, queued at the eye, in front of the world; a shape worked out on
+ * screen is as near as what it belongs to reaches; a line behind a surface is
+ * hidden.
  */
 public final class SoftDepthCheck {
 
@@ -56,12 +58,14 @@ public final class SoftDepthCheck {
         SoftDepthCheck c = new SoftDepthCheck();
         c.nearestShows();
         c.markHidesNothing();
-        c.noDepthInOrder();
+        c.skyBehindAll();
+        c.lensInFront();
+        c.shapeAsNearAsItsObject();
         c.lineBehind();
         c.keptScenePlaced();
     }
 
-    /** A square {@code x0..x1} by {@code y0..y1} at {@code depth} (NaN: none) in {@code rgb}. */
+    /** A square {@code x0..x1} by {@code y0..y1} at {@code depth} (NaN: on the lens, infinite: a sky band) in {@code rgb}. */
     private void square(int op, float x0, float y0, float x1, float y1, float depth, int rgb) {
         list.setColor(rgb);
         int[] xs = {(int) x0, (int) x1, (int) x1, (int) x0};
@@ -108,13 +112,61 @@ public final class SoftDepthCheck {
                 "shared pixel " + Integer.toHexString(shared) + " (the farther surface " + Integer.toHexString(FAR) + ")");
     }
 
-    private void noDepthInOrder() {
+    private void skyBehindAll() {
         begin();
         square(SceneList.FILL_POLYGON, 4, 4, 40, 40, 100F, NEAR);
-        square(SceneList.FILL_POLYGON, 20, 10, 60, 44, Float.NaN, FAR); // a sky band: no depth of its own
+        square(SceneList.FILL_POLYGON, 20, 10, 60, 44, Float.POSITIVE_INFINITY, FAR); // a sky band, queued last
         int shared = fill(30, 20);
-        ExtrasCheck.check(F, "a polygon with no depth is drawn in the game's order", shared == FAR,
-                "shared pixel " + Integer.toHexString(shared));
+        int skyOnly = soft.image().getRGB(50, 30) & 0xffffff;
+        ExtrasCheck.check(F, "a sky or ground band lies behind everything, whatever order it was queued in",
+                shared == NEAR && skyOnly == FAR,
+                "shared pixel " + Integer.toHexString(shared) + " (near " + Integer.toHexString(NEAR)
+                        + "), the band alone " + Integer.toHexString(skyOnly));
+    }
+
+    /**
+     * A polygon on the lens (a drop, the wipers, a flash: its corners kept as values) has no place in the world:
+     * its extra queues it at the eye, nearest of all (or on the windscreen, under the helmet cam's own car
+     * inside), and it is drawn there over whatever lies behind it.
+     */
+    private void lensInFront() {
+        begin();
+        square(SceneList.FILL_POLYGON, 4, 4, 40, 40, 100F, NEAR);
+        square(SceneList.FILL_POLYGON, 20, 10, 60, 44, Float.NaN, FAR); // a drop on the lens, queued at the eye
+        int shared = fill(30, 20);
+        ExtrasCheck.check(F, "a polygon on the lens, queued at the eye, lies in front of the world", shared == FAR,
+                "shared pixel " + Integer.toHexString(shared) + " (the lens " + Integer.toHexString(FAR) + ")");
+    }
+
+    /**
+     * A shape the game works out on screen for an object (a burning wreck's, a dust puff's) takes the depth of
+     * the point it belongs to, as near as the object reaches, never none: so the snow in front of a wreck's
+     * middle but behind its bumper does not cover it, and what is in front of all of it does.
+     */
+    private void shapeAsNearAsItsObject() {
+        RetainedScene scene = new RetainedScene();
+        scene.begin();
+        int middle = scene.camera(0F, 0F, 1000F, 1, Medium.cz);
+        scene.reach(middle, 120F);
+        int[] around = new int[4];
+        float[] ex = new float[4];
+        float[] ey = new float[4];
+        float[] wx = new float[4];
+        float[] wy = new float[4];
+        for (int k = 0; k < 4; k++) {
+            around[k] = scene.screen(middle, k == 1 || k == 2 ? 30F : -30F, k >= 2 ? 30F : -30F);
+            ex[k] = ey[k] = RetainedScene.handle(around[k]);
+            wx[k] = wy[k] = RetainedScene.handle(middle); // the object's middle itself
+        }
+        scene.polygon(0, 4, ex, ey);
+        scene.polygon(8, 4, wx, wy);
+        int[] data = new int[16];
+        scene.realize(scene.recorded, data);
+        float shape = scene.cornerDepth(0, 0);
+        float world = scene.cornerDepth(1, 0);
+        ExtrasCheck.check(F, "a shape worked out on screen is as near as what it belongs to reaches",
+                !Float.isNaN(shape) && Math.abs(world - 120F - shape) < 0.01F,
+                "the shape's corner at depth " + shape + ", the object's middle at " + world + ", reaching 120 nearer");
     }
 
     /**

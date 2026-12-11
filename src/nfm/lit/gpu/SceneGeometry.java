@@ -1516,13 +1516,11 @@ final class SceneGeometry {
     static final int ROLE_SEGMENT = 10;
     static final int ROLE_SMOOTH = 20;
     /**
-     * Added to the role of each vertex of a polygon with no depth, which the
-     * card's depth test draws over what is there, as the game does (see
-     * Shaders.DEPTH_FS): one with a corner whose depth would come from a
-     * value or a point worked out on screen or from a point on the horizon
-     * ({@link ScenePoints#depthPoint}), as RetainedScene.writeDepths tells
-     * the draw-order probe; the vertex shader reads it as role / 100
-     * (Shaders.PROJECTED_VS).
+     * Added to the role of each vertex of a polygon on the lens, which the
+     * card's depth test draws over what is there (see Shaders.DEPTH_FS): one
+     * with a corner kept as a value ({@link ScenePoints#depthPoint} -1), as
+     * RetainedScene.cornerDepth tells software and the draw-order probe; the
+     * vertex shader reads it as role / 100 (Shaders.PROJECTED_VS).
      */
     static final int ROLE_NO_DEPTH = 100;
     /**
@@ -1531,6 +1529,13 @@ final class SceneGeometry {
      * it, but it writes no depth of its own; role / 100 in the vertex shader.
      */
     static final int ROLE_MARK = 200;
+    /**
+     * Added to the role of each vertex of a sky or ground band (a corner on
+     * its edge, {@link ScenePoints#FARTHEST}): it lies behind everything, so
+     * the depth test hides it wherever anything with a depth is, and it
+     * writes none; role / 100 in the vertex shader.
+     */
+    static final int ROLE_FAR = 300;
 
     /** Bytes per vertex placed on the card: the fixed position, the colour, four point numbers and the role. */
     static final int PROJECTED_STRIDE = 32;
@@ -1544,8 +1549,10 @@ final class SceneGeometry {
     /* the points the corners of the polygon being built take x and y from */
     private int[] refX = new int[16];
     private int[] refY = new int[16];
-    /** Whether the polygon being built has no depth ({@link #ROLE_NO_DEPTH}). */
+    /** Whether the polygon being built lies on the lens ({@link #ROLE_NO_DEPTH}). */
     private boolean depthless;
+    /** Whether the polygon being built is a sky or ground band, behind everything ({@link #ROLE_FAR}). */
+    private boolean far;
     /** Whether the polygons being built are a mark laid on a surface ({@link #ROLE_MARK}). */
     private boolean mark;
     /** While true, {@link #buildProjected} notes each recorded polygon's depth flags, see {@link #depthFlags}. */
@@ -1736,10 +1743,13 @@ final class SceneGeometry {
             }
         }
         depthless = false;
+        far = false;
         for (int k = 0; k < n; k++) {
             int cx = code < 0 ? -1 : p.codes[code + k];
             int cy = code < 0 ? -1 : p.codes[code + n + k];
-            depthless |= ScenePoints.depthPoint(p.kinds, cx, cy) < 0;
+            int depthPoint = ScenePoints.depthPoint(p.kinds, cx, cy);
+            far |= depthPoint == ScenePoints.FARTHEST;
+            depthless |= depthPoint == -1;
             if (cx >= 0 && cy >= 0) {
                 refX[k] = cx >> 1;
                 refY[k] = cy >> 1;
@@ -1759,9 +1769,13 @@ final class SceneGeometry {
         }
     }
 
-    /** What the depth test makes of the polygon being built, added to its vertices' roles: 0, {@link #ROLE_NO_DEPTH} or {@link #ROLE_MARK}. */
+    /**
+     * What the depth test makes of the polygon being built, added to its vertices' roles: 0,
+     * {@link #ROLE_FAR} (a band with a corner on the lens too is still a band), {@link #ROLE_NO_DEPTH} or
+     * {@link #ROLE_MARK}.
+     */
     private int depthRole() {
-        return depthless ? ROLE_NO_DEPTH : mark ? ROLE_MARK : 0;
+        return far ? ROLE_FAR : depthless ? ROLE_NO_DEPTH : mark ? ROLE_MARK : 0;
     }
 
     /**
@@ -1769,8 +1783,8 @@ final class SceneGeometry {
      * {@link #buildProjected} with {@link #collectDepthFlags} gave the
      * recording's polygons, a pair each: where its exact corners start in the
      * list, then its vertices' {@link #depthRole} over {@link #ROLE_NO_DEPTH}
-     * as they carry it to the card: 1 no depth of its own, 2 a mark, 0 its
-     * depth written.
+     * as they carry it to the card: 1 on the lens, 2 a mark, 3 behind
+     * everything, 0 its depth written.
      */
     int[] depthFlags() {
         return Arrays.copyOf(depthFlags, depthFlagCount * 2);

@@ -311,13 +311,19 @@ final class Shaders {
                     y = c.x + (y - c.x) * u_cam[2].w;
                 }
                 uint anchor = (uint) a.y;
-                float3 at = placeBasic(anchor, texel(anchor, 0u), texel(anchor, 1u));
+                float4 anchorA = texel(anchor, 0u);
+                float4 anchorB = texel(anchor, 1u);
+                float3 at = placeBasic(anchor, anchorA, anchorB);
+                // its depth: as near as what it belongs to reaches (RetainedScene.reach), kept by an anchor in the
+                // world or by a car's middle
+                int anchorKind = (int) anchorA.x;
+                float depth = at.z - (anchorKind == 0 || anchorKind == 8 ? anchorB.w : 0.0);
                 float cz = u_cam[0].z;
                 if (b.z < 10.0 || at.z < 10.0) {
-                    return float3(x, y, at.z); // behind the camera: left where it was
+                    return float3(x, y, depth); // behind the camera: left where it was
                 }
                 precise float scale = max(b.z, cz) / max(at.z, cz);
-                return float3(at.x + (x - b.x) * scale, at.y + (y - b.y) * scale, at.z);
+                return float3(at.x + (x - b.x) * scale, at.y + (y - b.y) * scale, depth);
             }
 
             // a corner: x from point refX, y from point refY, and its depth from refX, or from refY where refX is a value
@@ -342,11 +348,13 @@ final class Shaders {
             Out main(In i)
             {
                 int role = (int) (i.role + 0.5);
-                // a polygon with no depth (role + 100: a corner on the horizon or worked out on screen) and a rectangle
-                // fixed in the picture are drawn over what is there, as the game draws them; a mark laid on a surface
-                // (role + 200: a car's shadow) is tested as anything is, but writes no depth (SceneList.MARK)
+                // a polygon on the lens (role + 100: a corner kept as a value) and a rectangle fixed in the picture
+                // are drawn over what is there; a mark laid on a surface (role + 200: a car's shadow) is tested as
+                // anything is, but writes no depth (SceneList.MARK); a sky or ground band (role + 300) lies behind
+                // everything: drawn only where nothing with a depth is, and writes none
                 bool depthless = role / 100 == 1 || role == 1;
                 bool mark = role / 100 == 2;
+                bool far = role / 100 == 3;
                 role = role % 100;
                 float cz = u_cam[0].z;
                 float2 p = i.pos;
@@ -420,12 +428,13 @@ final class Shaders {
                 Out o;
                 p += u_cam[4].yz;
                 // the depth test (DEPTH_FS, then this colour pass tested against it): how near the vertex is, 1 for a
-                // polygon with no depth, which nothing hides; only a polygon's own corners all placed in perspective
-                // hide what lies behind (depth.x 1), not a line or a mark, and depth.y carries cz to the depth pass
-                o.pos = float4(p.x * u_cam[3].z - 1.0, 1.0 - p.y * u_cam[3].w, depthless ? 1.0 : near, 1.0);
+                // polygon on the lens, which nothing hides, 0 for a band behind everything; only a polygon's own
+                // corners all placed in perspective hide what lies behind (depth.x 1), not a line, a mark or a band,
+                // and depth.y carries cz to the depth pass
+                o.pos = float4(p.x * u_cam[3].z - 1.0, 1.0 - p.y * u_cam[3].w, far ? 0.0 : depthless ? 1.0 : near, 1.0);
                 o.col = i.col;
                 o.edge = edge;
-                o.depth = float2(depthless || mark || clamped || role >= 10 ? 0.0 : 1.0, cz);
+                o.depth = float2(far || depthless || mark || clamped || role >= 10 ? 0.0 : 1.0, cz);
                 return o;
             }
             """;
@@ -441,7 +450,7 @@ final class Shaders {
      * near as they are, 1 / depth (nearness): the pushed back one, cz / (1.01
      * depth + 1), is cz n / (1.01 cz + n) for nearness n, never nearer than
      * the polygon. A pixel the colour pass leaves out (COLOR_FS's pattern),
-     * a polygon with no depth, a line, a mark laid on a surface (a car's
+     * a polygon on the lens, a sky or ground band, a line, a mark laid on a surface (a car's
      * shadow, SceneList.MARK) and a polygon with a corner nearer than the
      * game projects at keep nothing: depth 0, which never passes, so a
      * polygon filled with the stencil still clears it there. Its position is

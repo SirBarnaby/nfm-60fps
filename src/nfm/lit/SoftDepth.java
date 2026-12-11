@@ -16,12 +16,17 @@ import nfm.lit.gpu.SceneList;
  * depth of its own keeps the nearest depth at each pixel it covers, pushed
  * back by 1% and a unit; then the list is drawn in the game's order, each
  * polygon only where it is no farther than that. A polygon with a corner
- * that has no depth (a sky band, a corner worked out on the screen) is drawn
- * everywhere, as in the game's order alone, and so is one recorded with no
- * exact corners at all ({@code FILL_POLYGON}, {@code DRAW_POLYGON}): only a
- * screen overlay drawn after the kept scene (the HUD) is one, as while a
- * scene is kept {@link SceneRecorder} places every polygon's corners
- * ({@code SoftDepthCheck} checks it); a mark (a car's shadow), a line
+ * kept as a value lies on the lens (a drop on it, the wipers, a flash), which
+ * has no place in the world: its extra queues it at the eye (or on the
+ * windscreen, under the helmet cam's car inside) and it is drawn there over
+ * what lies behind it, and so is one recorded with no exact corners at all
+ * ({@code FILL_POLYGON}, {@code DRAW_POLYGON}): only a screen overlay drawn
+ * after the kept scene (the HUD) is one, as while a scene is kept
+ * {@link SceneRecorder} places every polygon's corners ({@code SoftDepthCheck}
+ * checks it); a sky or ground band lies behind everything, hidden by
+ * whatever has a depth; a shape worked out on screen (a dust puff, a burning
+ * wreck) is as near as what it belongs to reaches
+ * ({@code RetainedScene.cornerDepth}); a mark (a car's shadow), a line
  * and a see-through polygon are tested but keep no depth; a see-through one
  * is blended by its cover, as software always drew it. So whatever lies
  * nearest is what shows, in software as on the card, whatever order the
@@ -211,15 +216,22 @@ final class SoftDepth {
                     }
                     boolean depth = scene < count && scenes[scene].polygonAt(polygon) + bases[scene] == exactAt;
                     boolean clamped = false;
+                    boolean far = false;
                     if (depth) {
                         Corners s = scenes[scene];
                         float near = s.nearestDepth();
-                        for (int k = 0; k < n && depth; k++) {
+                        boolean lens = false;
+                        for (int k = 0; k < n; k++) {
                             float z = s.cornerDepth(polygon, k);
-                            depth = !Float.isNaN(z);
+                            far |= z == Float.POSITIVE_INFINITY;
+                            lens |= Float.isNaN(z);
                             clamped |= z < near;
                             pw[k] = 1F / Math.max(z, near);
                         }
+                        if (far) { // a sky or ground band: behind everything, hidden by whatever has a depth
+                            Arrays.fill(pw, 0, n, 0F);
+                        }
+                        depth = far || !lens;
                         polygon++;
                     }
                     boolean fill = op == SceneList.FILL_POLYGON_EXACT;
@@ -227,7 +239,7 @@ final class SoftDepth {
                         plane(n);
                     }
                     if (first) {
-                        if (depth && fill && !mark && !clamped && cover == 255) {
+                        if (depth && fill && !mark && !clamped && !far && cover == 255) {
                             fillPolygon(n, true, true, rgb, cover);
                         }
                     } else if (fill) {
