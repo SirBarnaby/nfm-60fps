@@ -34,3 +34,11 @@ The pressed snow replaces the trench's pieces and holes (both were drawn every f
 ## Races stay the original
 
 Looks only: everything reads the race's copy. `verify-races` 20 matched, rollback 50 and the looks run in the cloud and on the PC.
+
+## Second pass: what the other AI saw
+
+On the card at cf621db the other AI (Codex, gpt-6-luna) rated the snow 3 of 10: "jagged, faceted ice", "regular blue-white bands", "tall, serrated" rut edges with "no soft raised edges", the slide's heap "a detached chunk", night colours "like glowing effects". Each had one cause, fixed in the same change:
+- **Bed**: the slope shaded as if 9 times steeper and a deep blue: now 4.5 times and a paler blue; waves 450 apart (six facets, was four), rounded over the crest and trough, wandering so no two run side by side; less jitter and roughness.
+- **Ruts**: walls about one cell wide stepped along a rut across the grid: now over two cells; the lip a share 0.38 of what is pressed out (was 0.22), hugging the edge; each triangle lit from its own three corners; less flat blue, more shading.
+- **Powder and dust**: snow powder was lit by a night stage's violet light (lavender): now the snow's own light; the game's dust in snow takes the snow's colour and is half see-through.
+- **Craters**: whole 300-unit facets were left out round a crater, a flat bare patch: now an octagon is cut where the lip ends.

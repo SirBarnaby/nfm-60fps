@@ -509,7 +509,11 @@ it sits in the snow.
   11 Dec 2026, when the other AI rated the snow "jagged, faceted ice"
   3 of 10); a darker stage's light dims
   every colour of the snow as one, and its fog fades it (`Canvas.shown`).
-  None is drawn near a crater or from under the ground.
+  None is drawn from under the ground; round a crater near the eye an
+  octagon is cut out of it where the crater's lip ends
+  (`SnowField.craterHoles`), so the bed lies over the lip's low outer edge
+  and nothing of the bowl (whole facets were left out until 11 Dec 2026: a
+  flat bare patch up to 300 units long round a crater).
 - **Deep across the whole map** (the owner, 6 Dec 2026: "snow must have
   depth across all the map, not just a texture on the ground"): past 3800
   the bed goes on, as deep, as far as the game draws the stage's pieces
@@ -652,7 +656,8 @@ it sits in the snow.
   the snow's white in the snow's own light (`Particles.inLight`), so a
   night stage's violet light does not turn it lavender, and the game's own
   dust in snow takes the snow's colour where it took the sky's
-  (`FeatureBridge.dustSky`).
+  (`FeatureBridge.dustSky`) and is drawn half see-through, as powder, not
+  as a solid white puff (`GameHooks.dust`, `WeatherFeature.SNOW_DUST`).
 - **Spindrift**: 150 streamers of snow run low over the ground with the
   wind, more in a gust.
 
