@@ -129,9 +129,10 @@ public class ContO {
             } else {
                 thickness = stg[puff] * stg[puff] * stg[puff] + 1;
             }
-            int red = (Medium.cgrnd[0] * thickness + Medium.cfade[0] * 2 + Medium.csky[0]) / (3 + thickness);
-            int green = (Medium.cgrnd[1] * thickness + Medium.cfade[0] * 2 + Medium.csky[1]) / (3 + thickness);
-            int blue = (Medium.cgrnd[2] * thickness + Medium.cfade[0] * 2 + Medium.csky[2]) / (3 + thickness);
+            int[] sky = FeatureBridge.dustSky(); // the sky's colour, or what the weather lays on the ground
+            int red = (Medium.cgrnd[0] * thickness + Medium.cfade[0] * 2 + sky[0]) / (3 + thickness);
+            int green = (Medium.cgrnd[1] * thickness + Medium.cfade[0] * 2 + sky[1]) / (3 + thickness);
+            int blue = (Medium.cgrnd[2] * thickness + Medium.cfade[0] * 2 + sky[2]) / (3 + thickness);
             for (int piece : TrackGrid.of(t).at(sx[puff], sz[puff])) { // every piece under the puff, in order
                 if (Math.abs(t.zy[piece]) != 90 && Math.abs(t.xy[piece]) != 90 && Math.abs(sx[puff] - t.x[piece]) < t.radx[piece]
                         && Math.abs(sz[puff] - t.z[piece]) < t.radz[piece]) {
@@ -140,11 +141,11 @@ public class ContO {
                     }
                     int[] road = FeatureBridge.covered(t.c[piece]); // under the weather's snow or wet, as the road's top is drawn
                     red = (int) ((road[0] * 0.87D * thickness + Medium.cfade[0] * 2
-                            + Medium.csky[0]) / (3 + thickness));
+                            + sky[0]) / (3 + thickness));
                     green = (int) ((road[1] * 0.87D * thickness + Medium.cfade[0] * 2
-                            + Medium.csky[1]) / (3 + thickness));
+                            + sky[1]) / (3 + thickness));
                     blue = (int) ((road[2] * 0.87D * thickness + Medium.cfade[0] * 2
-                            + Medium.csky[2]) / (3 + thickness));
+                            + sky[2]) / (3 + thickness));
                 }
             }
 

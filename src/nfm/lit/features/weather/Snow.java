@@ -174,6 +174,7 @@ final class Snow {
 
     {
         puffs.nearCars = true; // thrown up from under the wheels, against the cars: drawn among their polygons
+        puffs.inLight = true; // the snow's white in the snow's own light (SnowField.inLight), not lit again
     }
     /** The bed itself: the cars' shapes pressed into it, its drifts, the snow about the wheels, what blows over it. */
     final SnowBed bed = new SnowBed(this);
@@ -1012,7 +1013,7 @@ final class Snow {
 
     /** A cloud of powder: it hangs, thins and blows off with the wind. */
     void powder(float x, float y, float z, float vx, float vy, float vz, float from, float to, float cover) {
-        int i = puffs.add(x, y - 5F, z, vx, vy, vz, dice.between(8F, 13F), from, to, LIT, cover, 0.08F, 0F, false);
+        int i = puffs.add(x, y - 5F, z, vx, vy, vz, dice.between(8F, 13F), from, to, field.inLight(LIT), cover, 0.08F, 0F, false);
         puffs.water(i);
         thrown++;
     }
@@ -1023,7 +1024,7 @@ final class Snow {
     }
 
     void puff(float x, float y, float z, float vx, float vy, float vz, float from, float to) {
-        int i = puffs.add(x, y - 3F, z, vx, vy, vz, dice.between(9F, 16F), from, to, LIT, 0.34F, 0.1F, -0.25F,
+        int i = puffs.add(x, y - 3F, z, vx, vy, vz, dice.between(9F, 16F), from, to, field.inLight(LIT), 0.34F, 0.1F, -0.25F,
                 false);
         puffs.water(i); // not smoke: the weather does not beat it down
         thrown++;

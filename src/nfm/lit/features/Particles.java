@@ -523,6 +523,13 @@ public final class Particles {
      */
     public boolean nearCars;
 
+    /**
+     * The colours given are already in the stage's light, worked out as the snow's are (the snow keeps its own
+     * light; a night dims it): drawn only faded into the fog ({@link Canvas#shown}), not lit by the stage again (a
+     * night stage's violet light made snow powder lavender).
+     */
+    public boolean inLight;
+
     /** Queues every live particle at its place, seen from the queue's eye. */
     public void queue(DrawQueue queue, int base) {
         eyeX = queue.eyeX();
@@ -558,7 +565,10 @@ public final class Particles {
         if (coverage <= 0.02F) {
             return;
         }
-        canvas.color(canvas.fog(rgb[i], x[i] + ox[i], y[i] + oy[i], z[i] + oz[i]));
+        float px = x[i] + ox[i];
+        float py = y[i] + oy[i];
+        float pz = z[i] + oz[i];
+        canvas.color(inLight ? canvas.shown(rgb[i], px, py, pz) : canvas.fog(rgb[i], px, py, pz));
         canvas.dither(coverage);
         float s = size0[i] + (size1[i] - size0[i]) * grown(i, t);
         if (streak[i]) {

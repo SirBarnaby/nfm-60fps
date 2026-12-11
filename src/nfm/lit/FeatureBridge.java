@@ -233,6 +233,17 @@ final class FeatureBridge {
         return toward(rgb, coverRed << 16 | coverGreen << 8 | coverBlue, coverRoads, covered);
     }
 
+    private static final int[] dustSky = new int[3];
+
+    /**
+     * The sky's share of the game's dust ({@code ContO}) under what lies on the ground in the weather, as much as
+     * it lies on the roads: snow thrown up is the snow's colour in the stage's light, not the sky's (a night
+     * stage's violet sky made it lavender). The sky itself when nothing lies on the ground.
+     */
+    static int[] dustSky() {
+        return toward(Medium.csky, coverRed << 16 | coverGreen << 8 | coverBlue, coverRoads, dustSky);
+    }
+
     /** A far hill's colour {@code rgb} (red, green, blue) as the weather grades it: itself when no extra does. */
     static int[] hills(int[] rgb) {
         return toward(rgb, hillsRgb, hillsShare, hill);
