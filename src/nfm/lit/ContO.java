@@ -272,7 +272,14 @@ public class ContO {
                 visible = false;
             }
             if (visible) {
-                rd.setColor(Colors.of(red, green, blue));
+                // in snow the dust is powder, seen through (FeatureBridge.dustCover); else as the game drew it
+                int see = FeatureBridge.dustCover;
+                SceneRecorder seen = see < 255 && rd instanceof SceneRecorder r ? r : null;
+                if (seen != null) {
+                    seen.dither(see);
+                }
+                rd.setColor(see < 255 && seen == null ? Colors.ofArgb(see << 24 | red << 16 | green << 8 | blue)
+                        : Colors.of(red, green, blue));
                 if (trail) {
                     EffectTrails.Puff before = puffTrail(puff);
                     trailCorners(before.xBefore, before.yBefore, before.zBefore, before.cornersBefore);
@@ -285,6 +292,9 @@ public class ContO {
                     }
                 } else {
                     rd.fillPolygon(puffX, puffY, 8);
+                }
+                if (seen != null) {
+                    seen.dither(255);
                 }
             }
             if (dov[puff] == 1) {

@@ -111,6 +111,7 @@ final class FeatureBridge {
         airWeather = FeatureSettings.get("weather");
         coverRoads = 0;
         coverCars = 0;
+        dustCover = 255;
         coverShadow = -1;
         sidesShare = 0;
         sidesTops = 0;
@@ -209,6 +210,8 @@ final class FeatureBridge {
      */
     static int coverRoads;
     static int coverCars;
+    /** How much of each pixel the game's dust covers, 0 to 255 (ContO): 255 unless an extra sets it. */
+    static int dustCover = 255;
     static int coverRed;
     static int coverGreen;
     static int coverBlue;
@@ -1450,6 +1453,11 @@ final class FeatureBridge {
             coverBlue = rgb & 0xff;
             coverRoads = Math.max(0, Math.min(256, Math.round(roads * 256F)));
             coverCars = Math.max(0, Math.min(256, Math.round(cars * 256F)));
+        }
+
+        @Override
+        public void dust(float cover) {
+            dustCover = Math.max(0, Math.min(255, Math.round(cover * 255F)));
         }
 
         @Override

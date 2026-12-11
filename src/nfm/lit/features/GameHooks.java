@@ -66,6 +66,14 @@ public interface GameHooks {
     }
 
     /**
+     * How much of each pixel the game's own dust covers from now on, 0 to 1:
+     * powder thrown up from snow is seen through, not a solid puff; 1 leaves
+     * the game's own.
+     */
+    default void dust(float cover) {
+    }
+
+    /**
      * What the weather makes of the stage's pieces where the cover does not
      * lie (their sides, walls, steep faces) and of its far hills, from now
      * on: the sides mixed by {@code sides} (0 to 1) toward {@code sidesRgb}

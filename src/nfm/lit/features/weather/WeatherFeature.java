@@ -93,6 +93,8 @@ public final class WeatherFeature implements Feature {
     static final float SNOW_ON_CARS = 0.38F;
     static final float WET_ON_ROADS = 0.2F;
     static final float WET_ON_CARS = 0.12F;
+    /** How much of each pixel the game's own dust covers in snow: powder seen through, not a solid white puff. */
+    static final float SNOW_DUST = 0.5F;
     /**
      * What the weather makes of the stage's pieces where the cover does not
      * lie (sides, walls, steep faces) and of its far hills, so no stage keeps
@@ -256,6 +258,7 @@ public final class WeatherFeature implements Feature {
             // dimmed as the bed is, or the roads and cars shine as by day where the bed leaves them bare (a crater)
             int white = race.lightsOn ? snow.field.inLight(Air.SNOW_WHITE) : Air.SNOW_WHITE;
             hooks.cover(white, SNOW_ON_ROADS * lies, SNOW_ON_CARS * lies);
+            hooks.dust(SNOW_DUST);
             hooks.shadow(snow.field.shadow());
             hooks.grade(race.lightsOn ? snow.field.inLight(SNOW_SIDES_RGB) : SNOW_SIDES_RGB, SNOW_SIDES, 0F,
                     race.lightsOn ? snow.field.inLight(SNOW_HILLS_RGB) : SNOW_HILLS_RGB, SNOW_HILLS);
@@ -263,6 +266,7 @@ public final class WeatherFeature implements Feature {
             coveredAt = -2;
             // the wet: a sheen of the sky on every upward face
             hooks.cover(Rgb.mix(race.skyColor, 0x000000, 0.2F), WET_ON_ROADS, WET_ON_CARS);
+            hooks.dust(1F);
             hooks.shadow(-1);
             hooks.grade(Rgb.mix(race.skyColor, 0x000000, RAIN_SIDES_DARK), RAIN_SIDES, 1F,
                     Rgb.mix(race.skyColor, 0x000000, RAIN_HILLS_DARK), RAIN_HILLS);
@@ -375,6 +379,7 @@ public final class WeatherFeature implements Feature {
         GameHooks hooks = Features.hooks();
         WeatherSounds.silence(hooks);
         hooks.cover(0, 0F, 0F);
+        hooks.dust(1F);
         hooks.grade(0, 0F, 0F, 0, 0F);
         hooks.shadow(-1);
         hooks.shadowLift(-1, 0F);
