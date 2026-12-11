@@ -88,7 +88,7 @@ public final class WeatherFeature implements Feature {
      * as deep as the owner picked (2026-12-03) a road is packed snow from the
      * start ({@link #SNOW_ROADS_START} of it), all of it at the cap.
      */
-    static final float SNOW_ON_ROADS = 0.92F;
+    static final float SNOW_ON_ROADS = 0.95F;
     /**
      * The snow the cover lays on a road's, a piece's and a car's upward faces:
      * the bed's own level snow ({@link SnowField#LEVEL} of the way from its

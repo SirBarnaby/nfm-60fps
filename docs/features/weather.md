@@ -276,8 +276,10 @@ does not coincide well with rain or like snow"):
 
 - **Rain**: a sheen of the sky's colour, a fifth on the roads and an eighth
   on the cars.
-- **Snow**: white, on the roads from 79% when a race starts to 92% at the
-  cap, on the cars' roofs and bonnets from 33% to 38%. Over the flat ground
+- **Snow**: the bed's level blue-white, on the roads and the pieces' tops
+  from 82% when a race starts to 95% at the cap (79% to 92% until 11 Dec
+  2026, when a tan ramp's top still showed a grey cast), on the cars' roofs
+  and bonnets from 33% to 38%. Over the flat ground
   the road's own packed snow lies on top (see **The road** under The snow
   bed).
 
