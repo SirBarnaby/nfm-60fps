@@ -2582,53 +2582,34 @@ public final class WeatherCheck {
         float mineX = v.x[0] - 40F;
         float mineZ = v.z[0] - 600F;
         float myBed = snow.field.height(mineX, mineZ);
-        // car 1, a computer car, well past the distance its powder is drawn within, drives on with every wheel down
-        float far = Snow.RUTS_WITHIN * 2F;
+        // car 1, a computer car, well past the distance what it throws up is drawn within, drives on with every
+        // wheel down
+        float far = Snow.SEEN_WITHIN * 2F;
         v.x[1] = 0F;
         v.z[1] = far;
-        int ticks = 0;
-        int full = -1;
-        float pressedAt = 0F;
+        for (int t = 0; t < 30; t++) {
+            driveFar(40F);
+        }
+        float pressedAt = v.z[1] - 600F;
         int pressed = 0;
         StringBuilder floors = new StringBuilder();
-        while (ticks < 1000 && full < 0) {
-            float speed = ticks < 30 ? 40F : 130F;
-            v.vz[1] = speed;
-            v.z[1] += speed;
-            v.y[1] = 220F;
-            v.grounded[1] = true;
-            for (int w = 0; w < RaceView.WHEELS; w++) {
-                int at = RaceView.WHEELS + w;
-                v.contact[at] = true;
-                v.wheelX[at] = v.x[1] + tread(w);
-                v.wheelY[at] = 250F;
-                v.wheelZ[at] = v.z[1] + (w < 2 ? 70F : -70F);
+        for (int w = 0; w < RaceView.WHEELS; w++) {
+            float x = v.x[1] + tread(w);
+            float bed = snow.field.height(x, pressedAt);
+            float rut = topAt(snow, x, pressedAt);
+            if (rut < bed * 0.5F) {
+                pressed++;
             }
-            ticks(1);
-            ticks++;
-            if (ticks == 30) {
-                pressedAt = v.z[1] - 600F;
-                for (int w = 0; w < RaceView.WHEELS; w++) {
-                    float x = v.x[1] + tread(w);
-                    float bed = snow.field.height(x, pressedAt);
-                    float rut = topAt(snow, x, pressedAt);
-                    if (rut < bed * 0.5F) {
-                        pressed++;
-                    }
-                    floors.append(w == 0 ? "" : ", ").append(n(rut)).append(" in ").append(n(bed));
-                }
-            }
-            if (snow.press.tiles() >= SnowPress.MOST_TILES) {
-                full = ticks;
-            }
+            floors.append(w == 0 ? "" : ", ").append(n(rut)).append(" in ").append(n(bed));
         }
-        // a few more ticks with every tile taken: new ruts take the place of the oldest out of sight
+        // on until every tile is taken, and a few ticks more: new ruts take the place of the oldest out of sight
+        int full = -1;
+        for (int t = 30; t < 1000 && full < 0; t++) {
+            driveFar(130F);
+            full = snow.press.tiles() >= SnowPress.MOST_TILES ? t : -1;
+        }
         for (int t = 0; t < 40; t++) {
-            v.z[1] += 130F;
-            for (int w = 0; w < RaceView.WHEELS; w++) {
-                v.wheelZ[RaceView.WHEELS + w] = v.z[1] + (w < 2 ? 70F : -70F);
-            }
-            ticks(1);
+            driveFar(130F);
         }
         float mine = topAt(snow, mineX, mineZ);
         check(F, "every car presses its ruts, near a player or far", pressed == RaceView.WHEELS
@@ -2638,6 +2619,22 @@ public final class WeatherCheck {
                         + " of the " + SnowPress.MOST_TILES + " tiles taken after " + full + " ticks, and 40 ticks"
                         + " on the player's own rut 600 behind it still " + n(mine) + " up in a bed " + n(myBed)
                         + " up, filling in with the snowfall (it is in sight)");
+    }
+
+    /** Car 1 drives on {@code speed} a tick with every wheel on the ground, the rear wheels wider apart ({@link #tread}). */
+    private void driveFar(float speed) {
+        v.vz[1] = speed;
+        v.z[1] += speed;
+        v.y[1] = 220F;
+        v.grounded[1] = true;
+        for (int w = 0; w < RaceView.WHEELS; w++) {
+            int at = RaceView.WHEELS + w;
+            v.contact[at] = true;
+            v.wheelX[at] = v.x[1] + tread(w);
+            v.wheelY[at] = 250F;
+            v.wheelZ[at] = v.z[1] + (w < 2 ? 70F : -70F);
+        }
+        ticks(1);
     }
 
     /** Where wheel {@code w} runs across the car: the rear wheels wider apart than the front, so each leaves a rut of its own. */

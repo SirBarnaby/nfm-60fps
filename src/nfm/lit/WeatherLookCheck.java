@@ -64,9 +64,9 @@ public final class WeatherLookCheck {
         int side = Plane.weathered(TAN, 0, false, false, false);
         int slope = Plane.weathered(TAN, 128, false, false, false);
         // how much of its own colour each shows: the same face from black, against tan
-        float ownTop = own(top, Plane.weathered(0, 256, false, false, false));
-        float ownSide = own(side, Plane.weathered(0, 0, false, false, false));
-        float ownSlope = own(slope, Plane.weathered(0, 128, false, false, false));
+        float ownTop = own(256);
+        float ownSide = own(0);
+        float ownSlope = own(128);
         int car = Plane.weathered(TAN, 0, true, false, false);
         int lamp = Plane.weathered(TAN, 0, false, false, true);
         int wheel = Plane.weathered(TAN, 256, true, true, false);
@@ -109,9 +109,10 @@ public final class WeatherLookCheck {
                         + " road (" + dust[0] + ", " + dust[1] + ", " + dust[2] + ")");
     }
 
-    /** The share of tan a face weathered from tan shows ({@code fromTan}), against the same face from black. */
-    private static float own(int fromTan, int fromBlack) {
-        return (red(fromTan) - red(fromBlack)) / (float) red(TAN);
+    /** The share of its own colour a stage piece's face holding {@code holds} shows: weathered from tan, against from black. */
+    private static float own(int holds) {
+        return (red(Plane.weathered(TAN, holds, false, false, false)) - red(Plane.weathered(0, holds, false, false, false)))
+                / (float) red(TAN);
     }
 
     private static int red(int rgb) {

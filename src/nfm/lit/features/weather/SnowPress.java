@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.Craters;
+import nfm.lit.features.RaceView;
 import nfm.lit.features.Rgb;
 
 /**
@@ -34,6 +35,8 @@ final class SnowPress {
      * it the one pressed longest ago that no player can see is used again.
      */
     static final int MOST_TILES = 4096;
+    /** With no room, the oldest this many tiles are looked through for one out of every player's sight. */
+    static final int LOOKS_FOR_UNSEEN = 256;
     /** Ticks of snowfall that fill a rut in and settle a heap. */
     static final int FILLS = Snow.RUT_FILLS;
     /** A rut's floor is flat out to this share of the tyre's half-width; its wall rises smoothly from there to the bed at {@link #WALL_TOP}. */
@@ -178,23 +181,21 @@ final class SnowPress {
     private final float[] playerZ = new float[4];
     private int players;
 
-    /** Player {@code h}'s car stands at {@code (x, z)} this tick. */
-    void player(int h, float x, float z) {
-        if (h < playerX.length) {
-            playerX[h] = x;
-            playerZ[h] = z;
-            players = Math.max(players, h + 1);
+    /** The first {@code humans} cars of {@code r} are the players'. */
+    void players(RaceView r, int humans) {
+        players = Math.min(humans, playerX.length);
+        for (int h = 0; h < players; h++) {
+            playerX[h] = r.x[h];
+            playerZ[h] = r.z[h];
         }
     }
 
-    /** True if tile {@code t} lies within the farthest marks are drawn ({@link #MARKS_SEEN}) of a player's car. */
-    private boolean inSight(Tile t) {
-        float cx = (t.ix + 0.5F) * TILE;
-        float cz = (t.iz + 0.5F) * TILE;
+    /** True if {@code (x, z)} lies within {@code within} of a player's car. */
+    boolean near(float x, float z, float within) {
         for (int h = 0; h < players; h++) {
-            float dx = cx - playerX[h];
-            float dz = cz - playerZ[h];
-            if (dx * dx + dz * dz < MARKS_SEEN * MARKS_SEEN) {
+            float dx = x - playerX[h];
+            float dz = z - playerZ[h];
+            if (dx * dx + dz * dz < within * within) {
                 return true;
             }
         }
@@ -206,8 +207,11 @@ final class SnowPress {
         now = tick;
         deep = deepNow;
         lids = 0;
-        if (tick % 19 == 0 && !tiles.isEmpty()) {
-            tiles.values().removeIf(t -> now - t.last > FILLS);
+        if (tick % 19 == 0) {
+            // the tiles lie in the order they were last pressed: the filled ones come first
+            for (var it = tiles.values().iterator(); it.hasNext() && now - it.next().last > FILLS;) {
+                it.remove();
+            }
         }
     }
 
@@ -227,19 +231,18 @@ final class SnowPress {
             return t;
         }
         if (tiles.size() >= MOST_TILES) {
-            // no room: the tile pressed longest ago goes, one no player can see before one a player can
-            Tile oldest = null;
-            for (Tile o : tiles.values()) {
-                if (!inSight(o)) {
-                    oldest = o;
+            // no room: the tile pressed longest ago goes, one no player can see before one a player can (of the
+            // oldest few, so a crowd round the players costs no search through them all)
+            t = tiles.firstEntry().getValue();
+            int looked = 0;
+            for (var it = tiles.values().iterator(); it.hasNext() && looked++ < LOOKS_FOR_UNSEEN;) {
+                Tile o = it.next();
+                if (!near((o.ix + 0.5F) * TILE, (o.iz + 0.5F) * TILE, MARKS_SEEN)) {
+                    t = o;
                     break;
                 }
             }
-            if (oldest == null) {
-                oldest = tiles.values().iterator().next();
-            }
-            tiles.remove(key(oldest.ix, oldest.iz));
-            t = oldest;
+            tiles.remove(key(t.ix, t.iz));
         } else {
             t = new Tile();
         }
@@ -385,9 +388,7 @@ final class SnowPress {
     private void grow(Tile t, int i, int j) {
         if (t.last != now) {
             t.last = now;
-            long k = key(t.ix, t.iz);
-            tiles.remove(k);
-            tiles.put(k, t);
+            tiles.putLast(key(t.ix, t.iz), t); // pressed last
         }
         t.i0 = Math.min(t.i0, i);
         t.i1 = Math.max(t.i1, i);
@@ -434,21 +435,54 @@ final class SnowPress {
     }
 
     private void corners(float x0, float z0, float x1, float z1, Corner at) {
+        corners(x0, z0, x1, z1, 0F, 0F, 0F, 0F, Float.MAX_VALUE, at);
+    }
+
+    /**
+     * As {@link #corners(float, float, float, float, Corner)}, tile by tile, leaving out (and not making) a tile
+     * none of whose corners comes within {@code reach} of the line from {@code (ax, az)} to {@code (bx, bz)}.
+     */
+    private void corners(float x0, float z0, float x1, float z1, float ax, float az, float bx, float bz, float reach,
+            Corner at) {
         int gx0 = (int) Math.ceil(x0 / CELL);
         int gx1 = (int) Math.floor(x1 / CELL);
         int gz0 = (int) Math.ceil(z0 / CELL);
         int gz1 = (int) Math.floor(z1 / CELL);
-        for (int gz = gz0; gz <= gz1; gz++) {
-            int iz = Math.floorDiv(gz, CELLS);
-            int j = gz - iz * CELLS;
-            for (int gx = gx0; gx <= gx1; gx++) {
-                int ix = Math.floorDiv(gx, CELLS);
+        for (int iz = Math.floorDiv(gz0, CELLS); iz <= Math.floorDiv(gz1, CELLS); iz++) {
+            int fromZ = Math.max(gz0, iz * CELLS);
+            int toZ = Math.min(gz1, iz * CELLS + CELLS - 1);
+            for (int ix = Math.floorDiv(gx0, CELLS); ix <= Math.floorDiv(gx1, CELLS); ix++) {
+                int fromX = Math.max(gx0, ix * CELLS);
+                int toX = Math.min(gx1, ix * CELLS + CELLS - 1);
+                if (reach < Float.MAX_VALUE) {
+                    // the corners' middle, and how far from it the farthest lies
+                    float cx = (fromX + toX) * CELL * 0.5F;
+                    float cz = (fromZ + toZ) * CELL * 0.5F;
+                    float spread = (float) Math.hypot((toX - fromX) * CELL * 0.5F, (toZ - fromZ) * CELL * 0.5F);
+                    if (fromLine(cx, cz, ax, az, bx, bz) > reach + spread) {
+                        continue;
+                    }
+                }
                 Tile t = make(ix, iz);
-                if (!t.off) {
-                    at.at(t, gx - ix * CELLS, j, gx * CELL, gz * CELL);
+                if (t.off) {
+                    continue;
+                }
+                for (int gz = fromZ; gz <= toZ; gz++) {
+                    for (int gx = fromX; gx <= toX; gx++) {
+                        at.at(t, gx - ix * CELLS, gz - iz * CELLS, gx * CELL, gz * CELL);
+                    }
                 }
             }
         }
+    }
+
+    /** How far {@code (x, z)} lies from the line from {@code (ax, az)} to {@code (bx, bz)}. */
+    private static float fromLine(float x, float z, float ax, float az, float bx, float bz) {
+        float dx = bx - ax;
+        float dz = bz - az;
+        float len2 = dx * dx + dz * dz;
+        float s = len2 < 1e-3F ? 0F : Math.max(0F, Math.min(1F, ((x - ax) * dx + (z - az) * dz) / len2));
+        return (float) Math.hypot(x - (ax + dx * s), z - (az + dz * s));
     }
 
     /**
@@ -465,7 +499,7 @@ final class SnowPress {
         float az = z1 - z0;
         float len2 = ax * ax + az * az;
         corners(Math.min(x0, x1) - reach, Math.min(z0, z1) - reach, Math.max(x0, x1) + reach,
-                Math.max(z0, z1) + reach, (t, i, j, x, z) -> {
+                Math.max(z0, z1) + reach, x0, z0, x1, z1, reach, (t, i, j, x, z) -> {
                     float s = len2 < 1e-3F ? 0F : Math.max(0F, Math.min(1F, ((x - x0) * ax + (z - z0) * az) / len2));
                     float dx = x - (x0 + ax * s);
                     float dz = z - (z0 + az * s);
@@ -637,7 +671,7 @@ final class SnowPress {
         float pz = z1 - z0;
         float len2 = px * px + pz * pz;
         corners(Math.min(x0, x1) - reach, Math.min(z0, z1) - reach, Math.max(x0, x1) + reach,
-                Math.max(z0, z1) + reach, (t, i, j, x, z) -> {
+                Math.max(z0, z1) + reach, x0, z0, x1, z1, reach * 1.42F, (t, i, j, x, z) -> {
                     float s = len2 < 1e-3F ? 0F : Math.max(0F, Math.min(1F, ((x - x0) * px + (z - z0) * pz) / len2));
                     float dx = x - (x0 + px * s);
                     float dz = z - (z0 + pz * s);

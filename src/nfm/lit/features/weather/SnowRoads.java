@@ -327,8 +327,8 @@ final class SnowRoads {
         return brokeAt[i] == NEVER ? 1F : Math.min(1F, (tick - brokeAt[i]) / (float) BANK_REGROWS);
     }
 
-    /** Car {@code c}, on the ground and {@code halfWide} across, goes on: a bank it drives into breaks. */
-    void through(RaceView r, int c, float halfWide, Dice dice) {
+    /** Car {@code c}, on the ground and {@code halfWide} across, goes on: a bank it drives into breaks (bursting, if {@code seen}). */
+    void through(RaceView r, int c, float halfWide, Dice dice, boolean seen) {
         for (int i = 0; i < banks; i++) {
             float dx = r.x[c] - bankX[i];
             float dz = r.z[c] - bankZ[i];
@@ -342,6 +342,9 @@ final class SnowRoads {
             }
             brokeAt[i] = tick;
             broken++;
+            if (!seen) {
+                continue;
+            }
             // it bursts: powder, and lumps thrown the way the car goes
             float high = (BANK_HIGH * deep + BANK_MORE) * 0.8F;
             float y = GROUND - SnowField.level(deep);

@@ -283,7 +283,7 @@ public class Plane {
         }
         int side = FeatureBridge.sidesShare * (256 - holds) >> 8; // graded as a side, by how little it holds
         int top = FeatureBridge.sidesShare * (holds * FeatureBridge.sidesTops >> 8) >> 8; // and as a top
-        int share = Math.min(256, top + (side << 8) / (256 - Math.min(255, cover)));
+        int share = side == 0 ? top : Math.min(256, top + (side << 8) / (256 - Math.min(255, cover)));
         return share == 0 ? rgb : FrameScaler.mix(rgb, FeatureBridge.sidesRgb, share);
     }
 

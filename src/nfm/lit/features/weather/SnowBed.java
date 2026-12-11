@@ -57,7 +57,8 @@ final class SnowBed {
     /** A drift's height at the snow's cap, units, and the ticks of snowfall that build a flattened one up again. */
     static final float DRIFT_HIGH = 18F;
     static final int REGROWS = 19 * 45;
-    private static final int FLAT = 256;
+    /** Drifts flattened kept, the latest: every car flattens them, so enough for seven cars' 45 seconds. */
+    private static final int FLAT = 512;
 
     private final Set<Long> blocked = new HashSet<>();
     private final long[] flatKey = new long[FLAT];
@@ -193,18 +194,17 @@ final class SnowBed {
         deep = deepNow;
         Dice dice = snow.dice();
         for (int c = 0; c < cars; c++) {
-            if (snow.marks(r, c)) {
-                car(r, c, dice);
-            }
+            car(r, c, dice, snow.seen(r, c));
             lastAir[c] = r.airTicks[c];
         }
         place(r);
     }
 
-    private void car(RaceView r, int c, Dice dice) {
+    /** Car {@code c} goes on; {@code seen}: near a player, so what it throws up is drawn. */
+    private void car(RaceView r, int c, Dice dice, boolean seen) {
         float speed = r.groundSpeed(c);
         // a hard landing throws lumps about (the body presses its shape: SnowPress)
-        if (r.grounded[c] && lastAir[c] >= Snow.HARD_LANDING) {
+        if (seen && r.grounded[c] && lastAir[c] >= Snow.HARD_LANDING) {
             for (int k = 0; k < 3; k++) {
                 Weather.lump(r.x[c] + dice.between(-60F, 60F), Snow.groundUnder(r, c) - 8F,
                         r.z[c] + dice.between(-60F, 60F), r.vx[c] * 0.4F + dice.between(-7F, 7F),
@@ -212,7 +212,7 @@ final class SnowBed {
             }
         }
         if (r.grounded[c] && speed > 3F) {
-            through(r, c, dice);
+            through(r, c, dice, seen);
         }
     }
 
@@ -308,8 +308,8 @@ final class SnowBed {
         return DRIFT_HIGH * share * (0.3F + 0.7F * (deepNow - THIN) / DEEPENS);
     }
 
-    /** Car {@code c} drives on: the drift in its square, if it is on it, is flattened. */
-    private void through(RaceView r, int c, Dice dice) {
+    /** Car {@code c} drives on: the drift in its square, if it is on it, is flattened (bursting, if {@code seen}). */
+    private void through(RaceView r, int c, Dice dice, boolean seen) {
         int ix = (int) Math.floor(r.x[c] / CELL);
         int iz = (int) Math.floor(r.z[c] / CELL);
         long key = key(ix, iz);
@@ -334,6 +334,9 @@ final class SnowBed {
         flatTick[flats % FLAT] = tick;
         flats++;
         flattened++;
+        if (!seen) {
+            return;
+        }
         // it bursts: powder, and lumps thrown the way the car goes
         float high = driftHigh(d[4], deep) * had;
         float y = Snow.groundUnder(r, c);

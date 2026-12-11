@@ -42,8 +42,8 @@ final class Snow {
 
     /** Ticks of snowfall that fill a trail in again ({@link SnowPress}). */
     static final int RUT_FILLS = 19 * 60;
-    /** Every car presses its ruts; only the cars within this of a player throw powder and clumps that are drawn. */
-    static final float RUTS_WITHIN = 9000F;
+    /** Every car presses the snow; only the cars within this of a player throw the powder, clumps and lumps that are drawn. */
+    static final float SEEN_WITHIN = 9000F;
     /** Farther than this from the eye heaps are not drawn. */
     static final float SEEN = 7000F;
     /** The light comes from this way across the ground (as the heaps are lit). */
@@ -479,9 +479,7 @@ final class Snow {
         tick = r.tick;
         depth = deep;
         press.tick(tick, SnowBed.deep(deep));
-        for (int h = 0; h < humans; h++) {
-            press.player(h, r.x[h], r.z[h]);
-        }
+        press.players(r, humans);
         java.util.Arrays.fill(atScreen, 0);
         blasts();
         for (int c = 0; c < cars; c++) {
@@ -503,7 +501,7 @@ final class Snow {
         boolean landed = r.grounded[c] && lastAir[c] > 0;
         boolean hard = landed && lastAir[c] >= HARD_LANDING;
         int touching = 0;
-        boolean trails = marks(r, c); // near a player: the powder it throws is seen
+        boolean seen = seen(r, c); // near a player: what it throws up is drawn
         boolean down = SnowBed.lying(r, c); // on its side or roof
         // every car presses the snow, near a player or not, so the ruts are there when a player comes by; only
         // the flat ground has the bed to press (a stage's piece above it, or a crater, has a thin layer)
@@ -572,12 +570,12 @@ final class Snow {
             // powder behind the rear wheels at speed: a plume that hangs and blows off with the wind
             float plume = Math.max(0F, Math.min(1F, (speed - PLUME_FROM) / (PLUME_FULL - PLUME_FROM)));
             // (thin and low: the chase camera looks through it)
-            if (w >= 2 && plume > 0F && trails && dice.next() < 0.15F + 0.45F * plume) {
+            if (w >= 2 && plume > 0F && seen && dice.next() < 0.15F + 0.45F * plume) {
                 powder(x, y, z, r.vx[c] * 0.4F + dice.between(-2F, 2F), -(2F + 4F * plume),
                         r.vz[c] * 0.4F + dice.between(-2F, 2F), 10F, 26F + 26F * plume, 0.1F + 0.1F * plume);
                 plumes++;
             }
-            if (w >= 2 && plume > 0F && trails && clods.next() < CLODS * plume) {
+            if (w >= 2 && plume > 0F && seen && clods.next() < CLODS * plume) {
                 int i = puffs.add(x, y - 3F, z, r.vx[c] * 0.35F + clods.between(-3F, 3F), -clods.between(3F, 6F),
                         r.vz[c] * 0.35F + clods.between(-3F, 3F), clods.between(10F, 16F), clods.between(3F, 5F), 2F,
                         field.inLight(LIT), 0.9F, 0.04F, -0.45F, false);
@@ -628,7 +626,7 @@ final class Snow {
             } else {
                 body(c);
             }
-            if (speed > 10F && dice.next() < 0.06F + 0.006F * (bedHere - clearance[c])) {
+            if (seen && speed > 10F && dice.next() < 0.06F + 0.006F * (bedHere - clearance[c])) {
                 // ploughing: now and then a lump breaks off the snow at its nose
                 float side = dice.between(-1F, 1F) * halfWide[c];
                 float nx = r.x[c] + r.vx[c] * 2.5F + acrossX * side;
@@ -642,7 +640,7 @@ final class Snow {
         if (!presses || !upright) {
             bodyOn[c] = false;
         }
-        if (frontPressed && speed > 1F) {
+        if (frontPressed && seen && speed > 1F) {
             // the snow pressed ahead of its leading end lies under a lid until it gets there
             boolean forward = r.vx[c] * headX + r.vz[c] * headZ >= 0F;
             float reach = forward ? nose[c] : tail[c];
@@ -655,9 +653,9 @@ final class Snow {
         // its shadow on the snow it stands on: the top under its middle, no higher than its floor
         float topHere = press.top(r.x[c], r.z[c], bedHere);
         shadowOn[c] = presses ? Math.min(topHere, Math.max(0F, clearance[c] - 1F)) + SHADOW_OVER
-                : bedUnder(r, c, trails) + SHADOW_OVER;
-        if (touching >= 2 && trails && Math.abs(groundUnder(r, c) - GROUND) < 1F) {
-            roads.through(r, c, halfWide[c], dice); // a bank it drives into breaks
+                : bedUnder(r, c, seen) + SHADOW_OVER;
+        if (touching >= 2 && Math.abs(groundUnder(r, c) - GROUND) < 1F) {
+            roads.through(r, c, halfWide[c], dice, seen); // a bank it drives into breaks
         }
         if (trunk[c] >= 0F) {
             trunk[c] = Math.min(1F, trunk[c] + 1F / TRUNK_FILLS);
@@ -858,20 +856,9 @@ final class Snow {
         return c >= 0 && c < clearance.length ? clearance[c] : 16F;
     }
 
-    /** True if car {@code c} is near enough to a player for the powder and drifts it bursts to be seen. */
-    boolean marks(RaceView r, int c) {
-        return c < humans || nearPlayer(r, c);
-    }
-
-    private boolean nearPlayer(RaceView r, int c) {
-        for (int h = 0; h < humans; h++) {
-            float dx = r.x[c] - r.x[h];
-            float dz = r.z[c] - r.z[h];
-            if (dx * dx + dz * dz < RUTS_WITHIN * RUTS_WITHIN) {
-                return true;
-            }
-        }
-        return false;
+    /** True if car {@code c} is near enough to a player for what it throws up to be drawn. */
+    boolean seen(RaceView r, int c) {
+        return c < humans || press.near(r.x[c], r.z[c], SEEN_WITHIN);
     }
 
     /** A car on its side or roof, sliding: it pushes snow ahead of it and leaves it where it stops. */
