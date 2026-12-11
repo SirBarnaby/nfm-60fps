@@ -251,6 +251,10 @@ polygon holds by its slope (`Plane.holds`, since 10 Dec 2026, "Snow lies on
 ramps and obstacles": all of it up to 30 degrees, none past 55, either side
 up; it used to be only a polygon less than half as high as it is wide, which
 left most ramps bare); glass and wheels are left alone (`Plane.weathered`).
+In snow the colour is the bed's own level snow (`WeatherFeature.SNOW_COVER_RGB`,
+about #e0e8f5), so a ramp's top is the same blue-white as the bed round it (until
+11 Dec 2026 it was the ground's neutral white, which left a tan ramp's top a
+grey slab).
 
 What the cover does not reach, and the far land, the weather grades too
 (`GameHooks.grade`, "The stage's far land and pieces suit the weather", Owner,
@@ -258,9 +262,9 @@ What the cover does not reach, and the far land, the weather grades too
 does not coincide well with rain or like snow"):
 
 - **Snow**: a stage piece's sides, walls and steep faces are mixed 80% of the
-  way to a cold frost (`WeatherFeature.SNOW_SIDES_RGB`) by how little they
-  hold (60% until 11 Dec 2026, when a tan ramp's steep face still read as
-  sand), and the far hills 90% to a cold white before the haze is laid on
+  way to a cold frost (`WeatherFeature.SNOW_SIDES_RGB`, #c4d2ea, the bed's
+  shaded blue lightened) by how little they hold (60% of the way to #d2dbe8
+  until 11 Dec 2026, when a tan ramp's steep face still read as sand), and the far hills 90% to a cold white before the haze is laid on
   them (`Medium.drawmountains`); a wheel's dust off a covered road takes the
   road's cover (`ContO.pdust`).
 - **Rain**: every face of a stage piece is mixed 30% of the way to the

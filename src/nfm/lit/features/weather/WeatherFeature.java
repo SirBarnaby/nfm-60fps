@@ -89,6 +89,15 @@ public final class WeatherFeature implements Feature {
      * start ({@link #SNOW_ROADS_START} of it), all of it at the cap.
      */
     static final float SNOW_ON_ROADS = 0.92F;
+    /**
+     * The snow the cover lays on a road's, a piece's and a car's upward faces:
+     * the bed's own level snow ({@link SnowField#LEVEL} of the way from its
+     * shade to its light), so a ramp's top is the same snow as the bed round
+     * it (the old neutral white left a tan ramp's top a grey slab: "some
+     * ramps", the owner, 2026-12-10).
+     */
+    static final int SNOW_COVER_RGB = Rgb.mix(SnowField.shade(SnowField.WHITE), SnowField.lit(SnowField.WHITE),
+            SnowField.LEVEL);
     static final float SNOW_ROADS_START = 0.8F;
     static final float SNOW_ON_CARS = 0.38F;
     static final float WET_ON_ROADS = 0.2F;
@@ -104,7 +113,7 @@ public final class WeatherFeature implements Feature {
      * hills nearly white; rain darkens and greys the hills and every face of
      * the pieces, as it does the ground ({@link Air#WET_GROUND}).
      */
-    static final int SNOW_SIDES_RGB = 0xd2dbe8;
+    static final int SNOW_SIDES_RGB = 0xc4d2ea;
     static final float SNOW_SIDES = 0.8F;
     static final int SNOW_HILLS_RGB = 0xe2eaf6;
     static final float SNOW_HILLS = 0.9F;
@@ -256,7 +265,7 @@ public final class WeatherFeature implements Feature {
             float lies = SNOW_ROADS_START + (1F - SNOW_ROADS_START) * depth;
             // the game lays the cover over colours already in the stage's light: at night the snow's white must be
             // dimmed as the bed is, or the roads and cars shine as by day where the bed leaves them bare (a crater)
-            int white = race.lightsOn ? snow.field.inLight(Air.SNOW_WHITE) : Air.SNOW_WHITE;
+            int white = race.lightsOn ? snow.field.inLight(SNOW_COVER_RGB) : SNOW_COVER_RGB;
             hooks.cover(white, SNOW_ON_ROADS * lies, SNOW_ON_CARS * lies);
             hooks.dust(SNOW_DUST);
             hooks.shadow(snow.field.shadow());
