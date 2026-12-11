@@ -524,7 +524,12 @@ it sits in the snow.
   11 Dec 2026, when the other AI rated the snow "jagged, faceted ice"
   3 of 10; then 4.5, until it saw "long, regular, triangular stripes");
   a darker stage's light dims
-  every colour of the snow as one, and its fog fades it (`Canvas.shown`).
+  every colour of the snow, 65% as one level and 35% by the light's own
+  colour (`SnowField.NIGHT_HUE`: the stage's ground, graded to the snow's
+  white, against that white), so under night 10's purple sky the snow is a
+  dim violet-blue, not grey (all as one until 11 Dec 2026, when the other
+  AI saw "the purple sky and gray snow"), and its fog fades it
+  (`Canvas.shown`).
   None is drawn from under the ground; round a crater near the eye an
   octagon is cut out of it where the crater's lip ends
   (`SnowField.craterHoles`), so the bed lies over the lip's low outer edge

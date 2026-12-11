@@ -149,6 +149,13 @@ final class SnowField {
     static final float HEAP_WHITER = 0.65F;
     /** The stage's ground white as shown at least this bright (luma) is full daylight on the snow; a darker one dims it as much. */
     static final float DAYLIGHT = 245F;
+    /**
+     * In a darker stage's light the snow takes this share of the light's own colour (the stage's ground, graded
+     * to the snow's white, against that white), the rest one level for every colour: under a night 10's purple
+     * sky the snow is a dim violet-blue, not grey ("the purple sky and gray snow make the surface feel less like
+     * snow", the other AI, 11 Dec 2026). By day the snow keeps the picture's blues.
+     */
+    static final float NIGHT_HUE = 0.35F;
     /** A car's shadow on the snow, as the picture has it by day: the trench's shaded blue, darker. */
     static final int CAR_SHADOW = 0x86a5ca;
     /** Snow lies this share of the bed's depth deep over the stage's raised road, over its highest within each facet. */
@@ -173,6 +180,10 @@ final class SnowField {
     private SnowRoads road;
     private float deep = SnowBed.THIN;
     private float light = 1F;
+    /* each channel's share of the snow's colour in the stage's light (all three {@link #light} by day) */
+    private float lightRed = 1F;
+    private float lightGreen = 1F;
+    private float lightBlue = 1F;
     /* the drifts' way (across the wind) and across them (with it), as the race started */
     private static float alongX = 1F;
     private static float alongZ;
@@ -346,6 +357,15 @@ final class SnowField {
         deep = deepNow;
         float luma = ((rgb >> 16 & 0xff) * 3 + (rgb >> 8 & 0xff) * 6 + (rgb & 0xff)) / 10F;
         light = Math.max(0.05F, Math.min(1F, luma / DAYLIGHT));
+        float hue = light >= 1F ? 0F : NIGHT_HUE;
+        lightRed = channel(rgb >> 16 & 0xff, Air.SNOW_WHITE >> 16 & 0xff, hue);
+        lightGreen = channel(rgb >> 8 & 0xff, Air.SNOW_WHITE >> 8 & 0xff, hue);
+        lightBlue = channel(rgb & 0xff, Air.SNOW_WHITE & 0xff, hue);
+    }
+
+    /** One channel's share in the stage's light: {@link #light}, {@code hue} of the way to the ground's own against the snow's white. */
+    private float channel(int ground, int white, float hue) {
+        return Math.max(0.05F, Math.min(1F, light + (Math.min(1F, ground / (float) Math.max(1, white)) - light) * hue));
     }
 
     /** The snow's white, as the picture has it by day: every colour of the snow is worked out from it and shown by {@link #show}. */
@@ -365,7 +385,13 @@ final class SnowField {
 
     /** Snow colour {@code rgb} in the stage's light, as {@link #show} has it before the fog. */
     int inLight(int rgb) {
-        return light >= 1F ? rgb : Rgb.times(rgb, light);
+        if (light >= 1F) {
+            return rgb;
+        }
+        int r = (int) ((rgb >> 16 & 0xff) * lightRed);
+        int g = (int) ((rgb >> 8 & 0xff) * lightGreen);
+        int b = (int) ((rgb & 0xff) * lightBlue);
+        return r << 16 | g << 8 | b;
     }
 
     /** A car's shadow on the snow in the stage's light, as {@link #show} has it before the fog (the game fades a shadow itself). */
