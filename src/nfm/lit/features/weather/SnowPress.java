@@ -44,7 +44,7 @@ final class SnowPress {
     /** A tyre with no load presses this share of the snow under it out (a full load all of it, to the ground). */
     static final float SOFT = 0.4F;
     /** The snow pushed aside by a tyre stands this share of what it pressed out, more to the way it slides. */
-    static final float HEAP_SHARE = 0.38F;
+    static final float HEAP_SHARE = 0.5F;
     static final float SLIDE_MORE = 1.6F;
     static final float SLIDE_LESS = 0.7F;
     /** A body presses the snow to this far under itself. */
@@ -65,7 +65,7 @@ final class SnowPress {
     /** How far a tile's skirt hangs under its edge. */
     static final float SKIRT = 3F;
     /** A face's slope shows this many times steeper in its light (the bed's facets show {@link SnowField#SHOWS} times). */
-    static final float SHOWS = 2.6F;
+    static final float SHOWS = 3.5F;
     /** Snow pressed this far under the bed shows the trench's blue fully (the picture's walls and floors). */
     static final float BLUE_DEEP = 14F;
     static final float BLUE = 0.35F;

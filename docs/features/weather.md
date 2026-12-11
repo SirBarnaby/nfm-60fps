@@ -593,7 +593,7 @@ it sits in the snow.
     outside wheels in a corner (0.08 per unit of sideways pull), on the
     front under braking (0.05 per unit), and after a landing (0.04 a tick
     in the air, at most 0.55), so a rut deepens smoothly where the load
-    grows. A share (0.38) of what the wheel pushes out is heaped beside the
+    grows. A share (0.5) of what the wheel pushes out is heaped beside the
     rut, a raised cosine from 1.5 to 3.4 half-widths out: a soft lip along
     each edge, the wall running on up into it; a sliding wheel
     heaps up to 2.6 times as much on the side it slides to and 0.3 on the
@@ -618,7 +618,7 @@ it sits in the snow.
     shows as the bed) so no crack shows between details. Each triangle is
     lit as the bed's facet under it plus what the pressing changed of the
     light at its own three corners (each corner lit by the slope about it,
-    2.6 times steeper, so a rut's wall shades smoothly along it and a rut
+    3.5 times steeper, so a rut's wall shades smoothly along it and a rut
     across the cells steps half a cell at a time), turned towards the
     trench's blue the deeper it is pressed (0.35 of it 14 under the bed)
     and a quarter whiter where it is heaped; faces turned from the eye are
