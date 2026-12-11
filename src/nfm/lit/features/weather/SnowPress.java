@@ -1,0 +1,958 @@
+package nfm.lit.features.weather;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import nfm.lit.features.Canvas;
+import nfm.lit.features.Craters;
+import nfm.lit.features.Rgb;
+
+/**
+ * The snow the cars press down (weather, "Wheels press the snow, the body
+ * only where it is lower", "Ruts and heaps in the snow are smooth"): a
+ * height map over the bed, in tiles {@link #TILE} units square of
+ * {@link #CELLS} by {@link #CELLS} cells, made where something presses.
+ * Each corner keeps how low it was pressed and when, and the snow heaped
+ * on it and when; the snowfall fills a rut in and settles a heap over
+ * {@link Snow#RUT_FILLS}. The top shown is {@code min(bed, pressed +
+ * filled) + heaped}. Near the eye each tile with snow pressed or heaped is
+ * cut out of the bed ({@link SnowField#hole}) and drawn as a grid, each
+ * triangle lit by its own slope; a short skirt under its edges closes any
+ * pixel between it and the bed. Looks only: it reads the race's copy.
+ */
+final class SnowPress {
+
+    /** A cell's side, units: a tyre's wall is about one cell. */
+    static final float CELL = 6F;
+    static final int CELLS = 16;
+    static final float TILE = CELL * CELLS;
+    /** A tile's own corners: 16 by 16 (its far edges are the next tiles' first). */
+    private static final int OWN = CELLS * CELLS;
+    /** Its corners with the far edges: 17 by 17, for the bed's height. */
+    private static final int ALL = (CELLS + 1) * (CELLS + 1);
+    /** Tiles kept at most; past it the one pressed longest ago is used again. */
+    static final int MOST_TILES = 2048;
+    /** Ticks of snowfall that fill a rut in and settle a heap. */
+    static final int FILLS = Snow.RUT_FILLS;
+    /** A rut's floor is flat out to this share of the tyre's half-width; its wall rises smoothly from there to the bed at {@link #WALL_TOP}. */
+    static final float FLOOR_EDGE = 0.72F;
+    static final float WALL_TOP = 1.4F;
+    /** The snow pushed aside lies in a raised cosine from this many tyre half-widths out to {@link #HEAP_TO}. */
+    static final float HEAP_FROM = 1.3F;
+    static final float HEAP_TO = 3F;
+    /** A heap stands at most this share of the bed's depth (a drift's little hill). */
+    static final float HEAP_MOST = 1F / 3F;
+    /** A tyre with no load presses this share of the snow under it out (a full load all of it, to the ground). */
+    static final float SOFT = 0.4F;
+    /** The snow pushed aside by a tyre stands this share of what it pressed out, more to the way it slides. */
+    static final float HEAP_SHARE = 0.22F;
+    static final float SLIDE_MORE = 1.6F;
+    static final float SLIDE_LESS = 0.7F;
+    /** A body presses the snow to this far under itself. */
+    static final float BODY_UNDER = 1F;
+    /** A body's polygon steeper than this (its normal's upward share) presses along its edges only. */
+    static final float STEEP = 0.25F;
+    /** Tiles are drawn out to this far from the eye: cells of one within {@link #FINE}, of two within {@link #MID}, else of four. */
+    static final float SEEN = 1600F;
+    static final float FINE = 450F;
+    static final float MID = 900F;
+    /** Tiles drawn whole in one frame at most, the nearest; those past them are drawn as far marks (the bed's holes run out past this). */
+    static final int MOST_SHOWN = 480;
+    /** Past {@link #SEEN} and out to this, a rut is a flat mark over the bed, in cells of four. */
+    static final float MARKS_SEEN = 4500F;
+    /** A cell pressed this far on the whole shows as a mark far off, the deeper the thicker. */
+    static final float MARK_FROM = 2F;
+    static final float MARK_COVER = 0.6F;
+    /** How far a tile's skirt hangs under its edge. */
+    static final float SKIRT = 3F;
+    /** A face's slope shows this many times steeper in its light (the bed's facets show {@link SnowField#SHOWS} times). */
+    static final float SHOWS = 1.6F;
+    /** Snow pressed this far under the bed shows the trench's blue fully (the picture's walls and floors). */
+    static final float BLUE_DEEP = 14F;
+    static final float BLUE = 0.55F;
+    /** A heap this high shows its top this much whiter. */
+    static final float WHITER_HIGH = 6F;
+    static final float WHITER = 0.5F;
+    /** Less than this between the top shown and the bed is no change. */
+    private static final float SAME = 0.05F;
+    private static final float NONE = Float.MAX_VALUE;
+    private static final float GROUND = 250F;
+
+    private static final class Tile {
+        int ix;
+        int iz;
+        /** The bed's height at each corner for each unit of its depth (17 by 17). */
+        final float[] bed = new float[ALL];
+        /** The height over the ground each own corner was pressed to, and the tick; the snow heaped on it, and the tick. */
+        final float[] press = new float[OWN];
+        final int[] pressed = new int[OWN];
+        final float[] heap = new float[OWN];
+        final int[] heaped = new int[OWN];
+        /** The last tick anything changed it. */
+        int last;
+        /** The corners changed (0 to 16: the far edges are the next tiles' corners). */
+        int i0;
+        int j0;
+        int i1;
+        int j1;
+        /** Over a bump or a crater's bowl: not drawn (the bed there is not this map's). */
+        boolean off;
+        /* this frame: the cells drawn (c0..c1, r0..r1), at steps of {@code step}, and how far off */
+        int c0;
+        int c1;
+        int r0;
+        int r1;
+        int step;
+        float far;
+    }
+
+    private final SnowField field;
+    private final HashMap<Long, Tile> tiles = new HashMap<>();
+    private int now;
+    private float deep = 1F;
+    /* this frame's tiles to draw, the farthest first, and those far off drawn as marks */
+    private Tile[] shown = new Tile[64];
+    private int showing;
+    private Tile[] farTiles = new Tile[64];
+    private int fars;
+    /* the tiles near enough to draw whole, before the nearest are picked */
+    private Tile[] nearTiles = new Tile[64];
+    /** Drawn in the last frame, for the checks: tiles, their faces, faces turned from the eye left out, far marks. */
+    int drawnTiles;
+    int drawnFaces;
+    int turnedAway;
+    int drawnMarks;
+
+    SnowPress(SnowField field) {
+        this.field = field;
+    }
+
+    /** No snow pressed. */
+    void clear() {
+        tiles.clear();
+        showing = 0;
+        lids = 0;
+    }
+
+    /** Tiles holding pressed or heaped snow. */
+    int tiles() {
+        return tiles.size();
+    }
+
+    /** One tick at {@code tick}, the bed {@code deepNow} deep: tiles filled in and settled are let go. */
+    void tick(int tick, float deepNow) {
+        now = tick;
+        deep = deepNow;
+        lids = 0;
+        if (tick % 19 == 0 && !tiles.isEmpty()) {
+            tiles.values().removeIf(t -> now - t.last > FILLS);
+        }
+    }
+
+    private static long key(int ix, int iz) {
+        return (long) ix << 32 ^ iz & 0xffffffffL;
+    }
+
+    private Tile tile(int ix, int iz) {
+        return tiles.get(key(ix, iz));
+    }
+
+    /** Tile {@code (ix, iz)}, made if it is not there. */
+    private Tile make(int ix, int iz) {
+        long k = key(ix, iz);
+        Tile t = tiles.get(k);
+        if (t != null) {
+            return t;
+        }
+        if (tiles.size() >= MOST_TILES) {
+            Tile oldest = null;
+            for (Tile o : tiles.values()) {
+                if (oldest == null || o.last < oldest.last) {
+                    oldest = o;
+                }
+            }
+            tiles.remove(key(oldest.ix, oldest.iz));
+            t = oldest;
+        } else {
+            t = new Tile();
+        }
+        t.ix = ix;
+        t.iz = iz;
+        t.last = now;
+        t.i0 = t.j0 = Integer.MAX_VALUE;
+        t.i1 = t.j1 = -1;
+        Arrays.fill(t.press, NONE);
+        Arrays.fill(t.heap, 0F);
+        float x0 = ix * TILE;
+        float z0 = iz * TILE;
+        t.off = field.overBump(x0, z0) || field.overBump(x0 + TILE, z0) || field.overBump(x0, z0 + TILE)
+                || field.overBump(x0 + TILE, z0 + TILE) || field.overBump(x0 + TILE / 2F, z0 + TILE / 2F);
+        field.perDeep(x0, z0, CELL, CELLS + 1, t.bed);
+        tiles.put(k, t);
+        return t;
+    }
+
+    /* ------------------------------------------------------------ heights */
+
+    /** The bed's height at own corner {@code k} = (i, j) of {@code t}. */
+    private float bed(Tile t, int i, int j) {
+        return t.bed[j * (CELLS + 1) + i] * deep;
+    }
+
+    /** How high own corner {@code k} of {@code t} stands pressed, filled in since, over a bed {@code bed} high (no heap). */
+    private float pressedTop(Tile t, int k, float bed) {
+        float p = t.press[k];
+        if (p >= bed) {
+            return bed;
+        }
+        int age = now - t.pressed[k];
+        return age >= FILLS ? bed : p + (bed - p) * Math.max(0, age) / FILLS;
+    }
+
+    private float heapNow(Tile t, int k) {
+        float h = t.heap[k];
+        if (h <= 0F) {
+            return 0F;
+        }
+        int age = now - t.heaped[k];
+        return age >= FILLS ? 0F : h * (1F - Math.max(0, age) / (float) FILLS);
+    }
+
+    /** The top shown at corner (i, j), 0 to 16, of {@code t}, over the ground: a far edge's from the next tile, or the bed. */
+    private float top(Tile t, Tile nx, Tile nz, Tile nxz, int i, int j) {
+        float bed = bed(t, i, j);
+        Tile o = t;
+        int oi = i;
+        int oj = j;
+        if (i == CELLS && j == CELLS) {
+            o = nxz;
+            oi = 0;
+            oj = 0;
+        } else if (i == CELLS) {
+            o = nx;
+            oi = 0;
+        } else if (j == CELLS) {
+            o = nz;
+            oj = 0;
+        }
+        if (o == null) {
+            return bed;
+        }
+        int k = oj * CELLS + oi;
+        return pressedTop(o, k, bed) + heapNow(o, k);
+    }
+
+    /**
+     * How high the snow's top stands over the ground at {@code (x, z)}, the
+     * bed standing {@code bed} there: lower in a rut, higher on a heap.
+     */
+    float top(float x, float z, float bed) {
+        if (tiles.isEmpty()) {
+            return bed;
+        }
+        float gx = x / CELL;
+        float gz = z / CELL;
+        int ci = (int) Math.floor(gx);
+        int cj = (int) Math.floor(gz);
+        int ix = Math.floorDiv(ci, CELLS);
+        int iz = Math.floorDiv(cj, CELLS);
+        Tile t = tile(ix, iz);
+        if (t == null || t.off) {
+            return bed; // nothing pressed at this cell's own corners (a far edge's rut is left out)
+        }
+        int i = ci - ix * CELLS;
+        int j = cj - iz * CELLS;
+        float u = gx - ci;
+        float w = gz - cj;
+        Tile nx = tile(ix + 1, iz);
+        Tile nz = tile(ix, iz + 1);
+        Tile nxz = tile(ix + 1, iz + 1);
+        // the change from the bed at the cell's corners, laid on the bed here
+        float d00 = top(t, nx, nz, nxz, i, j) - bed(t, i, j);
+        float d10 = top(t, nx, nz, nxz, i + 1, j) - bed(t, i + 1, j);
+        float d01 = top(t, nx, nz, nxz, i, j + 1) - bed(t, i, j + 1);
+        float d11 = top(t, nx, nz, nxz, i + 1, j + 1) - bed(t, i + 1, j + 1);
+        float d = d00 + (d10 - d00) * u + (d01 - d00) * w + (d00 - d10 - d01 + d11) * u * w;
+        return Math.max(0F, bed + d);
+    }
+
+    /* ------------------------------------------------------------ pressing */
+
+    /** Own corner (i, j) of {@code t} changed: the tile and, for a corner on its near edges, the tiles that share it. */
+    private void changed(Tile t, int i, int j) {
+        t.last = now;
+        grow(t, i, j);
+        if (i == 0) {
+            grow(make(t.ix - 1, t.iz), CELLS, j);
+        }
+        if (j == 0) {
+            grow(make(t.ix, t.iz - 1), i, CELLS);
+        }
+        if (i == 0 && j == 0) {
+            grow(make(t.ix - 1, t.iz - 1), CELLS, CELLS);
+        }
+    }
+
+    private void grow(Tile t, int i, int j) {
+        t.last = now;
+        t.i0 = Math.min(t.i0, i);
+        t.i1 = Math.max(t.i1, i);
+        t.j0 = Math.min(t.j0, j);
+        t.j1 = Math.max(t.j1, j);
+    }
+
+    /** Presses own corner {@code k} = (i, j) of {@code t} down to {@code h} over the ground, if lower than it stands; a heap on it goes. */
+    private void pressTo(Tile t, int i, int j, float h) {
+        int k = j * CELLS + i;
+        float bed = bed(t, i, j);
+        float top = pressedTop(t, k, bed);
+        h = Math.max(0F, h);
+        if (h < top - SAME) {
+            t.press[k] = h;
+            t.pressed[k] = now;
+            t.heap[k] = 0F;
+            changed(t, i, j);
+        } else if (h < top + heapNow(t, k) - SAME && t.heap[k] > 0F) {
+            t.heap[k] = Math.max(0F, h - top);
+            t.heaped[k] = now;
+            changed(t, i, j);
+        }
+    }
+
+    /** Heaps own corner (i, j) of {@code t} to {@code h} over the snow, if it stands lower and is not pressed. */
+    private void heapTo(Tile t, int i, int j, float h) {
+        int k = j * CELLS + i;
+        float bed = bed(t, i, j);
+        if (pressedTop(t, k, bed) < bed - SAME) {
+            return; // a rut: the snow pushed aside does not fall back into it
+        }
+        h = Math.min(h, deep * HEAP_MOST);
+        if (h > heapNow(t, k) + SAME) {
+            t.heap[k] = h;
+            t.heaped[k] = now;
+            changed(t, i, j);
+        }
+    }
+
+    /** Calls {@code at} for every corner from (gx0, gz0) to (gx1, gz1), with its tile and its place in it. */
+    private interface Corner {
+        void at(Tile t, int i, int j, float x, float z);
+    }
+
+    private void corners(float x0, float z0, float x1, float z1, Corner at) {
+        int gx0 = (int) Math.ceil(x0 / CELL);
+        int gx1 = (int) Math.floor(x1 / CELL);
+        int gz0 = (int) Math.ceil(z0 / CELL);
+        int gz1 = (int) Math.floor(z1 / CELL);
+        for (int gz = gz0; gz <= gz1; gz++) {
+            int iz = Math.floorDiv(gz, CELLS);
+            int j = gz - iz * CELLS;
+            for (int gx = gx0; gx <= gx1; gx++) {
+                int ix = Math.floorDiv(gx, CELLS);
+                Tile t = make(ix, iz);
+                if (!t.off) {
+                    at.at(t, gx - ix * CELLS, j, gx * CELL, gz * CELL);
+                }
+            }
+        }
+    }
+
+    /**
+     * A tyre {@code half} wide each side rolls from {@code (x0, z0)} to
+     * {@code (x1, z1)}: a floor at {@code floor0} to {@code floor1} over the
+     * ground along it, walls rising smoothly to the bed, and the snow it
+     * pushed aside heaped {@code heapRight} high on its right ({@code
+     * (rightX, rightZ)}) and {@code heapLeft} on its left.
+     */
+    void wheel(float x0, float z0, float x1, float z1, float half, float floor0, float floor1, float heapRight,
+            float heapLeft, float rightX, float rightZ) {
+        float reach = half * HEAP_TO;
+        float ax = x1 - x0;
+        float az = z1 - z0;
+        float len2 = ax * ax + az * az;
+        corners(Math.min(x0, x1) - reach, Math.min(z0, z1) - reach, Math.max(x0, x1) + reach,
+                Math.max(z0, z1) + reach, (t, i, j, x, z) -> {
+                    float s = len2 < 1e-3F ? 0F : Math.max(0F, Math.min(1F, ((x - x0) * ax + (z - z0) * az) / len2));
+                    float dx = x - (x0 + ax * s);
+                    float dz = z - (z0 + az * s);
+                    float u = (float) Math.sqrt(dx * dx + dz * dz) / half;
+                    if (u < WALL_TOP) {
+                        float floor = floor0 + (floor1 - floor0) * s;
+                        float wall = smooth((u - FLOOR_EDGE) / (WALL_TOP - FLOOR_EDGE));
+                        float bed = bed(t, i, j);
+                        pressTo(t, i, j, floor + (bed - floor) * wall);
+                    }
+                    if (u > HEAP_FROM && u < HEAP_TO) {
+                        float side = dx * rightX + dz * rightZ >= 0F ? heapRight : heapLeft;
+                        float c = (float) (0.5 * (1.0 - Math.cos(2.0 * Math.PI * (u - HEAP_FROM) / (HEAP_TO - HEAP_FROM))));
+                        if (side * c > SAME) {
+                            heapTo(t, i, j, side * c);
+                        }
+                    }
+                });
+    }
+
+    private static float smooth(float t) {
+        float c = Math.max(0F, Math.min(1F, t));
+        return c * c * (3F - 2F * c);
+    }
+
+    /* the polygon being pressed, in the world, and its plane */
+    private float[] bx = new float[16];
+    private float[] by = new float[16];
+    private float[] bz = new float[16];
+    private int bn;
+
+    /**
+     * A body's polygon through {@code (x[k], y[k], z[k])} (in the world, y
+     * down) presses the snow under it to {@link #BODY_UNDER} under itself
+     * wherever it lies lower than the snow: a level or sloped face over its
+     * whole shape, a steep one (a side) along its edges.
+     */
+    void body(float[] x, float[] y, float[] z, int n) {
+        if (n < 3) {
+            return;
+        }
+        if (bx.length < n) {
+            bx = new float[n];
+            by = new float[n];
+            bz = new float[n];
+        }
+        float nx = 0F;
+        float ny = 0F;
+        float nz = 0F;
+        float cx = 0F;
+        float cy = 0F;
+        float cz = 0F;
+        float minX = Float.MAX_VALUE;
+        float maxX = -Float.MAX_VALUE;
+        float minZ = Float.MAX_VALUE;
+        float maxZ = -Float.MAX_VALUE;
+        for (int k = 0; k < n; k++) {
+            int q = k + 1 == n ? 0 : k + 1;
+            nx += (y[k] - y[q]) * (z[k] + z[q]);
+            ny += (z[k] - z[q]) * (x[k] + x[q]);
+            nz += (x[k] - x[q]) * (y[k] + y[q]);
+            cx += x[k] / n;
+            cy += y[k] / n;
+            cz += z[k] / n;
+            minX = Math.min(minX, x[k]);
+            maxX = Math.max(maxX, x[k]);
+            minZ = Math.min(minZ, z[k]);
+            maxZ = Math.max(maxZ, z[k]);
+            bx[k] = x[k];
+            by[k] = y[k];
+            bz[k] = z[k];
+        }
+        bn = n;
+        float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+        if (len < 1e-3F) {
+            return;
+        }
+        if (Math.abs(ny) > STEEP * len) {
+            float fnx = nx;
+            float fny = ny;
+            float fnz = nz;
+            float fcx = cx;
+            float fcy = cy;
+            float fcz = cz;
+            corners(minX, minZ, maxX, maxZ, (t, i, j, px, pz) -> {
+                if (inside(px, pz)) {
+                    float wy = fcy - (fnx * (px - fcx) + fnz * (pz - fcz)) / fny;
+                    pressTo(t, i, j, GROUND - wy - BODY_UNDER);
+                }
+            });
+            return;
+        }
+        // a side: along its edges, each point pressing the corners about it
+        for (int k = 0; k < n; k++) {
+            int q = k + 1 == n ? 0 : k + 1;
+            float ex = x[q] - x[k];
+            float ey = y[q] - y[k];
+            float ez = z[q] - z[k];
+            int steps = 1 + (int) (Math.sqrt(ex * ex + ez * ez) / (CELL * 0.5F));
+            for (int s = 0; s <= steps; s++) {
+                float f = s / (float) steps;
+                float px = x[k] + ex * f;
+                float py = y[k] + ey * f;
+                float pz = z[k] + ez * f;
+                float h = GROUND - py - BODY_UNDER;
+                corners(px - CELL * 0.5F, pz - CELL * 0.5F, px + CELL * 0.5F, pz + CELL * 0.5F,
+                        (t, i, j, qx, qz) -> pressTo(t, i, j, h));
+            }
+        }
+    }
+
+    /**
+     * A body standing on its wheels moves from {@code (x0, z0)} to {@code (x1,
+     * z1)} (its middle), heading {@code (hx, hz)}, its right {@code (ax, az)},
+     * reaching from {@code back} to {@code front} along itself: across it the
+     * snow is pressed to {@code h[b]} over the ground ({@link #BODY_UNDER}
+     * under the lowest the body reaches at {@code lat0 + b * step} across it,
+     * anywhere along it; NaN where nothing of it is), so a body sweeps one
+     * smooth floor along its way, as a wheel does.
+     */
+    void plough(float x0, float z0, float x1, float z1, float hx, float hz, float ax, float az, float back,
+            float front, float[] h, float lat0, float step, int bins) {
+        float reach = Math.max(Math.max(-back, front), Math.max(-lat0, lat0 + step * (bins - 1)));
+        float px = x1 - x0;
+        float pz = z1 - z0;
+        float len2 = px * px + pz * pz;
+        corners(Math.min(x0, x1) - reach, Math.min(z0, z1) - reach, Math.max(x0, x1) + reach,
+                Math.max(z0, z1) + reach, (t, i, j, x, z) -> {
+                    float s = len2 < 1e-3F ? 0F : Math.max(0F, Math.min(1F, ((x - x0) * px + (z - z0) * pz) / len2));
+                    float dx = x - (x0 + px * s);
+                    float dz = z - (z0 + pz * s);
+                    float along = dx * hx + dz * hz;
+                    float f = (dx * ax + dz * az - lat0) / step;
+                    if (along < back || along > front || f < 0F || f > bins - 1) {
+                        return;
+                    }
+                    int b = Math.min(bins - 2, (int) f);
+                    float w = f - b;
+                    float h0 = h[b];
+                    float h1 = h[b + 1];
+                    float at = Float.isNaN(h0) ? h1 : Float.isNaN(h1) ? h0 : h0 + (h1 - h0) * w;
+                    if (!Float.isNaN(at)) {
+                        pressTo(t, i, j, at);
+                    }
+                });
+    }
+
+    /** True if {@code (x, z)} lies inside the polygon being pressed, seen from above. */
+    private boolean inside(float x, float z) {
+        boolean in = false;
+        for (int k = 0, q = bn - 1; k < bn; q = k++) {
+            if ((bz[k] > z) != (bz[q] > z) && x < (bx[q] - bx[k]) * (z - bz[k]) / (bz[q] - bz[k]) + bx[k]) {
+                in = !in;
+            }
+        }
+        return in;
+    }
+
+    /** The snow within {@code r} of {@code (x, z)} is thrown out and lies fresh again (a blast). */
+    void sweep(float x, float z, float r) {
+        for (Tile t : tiles.values()) {
+            for (int j = 0; j < CELLS; j++) {
+                for (int i = 0; i < CELLS; i++) {
+                    float dx = t.ix * TILE + i * CELL - x;
+                    float dz = t.iz * TILE + j * CELL - z;
+                    if (dx * dx + dz * dz < r * r) {
+                        t.press[j * CELLS + i] = NONE;
+                        t.heap[j * CELLS + i] = 0F;
+                    }
+                }
+            }
+        }
+    }
+
+    /* ------------------------------------------------------------ lids */
+
+    /** Room for this many lids a tick: one at each pressing car's leading end. */
+    static final int LIDS = 16;
+    private final float[] lid = new float[LIDS * 10];
+    private int lids;
+
+    /**
+     * Car's leading end runs from {@code (ax, az)}-{@code (bx, bz)} now to
+     * there plus {@code (vx, vz)} by the next tick, and the snow ahead of it
+     * is pressed already (so the ruts reach the wheels in every frame between
+     * ticks): until the car gets there it is covered by a lid at the bed's
+     * top, whose near edge moves on with the car.
+     */
+    void lid(float ax, float az, float bx, float bz, float vx, float vz) {
+        if (lids == LIDS) {
+            return;
+        }
+        int at = lids++ * 10;
+        lid[at] = ax;
+        lid[at + 1] = az;
+        lid[at + 2] = bx;
+        lid[at + 3] = bz;
+        lid[at + 4] = vx;
+        lid[at + 5] = vz;
+    }
+
+    /* ------------------------------------------------------------ drawing */
+
+    private float eyeX;
+    private float eyeY;
+    private float eyeZ;
+
+    /**
+     * Picks the tiles to draw this frame, as {@code eye} sees it, and cuts
+     * each one's cells out of the bed (before the bed is drawn).
+     */
+    void holes(Ahead eye) {
+        showing = 0;
+        fars = 0;
+        drawnTiles = 0;
+        drawnFaces = 0;
+        turnedAway = 0;
+        drawnMarks = 0;
+        eyeX = eye.eyeX;
+        eyeY = eye.eyeY;
+        eyeZ = eye.eyeZ;
+        if (tiles.isEmpty()) {
+            return;
+        }
+        float lx = eye.look[0];
+        float lz = eye.look[2];
+        float ll = (float) Math.sqrt(lx * lx + lz * lz);
+        lx = ll > 1e-3F ? lx / ll : 0F;
+        lz = ll > 1e-3F ? lz / ll : 0F;
+        int near = 0;
+        for (Tile t : tiles.values()) {
+            if (t.off || t.i1 < 0) {
+                continue;
+            }
+            float mx = (t.ix + 0.5F) * TILE - eyeX;
+            float mz = (t.iz + 0.5F) * TILE - eyeZ;
+            float far = (float) Math.sqrt(mx * mx + mz * mz);
+            if (far > MARKS_SEEN || mx * lx + mz * lz < -TILE * 1.5F
+                    || Craters.SEEN.near((t.ix + 0.5F) * TILE, (t.iz + 0.5F) * TILE, TILE)) {
+                continue;
+            }
+            t.far = far;
+            if (far > SEEN) {
+                farMark(t);
+                continue;
+            }
+            if (near == nearTiles.length) {
+                nearTiles = Arrays.copyOf(nearTiles, near * 2);
+            }
+            nearTiles[near++] = t;
+        }
+        // the nearest first, so that the holes (and the budget) go to what is seen best
+        Arrays.sort(nearTiles, 0, near, (a, b) -> Float.compare(a.far, b.far));
+        for (int n = 0; n < near; n++) {
+            Tile t = nearTiles[n];
+            nearTiles[n] = null;
+            if (showing == MOST_SHOWN || !cut(t)) {
+                farMark(t); // no room for it whole: a flat mark over the bed, as far off
+                continue;
+            }
+            if (showing == shown.length) {
+                shown = Arrays.copyOf(shown, showing * 2);
+            }
+            shown[showing++] = t;
+        }
+        Arrays.sort(shown, 0, showing, (a, b) -> Float.compare(b.far, a.far));
+    }
+
+    /** Draws {@code t} as a flat mark over the bed this frame. */
+    private void farMark(Tile t) {
+        if (fars == farTiles.length) {
+            farTiles = Arrays.copyOf(farTiles, fars * 2);
+        }
+        farTiles[fars++] = t;
+    }
+
+    /** Picks the cells of {@code t} to draw, by how far off it is, and cuts them out of the bed: false if the bed has no room for the hole. */
+    private boolean cut(Tile t) {
+        int step = t.far < FINE ? 1 : t.far < MID ? 2 : 4;
+        t.step = step;
+        t.c0 = Math.max(0, t.i0 - 1) / step * step;
+        t.r0 = Math.max(0, t.j0 - 1) / step * step;
+        t.c1 = Math.min(CELLS, (Math.min(CELLS - 1, t.i1) / step + 1) * step) - 1;
+        t.r1 = Math.min(CELLS, (Math.min(CELLS - 1, t.j1) / step + 1) * step) - 1;
+        float x0 = t.ix * TILE + t.c0 * CELL;
+        float x1 = t.ix * TILE + (t.c1 + 1) * CELL;
+        float z0 = t.iz * TILE + t.r0 * CELL;
+        float z1 = t.iz * TILE + (t.r1 + 1) * CELL;
+        hx[0] = x0;
+        hz[0] = z0;
+        hx[1] = x1;
+        hz[1] = z0;
+        hx[2] = x1;
+        hz[2] = z1;
+        hx[3] = x0;
+        hz[3] = z1;
+        return field.hole(hx, hz);
+    }
+
+    private final float[] hx = new float[4];
+    private final float[] hz = new float[4];
+    private final float[] cx = new float[4];
+    private final float[] cy = new float[4];
+    private final float[] cz = new float[4];
+    /* the tops and the bed's heights at the drawn tile's corners (17 by 17) */
+    private final float[] tops = new float[ALL];
+    private final float[] beds = new float[ALL];
+    /* how lit each corner is by the slope about it, as the snow lies and as the bed lay ({@link #corner}) */
+    private final float[] litTop = new float[ALL];
+    private final float[] litBed = new float[ALL];
+
+    /** Draws the tiles {@link #holes} picked, the farthest first, then the lids. */
+    void draw(Canvas canvas, Ahead eye) {
+        canvas.dither(1F);
+        int lit = SnowField.lit(SnowField.WHITE);
+        int shade = SnowField.shade(SnowField.WHITE);
+        Arrays.sort(farTiles, 0, fars, (a, b) -> Float.compare(b.far, a.far));
+        for (int n = 0; n < fars; n++) {
+            drawMarks(canvas, eye, farTiles[n], lit, shade);
+        }
+        canvas.dither(1F);
+        for (int n = 0; n < showing; n++) {
+            drawTile(canvas, eye, shown[n], lit, shade);
+            drawnTiles++;
+        }
+        drawLids(canvas, eye, lit, shade);
+        canvas.dither(1F);
+    }
+
+    private void drawTile(Canvas canvas, Ahead eye, Tile t, int lit, int shade) {
+        Tile nx = tile(t.ix + 1, t.iz);
+        Tile nz = tile(t.ix, t.iz + 1);
+        Tile nxz = tile(t.ix + 1, t.iz + 1);
+        int s = t.step;
+        int i0 = t.c0;
+        int i1 = t.c1 + 1;
+        int j0 = t.r0;
+        int j1 = t.r1 + 1;
+        for (int j = j0; j <= j1; j += s) {
+            for (int i = i0; i <= i1; i += s) {
+                int k = j * (CELLS + 1) + i;
+                beds[k] = bed(t, i, j);
+                boolean edge = i == i0 || i == i1 || j == j0 || j == j1;
+                tops[k] = edge || s == 1 ? top(t, nx, nz, nxz, i, j) : most(t, nx, nz, nxz, i, j, s, beds[k]);
+            }
+        }
+        for (int j = j0; j <= j1; j += s) {
+            for (int i = i0; i <= i1; i += s) {
+                int k = j * (CELLS + 1) + i;
+                litTop[k] = corner(tops, i, j, i0, i1, j0, j1, s);
+                litBed[k] = corner(beds, i, j, i0, i1, j0, j1, s);
+            }
+        }
+        float x0 = t.ix * TILE;
+        float z0 = t.iz * TILE;
+        // the skirts first: whatever of the tile is in front covers them
+        int skirt = field.show(canvas, Rgb.mix(shade, lit, SnowField.LEVEL), x0 + TILE / 2F, GROUND, z0 + TILE / 2F);
+        canvas.color(skirt);
+        for (int i = i0; i < i1; i += s) {
+            skirt(canvas, eye, x0, z0, i, j0, i + s, j0);
+            skirt(canvas, eye, x0, z0, i, j1, i + s, j1);
+        }
+        for (int j = j0; j < j1; j += s) {
+            skirt(canvas, eye, x0, z0, i0, j, i0, j + s);
+            skirt(canvas, eye, x0, z0, i1, j, i1, j + s);
+        }
+        // the cells, from the far side of the tile to the near (as the eye sees it)
+        boolean leftFirst = eyeX > x0 + TILE / 2F;
+        boolean backFirst = eyeZ > z0 + TILE / 2F;
+        for (int jn = j0; jn < j1; jn += s) {
+            int j = backFirst ? jn : j1 - s - (jn - j0);
+            for (int in = i0; in < i1; in += s) {
+                int i = leftFirst ? in : i1 - s - (in - i0);
+                cell(canvas, eye, x0, z0, i, j, s, lit, shade, t.far);
+            }
+        }
+    }
+
+    /**
+     * How lit corner (i, j) of heights {@code h} is by the slope about it
+     * (from the corners a step each way, within i0..i1, j0..j1), made
+     * {@link #SHOWS} times steeper: a rut's wall lit smoothly along it, however
+     * it crosses the cells.
+     */
+    private static float corner(float[] h, int i, int j, int i0, int i1, int j0, int j1, int s) {
+        int ia = Math.max(i0, i - s);
+        int ib = Math.min(i1, i + s);
+        int ja = Math.max(j0, j - s);
+        int jb = Math.min(j1, j + s);
+        int row = CELLS + 1;
+        float dx = (h[j * row + ib] - h[j * row + ia]) / ((ib - ia) * CELL) * SHOWS;
+        float dz = (h[jb * row + i] - h[ja * row + i]) / ((jb - ja) * CELL) * SHOWS;
+        float len = (float) Math.sqrt(dx * dx + 1F + dz * dz);
+        return SnowField.facingOut(-dx / len, 1F / len, -dz / len);
+    }
+
+    /**
+     * The top at corner (i, j) as a cell {@code s} wide shows it: the change
+     * from the bed about it, weighted by a tent half a cell each way, laid
+     * on the bed there, so a rut narrower than the cell still shows, shallower
+     * and wider, with no steps along it.
+     */
+    private float most(Tile t, Tile nx, Tile nz, Tile nxz, int i, int j, int s, float bed) {
+        int r = s / 2;
+        float sum = 0F;
+        float weights = 0F;
+        for (int b = Math.max(0, j - r); b <= Math.min(CELLS, j + r); b++) {
+            for (int a = Math.max(0, i - r); a <= Math.min(CELLS, i + r); a++) {
+                float w = (r + 1 - Math.abs(a - i)) * (r + 1 - Math.abs(b - j));
+                sum += w * (top(t, nx, nz, nxz, a, b) - bed(t, a, b));
+                weights += w;
+            }
+        }
+        return Math.max(0F, bed + sum / weights);
+    }
+
+    /** Far off, tile {@code t}'s ruts as flat marks over the bed, a cell of four at a time, the deeper the thicker. */
+    private void drawMarks(Canvas canvas, Ahead eye, Tile t, int lit, int shade) {
+        Tile nx = tile(t.ix + 1, t.iz);
+        Tile nz = tile(t.ix, t.iz + 1);
+        Tile nxz = tile(t.ix + 1, t.iz + 1);
+        float x0 = t.ix * TILE;
+        float z0 = t.iz * TILE;
+        int s = 4;
+        int rgb = field.show(canvas, Rgb.mix(Rgb.mix(shade, lit, SnowField.LEVEL), Snow.TRENCH, BLUE), x0 + TILE / 2F,
+                GROUND, z0 + TILE / 2F);
+        canvas.color(rgb);
+        for (int j = 0; j < CELLS; j += s) {
+            for (int i = 0; i < CELLS; i += s) {
+                float change = 0F;
+                for (int k = 0; k < 4; k++) {
+                    int a = i + (k & 1) * s;
+                    int b = j + (k >> 1) * s;
+                    float bed = bed(t, a, b);
+                    change += Math.min(0F, most(t, nx, nz, nxz, a, b, s, bed) - bed) / 4F;
+                    cx[k] = x0 + a * CELL;
+                    cz[k] = z0 + b * CELL;
+                    cy[k] = GROUND - bed - Snow.MARK_OVER;
+                }
+                if (change > -MARK_FROM) {
+                    continue;
+                }
+                // round the quad: corners 0, 1, 3, 2
+                float x2 = cx[2];
+                float y2 = cy[2];
+                float z2 = cz[2];
+                cx[2] = cx[3];
+                cy[2] = cy[3];
+                cz[2] = cz[3];
+                cx[3] = x2;
+                cy[3] = y2;
+                cz[3] = z2;
+                canvas.mark(true);
+                canvas.dither(MARK_COVER * Math.min(1F, -change / BLUE_DEEP));
+                if (eye.world(canvas, cx, cy, cz, 4)) {
+                    drawnMarks++;
+                }
+            }
+        }
+        canvas.mark(false);
+    }
+
+    private void skirt(Canvas canvas, Ahead eye, float x0, float z0, int ia, int ja, int ib, int jb) {
+        float ta = tops[ja * (CELLS + 1) + ia];
+        float tb = tops[jb * (CELLS + 1) + ib];
+        cx[0] = x0 + ia * CELL;
+        cz[0] = z0 + ja * CELL;
+        cy[0] = GROUND - ta;
+        cx[1] = x0 + ib * CELL;
+        cz[1] = z0 + jb * CELL;
+        cy[1] = GROUND - tb;
+        cx[2] = cx[1];
+        cz[2] = cz[1];
+        cy[2] = GROUND - tb + SKIRT;
+        cx[3] = cx[0];
+        cz[3] = cz[0];
+        cy[3] = GROUND - ta + SKIRT;
+        eye.world(canvas, cx, cy, cz, 4);
+    }
+
+    private void cell(Canvas canvas, Ahead eye, float x0, float z0, int i, int j, int s, int lit, int shade, float far) {
+        int a = j * (CELLS + 1) + i;
+        int b = a + s;
+        int c = a + s * (CELLS + 1);
+        int d = c + s;
+        // split along the diagonal whose ends stand nearer the same height: the rut's walls run smooth
+        if (Math.abs(tops[a] - tops[d]) <= Math.abs(tops[b] - tops[c])) {
+            face(canvas, eye, x0, z0, a, b, d, lit, shade, far);
+            face(canvas, eye, x0, z0, a, d, c, lit, shade, far);
+        } else {
+            face(canvas, eye, x0, z0, a, b, c, lit, shade, far);
+            face(canvas, eye, x0, z0, b, d, c, lit, shade, far);
+        }
+    }
+
+    private void face(Canvas canvas, Ahead eye, float x0, float z0, int a, int b, int c, int lit, int shade,
+            float far) {
+        float change = 0F;
+        float same = 0F;
+        for (int n = 0; n < 3; n++) {
+            int at = n == 0 ? a : n == 1 ? b : c;
+            cx[n] = x0 + (at % (CELLS + 1)) * CELL;
+            cz[n] = z0 + (at / (CELLS + 1)) * CELL;
+            cy[n] = GROUND - tops[at];
+            change += (tops[at] - beds[at]) / 3F;
+            same = Math.max(same, Math.abs(tops[at] - beds[at]));
+        }
+        // a face turned from the eye is hidden by those in front of it (the snow is one surface seen from above)
+        float ux = cx[1] - cx[0];
+        float uy = cy[1] - cy[0];
+        float uz = cz[1] - cz[0];
+        float wx = cx[2] - cx[0];
+        float wy = cy[2] - cy[0];
+        float wz = cz[2] - cz[0];
+        float nx = uy * wz - uz * wy;
+        float ny = uz * wx - ux * wz;
+        float nz = ux * wy - uy * wx;
+        if (ny > 0F) {
+            nx = -nx;
+            ny = -ny;
+            nz = -nz; // turned up (y grows downwards)
+        }
+        if ((eyeX - cx[0]) * nx + (eyeY - cy[0]) * ny + (eyeZ - cz[0]) * nz < 0F) {
+            turnedAway++;
+            return;
+        }
+        // lit as the bed's facet under it is, and by what the pressing and heaping changed of its slope: the bed as
+        // it lay looks as the bed about the tile does, and the light changes smoothly from there into a rut
+        float f = SnowField.facing(SnowField.SHOWS, cx[0], beds[a], cz[0], cx[1], beds[b], cz[1], cx[2], beds[c], cz[2]);
+        if (same >= SAME) {
+            f += (litTop[a] + litTop[b] + litTop[c] - litBed[a] - litBed[b] - litBed[c]) / 3F;
+            f = Math.max(0F, Math.min(1F, f));
+        }
+        float soft = 1F - (1F - SnowField.SOFTEST)
+                * Math.max(0F, Math.min(1F, (far - SnowField.SOFT_NEAR) / (SnowField.SOFT_FAR - SnowField.SOFT_NEAR)));
+        int rgb = Rgb.mix(shade, lit, SnowField.LEVEL + (f - SnowField.LEVEL) * soft);
+        if (change < 0F) {
+            rgb = Rgb.mix(rgb, Snow.TRENCH, BLUE * Math.min(1F, -change / BLUE_DEEP));
+        } else if (change > 0F) {
+            rgb = Rgb.mix(rgb, lit, WHITER * Math.min(1F, change / WHITER_HIGH));
+        }
+        canvas.color(field.show(canvas, rgb, (cx[0] + cx[1] + cx[2]) / 3F, GROUND, (cz[0] + cz[1] + cz[2]) / 3F));
+        if (eye.world(canvas, cx, cy, cz, 3)) {
+            drawnFaces++;
+        }
+    }
+
+    private final float[] lidTop = new float[4];
+
+    private void drawLids(Canvas canvas, Ahead eye, int lit, int shade) {
+        for (int n = 0; n < lids; n++) {
+            int at = n * 10;
+            float ax = lid[at];
+            float az = lid[at + 1];
+            float bx = lid[at + 2];
+            float bz = lid[at + 3];
+            float vx = lid[at + 4];
+            float vz = lid[at + 5];
+            float dx = (ax + bx) / 2F - eyeX;
+            float dz = (az + bz) / 2F - eyeZ;
+            if (dx * dx + dz * dz > SEEN * SEEN) {
+                continue;
+            }
+            // from where the end will be (still) to where it is (moving on with the car)
+            cx[0] = ax + vx;
+            cz[0] = az + vz;
+            cx[1] = bx + vx;
+            cz[1] = bz + vz;
+            cx[2] = bx;
+            cz[2] = bz;
+            cx[3] = ax;
+            cz[3] = az;
+            float[] h = lidTop;
+            for (int k = 0; k < 4; k++) {
+                h[k] = field.height(cx[k], cz[k]); // the bed as it lay: the ruts under it are pressed ahead
+                cy[k] = GROUND - h[k];
+            }
+            float f = SnowField.facing(cx[0], h[0], cz[0], cx[1], h[1], cz[1], cx[2], h[2], cz[2]);
+            canvas.color(field.show(canvas, Rgb.mix(shade, lit, f), (ax + bx) / 2F, GROUND, (az + bz) / 2F));
+            eye.stretch(cx[0], cz[0], cx[3], cz[3], vx, 0F, vz);
+            eye.world(canvas, cx, cy, cz, 4);
+            eye.still();
+        }
+    }
+}

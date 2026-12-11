@@ -406,7 +406,7 @@ final class SnowField {
         float dx = x - farX;
         float dz = z - farZ;
         float d = dx * dx + dz * dz;
-        if (d <= PLAIN_NEAR * PLAIN_NEAR) {
+        if (nearOnly || d <= PLAIN_NEAR * PLAIN_NEAR) {
             return drift;
         }
         float plain = deep * (LOWEST + (1F - LOWEST) * Fall.hash(ia, ib, 45));
@@ -461,6 +461,95 @@ final class SnowField {
                     hh[k] = gh[g];
                 }
                 // its two triangles, split as facet() splits it
+                boolean split = splits(0, ia, ib);
+                float h = split ? onTriangle(x, z, 0, 1, 3) : onTriangle(x, z, 0, 1, 2);
+                if (Float.isNaN(h)) {
+                    h = split ? onTriangle(x, z, 0, 3, 2) : onTriangle(x, z, 1, 3, 2);
+                }
+                if (!Float.isNaN(h)) {
+                    return h;
+                }
+            }
+        }
+        return Math.max(0F, Math.min(deep, top(x, z, deep)));
+    }
+
+    /** While set, the bed's top is its drift's wherever it lies, as near the eye ({@link #perDeep}). */
+    private boolean nearOnly;
+
+    /**
+     * The bed's top for each unit of its depth at the {@code n} by {@code n}
+     * points from {@code (x0, z0)}, {@code step} apart, into {@code out} (row
+     * by row along x): as the facets near the eye lie, so a pressed tile
+     * ({@link SnowPress}) meets the bed drawn about it at its edges, scaled
+     * by the depth as the bed deepens. A point over a bump is as
+     * {@link #height} has it.
+     */
+    void perDeep(float x0, float z0, float step, int n, float[] out) {
+        nearOnly = true;
+        try {
+            // band 0's corners about the square, each placed once
+            float span = step * (n - 1);
+            float a0 = Float.MAX_VALUE;
+            float a1 = -Float.MAX_VALUE;
+            float b0 = Float.MAX_VALUE;
+            float b1 = -Float.MAX_VALUE;
+            for (int k = 0; k < 4; k++) {
+                float x = x0 + ((k & 1) == 0 ? 0F : span);
+                float z = z0 + ((k >> 1) == 0 ? 0F : span);
+                a0 = Math.min(a0, along(x, z));
+                a1 = Math.max(a1, along(x, z));
+                b0 = Math.min(b0, across(x, z));
+                b1 = Math.max(b1, across(x, z));
+            }
+            int aLo = (int) Math.floor(a0 / ALONG) - 2;
+            int bLo = (int) Math.floor(b0 / ACROSS) - 2;
+            int na = (int) Math.floor(a1 / ALONG) + 3 - aLo;
+            int nb = (int) Math.floor(b1 / ACROSS) + 3 - bLo;
+            if (bulkX.length < na * nb) {
+                bulkX = new float[na * nb];
+                bulkZ = new float[na * nb];
+                bulkH = new float[na * nb];
+            }
+            for (int a = 0; a < na; a++) {
+                for (int b = 0; b < nb; b++) {
+                    place(bulkX, bulkZ, bulkH, a * nb + b, aLo + a, bLo + b);
+                }
+            }
+            float d = Math.max(1e-3F, deep);
+            for (int j = 0; j < n; j++) {
+                for (int i = 0; i < n; i++) {
+                    float x = x0 + i * step;
+                    float z = z0 + j * step;
+                    out[j * n + i] = bulkHeight(x, z, aLo, bLo, na, nb) / d;
+                }
+            }
+        } finally {
+            nearOnly = false;
+        }
+    }
+
+    /* band 0's corners placed for {@link #perDeep} */
+    private float[] bulkX = new float[0];
+    private float[] bulkZ = new float[0];
+    private float[] bulkH = new float[0];
+
+    /** As {@link #height}, on the corners {@link #perDeep} placed. */
+    private float bulkHeight(float x, float z, int aLo, int bLo, int na, int nb) {
+        int a0 = (int) Math.floor(along(x, z) / ALONG);
+        int b0 = (int) Math.floor(across(x, z) / ACROSS);
+        for (int ia = a0 - 1; ia <= a0 + 1; ia++) {
+            for (int ib = b0 - 1; ib <= b0 + 1; ib++) {
+                for (int k = 0; k < 4; k++) {
+                    int a = ia + (k & 1) - aLo;
+                    int b = ib + (k >> 1) - bLo;
+                    if (a < 0 || b < 0 || a >= na || b >= nb) {
+                        return height(x, z);
+                    }
+                    hx[k] = bulkX[a * nb + b];
+                    hz[k] = bulkZ[a * nb + b];
+                    hh[k] = bulkH[a * nb + b];
+                }
                 boolean split = splits(0, ia, ib);
                 float h = split ? onTriangle(x, z, 0, 1, 3) : onTriangle(x, z, 0, 1, 2);
                 if (Float.isNaN(h)) {
@@ -843,18 +932,17 @@ final class SnowField {
      * Cuts the bed away this frame inside the outline through
      * {@code (x[k], z[k])}, k from 0 to 3, in either turning order: a
      * trench's floor, so that the bed does not lie under the trench drawn
-     * after it, as the snow dug out of a trench is not there. None if the
-     * outline is not convex (a trail turned too sharply), has no area, or a
-     * frame has cut {@link #MOST_HOLES} already: the trench is drawn over
-     * the bed there, as it always was.
+     * after it, as the snow dug out of a trench is not there. None (false)
+     * if the outline is not convex, has no area, or a frame has cut
+     * {@link #MOST_HOLES} already.
      */
-    void hole(float[] x, float[] z) {
+    boolean hole(float[] x, float[] z) {
         if (holes == MOST_HOLES) {
-            return;
+            return false;
         }
         float twice = twiceArea(x, z, 4);
         if (Math.abs(twice) < 2F) {
-            return;
+            return false;
         }
         int at = holes * 4;
         for (int k = 0; k < 4; k++) {
@@ -867,7 +955,7 @@ final class SnowField {
             int b = at + ((k + 1) & 3);
             int c = at + ((k + 2) & 3);
             if ((holeX[b] - holeX[a]) * (holeZ[c] - holeZ[b]) - (holeZ[b] - holeZ[a]) * (holeX[c] - holeX[b]) < 0F) {
-                return; // a corner turns the other way: not convex
+                return false; // a corner turns the other way: not convex
             }
         }
         holeBox[at] = Math.min(Math.min(holeX[at], holeX[at + 1]), Math.min(holeX[at + 2], holeX[at + 3]));
@@ -879,6 +967,7 @@ final class SnowField {
         holesX1 = Math.max(holesX1, holeBox[at + 2]);
         holesZ1 = Math.max(holesZ1, holeBox[at + 3]);
         holes++;
+        return true;
     }
 
     /** True if a hole lies over the facet through corners {@code a, b, q}: they are listed in {@link #over}. */

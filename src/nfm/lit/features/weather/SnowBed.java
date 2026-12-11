@@ -52,28 +52,9 @@ final class SnowBed {
     static final int IMPRINTS = 192;
     /** Corners of a car's outline. */
     static final int CORNERS = 12;
-    /** Ticks of snowfall that fill a car's imprint in again. */
-    static final int IMPRINT_FILLS = 19 * 90;
-    /** A landing after this many ticks in the air presses the car's shape into the bed. */
-    static final int LANDING = 8;
-    /**
-     * A car's shape pressed within this of the stage's ground lies in the bed
-     * on it: the wheels it landed on may stand a unit or two off the ground
-     * in the tick it lands.
-     */
-    static final float ON_GROUND = 4F;
-    /** A car that stood this long leaves its shape where the snow fell around it. */
-    static final int STOOD = 19 * 3;
     private static final float GROUND = 250F;
 
-    private final float[] printX = new float[IMPRINTS * CORNERS];
-    private final float[] printZ = new float[IMPRINTS * CORNERS];
-    private final int[] printN = new int[IMPRINTS];
-    private final float[] printY = new float[IMPRINTS];
-    private final float[] printCut = new float[IMPRINTS];
-    private final int[] printTick = new int[IMPRINTS];
     private final boolean[] printLive = new boolean[IMPRINTS];
-    private int printNext;
     int imprints;
 
     /* ------------------------------------------------------------ drifts */
@@ -130,19 +111,8 @@ final class SnowBed {
     private float windX = 1F;
     private float windZ;
     private Gusts gusts;
-    private float[][] hullX = new float[0][];
-    private float[][] hullZ = new float[0][];
-    private int[] hullN = new int[0];
     private int[] lastAir = new int[0];
     private int[] stood = new int[0];
-    /** True until the car has first driven off: its stand on the grid leaves no shape (the grid stays as white as the rest). */
-    private boolean[] onGrid = new boolean[0];
-    private float[] stoodX = new float[0];
-    private float[] stoodY = new float[0];
-    private float[] stoodZ = new float[0];
-    private int[] stoodYaw = new int[0];
-    private boolean[] lyingDone = new boolean[0];
-    private boolean[] wastedDone = new boolean[0];
     /* each car after the last tick, for what is drawn about it */
     private float[] carX = new float[0];
     private float[] carY = new float[0];
@@ -154,13 +124,11 @@ final class SnowBed {
     private float[] halfWide = new float[0];
     private float[] noseZ = new float[0];
     private float[] tailZ = new float[0];
-    private float[] wheelR = new float[0];
     /** How deep the car's body cuts into the bed while it ploughs, units; 0 while it does not. */
     float[] plough = new float[0];
     private float[] wheelX = new float[0];
     private float[] wheelY = new float[0];
     private float[] wheelZ = new float[0];
-    private boolean[] wheelIn = new boolean[0];
 
     private float eyeX;
     private float eyeY;
@@ -178,25 +146,12 @@ final class SnowBed {
     private final float[] pz = new float[16];
     private final float[] hx = new float[16];
     private final float[] hz = new float[16];
-    /* the top of each wall of the imprint being drawn at each corner of its edge */
-    private final float[] wallTop = new float[CORNERS];
     /* four corners of an imprint's floor cut out of the bed */
     private final float[] qx = new float[4];
     private final float[] qz = new float[4];
-    /* the middle of the imprint being drawn or cut ({@link #middle}) */
-    private float printMidX;
-    private float printMidZ;
 
-    /** Imprints near the eye cut out of the bed in the last frame. */
-    int cutPrints;
-    /** Drawn in the last frame: imprints, their walls, drifts, their faces, mounds about wheels, waves at noses, streamers. */
-    int drawnPrints;
-    int drawnWalls;
-    /** Imprints' walls turned from the eye, left out, in the last frame. */
-    int turnedWalls;
     int drawnDrifts;
     int drawnFaces;
-    int drawnWheels;
     int drawnNoses;
     int drawnStreamers;
     /** For the checks: how much snow the streamers drawn in the last frame show blown off the bed (each one's share seen, added up). */
@@ -216,25 +171,11 @@ final class SnowBed {
         this.gusts = gusts;
         tick = r.tick;
         cars = r.cars;
-        java.util.Arrays.fill(printLive, false);
-        printNext = 0;
-        imprints = 0;
         flats = 0;
         flattened = 0;
         queuedDrifts = 0;
-        if (hullN.length < cars) {
-            hullX = new float[cars][CORNERS];
-            hullZ = new float[cars][CORNERS];
-            hullN = new int[cars];
+        if (carX.length < cars) {
             lastAir = new int[cars];
-            stood = new int[cars];
-            onGrid = new boolean[cars];
-            stoodX = new float[cars];
-            stoodY = new float[cars];
-            stoodZ = new float[cars];
-            stoodYaw = new int[cars];
-            lyingDone = new boolean[cars];
-            wastedDone = new boolean[cars];
             carX = new float[cars];
             carY = new float[cars];
             carZ = new float[cars];
@@ -245,29 +186,17 @@ final class SnowBed {
             halfWide = new float[cars];
             noseZ = new float[cars];
             tailZ = new float[cars];
-            wheelR = new float[cars];
             plough = new float[cars];
-            wheelX = new float[cars * RaceView.WHEELS];
-            wheelY = new float[cars * RaceView.WHEELS];
-            wheelZ = new float[cars * RaceView.WHEELS];
-            wheelIn = new boolean[cars * RaceView.WHEELS];
         }
         for (int c = 0; c < cars; c++) {
             CarShape s = r.shape[c];
-            outline(c, s);
             lastAir[c] = 0;
-            stood[c] = 0;
-            onGrid[c] = true;
-            lyingDone[c] = false;
-            wastedDone[c] = r.wasted[c];
             plough[c] = 0F;
             boolean sized = s != null && s.maxX > s.minX && s.maxZ > s.minZ;
             halfWide[c] = sized ? (s.maxX - s.minX) / 2F : 40F;
             noseZ[c] = sized ? s.maxZ : 80F;
             tailZ[c] = sized ? s.minZ : -80F;
-            wheelR[c] = s != null && s.wheelRadius[2] > 0F ? s.wheelRadius[2] : 26F;
         }
-        java.util.Arrays.fill(wheelIn, false);
         block(r);
         place(r);
     }
@@ -277,86 +206,6 @@ final class SnowBed {
         imprints = 0;
         queuedDrifts = 0;
         java.util.Arrays.fill(printLive, false);
-    }
-
-    /* ----------------------------------------------------- a car's outline */
-
-    /** Car {@code c}'s outline seen from above: the hull of its body's corners, cut down to {@link #CORNERS}. */
-    private void outline(int c, CarShape s) {
-        int n = 0;
-        float[] xs = new float[0];
-        float[] zs = new float[0];
-        if (s != null) {
-            int corners = 0;
-            for (int i = 0; i < s.planes; i++) {
-                corners += s.wheel[i] < 0 ? s.count[i] : 0;
-            }
-            xs = new float[corners];
-            zs = new float[corners];
-            for (int i = 0; i < s.planes; i++) {
-                for (int k = s.first[i]; s.wheel[i] < 0 && k < s.first[i] + s.count[i]; k++) {
-                    xs[n] = s.x[k];
-                    zs[n++] = s.z[k];
-                }
-            }
-        }
-        if (n < 3) {
-            // no model: a car's rough size
-            xs = new float[] {-40F, 40F, 40F, -40F};
-            zs = new float[] {-80F, -80F, 80F, 80F};
-            n = 4;
-        }
-        float[][] hull = hull(xs, zs, n);
-        hullN[c] = hull[0].length;
-        System.arraycopy(hull[0], 0, hullX[c], 0, hullN[c]);
-        System.arraycopy(hull[1], 0, hullZ[c], 0, hullN[c]);
-    }
-
-    /** The convex hull of {@code n} points, in order round it, with at most {@link #CORNERS} corners: the least bends go first. */
-    static float[][] hull(float[] xs, float[] zs, int n) {
-        Integer[] order = new Integer[n];
-        for (int i = 0; i < n; i++) {
-            order[i] = i;
-        }
-        java.util.Arrays.sort(order, (a, b) -> xs[a] != xs[b] ? Float.compare(xs[a], xs[b]) : Float.compare(zs[a], zs[b]));
-        int[] h = new int[2 * n + 2];
-        int k = 0;
-        for (int i = 0; i < n; i++) {
-            while (k >= 2 && cross(xs, zs, h[k - 2], h[k - 1], order[i]) <= 0F) {
-                k--;
-            }
-            h[k++] = order[i];
-        }
-        for (int i = n - 2, low = k + 1; i >= 0; i--) {
-            while (k >= low && cross(xs, zs, h[k - 2], h[k - 1], order[i]) <= 0F) {
-                k--;
-            }
-            h[k++] = order[i];
-        }
-        k = Math.max(1, k - 1); // the last is the first again
-        while (k > CORNERS) {
-            int least = 0;
-            float bend = Float.MAX_VALUE;
-            for (int i = 0; i < k; i++) {
-                float b = Math.abs(cross(xs, zs, h[(i + k - 1) % k], h[i], h[(i + 1) % k]));
-                if (b < bend) {
-                    bend = b;
-                    least = i;
-                }
-            }
-            System.arraycopy(h, least + 1, h, least, k - least - 1);
-            k--;
-        }
-        float[][] out = new float[2][k];
-        for (int i = 0; i < k; i++) {
-            out[0][i] = xs[h[i]];
-            out[1][i] = zs[h[i]];
-        }
-        return out;
-    }
-
-    private static float cross(float[] xs, float[] zs, int o, int a, int b) {
-        return (xs[a] - xs[o]) * (zs[b] - zs[o]) - (zs[a] - zs[o]) * (xs[b] - xs[o]);
     }
 
     /* -------------------------------------------------------------- tick */
@@ -380,44 +229,13 @@ final class SnowBed {
 
     private void car(RaceView r, int c, Dice dice) {
         float speed = r.groundSpeed(c);
-        boolean down = lying(r, c);
-        // a landing: the harder, the deeper its shape goes in
-        if (r.grounded[c] && lastAir[c] >= LANDING) {
-            float hard = Math.min(1F, 0.35F + lastAir[c] / 28F);
-            stamp(r, c, deep * hard, down);
-            if (lastAir[c] >= Snow.HARD_LANDING) {
-                for (int k = 0; k < 3; k++) {
-                    Weather.lump(r.x[c] + dice.between(-60F, 60F), Snow.groundUnder(r, c) - 8F,
-                            r.z[c] + dice.between(-60F, 60F), r.vx[c] * 0.4F + dice.between(-7F, 7F),
-                            -dice.between(5F, 11F), r.vz[c] * 0.4F + dice.between(-7F, 7F), dice.between(8F, 14F));
-                }
+        // a hard landing throws lumps about (the body presses its shape: SnowPress)
+        if (r.grounded[c] && lastAir[c] >= Snow.HARD_LANDING) {
+            for (int k = 0; k < 3; k++) {
+                Weather.lump(r.x[c] + dice.between(-60F, 60F), Snow.groundUnder(r, c) - 8F,
+                        r.z[c] + dice.between(-60F, 60F), r.vx[c] * 0.4F + dice.between(-7F, 7F),
+                        -dice.between(5F, 11F), r.vz[c] * 0.4F + dice.between(-7F, 7F), dice.between(8F, 14F));
             }
-        }
-        // at rest on its side or roof: its shape as it lies
-        if (!down) {
-            lyingDone[c] = false;
-        } else if (speed < 3F && !lyingDone[c]) {
-            lyingDone[c] = true;
-            stamp(r, c, deep * 0.8F, true);
-        }
-        if (r.wasted[c] && !wastedDone[c]) {
-            stamp(r, c, deep, down);
-        }
-        wastedDone[c] = r.wasted[c];
-        // it stood while the snow fell around it: its shape stays when it drives off (not on the grid, which stays white)
-        if (speed < 0.5F && r.grounded[c] && !down && r.tick > 19 * 8) {
-            if (stood[c]++ == 0) {
-                stoodX[c] = r.x[c];
-                stoodY[c] = Snow.groundUnder(r, c);
-                stoodZ[c] = r.z[c];
-                stoodYaw[c] = r.xz[c];
-            }
-        } else if (speed > 3F) {
-            if (stood[c] >= STOOD && !onGrid[c]) {
-                upright(c, stoodX[c], stoodY[c], stoodZ[c], stoodYaw[c], Math.min(deep, 3F + stood[c] / 40F));
-            }
-            stood[c] = 0;
-            onGrid[c] = false;
         }
         if (r.grounded[c] && speed > 3F) {
             through(r, c, dice);
@@ -425,7 +243,7 @@ final class SnowBed {
     }
 
     /** True if car {@code c} lies on its side or roof on the ground. */
-    private static boolean lying(RaceView r, int c) {
+    static boolean lying(RaceView r, int c) {
         double roll = Math.toRadians(r.xy[c]);
         double pitch = Math.toRadians(r.zy[c]);
         return (r.capsized[c] || Math.cos(roll) * Math.cos(pitch) < Snow.LYING) && r.y[c] > GROUND - 100F
@@ -446,98 +264,13 @@ final class SnowBed {
             int touching = 0;
             for (int w = 0; w < RaceView.WHEELS; w++) {
                 int at = c * RaceView.WHEELS + w;
-                wheelIn[at] = r.contact[at] && !r.onRamp[at] && !r.wasted[c];
-                wheelX[at] = r.wheelX[at];
-                wheelY[at] = r.wheelY[at];
-                wheelZ[at] = r.wheelZ[at];
-                touching += wheelIn[at] ? 1 : 0;
+                touching += r.contact[at] && !r.onRamp[at] && !r.wasted[c] ? 1 : 0;
             }
-            // the snow of its channel pushed ahead of the nose, the more where the bed stands above the car's floor
-            float cut = Math.max(deep - snow.clearance(c), (SnowField.level(deep) - Snow.PACK) * 0.6F);
+            // the snow pushed ahead of the nose, the more where the snow stands above the car's floor
+            float cut = deep - snow.clearance(c);
             float speed = r.groundSpeed(c);
             plough[c] = touching >= 2 && cut > 1F && speed > 4F ? cut * Math.min(1F, speed / 20F) : 0F;
         }
-    }
-
-    /* ---------------------------------------------------------- imprints */
-
-    /** Car {@code c}'s shape goes into the bed where it is, {@code cut} deep: as it stands, or as it lies. */
-    void stamp(RaceView r, int c, float cut, boolean lies) {
-        if (r.y[c] < GROUND - 220F && Snow.groundUnder(r, c) == GROUND) {
-            return; // high up on something, no wheel on it: no bed under it to press
-        }
-        if (!lies) {
-            upright(c, r.x[c], Snow.groundUnder(r, c), r.z[c], r.xz[c], cut);
-            return;
-        }
-        // lying: the hull of its body's box as it lies, seen from above
-        CarShape s = r.shape[c];
-        boolean sized = s != null && s.maxX > s.minX && s.maxZ > s.minZ;
-        for (int k = 0; k < 8; k++) {
-            float lx = sized ? (k & 1) == 0 ? s.minX : s.maxX : (k & 1) == 0 ? -40F : 40F;
-            float ly = sized ? (k & 2) == 0 ? s.minY : s.maxY : (k & 2) == 0 ? -40F : 0F;
-            float lz = sized ? (k & 4) == 0 ? s.minZ : s.maxZ : (k & 4) == 0 ? -80F : 80F;
-            r.toWorld(c, lx, ly, lz, p);
-            hx[k] = p[0];
-            hz[k] = p[2];
-        }
-        float[][] hull = hull(hx, hz, 8);
-        print(hull[0], hull[1], hull[0].length, GROUND, cut);
-    }
-
-    private void upright(int c, float x, float y, float z, int yawDegrees, float cut) {
-        double yaw = Math.toRadians(yawDegrees);
-        float sin = (float) Math.sin(yaw);
-        float cos = (float) Math.cos(yaw);
-        int n = hullN[c];
-        for (int k = 0; k < n; k++) {
-            hx[k] = x + hullX[c][k] * cos - hullZ[c][k] * sin;
-            hz[k] = z + hullX[c][k] * sin + hullZ[c][k] * cos;
-        }
-        print(hx, hz, n, y, cut);
-    }
-
-    private void print(float[] xs, float[] zs, int n, float y, float cut) {
-        if (n < 3 || cut < 1F) {
-            return;
-        }
-        int i = printNext;
-        printNext = (printNext + 1) % IMPRINTS;
-        if (!printLive[i]) {
-            imprints++;
-        }
-        printLive[i] = true;
-        printN[i] = n;
-        printY[i] = Math.abs(y - GROUND) < ON_GROUND ? GROUND : y;
-        printCut[i] = cut;
-        printTick[i] = tick;
-        System.arraycopy(xs, 0, printX, i * CORNERS, n);
-        System.arraycopy(zs, 0, printZ, i * CORNERS, n);
-    }
-
-    /** The imprints within {@code r} of {@code (x, z)} are gone: a blast threw that snow out. */
-    void sweep(float x, float z, float r) {
-        for (int i = 0; i < IMPRINTS; i++) {
-            float dx = printX[i * CORNERS] - x;
-            float dz = printZ[i * CORNERS] - z;
-            if (printLive[i] && dx * dx + dz * dz < r * r) {
-                printLive[i] = false;
-                imprints--;
-            }
-        }
-    }
-
-    /** Imprint {@code n} of those lying (in no order): its corners into {@code xs, zs}, its depth into {@code out[0]}; returns how many corners, 0 past the last. */
-    int imprintAt(int n, float[] xs, float[] zs, float[] out) {
-        for (int i = 0; i < IMPRINTS; i++) {
-            if (printLive[i] && n-- == 0) {
-                System.arraycopy(printX, i * CORNERS, xs, 0, printN[i]);
-                System.arraycopy(printZ, i * CORNERS, zs, 0, printN[i]);
-                out[0] = printCut[i];
-                return printN[i];
-            }
-        }
-        return 0;
     }
 
     /* ------------------------------------------------------------ drifts */
@@ -673,12 +406,8 @@ final class SnowBed {
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
         queue.look(look);
-        drawnPrints = 0;
-        drawnWalls = 0;
-        turnedWalls = 0;
         drawnDrifts = 0;
         drawnFaces = 0;
-        drawnWheels = 0;
         drawnNoses = 0;
         drawnStreamers = 0;
         blownOff = 0F;
@@ -732,21 +461,6 @@ final class SnowBed {
             if (far > ABOUT_CARS || far < 1F) {
                 continue;
             }
-            // towards the eye from the car, level
-            float ex = -rx / far;
-            float ez = -rz / far;
-            for (int w = 0; w < RaceView.WHEELS; w++) {
-                int at = c * RaceView.WHEELS + w;
-                if (!wheelIn[at]) {
-                    continue;
-                }
-                // a part of the car: among its polygons by how far it is, a little nearer than the wheel's
-                // foot, so it banks up over the bottom of its own tyre and the body and its arches, nearer
-                // still, cover it as they should (the owner, 2026-12-01: snow showed through the arches)
-                float pull = wheelR[c] * 0.5F;
-                queue.within(c, -1, wheelX[at] + ex * pull, wheelY[at] - 0.5F * wheelR[c], wheelZ[at] + ez * pull,
-                        wheelBase + c * PER_CAR + w);
-            }
             if (plough[c] > PLOUGHS) {
                 float forwards = carVX[c] * headX[c] + carVZ[c] * headZ[c] >= 0F ? 1F : -1F;
                 float reach = forwards > 0F ? noseZ[c] + 14F : tailZ[c] - 14F;
@@ -764,202 +478,10 @@ final class SnowBed {
 
     /** Draws the cars' shapes in the bed, and the spindrift over it. */
     void drawGround(Canvas canvas) {
-        for (int i = 0; i < IMPRINTS; i++) {
-            if (!printLive[i]) {
-                continue;
-            }
-            int age = tick - printTick[i];
-            if (age >= IMPRINT_FILLS) {
-                printLive[i] = false;
-                imprints--;
-                continue;
-            }
-            int at = i * CORNERS;
-            if (near(printX[at], printZ[at], Snow.SEEN)) {
-                imprint(canvas, snow.eye, i, 1F - age / (float) IMPRINT_FILLS);
-            }
-        }
         spindrift(canvas);
         canvas.dither(1F);
     }
 
-    /** How far past a car's outline the backing under its imprint's hole reaches. */
-    static final float PRINT_BACKING_OUT = 30F;
-
-    /**
-     * Imprint {@code i}'s middle, as {@link #imprint} draws it and
-     * {@link #holes} cuts it out of the bed, into {@link #printMidX} and
-     * {@link #printMidZ}.
-     */
-    private void middle(int i) {
-        int at = i * CORNERS;
-        int n = printN[i];
-        printMidX = 0F;
-        printMidZ = 0F;
-        for (int k = 0; k < n; k++) {
-            printMidX += printX[at + k] / n;
-            printMidZ += printZ[at + k] / n;
-        }
-    }
-
-    /**
-     * Cuts each imprint near the eye, the car's outline, out of the bed's top
-     * (the owner, 2026-12-06: "Snow holes, then a depth test"), so that the
-     * bed does not lie over the hollow drawn after it, and draws under each
-     * first a backing in the snow's white, {@link #PRINT_BACKING_OUT} past
-     * the outline, so a pixel the floor and walls leave as the hollow snows
-     * in shows snow, as it did over the bed. Its walls, drawn where the eye
-     * sees them, stand from the floor up to the bed at the outline. Past
-     * {@link Snow#RELIEF} an imprint has no walls and is not cut out: it
-     * is drawn as a flat mark over the bed ({@link #imprint}).
-     */
-    void holes(Canvas canvas) {
-        cutPrints = 0;
-        if (imprints == 0) {
-            return;
-        }
-        canvas.dither(1F);
-        for (int i = 0; i < IMPRINTS; i++) {
-            if (!printLive[i] || tick - printTick[i] >= IMPRINT_FILLS || snow.lift(printY[i]) <= 0F) {
-                continue; // filled in, or not on the flat ground: on a stage's piece, or in a crater's thin snow
-            }
-            int n = printN[i];
-            middle(i);
-            if (!near(printMidX, printMidZ, Snow.RELIEF)) {
-                continue;
-            }
-            // the car's outline in fours from its first corner (it is convex), a last three with a fourth corner
-            // halfway along its side back to the first: the walls stand inside it, from its edges down to the floor
-            int at = i * CORNERS;
-            for (int k = 1; k + 1 < n; k += 2) {
-                qx[0] = printX[at];
-                qz[0] = printZ[at];
-                qx[1] = printX[at + k];
-                qz[1] = printZ[at + k];
-                qx[2] = printX[at + k + 1];
-                qz[2] = printZ[at + k + 1];
-                qx[3] = k + 2 < n ? printX[at + k + 2] : (printX[at + k + 1] + printX[at]) / 2F;
-                qz[3] = k + 2 < n ? printZ[at + k + 2] : (printZ[at + k + 1] + printZ[at]) / 2F;
-                snow.field.hole(qx, qz);
-            }
-            cutPrints++;
-            float y = printY[i] - Snow.BACKING_UP;
-            for (int k = 0; k < n; k++) {
-                float ox = printX[at + k] - printMidX;
-                float oz = printZ[at + k] - printMidZ;
-                float o = (float) Math.sqrt(ox * ox + oz * oz) + 1e-3F;
-                px[k] = printX[at + k] + ox / o * PRINT_BACKING_OUT;
-                py[k] = y;
-                pz[k] = printZ[at + k] + oz / o * PRINT_BACKING_OUT;
-            }
-            canvas.color(snow.field.show(canvas, snow.field.white(), printMidX, y, printMidZ));
-            snow.eye.world(canvas, px, py, pz, n);
-        }
-    }
-
-    /**
-     * Imprint {@code i}, {@code left} of it not yet snowed in: a hollow cut
-     * into the bed's top, its floor as deep as the car pressed, and near the
-     * eye a wall from the bed's top down to the floor inside each edge
-     * (those turned from the eye left out). Far off it has no walls and is
-     * not cut out of the bed ({@link #holes}): a flat mark over the bed's
-     * highest, which its facets reach here and there.
-     */
-    private void imprint(Canvas canvas, Ahead eye, int i, float left) {
-        int at = i * CORNERS;
-        int n = printN[i];
-        float lift = snow.lift(printY[i]);
-        float top = printY[i] - lift - 0.35F;
-        float cutNow = Math.min(printCut[i] * (0.35F + 0.65F * left), lift + 0.35F);
-        float floor = top + Math.max(cutNow, 0.6F);
-        middle(i);
-        float midX = printMidX;
-        float midZ = printMidZ;
-        // its floor's corners inside each edge: the walls slope in by this much from the edge to the floor
-        float wall = Math.min(Math.max(cutNow * 0.4F, 3F), 16F);
-        for (int k = 0; k < n; k++) {
-            float ox = midX - printX[at + k];
-            float oz = midZ - printZ[at + k];
-            float o = (float) Math.sqrt(ox * ox + oz * oz) + 1e-3F;
-            cx[k] = printX[at + k] + ox / o * wall;
-            cy[k] = floor;
-            cz[k] = printZ[at + k] + oz / o * wall;
-        }
-        boolean near = near(midX, midZ, Snow.RELIEF);
-        if (!near && lift > 0F) {
-            floor = printY[i] - deep - Snow.MARK_OVER;
-            for (int k = 0; k < n; k++) {
-                cy[k] = floor;
-            }
-        }
-        int white = snow.field.white();
-        float deepness = Math.min(1F, cutNow / SnowField.level(THIN + DEEPENS));
-        canvas.color(snow.field.show(canvas, Rgb.mix(snow.roads.packed(), SnowRoads.DEEP_SHADOW, 0.1F + 0.3F * deepness), midX,
-                floor, midZ));
-        canvas.dither(Math.min(1F, 0.85F * (0.25F + 0.75F * left)));
-        eye.world(canvas, cx, cy, cz, n);
-        drawnPrints++;
-        if (!near) {
-            return;
-        }
-        int lit = SnowField.lit(white);
-        int shade = Rgb.mix(white, SnowRoads.DEEP_SHADOW, 0.85F);
-        canvas.dither(Math.min(1F, 0.3F + 0.7F * left));
-        // the walls' tops: the bed's top at each corner of the edge where it stands higher, so a wall meets the bed
-        // cut away round the hollow ({@link #holes}) and nothing under the bed shows between them
-        boolean bedAbout = lift > 0F;
-        for (int k = 0; k < n; k++) {
-            wallTop[k] = bedAbout ? Math.min(top, GROUND - snow.field.height(printX[at + k], printZ[at + k]) - 0.35F)
-                    : top;
-        }
-        for (int k = 0; k < n; k++) {
-            int next = (k + 1) % n;
-            float x0 = printX[at + k];
-            float z0 = printZ[at + k];
-            float x1 = printX[at + next];
-            float z1 = printZ[at + next];
-            float ex = x1 - x0;
-            float ez = z1 - z0;
-            if (ex * ex + ez * ez < 4F) {
-                continue;
-            }
-            // from the edge on the bed's top down to the floor's edge: seen only from over the hollow
-            mx[0] = x0;
-            my[0] = wallTop[k];
-            mz[0] = z0;
-            mx[1] = x1;
-            my[1] = wallTop[next];
-            mz[1] = z1;
-            mx[2] = cx[next];
-            my[2] = floor;
-            mz[2] = cz[next];
-            mx[3] = cx[k];
-            my[3] = floor;
-            mz[3] = cz[k];
-            float ux = mx[1] - mx[0];
-            float uz = mz[1] - mz[0];
-            float vx = mx[3] - mx[0];
-            float vy = my[3] - my[0];
-            float vz = mz[3] - mz[0];
-            float nx = -uz * vy;
-            float ny = uz * vx - ux * vz;
-            float nz = ux * vy;
-            if (ny > 0F) {
-                nx = -nx;
-                ny = -ny;
-                nz = -nz;
-            }
-            if ((eyeX - mx[0]) * nx + (eyeY - my[0]) * ny + (eyeZ - mz[0]) * nz <= 0F) {
-                turnedWalls++;
-                continue;
-            }
-            float facing = SnowField.facing(1F, mx[0], -my[0], mz[0], mx[1], -my[1], mz[1], mx[3], -my[3], mz[3]);
-            canvas.color(snow.field.show(canvas, Rgb.mix(shade, lit, facing), midX, top, midZ));
-            if (eye.world(canvas, mx, my, mz, 4)) {
-                drawnWalls++;
-            }
-        }
-    }
 
     /**
      * Streamers of loose snow driven low over the bed with the wind: each
@@ -1057,30 +579,7 @@ final class SnowBed {
         if (c < 0 || c >= cars) {
             return;
         }
-        float speed = (float) Math.sqrt(carVX[c] * carVX[c] + carVZ[c] * carVZ[c]);
-        if (k < RaceView.WHEELS) {
-            int at = c * RaceView.WHEELS + k;
-            if (!wheelIn[at]) {
-                return;
-            }
-            // banked low about the tyre, a little ahead of it the way it goes: its foot sunk in the packed snow
-            float round = wheelR[c] * 0.6F + deep * 0.2F;
-            float high = Math.min(deep * 0.5F, wheelR[c] * 0.45F);
-            float lead = speed > 1F ? round * 0.3F * Math.min(1F, speed / 20F) / speed : 0F;
-            float x = wheelX[at] + carVX[c] * lead;
-            float z = wheelZ[at] + carVZ[c] * lead;
-            int sides = snow.drawnSides;
-            int pushed = snow.drawnPushed;
-            // packed snow, as the floor of the channel it runs in, so the tyre sits down in it
-            int white = snow.field.white();
-            snow.mound(canvas, -1, x, wheelY[at], z, round, round, high, eyeX - x, wheelY[at] - eyeY, eyeZ - z,
-                    500 + at, carVX[c], 0F, carVZ[c], Rgb.mix(white, SnowField.SHADOW, Snow.FLOOR_SHADE),
-                    Rgb.mix(white, SnowField.SHADOW, 0.85F));
-            // not one of the snow's own heaps: its counts stay theirs
-            snow.drawnSides = sides;
-            snow.drawnPushed = pushed;
-            drawnWheels++;
-        } else if (k == NOSE && plough[c] > PLOUGHS) {
+        if (k == NOSE && plough[c] > PLOUGHS) {
             float forwards = carVX[c] * headX[c] + carVZ[c] * headZ[c] >= 0F ? 1F : -1F;
             float out = (forwards > 0F ? noseZ[c] : -tailZ[c]) + 8F;
             float x = carX[c] + headX[c] * forwards * out;
