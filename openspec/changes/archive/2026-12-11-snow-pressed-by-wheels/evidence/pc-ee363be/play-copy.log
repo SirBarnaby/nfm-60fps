@@ -1,0 +1,26 @@
+play-copy.log: update of the play copy %USERPROFILE%\Desktop\nfm-lit-latest to ee363be (2026-12-11, 07:00-07:06 local)
+
+Conditions (all three must hold):
+- every gate passed: yes (gates-summary.log: build Done., 20 matched / 0 differed, rollback 50 the same,
+  spec check every one checked, band check passed, extras 292 passed / 0 failed)
+- Codex realism mean above 3.17 (last round): yes, 3.50 (4 3 3 4 3 4, codex-realism.log)
+- no java.exe, javaw.exe or madness64.exe running from the play copy: yes, none was running at all
+=> updated.
+
+Steps
+- Play copy before: detached at 229b81a, clean working tree.
+- Saved settings backed up: %USERPROFILE%\Desktop\nfm-lit-latest-backup-20261211\cookies-0700-before-ee363be.radq
+  (same hash as data\cookies.radq).
+- git fetch origin staging: exit 0 (origin/staging is now at 63abe62, past ee363be).
+- git checkout --detach ee363be: exit 0, "HEAD is now at ee363be Snow: shorter bed facets so the ridges wander,
+  frostier steep faces on pieces".
+- Full build.ps1: exit 0, last lines "AOT cache: madness.aot, 41 MB." and "Done. Start the game with madness64.exe."
+  (log: %USERPROFILE%\Desktop\nfm-lit-latest-backup-20261211\build-ee363be.log, kept on the PC).
+- AOT check (runtime\bin\java --enable-native-access=ALL-UNNAMED -XX:AOTCache=madness.aot
+  -XX:+PrintSharedArchiveAndExit -jar madness.jar): exit 0, 0 lines that start with "[" and contain "error"
+  (log: ...\nfm-lit-latest-backup-20261211\aot-check-ee363be.log, 30 MB, kept on the PC).
+- Kept: data\cookies.radq (same hash as the backup after the build), cache\, replays\.
+
+Play copy now: ee363be, built with its AOT cache (madness.aot 42,663,936 bytes, 07:05:31).
+To go back: in the play copy, git checkout --detach 229b81a, run build.ps1, and copy the backup
+cookies-0700-before-ee363be.radq over data\cookies.radq if needed.

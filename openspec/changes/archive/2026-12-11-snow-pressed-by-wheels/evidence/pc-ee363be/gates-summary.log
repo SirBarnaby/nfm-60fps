@@ -1,0 +1,13 @@
+build exit 0
+   last: Done. Start the game with madness64.exe.
+verify-races exit 0
+   last: [verify] golden frames: 95 same, 0 changed, 0 saved
+verify-races-rollback50 exit 0
+   last: [verify] golden frames: 95 same, 0 changed, 0 saved
+spec-check exit 0
+   last: spec check: 22 areas, 223 requirements, every one checked
+geometry-check exit 0
+   last: Band check: passed
+extras-check exit 0
+   last: [extras] checks: 292 passed, 0 failed, 22 waiting for the owner
+gates done 2026-12-11T06:36:27.0130088+02:00

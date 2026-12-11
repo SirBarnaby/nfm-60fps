@@ -1,0 +1,26 @@
+a-snow exit 0 killed=False 154s pngs=399
+b-slide exit 0 killed=False 155s pngs=380
+c-side exit 0 killed=False 155s pngs=372
+d-projection exit 0 killed=False 155s pngs=371
+e-night10 exit 0 killed=False 156s pngs=366
+f-crater exit 0 killed=False 141s pngs=344
+g1-split-gpu exit 0 killed=False 121s pngs=202
+g2-split-soft exit 0 killed=False 82s pngs=90
+card done 2026-12-11T06:55:07.5967619+02:00
+
+Numbers per run (all on the charger: power at end Online, 100%, every run)
+a-snow        exit 0, 154 s, 399 pictures, no frame held. Depth test, % of pixels that differ per shot 1-20:
+              0.3611 0.6329 0.4362 0.5192 0.8820 0.8091 0.8106 0.5285 0.1885 0.2674
+              0.3187 0.5318 1.0233 1.4225 0.4690 0.2806 2.1820 0.1175 0.4041 0.2792  (range 0.12-2.18%)
+              countdown 57 fps
+b-slide       exit 0, 155 s, 380 pictures, no frame held. Whip (seed 7): from speed 206, handbrake, brake and left
+              for 28 ticks turned the car 1 3 6 10 16 23 30 37 44 51 58 65 72 79 86 93 100 104 106 ... 106 (as the game logs it).
+              countdown 56 fps, race 49 fps over 115 s (longest frame 87 ms)
+c-side        exit 0, 155 s, 372 pictures, no frame held. Countdown 55 fps (the run printed no race line)
+d-projection  exit 0, 155 s, 371 pictures, no frame held. Projection test 40 shots, worst 0.0168% (shot 7), all < 0.02%
+e-night10     exit 0, 156 s, 366 pictures. The card held a frame 124 ms (countdown) and 101 ms (race).
+              countdown 56 fps
+f-crater      exit 0, 141 s, 344 pictures, no frame held. Countdown 53 fps, race 56 fps and 55 fps
+g1-split-gpu  exit 0, 121 s, 202 pictures. The card held a frame 145 and 119 ms (split race) and 112 ms (instant replay).
+              split countdown 52 fps, split race 47 fps and 56 fps
+g2-split-soft exit 0, 82 s, 90 pictures (software renderer). Split countdown 6 fps, split race 6 fps and 6 fps
