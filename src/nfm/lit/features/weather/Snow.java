@@ -54,6 +54,12 @@ final class Snow {
     /** Faster than this a car's rear wheels throw a plume of powder, units a tick, and the speed at which it is fullest. */
     static final float PLUME_FROM = 30F;
     static final float PLUME_FULL = 130F;
+    /**
+     * At the plume's fullest a rear wheel throws a clump of snow in this share of its ticks, up and falling
+     * back as a tyre in deep snow throws it: not only a fine cloud ("the spray looks like a fine, evenly
+     * distributed particle cloud, rather than clumps", the other AI, 11 Dec 2026).
+     */
+    static final float CLODS = 0.35F;
 
     /**
      * How a wheel's load is worked out, 0 (light) to 1 (all the car's
@@ -210,8 +216,9 @@ final class Snow {
     private final float[] powderPush = new float[2];
     /** How high each car's floor stands over the ground. */
     private float[] clearance = new float[0];
-    /** Since the race started: puffs of powder thrown behind wheels at speed. */
+    /** Since the race started: puffs of powder thrown behind wheels at speed, and clumps of snow among them. */
     int plumes;
+    int clumps;
 
     /** The wind the next race's snow blows in, and its gusts. */
     void wind(float x, float z, Gusts blowing) {
@@ -221,6 +228,8 @@ final class Snow {
     }
 
     private final Dice dice = new Dice(0L, "weather snow");
+    /** The clumps' own dice, so they take no number from the snow's. */
+    private final Dice clods = new Dice(0L, "weather snow clods");
     private boolean on;
     private int tick;
     private float eyeX;
@@ -247,6 +256,7 @@ final class Snow {
         on = true;
         tick = r.tick;
         dice.reset(r.seed, "weather snow");
+        clods.reset(r.seed, "weather snow clods");
         puffs.clear();
         java.util.Arrays.fill(heapLive, false);
         heapNext = 0;
@@ -256,6 +266,7 @@ final class Snow {
         lumps = 0;
         heard = 0;
         plumes = 0;
+        clumps = 0;
         cars = r.cars;
         shapes = r.shape;
         humans = Math.max(1, Math.min(r.humans, r.cars));
@@ -564,6 +575,13 @@ final class Snow {
                 powder(x, y, z, r.vx[c] * 0.4F + dice.between(-2F, 2F), -(2F + 4F * plume),
                         r.vz[c] * 0.4F + dice.between(-2F, 2F), 10F, 26F + 26F * plume, 0.1F + 0.1F * plume);
                 plumes++;
+            }
+            if (w >= 2 && plume > 0F && trails && clods.next() < CLODS * plume) {
+                int i = puffs.add(x, y - 3F, z, r.vx[c] * 0.35F + clods.between(-3F, 3F), -clods.between(3F, 6F),
+                        r.vz[c] * 0.35F + clods.between(-3F, 3F), clods.between(10F, 16F), clods.between(3F, 5F), 2F,
+                        field.inLight(LIT), 0.9F, 0.04F, -0.45F, false);
+                puffs.water(i);
+                clumps++;
             }
             if (landed) {
                 // a landing throws the snow up around each wheel

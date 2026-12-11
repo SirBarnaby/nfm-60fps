@@ -3955,6 +3955,7 @@ public final class WeatherCheck {
             drive(10F, 0F, true);
         }
         int slowPlumes = snow.plumes;
+        int slowClumps = snow.clumps;
         frame(v.x[0] - 200F, 120F, v.z[0] - 500F, 20F, 10F);
         int wheels = 0;
         for (int w = 0; w < RaceView.WHEELS; w++) {
@@ -3968,10 +3969,12 @@ public final class WeatherCheck {
             streamers = Math.max(streamers, bed.drawnStreamers);
         }
         int cruising = snow.plumes;
+        int clumpsBefore = snow.clumps;
         for (int t = 0; t < 40; t++) {
             drive(120F, 0F, true);
         }
         int plumes = snow.plumes - cruising;
+        int clumps = snow.clumps - clumpsBefore;
         float ploughs = bed.plough[0];
         drive(60F, 0F, false);
         frame(v.x[0] - 200F, 120F, v.z[0] - 500F, 20F, 10F);
@@ -3980,9 +3983,9 @@ public final class WeatherCheck {
                 wheels + " wheels on the ground down in their ruts, " + noses + " wave at the nose of a car"
                         + " cutting " + n(ploughs) + " deep; " + inAir + " about a car in the air");
         check(F, "powder behind a fast car, spindrift over the bed", plumes >= 20 && slowPlumes == 0
-                && cruising < plumes && streamers >= 3,
-                plumes + " puffs of powder in 40 ticks at 120 a tick, " + cruising + " at 60, " + slowPlumes
-                        + " at 10; up to " + streamers
+                && cruising < plumes && streamers >= 3 && clumps >= 5 && slowClumps == 0,
+                plumes + " puffs of powder in 40 ticks at 120 a tick (" + clumps + " clumps of snow among them), "
+                        + cruising + " at 60, " + slowPlumes + " at 10 (" + slowClumps + " clumps); up to " + streamers
                         + " streamers of spindrift in the picture");
     }
 
