@@ -137,9 +137,6 @@ final class Snow {
     private static final int ROUND = 10;
     private static final float GROUND = 250F;
 
-    /** The bed's own colour as it lies on the ground now (the stage's ground under snow). */
-    int groundRgb = LIT;
-
     /* heaps */
     private final float[] heapX = new float[HEAPS];
     private final float[] heapY = new float[HEAPS];

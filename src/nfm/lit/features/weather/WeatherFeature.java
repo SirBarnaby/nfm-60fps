@@ -89,6 +89,10 @@ public final class WeatherFeature implements Feature {
      * start ({@link #SNOW_ROADS_START} of it), all of it at the cap.
      */
     static final float SNOW_ON_ROADS = 0.95F;
+    static final float SNOW_ROADS_START = 0.8F;
+    static final float SNOW_ON_CARS = 0.38F;
+    static final float WET_ON_ROADS = 0.2F;
+    static final float WET_ON_CARS = 0.12F;
     /**
      * The snow the cover lays on a road's, a piece's and a car's upward faces:
      * the bed's own level snow ({@link SnowField#LEVEL} of the way from its
@@ -98,10 +102,6 @@ public final class WeatherFeature implements Feature {
      */
     static final int SNOW_COVER_RGB = Rgb.mix(SnowField.shade(SnowField.WHITE), SnowField.lit(SnowField.WHITE),
             SnowField.LEVEL);
-    static final float SNOW_ROADS_START = 0.8F;
-    static final float SNOW_ON_CARS = 0.38F;
-    static final float WET_ON_ROADS = 0.2F;
-    static final float WET_ON_CARS = 0.12F;
     /** How much of each pixel the game's own dust covers in snow: powder seen through, not a solid white puff. */
     static final float SNOW_DUST = 0.5F;
     /**
@@ -261,7 +261,6 @@ public final class WeatherFeature implements Feature {
             if (ground >= 0) {
                 hooks.ground(ground, air.patchesUnder(depth));
             }
-            snow.groundRgb = ground >= 0 ? ground : Snow.LIT;
             float lies = SNOW_ROADS_START + (1F - SNOW_ROADS_START) * depth;
             // the game lays the cover over colours already in the stage's light: at night the snow's white must be
             // dimmed as the bed is, or the roads and cars shine as by day where the bed leaves them bare (a crater)
