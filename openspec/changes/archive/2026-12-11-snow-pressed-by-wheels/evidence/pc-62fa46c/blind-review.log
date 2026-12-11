@@ -1,0 +1,26 @@
+Codex is reviewing f82c70c..62fa46c (a few minutes)...
+# Blind review of f82c70c..62fa46c
+
+2026-12-11 07:55, Codex adversarial review against openspec\specs, run by test\blind-review.ps1.
+Commits after f82c70c9c70c215d1a7265d14080e3eefebd5c4b up to 62fa46c287c294a70c94ea34e41ce552e90c89f5, read from a clean checkout of 62fa46c287c294a70c94ea34e41ce552e90c89f5.
+
+No live test run was found (test\live.ps1 writes them to %TEMP%\nfm-live), so Codex had no live test evidence.
+
+**Verdict: needs-attention**
+
+Do not ship yet: AI cars do not consistently leave the per-wheel snow ruts required by the weather spec. Live performance and visual results remain unjudged.
+
+## Findings (1)
+
+### medium: AI cars skip snow ruts
+
+`src/nfm/lit/features/weather/Snow.java` lines 503-530, confidence 0.97
+
+`trails` is false for AI cars outside `nearPlayer`, which makes `presses` false and prevents them from leaving tracks. Even nearby AI cars skip their front wheels at line 530. This conflicts with the weather requirement that each grounded wheel leaves its own rut, so visible AI cars can cross snow without the specified marks. Keep rut accumulation active for every contacting wheel; cull drawing separately if needed.
+
+Recommendation: Remove the distance and front-wheel exclusions from snow pressing, or otherwise ensure every grounded wheel leaves its rut while keeping rendering cost bounded.
+
+Codex session: `codex resume 01a263a9-c667-70a3-8b9d-3df3604b0a66`
+
+blind review: needs-attention, 1 findings (docs\reviews\2026-12-11-0755-62fa46c.md)
+exit 1
