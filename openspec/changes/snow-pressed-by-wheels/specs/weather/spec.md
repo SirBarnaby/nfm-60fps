@@ -41,11 +41,11 @@ In snow, snow SHALL lie on every upward-facing face of the stage, ramps and the 
 - **THEN** a ramp's upper face sloped up to 30 degrees is covered as fully as a level road, a steeper face less, and a wall's side not at all
 
 ### Requirement: The stage's far land and pieces suit the weather
-In snow and in rain the stage's background (its far hills) and the colours of its pieces SHALL suit the weather, so no stage keeps a colour that looks out of place with it: in snow cold and snowy, in rain darker and greyer. (Owner, 2026-12-10: "some maps have a sort of a background and terrain color which does not coincide well with rain or like snow, makes it look weird. So fix that also.")
+In snow and in rain the stage's background (its far hills), its ground and the colours of its pieces SHALL suit the weather, so no stage keeps a colour that looks out of place with it: in snow cold and snowy, in rain darker and greyer. (Owner, 2026-12-10: "some maps have a sort of a background and terrain color which does not coincide well with rain or like snow, makes it look weird. So fix that also.")
 
 #### Scenario: Check: the far hills and the pieces in the weather
-- **WHEN** a stage with warm-coloured hills and pieces is loaded in snow and in rain
-- **THEN** in snow its far hills are pale and cold, nearer white than their own colour, and its pieces' sides are cooler than their own colour; in rain the hills and pieces are darker and greyer than their own colour; dry weather leaves both as they were
+- **WHEN** a stage with warm-coloured hills, ground and pieces is loaded in snow and in rain
+- **THEN** in snow its far hills are pale and cold, nearer white than their own colour, and its pieces' sides are cooler than their own colour; in rain the hills, the ground and the pieces are darker and greyer than their own colour; dry weather leaves them as they were
 ## MODIFIED Requirements
 
 ### Requirement: Snow lies about forty centimetres deep at most, and cars plough through it

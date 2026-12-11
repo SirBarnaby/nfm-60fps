@@ -8,8 +8,8 @@ Whatever is nearest SHALL be what is seen, in software as on the graphics card, 
 - **THEN** with the depth test no snow is drawn over a car where the car is nearer, and a polygon queued last but lying behind another is hidden by it, as on the card
 
 #### Scenario: Check: every extra in the order it is seen
-- **WHEN** the extras' check draws each extra's polygons in front of and behind a car and the stage, in an order that puts the farther one last
-- **THEN** with the depth test, in software and in the card's placing, the nearer one shows at every pixel they share, and the check fails an extra that would show the farther
+- **WHEN** the depth check draws polygons queued in an order that puts the farther one last, as any extra may queue them (a surface, a mark, a polygon with no depth of its own, a line), and a race in snow is drawn with cars in their ruts
+- **THEN** with the depth test the nearer one shows at every pixel they share, a mark hides nothing, and no snow is drawn inside a car
 
 #### Scenario: Check: the golden frames
 - **WHEN** the recorded races are verified with the golden frames

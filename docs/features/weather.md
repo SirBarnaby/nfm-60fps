@@ -245,10 +245,29 @@ No mirror of the body. Drawn with the ground, under the cars.
 
 ## On the roads and the cars
 
-The game mixes one colour into every upward-facing polygon (`Hooks.cover`,
-`Plane.flatTop`: a polygon less than half as high as it is long and wide),
-by one share for the stage's pieces and another for the cars; glass and
-wheels are left alone.
+The game mixes one colour into every upward-facing polygon (`Hooks.cover`),
+by one share for the stage's pieces and another for the cars, as much as the
+polygon holds by its slope (`Plane.holds`, since 10 Dec 2026, "Snow lies on
+ramps and obstacles": all of it up to 30 degrees, none past 55, either side
+up; it used to be only a polygon less than half as high as it is wide, which
+left most ramps bare); glass and wheels are left alone (`Plane.weathered`).
+
+What the cover does not reach, and the far land, the weather grades too
+(`GameHooks.grade`, "The stage's far land and pieces suit the weather", Owner,
+2026-12-10: "some maps have a sort of a background and terrain color which
+does not coincide well with rain or like snow"):
+
+- **Snow**: a stage piece's sides, walls and steep faces are mixed 60% of the
+  way to a cold frost (`WeatherFeature.SNOW_SIDES_RGB`) by how little they
+  hold, and the far hills 90% to a cold white before the haze is laid on
+  them (`Medium.drawmountains`); a wheel's dust off a covered road takes the
+  road's cover (`ContO.pdust`).
+- **Rain**: every face of a stage piece is mixed 30% of the way to the
+  sky's grey darkened by 55%, the hills half way to it darkened by 60%, and
+  the ground and its patches are wet earth (`Air.wet`: 80% as bright, their
+  colour 40% of the way to grey).
+- At night the snow's colours are dimmed by the stage's light as the bed's
+  are; a car and its lamps keep their own colours.
 
 - **Rain**: a sheen of the sky's colour, a fifth on the roads and an eighth
   on the cars.
@@ -403,15 +422,9 @@ With the damage extra off there is no dirt to wash.
 
 Looks and sound only, from the race's copy; in snow, not in rain.
 
-- **Trails**: a wheel on the flat ground presses a track into the snow: a
-  strip of flat pieces as wide as the tyre, the packed snow a little darker
-  (42% of a grey-blue over the ground as drawn), drawn with the ground so
-  everything stands on them. A player's car leaves all four wheels', a
-  computer car its rear wheels' while within 9000 units of a player; none
-  from a wheel in the air or on a ramp. A piece is laid every two ticks'
-  way (30 to 160 units) and the snowfall fills it in again within a minute.
-  The 8192 newest pieces are kept; a wheel's within 4500 units of the eye
-  are drawn, a body's channel (below) within 7000.
+- **Trails**: the wheels and the bodies press the snow (`SnowPress`, see
+  **Pressed snow** below); the snowfall fills a rut in again within a
+  minute.
 - **Heaps**: low mounds with sides and a top (six sides, a ring and a peak;
   the sides turned to the light paler than the others), up to 62 units wide
   and 24 high, 160 at most. A wheel sliding sideways faster than 4 units a
@@ -463,32 +476,35 @@ game" ("Snow lies about forty centimetres deep at most, and cars plough
 through it": the owner picked "Deep like the picture", which lifted the
 cap of about 10 cm). The bed is `SnowBed.deep`: 14.2 units deep when a race
 starts (10 units and 30% of the 14 more) and 24 (40 cm, at 60 units a
-metre) after four minutes. Its top stands between half and all of that,
+metre) after four minutes. Its top stands between 0.55 and all of that,
 three quarters on the whole (`SnowField.level`): there the road's snow lies
 and the trails are cut from. Nothing of it is part of the race: grip and
 the cars' way are as in the dry, and a car's wheels stay on the ground, so
 it sits in the snow.
 
-- **The bed in drifts** (`SnowField`, "Snow lies as a faceted bed the trails
-  are cut into"; since 5 Dec 2026 "as in the first picture"): out to 3800
-  units from the eye the bed's top is a grid of cells 300 units along the
-  wind and 110 across it, their corners up to a quarter of a cell off their places, each split
-  into two flat-shaded triangles. The corners stand on wind-cut drifts:
-  ridges 300 apart across the wind (bending 70 units either way over 2600),
-  each rising and dying away along itself over about 1500, from 0.35 of the
-  bed's depth in a trough to all of it on a crest, give or take 7% (the
-  same every frame and every race; the wind of the race's start sets their
-  way). On a road the snow is the bed's own, packed down to 0.3 of that
-  relief about the bed's level; a corner of any facet whose middle lies on
-  a road is packed, so the road's snow and the bed's meet with no seam.
-  Each facet is lit by its slope from one side (the sun from across the
-  drifts, on the side their long slopes face), in the picture's colours:
-  towards the light near white (`SnowField.WHITE`), away from it the
-  picture's blue (`SnowField.SHADOW`), level snow in between; a darker
-  stage's light dims every colour of the snow as one, and its fog fades it
-  (`Canvas.shown`: the colours are the picture's as shown, so the stage's
-  light is not laid on them a second time). None is drawn near a crater or
-  from under the ground.
+- **The bed in waves** (`SnowField`, "Snow lies as a faceted bed the trails
+  are cut into"; "The wind shapes the snow in waves across the map", Owner,
+  2026-12-10: "if wind carries snow, then it can be a little bit mimicking
+  the waves"): out to 3800 units from the eye the bed's top is a grid of
+  cells 300 units along the ridges and 75 across them, their corners up to
+  a quarter of a cell off their places, each split into two flat-shaded
+  triangles. The corners stand on the waves the wind has cut: ridges across
+  the wind, 300 apart (four cells), bending 70 units either way over 2600;
+  along the wind each rises over about three quarters of the way to its
+  crest (0.74, give or take 0.05) and falls steeply on its lee, from 0.55 of
+  the bed's depth in a trough to all of it on the crest, the crest rising and
+  dying away along the ridge over about 1500 (0.6 to all of its height),
+  give or take 7% at each corner (the same every frame and every race; the
+  wind of the race's start sets their way). On a road the snow is the bed's
+  own, packed down to 0.3 of that relief about the bed's level; a corner on
+  a road, or of any facet whose middle lies on one, is packed, so the
+  road's snow and the bed's meet with no seam. Each facet is lit by its
+  slope from one side (the sun from across the ridges), in the picture's
+  colours: towards the light near white (`SnowField.WHITE`), away from it
+  the picture's blue (`SnowField.SHADOW`), level snow in between, so the
+  long slopes lie white and the steep lees blue; a darker stage's light dims
+  every colour of the snow as one, and its fog fades it (`Canvas.shown`).
+  None is drawn near a crater or from under the ground.
 - **Deep across the whole map** (the owner, 6 Dec 2026: "snow must have
   depth across all the map, not just a texture on the ground"): past 3800
   the bed goes on, as deep, as far as the game draws the stage's pieces
@@ -548,62 +564,53 @@ it sits in the snow.
   true slope, their tops (tilted less than about 37 degrees) up to 65%
   whiter, as snow thrown up catches the light, and their shaded side bluer
   than the bed's (60% of the way to a deep sky-blue).
-- **The body's channel** (since 5 Dec 2026 as in the first picture: "give
-  the snow actual depth"): every car with two wheels or more on the flat
-  ground, off the ramps, ploughs a channel as wide as its body (94%)
-  through the bed and the road's snow down to its packed floor (a
-  computer car's within 9000 units of a player). A car whose
-  middle comes within half a channel's half-width of the middle of one cut
-  before (another car's, or its own going back) runs on in it instead of
-  cutting another, so a pack leaves one trench where it ran in line; and a
-  piece from the channel's last one to where the car is now runs it right
-  up to the car. Its floor, pressed down to 8.5 units over the ground,
-  carries the rear tyres' ruts as V-shaped grooves, each face lit by its
-  slope: 45% of the way out from its middle to where the wheels run, each
-  11% of the channel wide to either side and down to half a unit over the
-  ground (8.3 deep at the cap). Each side stands a berm of the pushed-aside
-  snow, up to 2.2 times as high over the bed as the channel is cut into it
-  (26 at most: 24 at the cap) and reaching out 3.6 times as far (18 to
-  44), in chunky blocks as in the picture: within 1300 units of the eye
-  each 0.6 to 1.4 times 64 long (about as long as a car is wide), farther
-  one a piece; each its own height at its back (the end the trail came
-  from), 0.55 to 1 of the berm's, its top falling to 45% of that at its
-  front, so that below each white top a step faces back along the trench
-  to the chase camera, as in the picture; its inner face up from the floor
-  leaning out 0.42 of its height, give or take 30%, and rounded off into
-  its top by a bevel from 80% of its height; a top 0.7 to 1 of the reach
-  wide, falling a little outwards; a steep side down to the bed. How far
-  out each corner lies is worked out at each end of a block for the berm's
-  full height, the lean changing smoothly along the berm and the top's
-  reach each joint's own, so where one block ends the next starts at the
-  same places across, on the floor and on the bed outside, and only their
-  heights differ: they meet with no gap, and the berm's outline stays
-  uneven, as the picture's. The channel's colours are the picture's: its walls the
-  trench's deep blue (`Snow.TRENCH`, a little deeper than the picture's,
-  which the falling snow's haze brings back to it), the steps half-way
-  from that to white, the tops white, its floor 36% of the way to the
-  bed's shadow and its grooves' shaded faces `Snow.GROOVE`. Within 2600 units the channel is
-  a real hole in the bed (since 6 Dec 2026, the owner's pick "Snow holes,
-  then a depth test"): each piece is cut out of the bed's facets
-  (`SnowField.hole`, widened 4 units under the walls' feet, the rest of a
-  facet tiled from its corners alone, so no crack shows), over a backing in
-  the floor's colour, and its floor reaches out under the walls' feet. A
-  face of snow closes each open end of a run of cut pieces (a trail's
-  start, where a car stopped cutting, the front of the piece the car is
-  in), from the floor up to the bed's top, and that last piece runs to the
-  car's nose (its tail when it backs up). The channel is drawn as a cut,
-  the farthest first: all the near channels' floors, then
-  the ruts in them, then their berms (whose blocks' inner faces are the
-  walls), the side farther from the eye first and in it the farther
-  blocks first, so a berm covers the ruts behind it; faces turned from the
-  eye are left out. A piece with a corner within 450 units of a
-  car near the eye has its walls and berms drawn among that car's polygons
-  (`DrawQueue.within`): a side seen across the trench (the eye past its
-  other edge) before them all, as the car in the trench is in front of it;
-  any other after them all, so the berms beside and behind the car cover
-  its lower body and wheels and it sits down in the snow. Farther off a
-  channel is a flat strip, out to 7000. The body breaks lumps out of the
-  bed at its nose (`Weather.lump`; with PhysX on they tumble as blocks).
+- **Pressed snow** (`SnowPress`, since 10 Dec 2026: "The only thing that
+  leaves like snow marks might be the wheels [...] Think of a different
+  system"; it replaced the body's chunky trench, its berms, the cut trails,
+  the car shapes and the mounds at the wheels). The snow the cars touch is
+  a height field in tiles 96 units square of 16 by 16 cells, 6 units each,
+  made where something presses (2048 tiles at most, a tile freed once the
+  snowfall has filled it in). Each corner keeps the height it was pressed
+  down to and when, and the snow heaped on it and when; the top shown is
+  the pressed height filling back to the bed over a minute
+  (`Snow.RUT_FILLS`), plus the heap settling over the same.
+  - **Wheels**: each tick each wheel on the flat ground (not on a ramp, not
+    in the air) presses along its path from where it was to where it will
+    be a tick on, so its rut reaches it in every frame between ticks: a
+    floor a tyre wide (0.72 of its half-width flat, walls rising smoothly to
+    1.4) down to where the tyre stands plus a soft layer (0.4 of the bed)
+    that the load presses out. The load is 0.45 of the car's, more on the
+    outside wheels in a corner (0.08 per unit of sideways pull), on the
+    front under braking (0.05 per unit), and after a landing (0.04 a tick
+    in the air, at most 0.55), so a rut deepens smoothly where the load
+    grows. A share (0.22) of what the wheel pushes out is heaped beside the
+    rut, a raised cosine from 1.3 to 3 half-widths out; a sliding wheel
+    heaps up to 2.6 times as much on the side it slides to and 0.3 on the
+    other, never more than a third of the bed's depth: the little hill a
+    drift leaves. A computer car presses with its rear wheels.
+  - **Bodies**: an upright car's underside is measured across its body (the
+    lowest of it every 3 units across), and each tick that profile is swept
+    along its path: where it is lower than the snow, the snow is pressed to
+    a unit under it, so a low car's floor scrapes the snow between its ruts
+    and a high car passes over. A car on its side or roof presses each of
+    its body's polygons into the snow (the level ones filled, the steep ones
+    along their edges): it leaves its shape.
+  - **Drawing**: each frame the tiles within 1600 units are taken nearest
+    first (480 at most; the rest, and those out to 4500, are flat marks over
+    the bed in cells of four); each is cut out of the bed as a hole
+    (`SnowField.hole`, so no bed lies over a rut) and drawn as a grid in
+    cells of 6 units within 450, 12 within 900, 24 beyond (coarser cells
+    average the change about them, so a rut narrower than a cell shows
+    shallower and wider, never in steps), each cell split along the
+    diagonal whose ends stand nearer the same height, with a short skirt
+    under its edges so no crack shows between details. A cell is lit as the
+    bed's facet under it plus what the pressing changed of its slope
+    (worked out at its four corners, so both its triangles show the same
+    and a rut's wall shades smoothly along it), turned to the trench's blue
+    the deeper it is pressed (all of it 14 under the bed) and whiter where
+    it is heaped; faces turned from the eye are left out. Ahead of a
+    pressing car a lid of bed-coloured snow runs to where its wheels will
+    be, moving with the car, so the rut never shows ahead of it.
 - **Shadows on snow**: a car's shadow on level snow (the ground, a level
   piece) is the picture's shaded blue (`SnowField.CAR_SHADOW`, in the
   stage's light), mixed in as much as the snow lies on the roads, not the
@@ -616,47 +623,18 @@ it sits in the snow.
   cover it. On the graphics card it is a mark: hidden behind what is in
   front of it, it never hides the car (see the README on the card's depth
   test).
-- **Trails are cut into the bed**: within 1300 units of the eye a wheel's
-  trail is drawn as a cut into the bed's top (or into its channel's floor):
-  a floor (darker, the ground showing through where the snow is thin) as
-  deep as the wheel pressed, a sloping wall down to it inside each edge,
-  and outside each edge a berm up to 2.5 high (none in a channel's packed
-  floor, where its walls are in the trench's shade), each face lit by its
-  slope and left out when it is turned from the eye; farther off, out to
-  4500, a flat strip lying over the bed's highest point there, so the
-  bed's bumps do not cover it. Near the eye each cut is a hole in the bed,
-  as the channel is, and the road's ruts are left out over the holes. A
-  trail off the flat ground (on a piece above it, in a crater) is cut into
-  snow no deeper than 3 units.
-- **The car's shape**: a car leaves its outline (the hull of its body's
-  corners, at most twelve) pressed into the bed where it lands after eight
-  ticks or more in the air (deeper the longer it flew), where it comes to
-  rest on its side or roof, where it is wasted, and where it stood for
-  three seconds or more. The 192 newest stay; the snowfall fills one in
-  within a minute and a half. Within 2600 units of the eye a shape pressed
-  into the flat ground's bed is a hole in it (`SnowBed.holes`: its outline
-  cut out in fours, over a backing in the bed's white), its walls' tops at
-  the bed's top; farther off it is a mark over the bed. A shape pressed
-  within 4 units of the ground lies in the bed.
 - **Drifts**: low dunes lie over the open ground, one in about seven of
   ten cells of 900 units, 240 to 500 long and up to 18 high, lying across
-  the wind; none on or beside the stage's pieces. A car through one
+  the wind and standing on the bed's waves under them; none on or beside the stage's pieces. A car through one
   flattens it in a burst of powder and lumps, heard as a soft hit; it has
   drifted up again after 45 seconds.
-- **Snow about the car**: within 3000 units of the eye a car standing in
-  the bed has a low mound of the channel floor's packed snow round the foot
-  of each wheel on the ground (up to half the bed's depth or 0.45 of the
-  wheel's radius high), and while it ploughs, a bow ridge pushed along at
-  its nose.
-- **Snow never shows through a car** ("Snow does not show through
-  things", Owner, 2026-11-27): what lies on or against a car (the mound in
-  an open back, the heap a car on its side pushes, the mound at a wheel,
-  the bow ridge) is queued with `DrawQueue.within`, so the game draws it
-  among that car's own polygons by how far it is from the eye and the car
-  covers it as it covers its own parts. A heap on the ground and a PhysX
-  block are queued with `DrawQueue.near`: beside or under a car they are
-  drawn the same way, as a part of that car, elsewhere by their distance
-  as before.
+- **What is nearest shows** (Owner, 2026-12-10: "What should render on top
+  should be whatever is logical, not by some order"): the snow is drawn in
+  the race's kept scene, which both renderers draw with a depth test (the
+  card, and software with `SoftDepth`), so the snow in front of a car's
+  wheels hides them and no snow is drawn over a car where the car is in
+  front. A car's bow wave and the heap a car on its side pushes are still
+  queued among its own polygons.
 - **Powder**: above 30 units a tick a car trails a plume of powder,
   fullest from 130, thin and low so the chase camera looks through it (it
   began at 14 and stood twice as high and thick until 27 Nov 2026: "wayy

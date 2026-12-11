@@ -103,6 +103,18 @@ Before a release or a large change, also run:
    a change to the race or the HUD with `-Dnfm.autotest.split=auto,3`, with
    and without `-Dnfm.renderer=gpu`, as well as the gates.
 
+11. **Whatever is nearest shows, for every addition.** What is in front is
+   decided by where things are, never by the order they are drawn (owner,
+   2026-12-10). Both renderers test depth over the kept scene: the card in two
+   passes (`GpuDisplay.submitScene`), software with `SoftDepth`; hidden verify
+   runs alone keep the game's order, so the golden frames stay as made. Draw
+   anything new in a race through `Canvas` into the kept scene with real
+   corner depths (never on top of the finished frame); a polygon that must
+   hide nothing is a mark (`canvas.mark(true)`), and one that moves between
+   ticks is drawn with `Canvas.moving` / `Ahead.stretch`, not caught up once a
+   tick. Check with `ExtrasCheck depth` and a hidden autotest picture of the
+   new thing in front of and behind a car.
+
 1.0, the `classic` branch and what may change after 1.0 are in
 `openspec\specs\release-1-0`. Until 1.0 the invariants above hold as written.
 
