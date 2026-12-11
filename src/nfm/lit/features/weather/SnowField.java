@@ -153,9 +153,10 @@ final class SnowField {
      * In a darker stage's light the snow takes this share of the light's own colour (the stage's ground, graded
      * to the snow's white, against that white), the rest one level for every colour: under a night 10's purple
      * sky the snow is a dim violet-blue, not grey ("the purple sky and gray snow make the surface feel less like
-     * snow", the other AI, 11 Dec 2026). By day the snow keeps the picture's blues.
+     * snow", the other AI, 11 Dec 2026), and only a little of it: at 0.35 the other AI saw a purple "effect"
+     * (11 Dec 2026). By day the snow keeps the picture's blues.
      */
-    static final float NIGHT_HUE = 0.35F;
+    static final float NIGHT_HUE = 0.2F;
     /** A car's shadow on the snow, as the picture has it by day: the trench's shaded blue, darker. */
     static final int CAR_SHADOW = 0x86a5ca;
     /** Snow lies this share of the bed's depth deep over the stage's raised road, over its highest within each facet. */

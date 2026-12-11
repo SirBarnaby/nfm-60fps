@@ -63,7 +63,7 @@ final class SnowPress {
     static final float WIDTH_WANDER = 0.22F;
     static final float WANDER = 42F;
     static final float WALL_WANDER = 0.3F;
-    static final float LUMPS = 1F;
+    static final float LUMPS = 1.5F;
     static final float LUMP = 20F;
     static final float CLUMPS_LEAST = 0.6F;
     static final float CLUMPS_MORE = 0.7F;
@@ -96,7 +96,7 @@ final class SnowPress {
     /** How far a tile's skirt hangs under its edge. */
     static final float SKIRT = 3F;
     /** A face's slope shows this many times steeper in its light (the bed's facets show {@link SnowField#SHOWS} times). */
-    static final float SHOWS = 2F;
+    static final float SHOWS = 3F;
     /** A corner's light is worked out from the slope over this many cells each way. */
     static final int LIGHT_REACH = 3;
     /** Snow pressed this far under the bed shows the trench's blue fully (the picture's walls and floors). */
@@ -104,7 +104,7 @@ final class SnowPress {
     static final float BLUE = 0.35F;
     /** A heap this high shows its top this much whiter. */
     static final float WHITER_HIGH = 6F;
-    static final float WHITER = 0.12F;
+    static final float WHITER = 0.25F;
     /** Less than this between the top shown and the bed is no change. */
     private static final float SAME = 0.05F;
     private static final float NONE = Float.MAX_VALUE;

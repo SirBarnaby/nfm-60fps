@@ -524,11 +524,12 @@ it sits in the snow.
   11 Dec 2026, when the other AI rated the snow "jagged, faceted ice"
   3 of 10; then 4.5, until it saw "long, regular, triangular stripes");
   a darker stage's light dims
-  every colour of the snow, 65% as one level and 35% by the light's own
+  every colour of the snow, 80% as one level and 20% by the light's own
   colour (`SnowField.NIGHT_HUE`: the stage's ground, graded to the snow's
   white, against that white), so under night 10's purple sky the snow is a
   dim violet-blue, not grey (all as one until 11 Dec 2026, when the other
-  AI saw "the purple sky and gray snow"), and its fog fades it
+  AI saw "the purple sky and gray snow"; 35% by the light until the same
+  day's next look, when it saw a purple "effect"), and its fog fades it
   (`Canvas.shown`).
   None is drawn from under the ground; round a crater near the eye an
   octagon is cut out of it where the crater's lip ends
@@ -625,8 +626,8 @@ it sits in the snow.
     drift leaves. No rut is machined: smooth lumps over the snow
     (`SnowPress.lumps`, value noise on the world's grid) make its width
     wander 22% either way over 42 units, its walls 30% softer or crisper,
-    its floor lumpy by 1 unit low to high over 20 (pressed snow lies nearly
-    flat: 2 until 11 Dec 2026), and its lips heap in clumps from 0.6 to 1.3
+    its floor lumpy by 1.5 units low to high over 20 (pressed snow lies
+    nearly flat: 2, then 1, on 11 Dec 2026), and its lips heap in clumps from 0.6 to 1.3
     of their height over 28 (0.35 to 1.65 over 15 until 11 Dec 2026, when
     the other AI saw "repeating triangular ridges" like "ice shards"). A wheel sliding more than a quarter of the
     way to fully gathers 0.12 of what it pushes across each tick into one
@@ -659,11 +660,13 @@ it sits in the snow.
     shows as the bed) so no crack shows between details. Each triangle is
     lit as the bed's facet under it plus what the pressing changed of the
     light at its corners (each corner lit by the slope three cells either
-    way about it, twice as steep: two cells and 3 times until 11 Dec 2026),
+    way about it, 3 times as steep: two cells until 11 Dec 2026, and twice
+    for one look that day, when the other AI saw "broad translucent ribbons"
+    with no raised edges),
     turned towards the trench's blue the deeper it is pressed (eased in,
     0.35 of it 14 under the bed, so the faces at a rut's edge barely differ
-    from the bed) and an eighth whiter where it is heaped (a quarter until
-    11 Dec 2026). Where the cell's split runs along a wall (its diagonal's
+    from the bed) and a quarter whiter where it is heaped (an eighth for
+    one look on 11 Dec 2026, which flattened the lips). Where the cell's split runs along a wall (its diagonal's
     ends alike, the other's not) each triangle takes its own three corners,
     a band along the wall; where it does not (a wall along the cells' rows)
     both take the cell's four, by how much the two diagonals differ: until
