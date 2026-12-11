@@ -268,6 +268,9 @@ public class Plane {
      * #holds}) as the weather shows it: the cover laid on it by how much it holds (a car's less, a wheel's none), and a
      * stage piece's face mixed toward the weather's side colour, its side, wall or steep face fully, a face that holds
      * the cover by {@link FeatureBridge#sidesTops} of it (a lamp's left as it is). Itself when no extra sets either.
+     * A slope between takes the side colour's share of what the cover leaves of its own colour, so the stage's own
+     * shows no more than on a side or a top: a ramp too steep to hold all the snow is frosted, not beige-grey ("some
+     * ramps don't have like a good snow cover on them", the owner, 2026-12-10).
      */
     static int weathered(int rgb, int holds, boolean car, boolean wheel, boolean lamp) {
         int cover = (wheel ? 0 : car ? FeatureBridge.coverCars : FeatureBridge.coverRoads) * holds >> 8;
@@ -275,7 +278,12 @@ public class Plane {
             rgb = FrameScaler.mix(rgb, FeatureBridge.coverRed << 16 | FeatureBridge.coverGreen << 8 | FeatureBridge.coverBlue,
                     cover);
         }
-        int share = car || lamp ? 0 : FeatureBridge.sidesShare * (256 - (holds * (256 - FeatureBridge.sidesTops) >> 8)) >> 8;
+        if (car || lamp || FeatureBridge.sidesShare == 0) {
+            return rgb;
+        }
+        int side = FeatureBridge.sidesShare * (256 - holds) >> 8; // graded as a side, by how little it holds
+        int top = FeatureBridge.sidesShare * (holds * FeatureBridge.sidesTops >> 8) >> 8; // and as a top
+        int share = Math.min(256, top + (side << 8) / (256 - Math.min(255, cover)));
         return share == 0 ? rgb : FrameScaler.mix(rgb, FeatureBridge.sidesRgb, share);
     }
 

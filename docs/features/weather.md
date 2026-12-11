@@ -254,7 +254,11 @@ left most ramps bare); glass and wheels are left alone (`Plane.weathered`).
 In snow the colour is the bed's own level snow (`WeatherFeature.SNOW_COVER_RGB`,
 about #e0e8f5), so a ramp's top is the same blue-white as the bed round it (until
 11 Dec 2026 it was the ground's neutral white, which left a tan ramp's top a
-grey slab).
+grey slab). A slope between, too steep to hold it all, takes the side's
+frost (below) for the share of its own colour the cover leaves, not of the
+whole face, so the stage's own colour shows no more on it than on a side or
+a top (until 11 Dec 2026 a ramp's slope at 40 degrees showed nearly a third
+of its tan through, a beige-grey slab among the snow).
 
 What the cover does not reach, and the far land, the weather grades too
 (`GameHooks.grade`, "The stage's far land and pieces suit the weather", Owner,

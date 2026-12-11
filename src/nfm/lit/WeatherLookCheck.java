@@ -63,6 +63,10 @@ public final class WeatherLookCheck {
         int top = Plane.weathered(TAN, 256, false, false, false);
         int side = Plane.weathered(TAN, 0, false, false, false);
         int slope = Plane.weathered(TAN, 128, false, false, false);
+        // how much of its own colour each shows: the same face from black, against tan
+        float ownTop = own(top, Plane.weathered(0, 256, false, false, false));
+        float ownSide = own(side, Plane.weathered(0, 0, false, false, false));
+        float ownSlope = own(slope, Plane.weathered(0, 128, false, false, false));
         int car = Plane.weathered(TAN, 0, true, false, false);
         int lamp = Plane.weathered(TAN, 0, false, false, true);
         int wheel = Plane.weathered(TAN, 256, true, true, false);
@@ -75,11 +79,14 @@ public final class WeatherLookCheck {
         int dry = Plane.weathered(TAN, 0, false, false, false);
         boolean covered = blue(top) > 0xe0 && red(top) > 0xe0;
         boolean frosted = blue(side) - red(side) > blue(TAN) - red(TAN) + 30;
-        boolean between = blue(slope) > blue(side) && blue(slope) < blue(top);
+        boolean between = blue(slope) > blue(side) && blue(slope) < blue(top)
+                && ownSlope <= (ownTop + ownSide) / 2F + 0.01F;
         ExtrasCheck.check(F, "a piece's top holds the snow, its side and steep faces are frosted cold, a car keeps its own",
                 covered && frosted && between && car == TAN && lamp == TAN && wheel == TAN && dry == TAN
                         && wetTop == side,
                 "a tan " + hex(TAN) + ": top " + hex(top) + ", side " + hex(side) + ", 45-degree face " + hex(slope)
+                        + " (showing " + Math.round(ownTop * 100F) + "%, " + Math.round(ownSide * 100F) + "% and "
+                        + Math.round(ownSlope * 100F) + "% of its own colour)"
                         + ", a car's side " + hex(car) + ", a lamp " + hex(lamp) + ", a wheel " + hex(wheel)
                         + ", a top graded as a side " + hex(wetTop) + ", dry " + hex(dry));
     }
@@ -100,6 +107,11 @@ public final class WeatherLookCheck {
                 same && roadSame && snowy[2] > snowy[0] - 10 && snowy[0] > hill[0] && dust[2] > 0xd0,
                 "a hill (128, 71, 0) shows (" + snowy[0] + ", " + snowy[1] + ", " + snowy[2] + ") in snow; dust off a tan"
                         + " road (" + dust[0] + ", " + dust[1] + ", " + dust[2] + ")");
+    }
+
+    /** The share of tan a face weathered from tan shows ({@code fromTan}), against the same face from black. */
+    private static float own(int fromTan, int fromBlack) {
+        return (red(fromTan) - red(fromBlack)) / (float) red(TAN);
     }
 
     private static int red(int rgb) {
