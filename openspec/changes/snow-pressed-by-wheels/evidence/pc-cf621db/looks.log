@@ -1,0 +1,60 @@
+looks.log - what I saw in the card's pictures of cf621db (PC, Direct3D 11, 1920x1080, on the charger)
+Pictures are in %TEMP%\nfm-1211\<run>\ (not committed). "-gpu.png" = read back from the card, what the screen showed.
+
+Draw order: snow, ruts, marks or drifts over a nearer car
+- With the depth test on (the default) I found no snow, rut, snow mark or drift drawn over a car that is nearer.
+  depth-003-off.png shows a white snow lump drawn over the front of the brown car at the bottom; depth-003-on.png
+  hides it behind the car, as it should be. depth-003-changes.png: the other changes are at the bottoms of the cars.
+- With the depth test on, every car sits in the snow: the lower part of each tyre is hidden by the snow in front of
+  it (depth-003-on.png: purple, yellow, grey and orange cars; a-snow\72-ingame-6700ms-gpu.png rear tyres). With
+  ~40 cm of snow that is the logical picture (tyres in their ruts), but on a quick look the cars read as a little sunk.
+  No car looks floating; the one car in the air (a-snow\29-ingame-1800ms-gpu.png) is over a ramp.
+- Things that are drawn over a car, and are meant to be: the white stipple of snow spray around the rear tyres
+  (a-snow\72-ingame-6700ms-gpu.png close up) and, at night, the red stipple glow of the tail lights over the car's
+  own rear (e-night10\45-ingame-7300ms-gpu.png). The glow reads as a red screen pattern over the bumper and tyres.
+
+Ruts behind the wheels and their walls
+- Two ruts per car, one per wheel track, no body channel: a-snow\72-ingame-6700ms-gpu.png,
+  a-snow\107-ingame-12200ms-gpu.png, g1-split-gpu\53-ingame-gpu.png (both panes).
+- Seen from low and to the side the ruts have depth: c-side\69-ingame-9000ms-gpu.png shows several parallel
+  channels with lit and shaded walls along the wall of the track.
+- Up close the rut walls and floors are faceted and serrated: small triangles each lit by its own slope, and a
+  saw-tooth edge where the rut meets the bed (a-snow\107-ingame-12200ms-gpu.png, b3-slide-seed7\34-ingame-2700ms-gpu.png).
+  Less blocky than the old trench's block berms, but still choppy, not smooth snow.
+- The ruts look shallow from the chase camera: a slightly bluer band with a bright edge rather than a cut
+  (a-snow\72-ingame-6700ms-gpu.png).
+
+The heap a sliding car leaves (run b at tick 80 and 300 did not slide: the whip fell in the countdown, then the
+car was against a wall at speed 24; b3 with -Dnfm.seed=7 slid from speed 206)
+- b3-slide-seed7\32-ingame-2500ms-gpu.png: the car at an angle mid-slide, a broad pressed patch behind it and a
+  pale low mound to its left rear. b3-slide-seed7\34-ingame-2700ms-gpu.png: curved, crossing ruts behind the
+  car. The heap is low and pale; it reads more as a lighter patch than as a pushed-up ridge.
+
+Snow on ramps
+- Ramp tops carry snow: the far middle ramp in c-side\31-ingame-2200ms-gpu.png is white on top over its tan
+  side; on stage 10 at night the raised road's top faces are a light snowy grey and its sides dark slate
+  (e-night10\32-ingame-2600ms-gpu.png). The far left ramp in c-side\31-ingame-2200ms-gpu.png stays plain grey.
+
+Waves across the map
+- Long drift crests across the bed are clear from a low camera: c-side\31-ingame-2200ms-gpu.png.
+- From the chase camera the bed is large angular facets in strong blue and white stripes (a-snow sheet:
+  a-snow\55-ingame-4500ms-gpu.png, a-snow\64-ingame-5600ms-gpu.png, b3-slide-seed7\20-ingame-0900ms-gpu.png):
+  it reads as wind-cut stripes, but the facets are big and hard-edged, more ice shards than soft drifts.
+
+Ground and far hills in snow and rain
+- Snow: the far hills are a pale, cold white-blue in the haze and the track walls a light grey; nothing warm
+  shows except a few tan ramp sides (a-snow\72-ingame-6700ms-gpu.png, c-side\31-ingame-2200ms-gpu.png).
+- Rain: the ground is a dull khaki-grey, the grass a muted olive, the far hills grey-blue in the haze, under a
+  grey sky with rain streaks and drops on the screen (f-rain\20-ingame-4400ms-gpu.png). It fits rain.
+
+Night lights on snow (stage 10)
+- The headlights light the falling snow ahead of the car as a white sparkle cone; the tail lights put a red
+  stippled pool on the snow behind (e-night10\45-ingame-7300ms-gpu.png). The snow is a grey-violet under the
+  violet sky.
+- Flat, lavender, hexagon-shaped puffs lie on the snow behind the car (e-night10\45-ingame-7300ms-gpu.png,
+  e-night10\32-ingame-2600ms-gpu.png). They look like the game's own dust, tinted by the night; they read as
+  flat paper shapes, not snow spray.
+
+Split screen
+- Card (g1-split-gpu\53-ingame-gpu.png) and software (g2-split-soft\48-ingame.png) both show each player's car with
+  two ruts behind it in its own pane; nothing of one pane is drawn in the other.

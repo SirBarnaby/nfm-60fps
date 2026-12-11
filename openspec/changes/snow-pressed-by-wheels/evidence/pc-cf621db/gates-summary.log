@@ -1,0 +1,7 @@
+build exit 0
+verify-races exit 0
+verify-races-rollback50 exit 0
+spec-check exit 0
+geometry-check exit 0
+extras-check exit 1
+gates done 2026-12-11T03:21:46.8340295+02:00

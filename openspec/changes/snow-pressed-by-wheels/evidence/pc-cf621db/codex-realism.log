@@ -1,0 +1,92 @@
+== codex realism 2026-12-11T03:49:12.1188075+02:00
+command: codex exec --sandbox read-only -m gpt-6-luna <prompt> -i <each picture>
+pictures, in order:
+  %TEMP%\nfm-1211\a-snow\107-ingame-12200ms-gpu.png
+  %TEMP%\nfm-1211\b3-slide-seed7\32-ingame-2500ms-gpu.png
+  %TEMP%\nfm-1211\c-side\69-ingame-9000ms-gpu.png
+  %TEMP%\nfm-1211\c-side\31-ingame-2200ms-gpu.png
+  %TEMP%\nfm-1211\e-night10\45-ingame-7300ms-gpu.png
+  %TEMP%\nfm-1211\g1-split-gpu\53-ingame-gpu.png
+prompt: These are screenshots from a racing game in deep snow: tyre ruts behind cars, a car that slid sideways, cars from the side, the snow surface across the map, a night stage and split screen. Does the snow look realistic, like real deep snow after cars drove and drifted through it? For each picture say what looks real and what looks wrong (how deep the ruts are, the walls of the ruts, the heap a sliding car pushes up, any snow drawn in front of a car that should be behind it, choppy or blocky shapes, colours that do not fit), most important first, and rate the realism from 1 to 10.
+== answer
+Reading additional input from stdin...
+OpenAI Codex v0.171.0
+--------
+workdir: %USERPROFILE%\Desktop\nfm-lit-master\out\turn-1211a
+model: gpt-6-luna
+provider: openai
+approval: untrusted
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a262ca-446a-7110-b0f0-3d4183cd9676
+--------
+user
+These are screenshots from a racing game in deep snow: tyre ruts behind cars, a car that slid sideways, cars from the side, the snow surface across the map, a night stage and split screen. Does the snow look realistic, like real deep snow after cars drove and drifted through it? For each picture say what looks real and what looks wrong (how deep the ruts are, the walls of the ruts, the heap a sliding car pushes up, any snow drawn in front of a car that should be behind it, choppy or blocky shapes, colours that do not fit), most important first, and rate the realism from 1 to 10.
+warning: clamping SessionEnd hook timeout to 3s in %USERPROFILE%\.codex\plugins\cache\openai-codex\codex\1.0.6\hooks\hooks.json
+codex
+**Overall: 3/10.** The tire paths give a readable sense that cars have driven through snow, but the snow itself looks more like jagged, faceted ice or a stylized surface than deep, deformable snow. Real deep-snow ruts would usually have compacted tracks with uneven raised edges; a car sliding sideways would push a more continuous berm ahead of it. Here the ridges are often too sharp, blocky, or scattered.
+### Image 1 — 3/10
+- **Most convincing:** The paired tracks behind the car suggest its tires are digging into the snow.
+- **Most wrong:** The ruts have very tall, serrated-looking edges, more like carved trenches than compressed snow. The surrounding surface is covered in oversized, random triangular chunks, and the many straight blue-white bands make the snow feel patterned across the whole map.
+- **Car overlap:** The tracks read clearly behind the car; I don’t see an obvious snow mound drawn over it.
+### Image 2 — 3/10
+- **Most convincing:** The car’s curved tracks suggest a turn or slide, and the distant checkpoint and cars help give the surface scale.
+- **Most wrong:** The surface is dominated by long, evenly spaced stripes and sharp polygonal slabs. The pale mound near the car looks like a detached chunk rather than snow pushed aside by the tires. The ruts don’t show much soft, continuous buildup along their edges.
+- **Car overlap:** The snow beside the car looks close to its body, but I don’t see a clear case of snow wrongly covering the car.
+### Image 3 — 2/10
+- **Most convincing:** The close view makes the tire grooves and the car’s contact with the snow easy to read.
+- **Most wrong:** The car is right against the barrier, and the large flat gray wall dominates the scene; it’s hard to read the contact as snow being pushed around. The snow beside and behind the car forms a broad, dotted, abruptly edged patch rather than a coherent sliding berm. The ground is again sharply faceted.
+- **Car overlap:** The car and wall meet in a visually confusing way, though the screenshot alone doesn’t make it clear whether snow is incorrectly rendered in front of the car.
+### Image 4 — 3/10
+- **Most convincing:** The curving track across the snow gives a sense of the car changing direction.
+- **Most wrong:** The snow looks like a field of broad, smooth stripes with scattered angular slabs. There’s little visible raised edge beside the tracks, and the pale wedge in the foreground reads more like a hard polygon than a soft pile pushed up by a sliding car.
+- **Car overlap:** The car is unobscured; the wedge is separate from it in this frame.
+### Image 5 — 2/10
+- **Most convincing:** The tracks and spray behind the car suggest motion, and the dark, low-contrast surface suits a night scene.
+- **Most wrong:** The snow and spray pick up intense purple, red, and blue patches that make the surface look like glowing effects or reflections rather than snow. The terrain is still made of large, jagged facets, while the trails look unusually bright and colorful.
+- **Car overlap:** The colored spray sits around and behind the car; I don’t see snow incorrectly drawn over the body.
+### Image 6 — 4/10
+- **Most convincing:** Both panes show tracks continuing behind their cars, and the lower car has two distinct grooves that read as tire paths. The smoother paths are closer to plausible compressed snow than the large piles in some other frames.
+- **Most wrong:** The snow beyond the tracks is a very regular pattern of broad, hard-edged bands. The grooves look shallow and clean compared with deep snow, and there’s little raised snow at their sides.
+- **Car overlap:** Both cars are clearly in front of their tracks, with no obvious snow drawn over either one.
+tokens used
+39,331
+**Overall: 3/10.** The tire paths give a readable sense that cars have driven through snow, but the snow itself looks more like jagged, faceted ice or a stylized surface than deep, deformable snow. Real deep-snow ruts would usually have compacted tracks with uneven raised edges; a car sliding sideways would push a more continuous berm ahead of it. Here the ridges are often too sharp, blocky, or scattered.
+
+### Image 1 — 3/10
+
+- **Most convincing:** The paired tracks behind the car suggest its tires are digging into the snow.
+- **Most wrong:** The ruts have very tall, serrated-looking edges, more like carved trenches than compressed snow. The surrounding surface is covered in oversized, random triangular chunks, and the many straight blue-white bands make the snow feel patterned across the whole map.
+- **Car overlap:** The tracks read clearly behind the car; I don’t see an obvious snow mound drawn over it.
+
+### Image 2 — 3/10
+
+- **Most convincing:** The car’s curved tracks suggest a turn or slide, and the distant checkpoint and cars help give the surface scale.
+- **Most wrong:** The surface is dominated by long, evenly spaced stripes and sharp polygonal slabs. The pale mound near the car looks like a detached chunk rather than snow pushed aside by the tires. The ruts don’t show much soft, continuous buildup along their edges.
+- **Car overlap:** The snow beside the car looks close to its body, but I don’t see a clear case of snow wrongly covering the car.
+
+### Image 3 — 2/10
+
+- **Most convincing:** The close view makes the tire grooves and the car’s contact with the snow easy to read.
+- **Most wrong:** The car is right against the barrier, and the large flat gray wall dominates the scene; it’s hard to read the contact as snow being pushed around. The snow beside and behind the car forms a broad, dotted, abruptly edged patch rather than a coherent sliding berm. The ground is again sharply faceted.
+- **Car overlap:** The car and wall meet in a visually confusing way, though the screenshot alone doesn’t make it clear whether snow is incorrectly rendered in front of the car.
+
+### Image 4 — 3/10
+
+- **Most convincing:** The curving track across the snow gives a sense of the car changing direction.
+- **Most wrong:** The snow looks like a field of broad, smooth stripes with scattered angular slabs. There’s little visible raised edge beside the tracks, and the pale wedge in the foreground reads more like a hard polygon than a soft pile pushed up by a sliding car.
+- **Car overlap:** The car is unobscured; the wedge is separate from it in this frame.
+
+### Image 5 — 2/10
+
+- **Most convincing:** The tracks and spray behind the car suggest motion, and the dark, low-contrast surface suits a night scene.
+- **Most wrong:** The snow and spray pick up intense purple, red, and blue patches that make the surface look like glowing effects or reflections rather than snow. The terrain is still made of large, jagged facets, while the trails look unusually bright and colorful.
+- **Car overlap:** The colored spray sits around and behind the car; I don’t see snow incorrectly drawn over the body.
+
+### Image 6 — 4/10
+
+- **Most convincing:** Both panes show tracks continuing behind their cars, and the lower car has two distinct grooves that read as tire paths. The smoother paths are closer to plausible compressed snow than the large piles in some other frames.
+- **Most wrong:** The snow beyond the tracks is a very regular pattern of broad, hard-edged bands. The grooves look shallow and clean compared with deep snow, and there’s little raised snow at their sides.
+- **Car overlap:** Both cars are clearly in front of their tracks, with no obvious snow drawn over either one.
+== exit 0

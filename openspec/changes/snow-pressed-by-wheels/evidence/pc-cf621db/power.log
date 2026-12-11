@@ -1,0 +1,5 @@
+time: 2026-12-11T03:10:35.1719297+02:00
+PowerLineStatus: Online (Online = on the charger)
+BatteryLifePercent: 100
+Win32_Battery BatteryStatus: 2 (2 = on AC power)
+Display kept awake during the round: SetThreadExecutionState(0x80000003) every 30 s from a hidden PowerShell process

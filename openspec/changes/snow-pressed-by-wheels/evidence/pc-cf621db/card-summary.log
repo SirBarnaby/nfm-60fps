@@ -1,0 +1,13 @@
+a-snow exit 0 killed=False 156s pngs=372
+b-slide exit 0 killed=False 158s pngs=360
+c-side exit 0 killed=False 158s pngs=342
+d-projection exit 0 killed=False 155s pngs=373
+e-night10 exit 0 killed=False 156s pngs=359
+f-rain exit 0 killed=False 112s pngs=272
+g1-split-gpu exit 0 killed=False 149s pngs=232
+g2-split-soft exit 0 killed=False 107s pngs=130
+card done 2026-12-11T03:41:42.6590480+02:00
+b2-slide300 exit 0 killed=False 155s pngs=369
+card done 2026-12-11T03:45:04.9609208+02:00
+b3-slide-seed7 exit 0 killed=False 155s pngs=380
+card done 2026-12-11T03:47:51.6923999+02:00
