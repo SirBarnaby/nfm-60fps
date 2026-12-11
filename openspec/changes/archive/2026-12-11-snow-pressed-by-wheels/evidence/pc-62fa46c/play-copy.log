@@ -1,0 +1,11 @@
+play-copy.log: whether to move the play copy %USERPROFILE%\Desktop\nfm-lit-latest to 62fa46c (2026-12-11)
+
+Conditions (all four must hold):
+- every gate in step 3 passed: yes (build Done.; 20 matched, 0 differed, golden frames 95 same; rollback 50 the same;
+  spec check 22 areas, 223 requirements, every one checked; band check passed; extras 292 passed, 0 failed)
+- no card run failed: yes (all eight exit 0, none killed; the b-slide rerun also exit 0)
+- Codex realism mean above 3.50 (last round, ee363be): NO, 2.50 (3 3 2 2 2 3, codex-realism.log)
+- no java.exe, javaw.exe or madness64.exe running from the play copy: yes, none
+=> not updated: the Codex mean is not above 3.50.
+
+The play copy stays at ee363be, as built and AOT-checked in the last round. I made no backup and changed nothing there.

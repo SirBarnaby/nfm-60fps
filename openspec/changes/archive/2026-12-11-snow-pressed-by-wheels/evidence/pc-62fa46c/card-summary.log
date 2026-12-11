@@ -1,0 +1,32 @@
+a-snow exit 0 killed=False 154s pngs=410
+b-slide exit 0 killed=False 155s pngs=350
+c-side exit 0 killed=False 159s pngs=344
+d-projection exit 0 killed=False 155s pngs=379
+e-night10 exit 0 killed=False 155s pngs=350
+f-crater exit 0 killed=False 156s pngs=338
+g1-split-gpu exit 0 killed=False 158s pngs=241
+g2-split-soft exit 0 killed=False 92s pngs=96
+card done 2026-12-11T07:47:41.7866637+02:00
+
+Numbers per run (all on the charger: power at end Online, 100%, every run)
+a-snow        exit 0, 154 s, 410 pictures, no frame held. Depth test, % of pixels that differ per shot 1-20:
+              0.6144 0.5019 0.6906 0.6004 2.0808 1.8736 1.8760 1.8784 2.0315 2.0513
+              4.8840 1.5617 1.1333 0.8549 1.2208 0.2425 0.3289 0.7469 1.2936 1.5494  (range 0.24-4.88%)
+              countdown 59 fps, race 52 fps over 98 s (longest frame 78 ms)
+b-slide       exit 0, 155 s, 350 pictures. The card held 106 and 100 ms (countdown). Whip (seed 7): from speed 206,
+              handbrake, brake and left for 28 ticks turned the car 1 3 6 10 16 23 30 37 41 43 43 ... 43 (against the
+              wall). countdown 54 fps, race 54 fps over 101 s (longest 121 ms)
+b-slide rerun exit 0, 154 s, 368 pictures (same options, own folder, card-b-slide-rerun.log). The card held 171 ms
+              (countdown) and 476 ms (race). Whip turned the car 1 3 6 ... 107 114 118 119 119 ... 118 118.
+              race 53 fps over 109 s (longest 486 ms)
+c-side        exit 0, 159 s, 344 pictures. The card held 183, 165, 113 ms (countdown). countdown 48 fps,
+              race 60 fps over 95 s (longest 94 ms)
+d-projection  exit 0, 155 s, 379 pictures, no frame held. Projection test 40 shots, worst 0.0157% (shot 3),
+              all others <= 0.0060%. countdown 60 fps, race 50 fps
+e-night10     exit 0, 155 s, 350 pictures. The card held 144 ms (countdown), 157 and 136 ms (race).
+              countdown 54 fps, race 44 fps over 98 s
+f-crater      exit 0, 156 s, 338 pictures. The card held 108 and 167 ms (countdown). countdown 49 fps,
+              race 60 fps over 93 s
+g1-split-gpu  exit 0, 158 s, 241 pictures. The card held 112 ms (split countdown) and 173, 101, 103, 167, 195,
+              156 ms (split race). split countdown 56 fps, split race 42 fps and 52 fps
+g2-split-soft exit 0, 92 s, 96 pictures (software renderer). split countdown 4 fps, split race 4 and 5 fps

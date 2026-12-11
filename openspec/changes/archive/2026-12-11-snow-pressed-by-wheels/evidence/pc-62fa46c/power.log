@@ -1,0 +1,2 @@
+2026-12-11T07:19:10.7652216+02:00 start: Win32_Battery BatteryStatus=2 (2 = on AC) charge=100%; PowerLineStatus=Online; keep-awake loop SetThreadExecutionState(0x80000003) every 30 s for at most 90 min, process 34048; head 62fa46c Ruts: soft pressed walls, no "ice shard" teeth: both faces of a cell lit alike across a wall
+end 2026-12-11T07:55:50.8524230+02:00: Win32_Battery BatteryStatus=2 charge=100%; PowerLineStatus=Online; keep-awake 34048 stopped

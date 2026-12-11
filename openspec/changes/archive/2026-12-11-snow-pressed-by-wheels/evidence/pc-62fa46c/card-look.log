@@ -1,0 +1,92 @@
+card-look.log: the pictures from the card runs of 62fa46c (snow passes 5 and 6), looked at by me on the PC.
+Card shots are in %USERPROFILE%\AppData\Local\Temp\nfm-1211e\<run>\NN-<phase>-<ms>-gpu.png, 1920x1080.
+The ms in a shot's name is not race time.
+I looked at contact sheets around each time the brief names, then at full size and at 2x-4x crops of the files named below.
+The slide run's whip happened against the wall: it turned the car only to 43 and held.
+So I ran b-slide once more, with the same options (card-b-slide-rerun.log): that whip turned the car to 119.
+Its shots are in %USERPROFILE%\AppData\Local\Temp\nfm-1211e-rerun\b-slide\.
+
+1. Does any snow, rut, spray, clump or powder draw over a nearer car?
+   No snow bed, rut or rut lip draws over a nearer car's body in any picture I looked at. Powder does sit over parts
+   of cars, always where it is thrown, so it can rightly be in front; one frame cannot prove its depth:
+   - a-snow 31-ingame-2700ms-gpu.png (the car landing at the edge of a raised piece), 3x crop x 660-1120, y 560-760:
+     a white powder burst, drawn as dither, covers most of the car's near side, its rear and its near rear wheel.
+     The burst surrounds the car (it reaches over the piece beside it too), so it reads as the landing's powder
+     around the car, not as the bed. A white streak runs out from the far front wheel over the bed.
+   - a-snow 35-ingame-3200ms-gpu.png: an orange car is nearest the camera, right behind the player's car.
+     The bed and ruts stay under it. White powder dither covers its lower grey skirt and its left rear tyre
+     (about x 887-1220, y 1033-1073), where its own rear tyres throw powder back toward the camera.
+   - a-snow 33-ingame-3000ms-gpu.png: the body is clean. There is a dither square over the right rear tyre
+     (about x 1015-1045, y 695-720).
+   - c-side 27-ingame-2300ms-gpu.png: the green car in front of the player's car hides it correctly. Powder haze
+     lies around both cars.
+   - e-night10 55-ingame-7400ms-gpu.png: the red tail-light glow (dither) covers the car's rear and the bed behind it,
+     as last round. A small lavender puff touches the bottom of the right rear tyre (about x 1030-1060, y 705-725).
+
+2. Do the rut walls still show sharp facets or light/dark teeth like broken glass?
+   Mostly not.
+   - The near ruts are soft trenches with blotchy, dithered powder patches and long light/dark streaks along
+     them. They no longer have the regular teeth or the shard-like facets of last round.
+     Files: a-snow 29-ingame-2300ms (2x crop), 33-ingame-3000ms (2x crop), c-side 46-ingame-6800ms.
+   - Some facets are left at the lips: c-side 46-ingame-6800ms has small angular pieces along the rut band's edge,
+     and e-night10 55-ingame-7400ms has jagged dark lips.
+
+3. Do far ruts still look like thin machined lines?
+   Yes. Ruts left by other cars are crisp, thin, straight double lines like rails:
+   - a-snow 20-ingame-1000ms (both sides of the player's car)
+   - a-snow 29-ingame-2300ms (left of the car)
+   - a-snow 33-ingame-3000ms (right of the car)
+   - c-side 25-ingame-1800ms barely shows the player's own rut at that distance.
+
+4. Is there a heap where the car slid?
+   - First b-slide run: no slide picture. The car hit the wall at about 21000 ms and the whip turned it only to 43
+     there (b-slide 103-105, 22600-23400 ms).
+   - Rerun, 93-ingame-20500ms-gpu.png (2x crop x 560-1360, y 440-860): yes. A low, rounded swell of snow stands at
+     the car's left side where it slid (about x 750-920, y 650-715). It is soft and wide, not a pointed heap.
+
+5. Does the bed still read as long straight stripes?
+   Partly. The long straight bands are still there:
+   - in the middle distance in a-snow 20, 33 and 35
+   - fanning toward the camera in c-side 46-ingame-6800ms and g1 65-race2-02900ms (lower pane)
+   - across the night bed in e-night10 55
+   Up close the bed reads more as faceted swells now (c-side 25-ingame-1800ms, f-crater 91-ingame-23200ms).
+
+6. Do the ramps' tops look like the bed's snow?
+   Close in colour, but flat.
+   - In the depth shot depth-011-on.png (a big raised piece under the airborne car) the top is #DAE2EE beside a bed
+     of #E2EAF6, a single even shade with none of the bed's facets.
+   - f-crater 91-ingame-23200ms-gpu.png: the ramp under the yellow car is bright white on top with a dithered
+     darker steep face. It reads as snow.
+   - a-snow 20-ingame-1000ms: the far ramp is white on top with grey sides.
+
+7. Does the arch snow read as snow in the wheel well?
+   Not quite. c-side 46-ingame-6800ms-gpu.png (4x crop x 400-740, y 440-620) and a-snow 31-ingame-2700ms both show
+   a thin white arc hugging the top of each near tyre, with no white wedge. It reads as a white rim line on the
+   tyre more than as snow packed in the wheel well.
+
+8. Do the drifts look like white pillows or swells of the bed?
+   Swells of the bed. I saw no white pillows or loose white lumps on the bed this round. The drifts are faceted
+   rises in the bed's own blue-white (a-snow 20-ingame-1000ms left side, c-side 25-ingame-1800ms,
+   f-crater 91-ingame-23200ms).
+
+9. Can clumps of snow be seen behind fast cars?
+   - By day, not as clumps. Behind a fast car I see dithered powder puffs behind each rear wheel, and a few small
+     white specks the size and shape of the falling flakes (a-snow 29-ingame-2300ms 2x crop, a-snow 33).
+     Nothing reads as a lump of snow.
+   - At night there are lavender puffs behind the car: a large see-through lavender octagon behind the left rear
+     wheel (e-night10 55-ingame-7400ms, about x 838-945, y 760-865) and another in 56-ingame-7500ms.
+     They are lavender, not snow-coloured.
+
+10. Does anything draw over the HUD?
+    No. The HUD is clean in a-snow 20, 31, 33 and 35, f-crater 91, e-night10 55 and g1 65-race2-02900ms (both panes).
+    Falling snow passes between HUD items, and the sky's clouds stay behind the bars.
+
+Other
+- Depth test, the largest change was depth-011, 4.884% of pixels; the others were 0.24-2.08%.
+  The car is in the air over a big raised piece. With the game's order (depth-011-off.png) its dark shadow lies on
+  the piece's top. With depth on (depth-011-on.png) there is no shadow at all. The piece's top hides the shadow
+  drawn below it. That is a look the original had and the depth test loses there. One shot, so I don't know how
+  often it happens in play.
+- g1 65-race2-02900ms, lower pane: Player 2 is wasted all through race 2. The game's own HUD messages
+  "Power low, perform stunt!" and "Player 1 races on" are drawn over each other. That is the HUD's own text, not snow.
+- Projection test: 40 shots, worst 0.0157%. Split screen: both panes drawn and separate.

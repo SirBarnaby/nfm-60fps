@@ -1,0 +1,132 @@
+== codex realism 2026-12-11T07:52:15.9544749+02:00
+command: codex exec --sandbox read-only -m gpt-6-luna <prompt> -i <each picture>
+pictures, in order:
+  %TEMP%\nfm-1211e\a-snow\33-ingame-3000ms-gpu.png
+  %TEMP%\nfm-1211e-rerun\b-slide\93-ingame-20500ms-gpu.png
+  %TEMP%\nfm-1211e\c-side\46-ingame-6800ms-gpu.png
+  %TEMP%\nfm-1211e\c-side\25-ingame-1800ms-gpu.png
+  %TEMP%\nfm-1211e\e-night10\55-ingame-7400ms-gpu.png
+  %TEMP%\nfm-1211e\g1-split-gpu\65-race2-02900ms-gpu.png
+prompt: These are screenshots from a racing game in deep snow: tyre ruts behind cars, a car that slid sideways, cars from the side, the snow surface across the map, a night stage and split screen. Does the snow look realistic, like real deep snow after cars drove and drifted through it? For each picture say what looks real and what looks wrong (how deep the ruts are, the walls of the ruts, the heap a sliding car pushes up, any snow drawn in front of a car that should be behind it, choppy or blocky shapes, colours that do not fit), most important first, and rate the realism from 1 to 10.
+== answer
+Reading additional input from stdin...
+OpenAI Codex v0.171.0
+--------
+workdir: %USERPROFILE%\Desktop\nfm-lit-master\out\turn-1211e
+model: gpt-6-luna
+provider: openai
+approval: untrusted
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a263a8-cc2e-71b2-86e1-f92e8ed28d8e
+--------
+user
+These are screenshots from a racing game in deep snow: tyre ruts behind cars, a car that slid sideways, cars from the side, the snow surface across the map, a night stage and split screen. Does the snow look realistic, like real deep snow after cars drove and drifted through it? For each picture say what looks real and what looks wrong (how deep the ruts are, the walls of the ruts, the heap a sliding car pushes up, any snow drawn in front of a car that should be behind it, choppy or blocky shapes, colours that do not fit), most important first, and rate the realism from 1 to 10.
+warning: Configured value for `approval_policy` is disallowed by requirements; falling back to required value UnlessTrusted. Details: invalid value for `approval_policy`: `Never` is not in the allowed set [UnlessTrusted, OnRequest] (set by enterprise-managed requirements Baseline (e5b3b5b4-966c-4e69-b751-ffad4b179dda))
+warning: clamping SessionEnd hook timeout to 3s in %USERPROFILE%\.codex\plugins\cache\openai-codex\codex\1.0.6\hooks\hooks.json
+2026-12-11T05:52:18.321126Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp\", scope=\"user:read account:read\"" })
+2026-12-11T05:52:18.868034Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.context7.com/.well-known/oauth-protected-resource/mcp\"" })
+codex
+Overall, the snow reads as stylized low-poly terrain with drifting effects, rather than deep snow being physically compressed and pushed aside. Real deep-snow ruts would usually have clear troughs where the tires compacted the snow, with irregular raised edges and some displaced snow where a car plowed or slid through.
+
+### 1. Snow track, 3000 ms
+
+**Most important:** The tracks look like broad, overlapping translucent ribbons. They don’t clearly show two tire-width troughs or raised edges, so it’s hard to read their depth or how the tires made them.
+
+The snowy landscape and scattered flakes set the scene, but the track shapes look smooth and layered rather than like compressed snow. The car is cleanly in front of the marks behind it.
+
+**Realism: 3/10**
+
+### 2. Snowbank ahead of the car, 20500 ms
+
+**Most important:** The large bank looks like a steep, nearly uniform slab. A car meeting deep snow might plow a wedge into it, with a messy buildup at the contact point; here, there’s little visible connection between the car and the bank.
+
+The tire marks in the foreground are broad and faceted, without distinct ruts or berms. The snow, car, and bank have a consistent pale palette, though the scene feels more like angular terrain than soft snow.
+
+**Realism: 3/10**
+
+### 3. Side view by the wall, 6800 ms
+
+**Most important:** There’s no clear heap of snow pushed up by the sideways car. The car is close to the wall, but the snow doesn’t appear piled or scattered where a sliding car would have displaced it.
+
+The wall is a large, clean geometric shape, and the surface beneath the car is heavily streaked and faceted. The car itself is easy to distinguish from the snow; I don’t see snow incorrectly drawn over it.
+
+**Realism: 2/10**
+
+### 4. Snow surface across the map, 1800 ms
+
+**Most important:** The surface is made of very large, crisp triangular patches. That blocky pattern overwhelms any impression of powder, packed snow, or tire marks.
+
+The distant wall and fence give the scene depth, and the colors fit a cold landscape. But there are no convincing deep ruts, raised rut walls, or displaced piles to show where cars have driven.
+
+**Realism: 2/10**
+
+### 5. Night stage, 7400 ms
+
+**Most important:** The purple sky and ground make the snow feel like a strong lighting effect rather than snow at night. The bright red and violet glow around the car and trail also makes the track look more like a game effect than snow pushed aside.
+
+There is a visible trail behind the car, but it looks like a diffuse plume instead of defined tire ruts with raised edges. The darker distant terrain helps separate the horizon.
+
+**Realism: 2/10**
+
+### 6. Split screen
+
+**Most important:** In both panes, the tracks read as broad bands across the snow, not two deep, compressed tire paths. The wide bank ahead is smooth and slab-like, with no irregular heap where the cars meet it.
+
+The top car has a visible trail behind it; the bottom car is clearly separate from the snow. The pale winter colors work, but the large angular patches and smooth surfaces make the snow feel hard and stylized.
+
+**Realism: 3/10**
+tokens used
+39,523
+Overall, the snow reads as stylized low-poly terrain with drifting effects, rather than deep snow being physically compressed and pushed aside. Real deep-snow ruts would usually have clear troughs where the tires compacted the snow, with irregular raised edges and some displaced snow where a car plowed or slid through.
+
+### 1. Snow track, 3000 ms
+
+**Most important:** The tracks look like broad, overlapping translucent ribbons. They don’t clearly show two tire-width troughs or raised edges, so it’s hard to read their depth or how the tires made them.
+
+The snowy landscape and scattered flakes set the scene, but the track shapes look smooth and layered rather than like compressed snow. The car is cleanly in front of the marks behind it.
+
+**Realism: 3/10**
+
+### 2. Snowbank ahead of the car, 20500 ms
+
+**Most important:** The large bank looks like a steep, nearly uniform slab. A car meeting deep snow might plow a wedge into it, with a messy buildup at the contact point; here, there’s little visible connection between the car and the bank.
+
+The tire marks in the foreground are broad and faceted, without distinct ruts or berms. The snow, car, and bank have a consistent pale palette, though the scene feels more like angular terrain than soft snow.
+
+**Realism: 3/10**
+
+### 3. Side view by the wall, 6800 ms
+
+**Most important:** There’s no clear heap of snow pushed up by the sideways car. The car is close to the wall, but the snow doesn’t appear piled or scattered where a sliding car would have displaced it.
+
+The wall is a large, clean geometric shape, and the surface beneath the car is heavily streaked and faceted. The car itself is easy to distinguish from the snow; I don’t see snow incorrectly drawn over it.
+
+**Realism: 2/10**
+
+### 4. Snow surface across the map, 1800 ms
+
+**Most important:** The surface is made of very large, crisp triangular patches. That blocky pattern overwhelms any impression of powder, packed snow, or tire marks.
+
+The distant wall and fence give the scene depth, and the colors fit a cold landscape. But there are no convincing deep ruts, raised rut walls, or displaced piles to show where cars have driven.
+
+**Realism: 2/10**
+
+### 5. Night stage, 7400 ms
+
+**Most important:** The purple sky and ground make the snow feel like a strong lighting effect rather than snow at night. The bright red and violet glow around the car and trail also makes the track look more like a game effect than snow pushed aside.
+
+There is a visible trail behind the car, but it looks like a diffuse plume instead of defined tire ruts with raised edges. The darker distant terrain helps separate the horizon.
+
+**Realism: 2/10**
+
+### 6. Split screen
+
+**Most important:** In both panes, the tracks read as broad bands across the snow, not two deep, compressed tire paths. The wide bank ahead is smooth and slab-like, with no irregular heap where the cars meet it.
+
+The top car has a visible trail behind it; the bottom car is clearly separate from the snow. The pale winter colors work, but the large angular patches and smooth surfaces make the snow feel hard and stylized.
+
+**Realism: 3/10**
+== exit 0
+scores (image 1-6): 3 3 2 2 2 3, mean 2.50 (last round ee363be: 4 3 3 4 3 4, mean 3.50). Picture 2 is from the b-slide rerun (the first run's whip came against the wall); Codex read the wall behind it as a snowbank.
