@@ -567,8 +567,10 @@ final class SnowBed {
         if (i < 0 || i >= queuedDrifts) {
             return;
         }
+        onBed = true; // its feet and crest on the waves of the bed under them, not floating over a trough
         ridge(canvas, dX[i], GROUND - SnowField.level(deep), dZ[i], dAX[i], dAZ[i], dLong[i], dWide[i], dHigh[i], 0F,
                 0F);
+        onBed = false;
         drawnDrifts++;
     }
 
@@ -628,11 +630,14 @@ final class SnowBed {
     private static final float[] WIDE = {0.8F, 1F, 1F, 0.76F};
     private static final float[] HIGH = {0.55F, 1F, 0.92F, 0.5F};
 
+    /** The ridge being drawn stands on the bed's top under each of its points (a drift), not at one height. */
+    private boolean onBed;
+
     private void point(int k, float x, float y, float z, float ax, float az, float nx, float nz, float along,
             float across, float up) {
         px[k] = x + ax * along + nx * across;
-        py[k] = y - up;
         pz[k] = z + az * along + nz * across;
+        py[k] = (onBed ? GROUND - snow.field.height(px[k], pz[k]) : y) - up;
     }
 
     /** One face of a shape that bulges nowhere inwards, if it is turned to the eye: its corners {@code a, b, c} and {@code e} (-1 for three). */

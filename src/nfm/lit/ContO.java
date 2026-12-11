@@ -138,11 +138,12 @@ public class ContO {
                     if (t.skd[piece] == 0) {
                         thickness = stg[puff] * stg[puff] * stg[puff] + 2;
                     }
-                    red = (int) ((t.c[piece][0] * 0.87D * thickness + Medium.cfade[0] * 2
+                    int[] road = FeatureBridge.covered(t.c[piece]); // under the weather's snow or wet, as the road's top is drawn
+                    red = (int) ((road[0] * 0.87D * thickness + Medium.cfade[0] * 2
                             + Medium.csky[0]) / (3 + thickness));
-                    green = (int) ((t.c[piece][1] * 0.87D * thickness + Medium.cfade[0] * 2
+                    green = (int) ((road[1] * 0.87D * thickness + Medium.cfade[0] * 2
                             + Medium.csky[1]) / (3 + thickness));
-                    blue = (int) ((t.c[piece][2] * 0.87D * thickness + Medium.cfade[0] * 2
+                    blue = (int) ((road[2] * 0.87D * thickness + Medium.cfade[0] * 2
                             + Medium.csky[2]) / (3 + thickness));
                 }
             }

@@ -44,7 +44,7 @@ final class SnowField {
 
     /** A facet is this long along the drifts and this wide across them; each corner lies up to this share of one off its place. */
     static final float ALONG = 300F;
-    static final float ACROSS = 110F;
+    static final float ACROSS = 75F;
     static final float JITTER = 0.25F;
     private static final float DIAGONAL = (float) Math.sqrt(ALONG * ALONG + ACROSS * ACROSS);
     /**
@@ -99,13 +99,20 @@ final class SnowField {
     /** The facets' shading is worked out as if they were this many times steeper. */
     static final float SHOWS = 9F;
     /** A corner lies this share of the bed's depth up, or more, to all of it on a drift's crest. */
-    static final float LOWEST = 0.6F;
+    static final float LOWEST = 0.5F;
     /** The bed's top on the whole lies this share of its depth up (where the roads' ruts lie and the trails are cut from). */
     static final float LEVEL_UP = 0.9F;
-    /** The drifts' ridges lie this far apart, their crests this share of the way across (give or take {@link #CREST_MORE}), the steep lee side beyond. */
-    static final float DRIFT_GAP = 300F;
-    static final float CREST = 0.62F;
-    static final float CREST_MORE = 0.22F;
+    /**
+     * The drifts' ridges lie this far apart (four facets across each), their crests this share of the way across
+     * (give or take {@link #CREST_MORE}): a long gentle slope up from the wind, the steep lee side beyond, as
+     * wind-blown snow lies (the owner, 2026-12-10: "if wind carries snow, then it can be a little bit mimicking
+     * the waves").
+     */
+    static final float DRIFT_GAP = 4F * ACROSS;
+    static final float CREST = 0.74F;
+    static final float CREST_MORE = 0.05F;
+    /** A ridge's crest stands at least this share of its full height along its length, rising and dying away above it. */
+    static final float RIDGE_LOWEST = 0.55F;
     /** A ridge rises and dies away along itself over about this far; it bends this far to either side over {@link #BENDS}. */
     static final float DRIFT_LONG = 1500F;
     static final float BEND = 70F;
@@ -147,8 +154,8 @@ final class SnowField {
     private static final int BUMP_LOOKS = 4;
 
     /**
-     * The grid corners of the facets whose middle is on a road, by their
-     * place in the grid: packed down. A corner, not a facet, is packed, so a
+     * The grid corners of the facets whose middle is on a road, and those
+     * on a road themselves, by their place in the grid: packed down. A corner, not a facet, is packed, so a
      * facet beside the road slopes from the packed snow up to the bed's
      * with no seam between them.
      */
@@ -163,9 +170,9 @@ final class SnowField {
     private SnowRoads road;
     private float deep = SnowBed.THIN;
     private float light = 1F;
-    /* the drifts' way (along the wind) and across them, as the race started */
-    private static float alongX;
-    private static float alongZ = 1F;
+    /* the drifts' way (across the wind) and across them (with it), as the race started */
+    private static float alongX = 1F;
+    private static float alongZ;
     private final float[] cx = new float[3];
     private final float[] cy = new float[3];
     private final float[] cz = new float[3];
@@ -210,8 +217,9 @@ final class SnowField {
         this.road = road;
         tick(deep, r.groundColor);
         float w = (float) Math.sqrt(windX * windX + windZ * windZ);
-        alongX = w > 1e-3F ? windX / w : 0F;
-        alongZ = w > 1e-3F ? windZ / w : 1F;
+        // the ridges lie across the wind, so the way across them runs with it: up the long slope, down the steep lee
+        alongX = w > 1e-3F ? windZ / w : 1F;
+        alongZ = w > 1e-3F ? -windX / w : 0F;
         // the sun from across the drifts, on the side their long slopes face
         lightX = -alongZ * LIGHT_SIDE;
         lightZ = alongX * LIGHT_SIDE;
@@ -238,6 +246,14 @@ final class SnowField {
                         for (int k = 0; k < 4; k++) {
                             roads.add(key(ia + (k & 1), ib + (k >> 1)));
                         }
+                    }
+                    // and every corner that lies on the road itself (a road narrower than a facet is long)
+                    float ca = (ia + JITTER * 2F * (Fall.hash(ia, ib, 43) - 0.5F)) * ALONG;
+                    float cb = (ib + JITTER * 2F * (Fall.hash(ia, ib, 44) - 0.5F)) * ACROSS;
+                    float px = ca * alongX - cb * alongZ;
+                    float pz = ca * alongZ + cb * alongX;
+                    if (px >= road.boxX0[i] && px <= road.boxX1[i] && pz >= road.boxZ0[i] && pz <= road.boxZ1[i]) {
+                        roads.add(key(ia, ib));
                     }
                 }
             }
@@ -365,6 +381,15 @@ final class SnowField {
         return x * alongX + z * alongZ;
     }
 
+    /** The way across the ridges, downwind: x and z of a unit step (for the checks). */
+    static float downwindX() {
+        return -alongZ;
+    }
+
+    static float downwindZ() {
+        return alongX;
+    }
+
     private static float across(float x, float z) {
         return z * alongX - x * alongZ;
     }
@@ -382,7 +407,8 @@ final class SnowField {
         float crest = CREST + CREST_MORE * (Fall.hash(k, 0, 71) - 0.5F) * 2F;
         float s = t < crest ? t / crest : (1F - t) / (1F - crest);
         // the ridge rises and dies away along itself
-        float high = 0.25F + 0.75F * smooth(a / (DRIFT_LONG * (0.7F + 0.6F * Fall.hash(k, 0, 72))) + 17F * Fall.hash(k, 0, 73), k);
+        float high = RIDGE_LOWEST + (1F - RIDGE_LOWEST)
+                * smooth(a / (DRIFT_LONG * (0.7F + 0.6F * Fall.hash(k, 0, 72))) + 17F * Fall.hash(k, 0, 73), k);
         return deepNow * (LOWEST + (1F - LOWEST) * s * high);
     }
 

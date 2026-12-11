@@ -13,6 +13,7 @@ import nfm.lit.features.Wipers;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.CheckCanvas;
 import nfm.lit.features.DrawQueue;
+import nfm.lit.features.Rgb;
 import nfm.lit.features.Explosions;
 import nfm.lit.features.FeatureSettings;
 import nfm.lit.features.Features;
@@ -73,6 +74,21 @@ public final class WeatherCheck {
             coverRoads = roads;
             coverCars = cars;
         }
+
+        int sidesRgb;
+        float sides;
+        int hillsRgb;
+        float hills;
+        float tops;
+
+        @Override
+        public void grade(int sidesRgb, float sides, float tops, int hillsRgb, float hills) {
+            this.sidesRgb = sidesRgb;
+            this.sides = sides;
+            this.tops = tops;
+            this.hillsRgb = hillsRgb;
+            this.hills = hills;
+        }
     }
 
     private RaceView v;
@@ -107,6 +123,7 @@ public final class WeatherCheck {
             c.dropsGoInFits();
             c.lightEnoughToRace();
             c.snowGetsDeeper();
+            c.weatherGrades();
             c.heard();
             c.tyresHeard();
             c.smokeInRain();
@@ -137,6 +154,7 @@ public final class WeatherCheck {
             c.faintByDay();
             c.bedAnywhere();
             c.snowField();
+            c.windWaves();
             c.deepAcrossTheMap();
             c.snowOverRaisedRoad();
             c.trench();
@@ -1107,6 +1125,65 @@ public final class WeatherCheck {
                 "depth " + n(first) + " at the start, " + n(middle) + " after 2 min, " + n(full) + " after 4, "
                         + n(after) + " after 8; the ground " + hex(groundFirst) + " then " + hex(groundFull)
                         + ", snow over " + n(roadsFirst * 100F) + "% then " + n(roadsFull * 100F) + "% of a road");
+    }
+
+    /**
+     * The stage's far hills and its pieces' sides suit the weather: a warm
+     * hill (the game's own orange-brown) and a tan piece's side, as the
+     * weather asks the game to grade them, in snow and in rain.
+     */
+    private void weatherGrades() {
+        int hill = 0x804700; // the game's hills: 170 red, 95 green, no blue, at three quarters' shade
+        int side = 0xbea06e; // a tan piece's side
+        start(Weather.SNOW);
+        ticks(20);
+        int snowHill = Rgb.mix(hill, asked.hillsRgb, asked.hills);
+        int snowSide = Rgb.mix(side, asked.sidesRgb, asked.sides);
+        boolean snowy = far(snowHill, 0xffffff) < far(snowHill, hill) && blueOver(snowHill) > 0
+                && blueOver(snowSide) > blueOver(side) + 30;
+        start(Weather.RAIN);
+        ticks(20);
+        int rainHill = Rgb.mix(hill, asked.hillsRgb, asked.hills);
+        int rainSide = Rgb.mix(side, asked.sidesRgb, asked.sides);
+        boolean wet = lumOf(rainHill) < lumOf(hill) && lumOf(rainSide) < lumOf(side)
+                && chroma(rainHill) < chroma(hill) && chroma(rainSide) < chroma(side) && asked.tops == 1F;
+        weather.raceEnded(v);
+        boolean dry = asked.sides == 0F && asked.hills == 0F;
+        // a sandy stage's ground as the rain grades it while the stage loads: wet earth, darker and duller
+        Air air = new Air();
+        air.begin(Weather.RAIN);
+        int[] sand = {200, 180, 120};
+        air.grade(nfm.lit.features.StageAir.GROUND, sand);
+        int sandy = 0xc8b478;
+        int wetSand = sand[0] << 16 | sand[1] << 8 | sand[2];
+        wet &= lumOf(wetSand) < lumOf(sandy) * 0.85F && chroma(wetSand) < chroma(sandy) * 0.7F;
+        check(F, "the far hills, the ground and the pieces' sides suit the weather: snowy in snow, darker and greyer in rain",
+                snowy && wet && dry,
+                "a hill " + hex(hill) + " is " + hex(snowHill) + " in snow, " + hex(rainHill) + " in rain; a tan side "
+                        + hex(side) + " is " + hex(snowSide) + " in snow, " + hex(rainSide) + " in rain (its top too);"
+                        + " sandy ground " + hex(sandy) + " is " + hex(wetSand) + " in rain; dry: "
+                        + n(asked.sides) + ", " + n(asked.hills));
+    }
+
+    /** How far apart two colours are (red, green and blue). */
+    private static float far(int a, int b) {
+        float r = (a >> 16 & 0xff) - (b >> 16 & 0xff);
+        float g = (a >> 8 & 0xff) - (b >> 8 & 0xff);
+        float l = (a & 0xff) - (b & 0xff);
+        return (float) Math.sqrt(r * r + g * g + l * l);
+    }
+
+    /** How much bluer than red a colour is: cold above 0. */
+    private static int blueOver(int rgb) {
+        return (rgb & 0xff) - (rgb >> 16 & 0xff);
+    }
+
+    /** How far a colour is from grey: its most less its least of red, green and blue. */
+    private static int chroma(int rgb) {
+        int r = rgb >> 16 & 0xff;
+        int g = rgb >> 8 & 0xff;
+        int b = rgb & 0xff;
+        return Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b));
     }
 
     private static float lumOf(int rgb) {
@@ -2660,6 +2737,116 @@ public final class WeatherCheck {
      * it: a floor below its top, walls down to it, berms above it, and faces
      * turned from the eye left out.
      */
+    /**
+     * The wind shapes the bed in waves across the map: along the wind each
+     * rises over at least twice the way it falls, a quarter of the bed's
+     * depth or more from trough to crest, no crest over 24 units; along a
+     * ridge its crest rises and dies away; the bed drawn follows them.
+     */
+    private void windWaves() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        float deep = SnowBed.deep(weather.depth);
+        frame(0F, 100F, v.z[0] - 500F, 0F, 0F);
+        float wx = SnowField.downwindX();
+        float wz = SnowField.downwindZ();
+        float rx = -wz; // along the ridges
+        float rz = wx;
+        int waves = 0;
+        int steep = 0;
+        float leastRise = Float.MAX_VALUE;
+        float leastHigh = Float.MAX_VALUE;
+        float highest = 0F;
+        int lines = 8;
+        int most = 12;
+        float[][] crests = new float[lines][most];
+        int[] crestsOf = new int[lines];
+        float step = 2F;
+        for (int line = 0; line < lines; line++) {
+            float ox = v.x[0] + rx * line * 600F;
+            float oz = v.z[0] + rz * line * 600F;
+            float last = SnowField.top(ox, oz, deep);
+            boolean rising = true;
+            float troughAt = Float.NaN;
+            float troughH = last;
+            float crestAt = Float.NaN;
+            float crestH = 0F;
+            for (float d = step; d < 4000F; d += step) {
+                float h = SnowField.top(ox + wx * d, oz + wz * d, deep);
+                highest = Math.max(highest, h);
+                if (rising && h < last - 1e-4F) { // a crest at d - step
+                    rising = false;
+                    crestAt = d - step;
+                    crestH = last;
+                } else if (!rising && h > last + 1e-4F) { // a trough at d - step: a whole wave if one came before
+                    rising = true;
+                    if (!Float.isNaN(troughAt)) {
+                        float rise = crestAt - troughAt;
+                        float fall = d - step - crestAt;
+                        waves++;
+                        steep += rise >= 2F * fall ? 1 : 0;
+                        leastRise = Math.min(leastRise, crestH - Math.max(troughH, last));
+                        if (crestsOf[line] < most) {
+                            crests[line][crestsOf[line]++] = crestH;
+                        }
+                    }
+                    troughAt = d - step;
+                    troughH = last;
+                }
+                last = h;
+            }
+        }
+        // along each ridge (the same wave on each line, the lines 600 apart along the ridges) its crest varies
+        int ridges = Integer.MAX_VALUE;
+        for (int line = 0; line < lines; line++) {
+            ridges = Math.min(ridges, crestsOf[line]);
+        }
+        int varying = 0;
+        for (int k = 0; k < ridges; k++) {
+            float lo = Float.MAX_VALUE;
+            float hi = 0F;
+            for (int line = 0; line < lines; line++) {
+                lo = Math.min(lo, crests[line][k]);
+                hi = Math.max(hi, crests[line][k]);
+            }
+            varying += hi - lo >= 0.05F * deep ? 1 : 0;
+            leastHigh = Math.min(leastHigh, lo);
+        }
+        // the bed drawn follows the waves near the eye
+        float sa = 0F;
+        float sb = 0F;
+        float sab = 0F;
+        float saa = 0F;
+        float sbb = 0F;
+        int n = 0;
+        for (float d = 0F; d < 1200F; d += 6F) {
+            float x = v.x[0] + wx * d + rx * 150F;
+            float z = v.z[0] + 300F + wz * d + rz * 150F;
+            if (snow.field.road(x, z)) {
+                continue;
+            }
+            float a = SnowField.top(x, z, deep);
+            float b = snow.field.height(x, z);
+            sa += a;
+            sb += b;
+            sab += a * b;
+            saa += a * a;
+            sbb += b * b;
+            n++;
+        }
+        float cov = sab / n - sa / n * (sb / n);
+        float follows = cov / (float) Math.sqrt(Math.max(1e-6F, (saa / n - sa / n * (sa / n)) * (sbb / n - sb / n * (sb / n))));
+        check(F, "the wind shapes the snow in waves: a long slope up, a short steep lee, crests rising and dying along",
+                waves >= 40 && steep == waves && leastRise >= 0.25F * deep && highest <= 24.01F
+                        && ridges >= 4 && varying >= ridges - 1 && follows >= 0.6F,
+                waves + " waves on " + lines + " lines along the wind, " + steep + " rising over twice the way they fall;"
+                        + " the least " + n(leastRise) + " from trough to crest (a quarter of the bed: " + n(deep / 4F)
+                        + "); crests at most " + n(highest) + "; " + varying + " of " + ridges
+                        + " ridges vary along their length; the bed drawn follows them " + n(follows)
+                        + " (" + n + " samples)");
+    }
+
     private void snowField() {
         start(Weather.SNOW);
         Snow snow = weather.snow;
@@ -2742,7 +2929,7 @@ public final class WeatherCheck {
             onRoad += on ? 1 : 0;
             (on ? roadFacets : offFacets).add(c);
             for (int k = 1; k < c.length; k += 3) {
-                if (on) {
+                if (snow.field.road(c[k - 1], c[k + 1])) { // a corner on the road: packed (a facet across its edge has corners off it)
                     road0 = Math.min(road0, c[k]);
                     road1 = Math.max(road1, c[k]);
                 } else {

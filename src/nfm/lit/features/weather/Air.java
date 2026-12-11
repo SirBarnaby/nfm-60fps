@@ -32,6 +32,13 @@ final class Air {
      * visible with rain").
      */
     static final float RAIN_FADE = 0.85F;
+    /**
+     * How bright wet ground is, of the stage's own, and how much of its colour the rain dulls, so a sandy or
+     * green stage does not keep its dry colour under a grey sky (the owner, 2026-12-10: "terrain color which
+     * does not coincide well with rain").
+     */
+    static final float WET_GROUND = 0.8F;
+    static final float WET_GREYS = 0.4F;
     static final float SNOW_FADE = 0.8F;
 
     /** How much of the ground's colour snow {@code depth} deep (0 to 1) hides. */
@@ -75,11 +82,7 @@ final class Air {
             case StageAir.SKY -> grey(c, 0.72F, 0.80F);
             case StageAir.FOG -> grey(c, fog ? 0.84F : 0.80F, fog ? 0.85F : 0.7F);
             case StageAir.CLOUDS -> grey(c, 0.60F, 0.8F);
-            case StageAir.GROUND, StageAir.POLYS -> {
-                c[0] = Math.round(c[0] * 0.80F);
-                c[1] = Math.round(c[1] * 0.80F);
-                c[2] = Math.round(c[2] * 0.83F);
-            }
+            case StageAir.GROUND, StageAir.POLYS -> wet(c);
             case StageAir.FADE -> c[0] = fog ? Math.max(1200, Math.min(1800, Math.round(c[0] * 0.25F)))
                     : Math.round(c[0] * RAIN_FADE);
             case StageAir.DENSITY -> {
@@ -125,6 +128,17 @@ final class Air {
         c[0] = clamp(c[0] + (lum * 0.97F - c[0]) * share);
         c[1] = clamp(c[1] + (lum - c[1]) * share);
         c[2] = clamp(c[2] + (lum * 1.05F - c[2]) * share);
+    }
+
+    /** {@code c} as wet earth: {@link #WET_GROUND} as bright (a touch less in blue), its colour {@link #WET_GREYS} of the way to grey. */
+    private static void wet(int[] c) {
+        float r = c[0] * WET_GROUND;
+        float g = c[1] * WET_GROUND;
+        float b = c[2] * (WET_GROUND + 0.03F);
+        float lum = (r * 3 + g * 6 + b) / 10F;
+        c[0] = clamp(r + (lum - r) * WET_GREYS);
+        c[1] = clamp(g + (lum - g) * WET_GREYS);
+        c[2] = clamp(b + (lum - b) * WET_GREYS);
     }
 
     /** {@code c} mostly to the pale grey of a snow sky, brighter where the stage's own was bright. */

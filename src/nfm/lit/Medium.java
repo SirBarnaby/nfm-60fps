@@ -1487,11 +1487,12 @@ public class Medium {
                         if (haze > 0.0F && haze < 10.0F) {
                             if (haze < 3.5)
                                 haze = 3.5F;
-                            int red = (int) ((mtc[mountain][face][0] + cgrnd[0] + csky[0] * haze
+                            int[] hill = FeatureBridge.hills(mtc[mountain][face]); // the weather's grade, if any
+                            int red = (int) ((hill[0] + cgrnd[0] + csky[0] * haze
                                     + cfade[0] * haze) / (2.0F + haze * 2.0F));
-                            int green = (int) ((mtc[mountain][face][1] + cgrnd[1] + csky[1] * haze
+                            int green = (int) ((hill[1] + cgrnd[1] + csky[1] * haze
                                     + cfade[1] * haze) / (2.0F + haze * 2.0F));
-                            int blue = (int) ((mtc[mountain][face][2] + cgrnd[2] + csky[2] * haze
+                            int blue = (int) ((hill[2] + cgrnd[2] + csky[2] * haze
                                     + cfade[2] * haze) / (2.0F + haze * 2.0F));
                             rd.setColor(Colors.of(red, green, blue)); // Mountain Color, should make this editable in the stage code
                             if (mountainX != null) {

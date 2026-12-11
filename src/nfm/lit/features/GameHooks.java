@@ -66,6 +66,18 @@ public interface GameHooks {
     }
 
     /**
+     * What the weather makes of the stage's pieces where the cover does not
+     * lie (their sides, walls, steep faces) and of its far hills, from now
+     * on: the sides mixed by {@code sides} (0 to 1) toward {@code sidesRgb}
+     * (the faces that hold the cover too by {@code tops} of that), the hills
+     * by {@code hills} toward {@code hillsRgb} (0xRRGGBB as shown), as snow
+     * frosts the sides cold and white and rain darkens and dulls every face;
+     * 0 leaves the game's own.
+     */
+    default void grade(int sidesRgb, float sides, float tops, int hillsRgb, float hills) {
+    }
+
+    /**
      * The colour a car's shadow takes on that cover from now on (0xRRGGBB
      * as shown, mixed in as much as the cover lies on the roads), as a
      * shadow on snow is blue; -1 leaves the game's own (what it falls on,

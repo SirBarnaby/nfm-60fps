@@ -112,6 +112,9 @@ final class FeatureBridge {
         coverRoads = 0;
         coverCars = 0;
         coverShadow = -1;
+        sidesShare = 0;
+        sidesTops = 0;
+        hillsShare = 0;
         java.util.Arrays.fill(shadowAbove, 0F);
         Medium.shownFade = 1F;
         Medium.shownFogd = 0;
@@ -211,6 +214,44 @@ final class FeatureBridge {
     static int coverBlue;
     /** The colour a shadow takes on the cover (0xRRGGBB as shown), or -1 for the game's own. */
     static int coverShadow = -1;
+    /*
+     * What the weather makes of the stage's pieces where the cover does not lie, and of its far hills: the colour
+     * (0xRRGGBB as shown) and how much of it, 0 to 256. Plane.d mixes it into a piece's face by how little it holds;
+     * Medium.drawmountains into the hills. Zero unless an extra sets it.
+     */
+    static int sidesRgb;
+    static int sidesShare;
+    /** How much of the sides' grade a face that holds all the cover takes too, 0 to 256. */
+    static int sidesTops;
+    static int hillsRgb;
+    static int hillsShare;
+    private static final int[] hill = new int[3];
+
+    private static final int[] covered = new int[3];
+
+    /** A road piece's colour {@code rgb} (red, green, blue) under what lies on it in the weather: itself when nothing does. */
+    static int[] covered(int[] rgb) {
+        int cover = coverRoads;
+        if (cover == 0) {
+            return rgb;
+        }
+        covered[0] = rgb[0] + ((coverRed - rgb[0]) * cover >> 8);
+        covered[1] = rgb[1] + ((coverGreen - rgb[1]) * cover >> 8);
+        covered[2] = rgb[2] + ((coverBlue - rgb[2]) * cover >> 8);
+        return covered;
+    }
+
+    /** A far hill's colour {@code rgb} (red, green, blue) as the weather grades it: itself when no extra does. */
+    static int[] hills(int[] rgb) {
+        int share = hillsShare;
+        if (share == 0) {
+            return rgb;
+        }
+        hill[0] = rgb[0] + (((hillsRgb >> 16 & 0xff) - rgb[0]) * share >> 8);
+        hill[1] = rgb[1] + (((hillsRgb >> 8 & 0xff) - rgb[1]) * share >> 8);
+        hill[2] = rgb[2] + (((hillsRgb & 0xff) - rgb[2]) * share >> 8);
+        return hill;
+    }
     /** How far over the ground each race car's shadow lies (deep snow), as an extra last said; 0 on the ground. */
     private static final float[] shadowAbove = new float[FramePose.SLOTS];
 
@@ -1401,6 +1442,15 @@ final class FeatureBridge {
             coverBlue = rgb & 0xff;
             coverRoads = Math.max(0, Math.min(256, Math.round(roads * 256F)));
             coverCars = Math.max(0, Math.min(256, Math.round(cars * 256F)));
+        }
+
+        @Override
+        public void grade(int sides, float sidesBy, float tops, int hills, float hillsBy) {
+            sidesRgb = sides & 0xffffff;
+            sidesShare = Math.max(0, Math.min(256, Math.round(sidesBy * 256F)));
+            sidesTops = Math.max(0, Math.min(256, Math.round(tops * 256F)));
+            hillsRgb = hills & 0xffffff;
+            hillsShare = Math.max(0, Math.min(256, Math.round(hillsBy * 256F)));
         }
 
         @Override

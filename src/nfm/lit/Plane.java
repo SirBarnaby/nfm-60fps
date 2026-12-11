@@ -16,8 +16,16 @@ public class Plane {
     public int fs;
     private int disline;
     public boolean road;
-    /** Lies flat enough to hold what falls on it (snow, rain): worked out once from its corners. */
-    boolean flatTop;
+    /**
+     * How much of what falls (snow, the wet of rain) it holds, 0 to 256, by its slope: all of it up to {@link #HOLDS_ALL}
+     * degrees, none past {@link #HOLDS_NONE} (a wall's side): worked out once from its corners.
+     */
+    int holds;
+    /** A face sloped up to this many degrees holds as much as a level one; past {@link #HOLDS_NONE} none. */
+    static final double HOLDS_ALL = 30D;
+    static final double HOLDS_NONE = 55D;
+    private static final double HOLDS_ALL_UP = Math.cos(Math.toRadians(HOLDS_ALL));
+    private static final double HOLDS_NONE_UP = Math.cos(Math.toRadians(HOLDS_NONE));
     /** Part of a race car (set as the car is drawn), which holds less of what falls than the stage's pieces do. */
     static boolean carPart;
     /** How far over the ground the shadows {@link #s} lays now lie: on the snow the car stands on (ContO sets it per object). */
@@ -227,24 +235,58 @@ public class Plane {
         }
     }
 
-    /** True if the polygon's first {@code count} corners lie flatter than about 30 degrees: it is no higher than half its length. */
-    private boolean liesFlat(int count) {
-        int minX = Integer.MAX_VALUE;
-        int maxX = Integer.MIN_VALUE;
-        int minY = Integer.MAX_VALUE;
-        int maxY = Integer.MIN_VALUE;
-        int minZ = Integer.MAX_VALUE;
-        int maxZ = Integer.MIN_VALUE;
-        for (int k = 0; k < count; k++) {
-            minX = Math.min(minX, ox[k]);
-            maxX = Math.max(maxX, ox[k]);
-            minY = Math.min(minY, oy[k]);
-            maxY = Math.max(maxY, oy[k]);
-            minZ = Math.min(minZ, oz[k]);
-            maxZ = Math.max(maxZ, oz[k]);
+    /**
+     * How much of what falls the polygon's first {@code count} corners hold, 0 to 256, by the slope of their plane
+     * (its normal by Newell's sums, either side up, so a face's winding does not matter).
+     */
+    static int holds(int[] x, int[] y, int[] z, int count) {
+        if (count < 3) {
+            return 0;
         }
-        int across = Math.min(maxX - minX, maxZ - minZ);
-        return count >= 3 && across > 0 && (maxY - minY) * 2 < across;
+        double nx = 0D;
+        double ny = 0D;
+        double nz = 0D;
+        for (int k = 0; k < count; k++) {
+            int m = k + 1 == count ? 0 : k + 1;
+            nx += (double) (y[k] - y[m]) * (z[k] + z[m]);
+            ny += (double) (z[k] - z[m]) * (x[k] + x[m]);
+            nz += (double) (x[k] - x[m]) * (y[k] + y[m]);
+        }
+        double len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+        if (len < 1e-6D) {
+            return 0;
+        }
+        double up = Math.abs(ny) / len;
+        if (up >= HOLDS_ALL_UP) {
+            return 256;
+        }
+        return up <= HOLDS_NONE_UP ? 0 : (int) Math.round(256D * (up - HOLDS_NONE_UP) / (HOLDS_ALL_UP - HOLDS_NONE_UP));
+    }
+
+    /**
+     * Colour {@code rgb} (0xRRGGBB, in the stage's light) of a face that holds {@code holds} of what falls ({@link
+     * #holds}) as the weather shows it: the cover laid on it by how much it holds (a car's less, a wheel's none), and a
+     * stage piece's face mixed toward the weather's side colour, its side, wall or steep face fully, a face that holds
+     * the cover by {@link FeatureBridge#sidesTops} of it (a lamp's left as it is). Itself when no extra sets either.
+     */
+    static int weathered(int rgb, int holds, boolean car, boolean wheel, boolean lamp) {
+        int red = rgb >> 16 & 0xff;
+        int green = rgb >> 8 & 0xff;
+        int blue = rgb & 0xff;
+        int cover = (wheel ? 0 : car ? FeatureBridge.coverCars : FeatureBridge.coverRoads) * holds >> 8;
+        if (cover != 0) {
+            red += (FeatureBridge.coverRed - red) * cover >> 8;
+            green += (FeatureBridge.coverGreen - green) * cover >> 8;
+            blue += (FeatureBridge.coverBlue - blue) * cover >> 8;
+        }
+        int share = car || lamp ? 0 : FeatureBridge.sidesShare * (256 - (holds * (256 - FeatureBridge.sidesTops) >> 8)) >> 8;
+        if (share != 0) {
+            int sides = FeatureBridge.sidesRgb;
+            red += ((sides >> 16 & 0xff) - red) * share >> 8;
+            green += ((sides >> 8 & 0xff) - green) * share >> 8;
+            blue += ((sides & 0xff) - blue) * share >> 8;
+        }
+        return red << 16 | green << 8 | blue;
     }
 
     /** Called with the race seed when a stage is set up, see {@link Medium#seedRace(long)}. */
@@ -385,7 +427,7 @@ public class Plane {
             }
         }
         road = isRoad;
-        flatTop = liesFlat(count);
+        holds = holds(ox, oy, oz, count);
         light = lamp;
         solo = isSolo;
         gr = group;
@@ -1258,12 +1300,13 @@ public class Plane {
                     blue = 0;
                 }
             }
-            if (FeatureBridge.coverRoads != 0 && flatTop && !glass) {
-                // what lies on the world's upward faces: snow, the wet of rain (an extra, the weather)
-                int cover = wz != 0 ? 0 : carPart ? FeatureBridge.coverCars : FeatureBridge.coverRoads;
-                red += (FeatureBridge.coverRed - red) * cover >> 8;
-                green += (FeatureBridge.coverGreen - green) * cover >> 8;
-                blue += (FeatureBridge.coverBlue - blue) * cover >> 8;
+            if ((FeatureBridge.coverRoads != 0 || FeatureBridge.sidesShare != 0) && !glass) {
+                // what lies on the world's upward faces, less the steeper they are (snow, the wet of rain), and what the
+                // weather makes of a piece's sides (an extra, the weather)
+                int shown = weathered(red << 16 | green << 8 | blue, holds, carPart, wz != 0, light != 0);
+                red = shown >> 16 & 0xff;
+                green = shown >> 8 & 0xff;
+                blue = shown & 0xff;
             }
             int lamp = -1;
             if (FeatureBridge.lookCar >= 0) {

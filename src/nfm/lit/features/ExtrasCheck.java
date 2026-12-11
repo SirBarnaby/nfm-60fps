@@ -80,6 +80,7 @@ public final class ExtrasCheck {
         }
         if (wants(only, "weather")) {
             nfm.lit.features.weather.WeatherCheck.run();
+            nfm.lit.WeatherLookCheck.run();
         }
         if (wants(only, "personality")) {
             nfm.lit.features.personality.PersonalityCheck.run();

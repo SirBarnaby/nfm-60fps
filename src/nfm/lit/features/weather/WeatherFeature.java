@@ -93,6 +93,23 @@ public final class WeatherFeature implements Feature {
     static final float SNOW_ON_CARS = 0.38F;
     static final float WET_ON_ROADS = 0.2F;
     static final float WET_ON_CARS = 0.12F;
+    /**
+     * What the weather makes of the stage's pieces where the cover does not
+     * lie (sides, walls, steep faces) and of its far hills, so no stage keeps
+     * a colour out of place in it (the owner, 2026-12-10: "some maps have a
+     * sort of a background and terrain color which does not coincide well
+     * with rain or like snow"): snow frosts the sides cold and turns the
+     * hills nearly white; rain darkens and greys the hills and every face of
+     * the pieces, as it does the ground ({@link Air#WET_GROUND}).
+     */
+    static final int SNOW_SIDES_RGB = 0xd2dbe8;
+    static final float SNOW_SIDES = 0.6F;
+    static final int SNOW_HILLS_RGB = 0xe2eaf6;
+    static final float SNOW_HILLS = 0.9F;
+    static final float RAIN_SIDES_DARK = 0.55F;
+    static final float RAIN_SIDES = 0.3F;
+    static final float RAIN_HILLS_DARK = 0.6F;
+    static final float RAIN_HILLS = 0.5F;
     /** How far behind another car its spray still reaches the screen, units. */
     static final float TAIL_REACH = 1200F;
 
@@ -240,11 +257,15 @@ public final class WeatherFeature implements Feature {
             int white = race.lightsOn ? snow.field.inLight(Air.SNOW_WHITE) : Air.SNOW_WHITE;
             hooks.cover(white, SNOW_ON_ROADS * lies, SNOW_ON_CARS * lies);
             hooks.shadow(snow.field.shadow());
+            hooks.grade(race.lightsOn ? snow.field.inLight(SNOW_SIDES_RGB) : SNOW_SIDES_RGB, SNOW_SIDES, 0F,
+                    race.lightsOn ? snow.field.inLight(SNOW_HILLS_RGB) : SNOW_HILLS_RGB, SNOW_HILLS);
         } else if (coveredAt != -2) {
             coveredAt = -2;
             // the wet: a sheen of the sky on every upward face
             hooks.cover(Rgb.mix(race.skyColor, 0x000000, 0.2F), WET_ON_ROADS, WET_ON_CARS);
             hooks.shadow(-1);
+            hooks.grade(Rgb.mix(race.skyColor, 0x000000, RAIN_SIDES_DARK), RAIN_SIDES, 1F,
+                    Rgb.mix(race.skyColor, 0x000000, RAIN_HILLS_DARK), RAIN_HILLS);
         }
     }
 
@@ -354,6 +375,7 @@ public final class WeatherFeature implements Feature {
         GameHooks hooks = Features.hooks();
         WeatherSounds.silence(hooks);
         hooks.cover(0, 0F, 0F);
+        hooks.grade(0, 0F, 0F, 0, 0F);
         hooks.shadow(-1);
         hooks.shadowLift(-1, 0F);
         Weather.set(Weather.DRY);

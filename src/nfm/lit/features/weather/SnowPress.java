@@ -856,6 +856,12 @@ final class SnowPress {
         int b = a + s;
         int c = a + s * (CELLS + 1);
         int d = c + s;
+        // the cell's light and tint from its four corners, so both its faces show the same and a rut's wall,
+        // however it crosses the cells, shades smoothly along it (with no teeth where the diagonals change)
+        cellRelief = (litTop[a] + litTop[b] + litTop[c] + litTop[d] - litBed[a] - litBed[b] - litBed[c] - litBed[d]) / 4F;
+        cellChange = (tops[a] - beds[a] + tops[b] - beds[b] + tops[c] - beds[c] + tops[d] - beds[d]) / 4F;
+        cellSame = Math.max(Math.max(Math.abs(tops[a] - beds[a]), Math.abs(tops[b] - beds[b])),
+                Math.max(Math.abs(tops[c] - beds[c]), Math.abs(tops[d] - beds[d])));
         // split along the diagonal whose ends stand nearer the same height: the rut's walls run smooth
         if (Math.abs(tops[a] - tops[d]) <= Math.abs(tops[b] - tops[c])) {
             face(canvas, eye, x0, z0, a, b, d, lit, shade, far);
@@ -866,17 +872,18 @@ final class SnowPress {
         }
     }
 
+    /* the cell being drawn: what the pressing and heaping changed of its light, of its height, and the most of it */
+    private float cellRelief;
+    private float cellChange;
+    private float cellSame;
+
     private void face(Canvas canvas, Ahead eye, float x0, float z0, int a, int b, int c, int lit, int shade,
             float far) {
-        float change = 0F;
-        float same = 0F;
         for (int n = 0; n < 3; n++) {
             int at = n == 0 ? a : n == 1 ? b : c;
             cx[n] = x0 + (at % (CELLS + 1)) * CELL;
             cz[n] = z0 + (at / (CELLS + 1)) * CELL;
             cy[n] = GROUND - tops[at];
-            change += (tops[at] - beds[at]) / 3F;
-            same = Math.max(same, Math.abs(tops[at] - beds[at]));
         }
         // a face turned from the eye is hidden by those in front of it (the snow is one surface seen from above)
         float ux = cx[1] - cx[0];
@@ -900,10 +907,10 @@ final class SnowPress {
         // lit as the bed's facet under it is, and by what the pressing and heaping changed of its slope: the bed as
         // it lay looks as the bed about the tile does, and the light changes smoothly from there into a rut
         float f = SnowField.facing(SnowField.SHOWS, cx[0], beds[a], cz[0], cx[1], beds[b], cz[1], cx[2], beds[c], cz[2]);
-        if (same >= SAME) {
-            f += (litTop[a] + litTop[b] + litTop[c] - litBed[a] - litBed[b] - litBed[c]) / 3F;
-            f = Math.max(0F, Math.min(1F, f));
+        if (cellSame >= SAME) {
+            f = Math.max(0F, Math.min(1F, f + cellRelief));
         }
+        float change = cellChange;
         float soft = 1F - (1F - SnowField.SOFTEST)
                 * Math.max(0F, Math.min(1F, (far - SnowField.SOFT_NEAR) / (SnowField.SOFT_FAR - SnowField.SOFT_NEAR)));
         int rgb = Rgb.mix(shade, lit, SnowField.LEVEL + (f - SnowField.LEVEL) * soft);
