@@ -1,0 +1,33 @@
+a-snow exit 0 killed=False 156s pngs=414
+b-slide exit 0 killed=False 154s pngs=368
+c-side exit 0 killed=False 123s pngs=302
+d-projection exit 0 killed=False 131s pngs=325
+e-night10 exit 0 killed=False 154s pngs=351
+f-crater exit 0 killed=False 164s pngs=356
+g1-split-gpu exit 0 killed=False 159s pngs=232
+g2-split-soft exit 0 killed=False 94s pngs=98
+card done 2026-12-11T09:06:59.9696074+02:00
+
+Numbers per run (all on the charger: power at end Online, 100%, every run)
+a-snow        exit 0, 156 s, 414 pictures. The card held one frame of 255 ms (countdown). Depth test, % of pixels
+              that differ per shot 1-20:
+              0.3761 0.5098 0.6665 0.6999 0.7925 0.7347 0.7332 0.8279 0.4752 0.1019
+              0.1373 0.2358 0.5862 0.5142 1.0962 1.9503 1.1308 0.9839 1.0842 0.7792  (range 0.10-1.95%)
+              countdown 58 fps (longest 86 ms)
+b-slide       exit 0, 154 s, 368 pictures. The card held 103 ms (countdown). The car was against the wall from about
+              15900 ms; the whip (seed 7, from speed 206, handbrake, brake and left for 28 ticks) turned the car
+              1 3 6 10 16 23 30 37 44 51 58 65 72 76 78 78 ... 78. race 54 fps over 77.7 s (longest 108 ms),
+              then 60 fps over 10.6 s
+b-slide rerun exit 0, 155 s, 369 pictures (same options, own folder, card-b-slide-rerun.log). The card held 219,
+              180, 107, 332, 165, 274 ms (countdown, 33 fps, longest 417 ms) and 165 ms (race). Car at the wall
+              again; whip turned it 1 3 6 ... 72 79 83 85 85 ... 85
+c-side        exit 0, 123 s, 302 pictures, no frame held. countdown 57 fps, race 59 fps over 46.6 s (longest 67 ms)
+d-projection  exit 0, 131 s, 325 pictures, no frame held. Projection test 40 shots, worst 0.018%.
+              countdown 54 fps, race 50 fps over 52.8 s (longest 66 ms)
+e-night10     exit 0, 154 s, 351 pictures. The card held 126 and 162 ms (race). countdown 52 fps (longest 87 ms).
+              The game's output ends at "[autotest] finishing" with no race frame summary.
+f-crater      exit 0, 164 s, 356 pictures. The card held 125 ms (countdown). countdown 53 fps, race 57 fps over
+              106.2 s (longest 76 ms)
+g1-split-gpu  exit 0, 159 s, 232 pictures. The card held 152, 167, 203, 121 ms (split race). split countdown
+              57 fps; split race 34 fps over 66.6 s (longest 276 ms) and 54 fps over 42.3 s (longest 146 ms)
+g2-split-soft exit 0, 94 s, 98 pictures (software renderer). split countdown 4 fps, split race 4 and 4 fps

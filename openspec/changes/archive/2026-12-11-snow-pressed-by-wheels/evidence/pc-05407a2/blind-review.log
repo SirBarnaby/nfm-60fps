@@ -1,0 +1,30 @@
+Codex is reviewing f82c70c..05407a2 (a few minutes)...
+# Blind review of f82c70c..05407a2
+
+2026-12-11 09:15, Codex adversarial review against openspec\specs, run by test\blind-review.ps1.
+Commits after f82c70c9c70c215d1a7265d14080e3eefebd5c4b up to 05407a2fb9978d1917df667a62b9a9b62c9ca458, read from a clean checkout of 05407a2fb9978d1917df667a62b9a9b62c9ca458.
+
+No live test run was found (test\live.ps1 writes them to %TEMP%\nfm-live), so Codex had no live test evidence.
+
+**Verdict: needs-attention**
+
+Do not ship yet: the required owner-PC live checks are explicitly unrun, leaving performance and race presentation unverified.
+
+## Findings (1)
+
+### medium: Required live performance checks are missing
+
+`openspec/changes/archive/2026-12-11-snow-pressed-by-wheels/tasks.md` lines 23-23, confidence 1.00
+
+The task list marks the PC verification complete while explicitly recording that `test\live.ps1` was not run. The performance and done-and-testing specs require owner-PC live results, including `-Split` for race changes. Without them, the required 250+ fps, smooth motion, and GPU-rendering checks cannot be judged; cloud gates and card screenshots do not establish those results.
+
+Recommendation: Run `test\live.ps1` and `test\live.ps1 -Split` on the owner's PC, record the results, and resolve any flagged parts before reporting the change done.
+
+## Next steps
+
+- Obtain and review the owner-PC live test reports for both one-player and split-screen races.
+
+Codex session: `codex resume 01a263f2-3cff-70f0-8c1c-7bbfcc3a9e88`
+
+blind review: needs-attention, 1 findings (docs\reviews\2026-12-11-0915-05407a2.md)
+exit 1
