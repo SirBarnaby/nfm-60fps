@@ -1,0 +1,83 @@
+card-look.log: the pictures from the card runs of 05407a2 (snow pass 7), looked at by me on the PC.
+Card shots are in %USERPROFILE%\AppData\Local\Temp\nfm-1211f\<run>\NN-<phase>-<ms>-gpu.png, 1920x1080.
+The ms in a shot's name is not race time. I looked at contact sheets around each time the brief names, then
+at full size and at 1.5x-2.5x crops of the files named below.
+In the slide run the car was already against the wall from about 15900 ms (b-slide 70-76), so the whip turned
+it only to 78 and held. I ran b-slide once more with the same options into its own folder
+(%USERPROFILE%\AppData\Local\Temp\nfm-1211f-rerun, card-b-slide-rerun.log). That car was at the wall too and
+turned to 85. Last round's rerun reached 119.
+
+1. Do the computer cars ahead leave ruts (a-snow and c-side)?
+   Yes.
+   - c-side 19-ingame-2100ms-gpu.png (crop x 880-1400, y 560-980): every car on the grid has its own pair of
+     ruts, the grey hot rod, the player's car and the brown, purple and green cars near the camera.
+     Many parallel rut pairs run up the straight.
+   - c-side 18-ingame-1800ms and 20-ingame-2200ms: the same, each car leaves its own trenches.
+   - a-snow depth-005..008-on.png: the field ahead of the player has rut pairs running up to each computer car.
+   - a-snow 37-ingame-2700ms: the purple computer car passing on the right leaves a trench beside the player's.
+   - The computer cars far ahead (a-snow 39-ingame-3000ms, the small cars by the arch) leave thin lines.
+
+2. Do the ruts show walls and raised lips?
+   Yes, near the camera.
+   - a-snow 39-ingame-3000ms-gpu.png (crop x 0-960, y 560-1080): the trenches to the left of the car have
+     lumpy raised lips standing above the bed on both sides, with shaded walls going down into them. The lips
+     are made of many small facets, so they look like crumpled foil more than soft snow.
+   - b-slide 77-ingame-20200ms and rerun 124-ingame-20400ms: a lumpy raised bank runs along the right of the
+     car's trench where it slid against the wall (rerun 124 about x 1050-1700, y 650-900).
+   - c-side 19-ingame-2100ms: rut walls in pale blue with dithered edges and light lips.
+   - c-side 29-ingame-6600ms and 30-ingame-7200ms: the trench behind the side-on car shows as long, straight,
+     light and blue bands, sharp-edged like a rail, more than a soft trench.
+   - Far ruts are still thin, straight, crisp lines: beyond the wall in c-side 29-6600ms and 30-7200ms, and in
+     the middle distance of a-snow 39-3000ms.
+
+3. Is any snow or rut drawn over a car that should be behind it?
+   No bed, rut or lip is drawn over a nearer car's body in any picture I looked at. Powder sits over parts of
+   cars, always where wheels throw it, so it can rightly be in front:
+   - a-snow 39-ingame-3000ms (crop x 760-1320, y 540-800): a white dithered haze with a ragged top edge covers
+     the lower third of the car's near side and both near wheels (about x 880-1150, y 640-710). The body above
+     it is clean. It reads as powder kicked up around the car.
+   - a-snow 37-ingame-2700ms (crop x 860-1920, y 500-1080): the purple computer car is nearer than the player's
+     car. Powder dither lies over its left front wheel, its left side and a patch of its rear deck (about
+     x 1140-1560, y 760-1000). The purple car throws powder of its own, so one frame cannot say whose it is.
+   - c-side 19, 29, 30: the bodies are clean, with powder dither on the far wheels (c-side 30 crop
+     x 680-1080, y 560-840).
+   - The depth test sorts what it should. In depth-016 (1.95% of pixels, this round's largest) the player's car
+     is in the air behind the boundary wall. With depth on, the wall hides the car's lower half and the top of
+     its shadow; with the game's order they are drawn over the wall. depth-011, last round's 4.88% shot with
+     the shadow lost on a raised piece, is 0.14% this round and no longer shows that view.
+
+4. Do the ramps' slopes look frosted pale blue (not beige-grey)?
+   Yes. a-snow depth-009-on.png (crop x 760-1240, y 280-540), the big ramp ahead with cars on it:
+   - its face is an even #DAE2EE, as last round;
+   - its steep sides are #B7C3D6, a pale blue-grey (blue above red by 31), with no beige.
+   The face is flat, with none of the bed's facets.
+
+5. How does the night 10 snow colour look (violet or grey)?
+   Grey with a cool lavender-blue tint, under a violet sky (#9C85FE).
+   - Bed averages in e-night10 61-ingame-7400ms: #8C8EAD lower left, #9090AE lower right; 56-ingame-6900ms
+     #9493B0 and #9191AF; 63-ingame-7800ms #9191AF and #8081A9.
+   - Last round's 55-ingame-7400ms measured #90959E and #989BA0 in the same places, so this round's bed is
+     bluer (blue above red by 28-41 against 8-14). It is not the sky's violet.
+   - The lavender see-through octagon puffs of last round are gone. Behind and above the car there is now a
+     cloud of small white and pale lavender squares, its own powder thrown into the air (61-7400ms about
+     x 760-1120, y 410-590), and a second one at the right edge (x 1450-1920, y 400-500).
+   - Red tail-light glow (dither) covers the car's rear and the bed behind it.
+   - The ruts at night are dark grey trenches with jagged lips (61-7400ms left).
+
+6. Anything blocky or wrong
+   - The bed near the camera is large flat triangles: c-side 29-6600ms and 30-7200ms foreground, b-slide
+     77-20200ms, f-crater 93-104 (19300-23200 ms, the car held against a wall block).
+   - Far ruts and the bed beyond the wall are long, thin, straight, parallel lines: c-side 29-6600ms,
+     30-7200ms; a-snow 39-3000ms in the middle distance.
+   - Near rut lips are many small facets, like crumpled foil (a-snow 39-3000ms left).
+   - Under each car in c-side 19-ingame-2100ms there is a flat pale patch, lighter than the bed, where the
+     shadow would be.
+   - a-snow 39-ingame-3000ms: two thin pale beige dotted lines cross the bed diagonally at the lower left
+     (about from x 190, y 700 to x 830, y 580, and from x 590, y 940 to x 830, y 770). I don't know what draws
+     them.
+   - The arch snow is a thin white arc on top of each near tyre, a rim line more than snow packed in the
+     wheel well (c-side 30-7200ms crop).
+   - HUD: nothing draws over it. a-snow 39, e-night10 61, b-slide 77 and both panes of g1 63-race2-03100ms
+     are clean.
+   - Split screen: both panes are drawn and separate. Player 2 is alive this round (Wasted 0/4, 4th).
+   - Projection test: 40 shots, worst 0.018%.
