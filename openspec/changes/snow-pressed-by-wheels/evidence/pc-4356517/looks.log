@@ -1,0 +1,67 @@
+looks.log - what I saw in the card's pictures of 4356517 (PC, Direct3D 11, 1920x1080, on the charger)
+Pictures are in %TEMP%\nfm-1211b\<run>\ (not committed). "-gpu.png" = read back from the card, what the screen showed.
+Shot names in ms are not race time (the autotest clock moves 100 ms a loop pass).
+
+Draw order: snow, ruts, marks, drifts or powder over a nearer car
+- With the depth test on (the default) I found no snow, rut, mark or drift drawn over a car that is nearer.
+  a-snow\depth-002-off.png shows a white snow lump drawn over the front of the green car at the bottom right;
+  depth-002-on.png shows the whole car in front of it, as it should be. depth-003 and depth-004: the changes are
+  the bottoms of the tyres, which the snow in front of them now hides (cars sit in their ruts).
+- New this round, a side effect of the depth test: a car scraping the track wall is cut by the wall.
+  a-snow\depth-009-on.png: the player's right front wheel and fender vanish into the grey wall, where
+  depth-009-off.png drew the whole car over it. By depth that is right (the car overlaps the wall), but it reads
+  as a car sliced in half. Same in depth-016-on.png at the right rear.
+- Drawn over the car, meant to be: the white stipple of snow powder kicked up at the wheels (b-slide\104 close up:
+  over the near front wheel and the doors, as the spray is beside the car on the camera's side) and, at night,
+  the red stipple of the tail lights over the car's own rear (e-night10\87-ingame-14900ms-gpu.png).
+  Both read as a screen-door pattern rather than as powder or glow.
+
+Ruts behind the wheels, their walls and lips
+- Two ruts per car, one per wheel track, no body channel: a-snow\21-ingame-1000ms-gpu.png,
+  a-snow\75-ingame-13000ms-gpu.png, g1-split-gpu\60-race2-05800ms-gpu.png (both panes).
+- The walls now rise over a wider band and the lips show as a soft white ridge beside each rut
+  (c-side\20-ingame-1000ms-gpu.png close up: parallel channels with lit lips). From the chase camera they read
+  as cut channels more than last round's flat blue bands.
+- Still choppy up close: the walls are made of small triangles, each lit on its own, so along a rut there is a
+  regular saw-tooth / zig-zag band (a-snow\75-ingame-13000ms-gpu.png along the wall, lower left;
+  c-side\20-ingame-1000ms-gpu.png bottom). The outer edge of a lip is jagged (b-slide\104, right of the ruts).
+
+The heap a sliding car leaves (-Dnfm.seed=7, whip at tick 300: from speed 206 the car turned 20 in 6 ticks)
+- b-slide\104-ingame-24400ms-gpu.png: the car broadside, four curved ruts sweeping round behind it with pale
+  lips between and outside them, and a cloud of white stipple powder at the wheels. The snow pushed out lies as
+  the lips of the curved ruts; there is no single heap in front of the sliding side, and the curves' outer
+  edges are jagged. Grey puffs of the game's own dust lie at the left of the ruts.
+- Right after, the car went over a ramp and rolled (b-slide\103, 106, 108, 109: car in the air, upside down).
+
+Snow on ramps and the far scenery
+- The ramp in c-side\20-ingame-1000ms-gpu.png is a plain flat white-grey box: white top, light grey sides, no
+  snow thickness or soft edge; the blue patch on its top is the shadow of the yellow car flying above.
+- The track wall and fence stay plain grey concrete with thin white flecks along the wall's top
+  (a-snow\75-ingame-13000ms-gpu.png): no snow banked against the wall's foot or lying on its top.
+
+Waves across the map
+- From the chase camera the bed is long thin triangles in pale blue and white stripes that fan out and cross
+  (c-side\31-ingame-2700ms-gpu.png, a-snow\21-ingame-1000ms-gpu.png). Softer and paler than last round's hard
+  blue stripes, but still sharp-edged facets, not rounded drifts; near the camera large white angular plates
+  (a-snow\21 bottom right) still look like ice shards.
+- Drifts stand on the bed as white curved slabs, thin like paper (c-side\20 right side, c-side\31 middle and right).
+
+Ground and far hills in snow and rain
+- Snow: the far hills are pale cold white-blue in the haze, the walls light grey; nothing warm shows.
+- Rain: the ground is a dull khaki-tan, the grass a muted olive, the sky grey-blue with streaks and drops on
+  the screen (f-rain\34-ingame-11100ms-gpu.png). It looks like a dry sandy track under rain: no wet sheen,
+  no darkened ground.
+
+Night (stage 10, lights)
+- The snow is a flat grey-green under the violet sky, not white or blue-white (e-night10\87-ingame-14900ms-gpu.png).
+- Powder behind the wheels: grey-white stipple, no longer lavender (e-night10\87, 114).
+- The game's own dust is still sky-coloured: a large flat lavender hexagon on the snow near the camera
+  (e-night10\87-ingame-14900ms-gpu.png bottom), a lavender square at the left rear wheel (e-night10\114), and a dark
+  mauve hexagon behind the car (e-night10\20-ingame-1000ms-gpu.png). They read as flat paper shapes, not snow.
+- The headlights light the falling snow ahead as a white sparkle cone, with a flat pinkish-mauve trapezoid on
+  the snow under it (e-night10\114); the tail lights put a red stippled pool on the snow behind.
+
+Split screen
+- Card (g1-split-gpu\60-race2-05800ms-gpu.png) and software (g2-split-soft\57-race2-05200ms.png) both show each
+  player's car with its ruts in its own pane; nothing of one pane is drawn in the other. The first race frame
+  (08-race1-00100ms) is plain white on both renderers, as it was last round.

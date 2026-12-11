@@ -1,0 +1,25 @@
+﻿Codex is reviewing f82c70c..4356517 (a few minutes)...
+# Blind review of f82c70c..4356517
+
+2026-12-11 04:29, Codex adversarial review against openspec\specs, run by test\blind-review.ps1.
+Commits after f82c70c9c70c215d1a7265d14080e3eefebd5c4b up to 4356517a2d2d22d82dec0ca1f6265f85182c82ec, read from a clean checkout of 4356517a2d2d22d82dec0ca1f6265f85182c82ec.
+
+No live test run was found (test\live.ps1 writes them to %TEMP%\nfm-live), so Codex had no live test evidence.
+
+**Verdict: needs-attention**
+
+Do not ship yet: the software depth pass still draws ordinary polygons without checking depth, so later queued geometry can cover nearer objects.
+
+## Findings (1)
+
+### high: Non-exact polygons bypass the software depth test
+
+`src/nfm/lit/SoftDepth.java` lines 174-186, confidence 0.92
+
+`FILL_POLYGON` and `DRAW_POLYGON` take this branch without depth metadata or an occlusion check. If one is queued after a nearer car or surface, it can overwrite those pixels, contrary to the new requirement that the nearest object shows regardless of draw order. Preserve depth for these commands or explicitly constrain them to intentional screen-space overlays.
+
+Recommendation: Ensure race polygons without exact corners receive usable depth, or prevent them from being used as world geometry and add a check that a farther late-queued polygon cannot cover a nearer object.
+
+Codex session: `codex resume 01a262ed-34c2-76f1-8c08-44d775f1bdd6`
+
+blind review: needs-attention, 1 findings (docs\reviews\2026-12-11-0429-4356517.md)

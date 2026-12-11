@@ -1,0 +1,2 @@
+﻿2026-12-11T04:16:49.4062885+02:00 start: Win32_Battery BatteryStatus=2 (2 = on AC) charge=100%; PowerLineStatus=Online; keep-awake loop SetThreadExecutionState(0x80000003) every 30 s started
+2026-12-11T04:53:02.2420822+02:00 end: Win32_Battery BatteryStatus=2 charge=100%; PowerLineStatus=Online; every card run logged power at end Online; keep-awake loop told to stop

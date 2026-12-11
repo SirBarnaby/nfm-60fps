@@ -1,0 +1,100 @@
+﻿== codex realism 2026-12-11T04:49:11.5874694+02:00
+command: codex exec --sandbox read-only -m gpt-6-luna <prompt> -i <each picture>
+pictures, in order:
+  %TEMP%\nfm-1211b\c-side\20-ingame-1000ms-gpu.png
+  %TEMP%\nfm-1211b\b-slide\104-ingame-24400ms-gpu.png
+  %TEMP%\nfm-1211b\c-side\31-ingame-2700ms-gpu.png
+  %TEMP%\nfm-1211b\a-snow\21-ingame-1000ms-gpu.png
+  %TEMP%\nfm-1211b\e-night10\87-ingame-14900ms-gpu.png
+  %TEMP%\nfm-1211b\g1-split-gpu\60-race2-05800ms-gpu.png
+prompt: These are screenshots from a racing game in deep snow: tyre ruts behind cars, a car that slid sideways, cars from the side, the snow surface across the map, a night stage and split screen. Does the snow look realistic, like real deep snow after cars drove and drifted through it? For each picture say what looks real and what looks wrong (how deep the ruts are, the walls of the ruts, the heap a sliding car pushes up, any snow drawn in front of a car that should be behind it, choppy or blocky shapes, colours that do not fit), most important first, and rate the realism from 1 to 10.
+== answer
+Reading additional input from stdin...
+2026-12-11T02:49:13.474864Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp\", scope=\"user:read account:read\"" })
+OpenAI Codex v0.171.0
+--------
+workdir: %USERPROFILE%\Desktop\nfm-lit-master\out\turn-1211b
+model: gpt-6-luna
+provider: openai
+approval: untrusted
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a26301-309c-7a60-97d9-f3e614fd5a10
+--------
+user
+These are screenshots from a racing game in deep snow: tyre ruts behind cars, a car that slid sideways, cars from the side, the snow surface across the map, a night stage and split screen. Does the snow look realistic, like real deep snow after cars drove and drifted through it? For each picture say what looks real and what looks wrong (how deep the ruts are, the walls of the ruts, the heap a sliding car pushes up, any snow drawn in front of a car that should be behind it, choppy or blocky shapes, colours that do not fit), most important first, and rate the realism from 1 to 10.
+2026-12-11T02:49:13.873524Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.cloudflare.com/.well-known/oauth-protected-resource/mcp\", scope=\"user:read account:read\"" })
+warning: Configured value for `approval_policy` is disallowed by requirements; falling back to required value UnlessTrusted. Details: invalid value for `approval_policy`: `Never` is not in the allowed set [UnlessTrusted, OnRequest] (set by enterprise-managed requirements Baseline (e5b3b5b4-966c-4e69-b751-ffad4b179dda))
+warning: clamping SessionEnd hook timeout to 3s in %USERPROFILE%\.codex\plugins\cache\openai-codex\codex\1.0.6\hooks\hooks.json
+2026-12-11T02:49:13.970440Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when AuthRequired(AuthRequiredError { www_authenticate_header: "Bearer resource_metadata=\"https://mcp.context7.com/.well-known/oauth-protected-resource/mcp\"" })
+codex
+Overall, the snow reads as **stylized ice or faceted terrain**, not deep, soft snow that cars have dug through. The tracks are mostly broad surface patterns: they rarely have clear cut-in channels with raised, pushed-up edges. Here’s each picture, with the most noticeable issue first.
+
+1. **Image 1 — car on the large ramp: 2/10**
+   - **Wrong:** The ramp looks like a huge smooth, hard slab with straight panel-like edges. The track marks on and around it are shallow-looking speckles and streaks, not deep ruts.
+   - **Looks real:** The pale, uneven surface and scattered snow give a wintry impression.
+   - **Also wrong:** The scattered chunks look like angular rocks or ice shards, and the long, striped grooves are too regular to suggest snow churned by tyres.
+
+2. **Image 2 — sideways slide: 3/10**
+   - **Wrong:** The car slides across a mostly smooth surface. There’s no convincing bank of snow piled along its side or at the end of its slide, and the tracks look like broad, shallow streaks.
+   - **Looks real:** The sideways car and disturbed snow behind it suggest a drift; the tracks do trail away from the car.
+   - **Also wrong:** A pale, flat wedge stretches in front of and to the left of the car. It reads as a detached sheet of snow, not a plume or heap shaped by the slide.
+
+3. **Image 3 — cars viewed from the side: 3/10**
+   - **Wrong:** The ground is dominated by long, sharp-edged bands and triangular patches. They look like low-poly ice or painted stripes, rather than ruts with depth and raised walls.
+   - **Looks real:** The cars sit at different angles and distances on a broad snowy expanse, which gives the scene a sense of scale.
+   - **Also wrong:** Snow kicked up around the cars is hard to make out, so there’s little visible sign of tyres cutting through deep snow.
+
+4. **Image 4 — rear view at the snow gate: 4/10**
+   - **Wrong:** The tracks are wide and dramatic, but mostly read as flat blue-white shading. Their sides don’t form clear, continuous walls, and there’s no substantial ridge of displaced snow beside them.
+   - **Looks real:** Two trails follow the car, and the varied snow tones suggest the surface has been driven over.
+   - **Also wrong:** The detached, angular chunks in the foreground look like scattered blocks more than loose snow. The surface’s repeated long streaks make it feel patterned.
+
+5. **Image 5 — night stage: 3/10**
+   - **Wrong:** The ruts and surface are still broad, shallow-looking bands. The purple lighting makes it hard to read the snow’s depth, and the bright flecks and sharp polygonal patches look more like glittering ice.
+   - **Looks real:** The darker ground and colored light convey a night scene, and the car leaves a visible trail.
+   - **Also wrong:** There’s no clearly formed snow berm behind or beside the car to show snow being pushed aside.
+
+6. **Image 6 — split screen: 5/10**
+   - **Wrong:** The tracks behind both cars are long and fairly even, with little visible depth or raised snow at their edges. The surface still looks faceted.
+   - **Looks real:** The trails follow the cars’ direction of travel and give a clearer impression of cars crossing the same snowy terrain. The lower car’s track marks are especially easy to read.
+   - **Also wrong:** The snow beside the trails stays mostly smooth, so the cars don’t appear to have displaced much snow.
+
+The most convincing parts are the **trails following the cars** and the **cold, snowy palette**. The biggest realism gap is the lack of cut-in rut walls and accumulated snow heaps around sliding or driven-over areas.
+tokens used
+39,642
+Overall, the snow reads as **stylized ice or faceted terrain**, not deep, soft snow that cars have dug through. The tracks are mostly broad surface patterns: they rarely have clear cut-in channels with raised, pushed-up edges. Here’s each picture, with the most noticeable issue first.
+
+1. **Image 1 — car on the large ramp: 2/10**
+   - **Wrong:** The ramp looks like a huge smooth, hard slab with straight panel-like edges. The track marks on and around it are shallow-looking speckles and streaks, not deep ruts.
+   - **Looks real:** The pale, uneven surface and scattered snow give a wintry impression.
+   - **Also wrong:** The scattered chunks look like angular rocks or ice shards, and the long, striped grooves are too regular to suggest snow churned by tyres.
+
+2. **Image 2 — sideways slide: 3/10**
+   - **Wrong:** The car slides across a mostly smooth surface. There’s no convincing bank of snow piled along its side or at the end of its slide, and the tracks look like broad, shallow streaks.
+   - **Looks real:** The sideways car and disturbed snow behind it suggest a drift; the tracks do trail away from the car.
+   - **Also wrong:** A pale, flat wedge stretches in front of and to the left of the car. It reads as a detached sheet of snow, not a plume or heap shaped by the slide.
+
+3. **Image 3 — cars viewed from the side: 3/10**
+   - **Wrong:** The ground is dominated by long, sharp-edged bands and triangular patches. They look like low-poly ice or painted stripes, rather than ruts with depth and raised walls.
+   - **Looks real:** The cars sit at different angles and distances on a broad snowy expanse, which gives the scene a sense of scale.
+   - **Also wrong:** Snow kicked up around the cars is hard to make out, so there’s little visible sign of tyres cutting through deep snow.
+
+4. **Image 4 — rear view at the snow gate: 4/10**
+   - **Wrong:** The tracks are wide and dramatic, but mostly read as flat blue-white shading. Their sides don’t form clear, continuous walls, and there’s no substantial ridge of displaced snow beside them.
+   - **Looks real:** Two trails follow the car, and the varied snow tones suggest the surface has been driven over.
+   - **Also wrong:** The detached, angular chunks in the foreground look like scattered blocks more than loose snow. The surface’s repeated long streaks make it feel patterned.
+
+5. **Image 5 — night stage: 3/10**
+   - **Wrong:** The ruts and surface are still broad, shallow-looking bands. The purple lighting makes it hard to read the snow’s depth, and the bright flecks and sharp polygonal patches look more like glittering ice.
+   - **Looks real:** The darker ground and colored light convey a night scene, and the car leaves a visible trail.
+   - **Also wrong:** There’s no clearly formed snow berm behind or beside the car to show snow being pushed aside.
+
+6. **Image 6 — split screen: 5/10**
+   - **Wrong:** The tracks behind both cars are long and fairly even, with little visible depth or raised snow at their edges. The surface still looks faceted.
+   - **Looks real:** The trails follow the cars’ direction of travel and give a clearer impression of cars crossing the same snowy terrain. The lower car’s track marks are especially easy to read.
+   - **Also wrong:** The snow beside the trails stays mostly smooth, so the cars don’t appear to have displaced much snow.
+
+The most convincing parts are the **trails following the cars** and the **cold, snowy palette**. The biggest realism gap is the lack of cut-in rut walls and accumulated snow heaps around sliding or driven-over areas.
+== exit 0

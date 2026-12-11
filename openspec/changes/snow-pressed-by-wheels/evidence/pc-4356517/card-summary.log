@@ -1,0 +1,19 @@
+﻿a-snow ended by itself (exit code not captured), killed=False 154s pngs=374
+b-slide ended by itself (exit code not captured), killed=False 155s pngs=362
+c-side ended by itself (exit code not captured), killed=False 156s pngs=353
+d-projection ended by itself (exit code not captured), killed=False 156s pngs=379
+e-night10 ended by itself (exit code not captured), killed=False 155s pngs=375
+f-rain ended by itself (exit code not captured), killed=False 122s pngs=284
+g1-split-gpu ended by itself (exit code not captured), killed=False 131s pngs=211
+g2-split-soft ended by itself (exit code not captured), killed=False 116s pngs=138
+every run's game log ends with "[autotest] finishing" or "[autotest] split test done"
+card done 2026-12-11T04:45:55+02:00
+numbers from the game logs:
+  a-snow: depth test 20 shots, 0.45-1.85% of pixels differ; card held 3 frames (129 ms countdown, 100 and 117 ms race)
+  b-slide: whip from speed 206, car turned 20 in 6 ticks; no frame held; race 55 fps, longest 101 ms
+  c-side: card held 1 frame (207 ms, countdown); race 60 fps, longest 55 ms
+  d-projection: 40 tests, worst 0.0168% of pixels; no frame held
+  e-night10: card held 2 frames (133 and 103 ms, race)
+  f-rain: no frame held; race 60 fps, longest 54 ms
+  g1-split-gpu: card held 6 frames (104-160 ms, split race); split race 44 and 41 fps, longest 214 ms
+  g2-split-soft: software split race 4 and 6 fps (longest 496 ms), as last round
