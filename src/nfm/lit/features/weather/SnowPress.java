@@ -1,7 +1,7 @@
 package nfm.lit.features.weather;
 
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.Craters;
 import nfm.lit.features.Rgb;
@@ -29,8 +29,11 @@ final class SnowPress {
     private static final int OWN = CELLS * CELLS;
     /** Its corners with the far edges: 17 by 17, for the bed's height. */
     private static final int ALL = (CELLS + 1) * (CELLS + 1);
-    /** Tiles kept at most; past it the one pressed longest ago is used again. */
-    static final int MOST_TILES = 2048;
+    /**
+     * Tiles kept at most (about 21 MB; every car presses, so 2048 lasted a few seconds of seven cars' ruts); past
+     * it the one pressed longest ago that no player can see is used again.
+     */
+    static final int MOST_TILES = 4096;
     /** Ticks of snowfall that fill a rut in and settle a heap. */
     static final int FILLS = Snow.RUT_FILLS;
     /** A rut's floor is flat out to this share of the tyre's half-width; its wall rises smoothly from there to the bed at {@link #WALL_TOP}. */
@@ -136,7 +139,8 @@ final class SnowPress {
     }
 
     private final SnowField field;
-    private final HashMap<Long, Tile> tiles = new HashMap<>();
+    /** The tiles, the one pressed longest ago first (a tile pressed is put last again). */
+    private final LinkedHashMap<Long, Tile> tiles = new LinkedHashMap<>();
     private int now;
     private float deep = 1F;
     /* this frame's tiles to draw, the farthest first, and those far off drawn as marks */
@@ -159,6 +163,7 @@ final class SnowPress {
     /** No snow pressed. */
     void clear() {
         tiles.clear();
+        players = 0;
         showing = 0;
         lids = 0;
     }
@@ -166,6 +171,34 @@ final class SnowPress {
     /** Tiles holding pressed or heaped snow. */
     int tiles() {
         return tiles.size();
+    }
+
+    /** Where each player's car is this tick: the tiles round one are the last let go when there is no room. */
+    private final float[] playerX = new float[4];
+    private final float[] playerZ = new float[4];
+    private int players;
+
+    /** Player {@code h}'s car stands at {@code (x, z)} this tick. */
+    void player(int h, float x, float z) {
+        if (h < playerX.length) {
+            playerX[h] = x;
+            playerZ[h] = z;
+            players = Math.max(players, h + 1);
+        }
+    }
+
+    /** True if tile {@code t} lies within the farthest marks are drawn ({@link #MARKS_SEEN}) of a player's car. */
+    private boolean inSight(Tile t) {
+        float cx = (t.ix + 0.5F) * TILE;
+        float cz = (t.iz + 0.5F) * TILE;
+        for (int h = 0; h < players; h++) {
+            float dx = cx - playerX[h];
+            float dz = cz - playerZ[h];
+            if (dx * dx + dz * dz < MARKS_SEEN * MARKS_SEEN) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** One tick at {@code tick}, the bed {@code deepNow} deep: tiles filled in and settled are let go. */
@@ -194,11 +227,16 @@ final class SnowPress {
             return t;
         }
         if (tiles.size() >= MOST_TILES) {
+            // no room: the tile pressed longest ago goes, one no player can see before one a player can
             Tile oldest = null;
             for (Tile o : tiles.values()) {
-                if (oldest == null || o.last < oldest.last) {
+                if (!inSight(o)) {
                     oldest = o;
+                    break;
                 }
+            }
+            if (oldest == null) {
+                oldest = tiles.values().iterator().next();
             }
             tiles.remove(key(oldest.ix, oldest.iz));
             t = oldest;
@@ -345,7 +383,12 @@ final class SnowPress {
     }
 
     private void grow(Tile t, int i, int j) {
-        t.last = now;
+        if (t.last != now) {
+            t.last = now;
+            long k = key(t.ix, t.iz);
+            tiles.remove(k);
+            tiles.put(k, t);
+        }
         t.i0 = Math.min(t.i0, i);
         t.i1 = Math.max(t.i1, i);
         t.j0 = Math.min(t.j0, j);

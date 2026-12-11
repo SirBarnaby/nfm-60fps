@@ -599,8 +599,11 @@ it sits in the snow.
   system"; it replaced the body's chunky trench, its berms, the cut trails,
   the car shapes and the mounds at the wheels). The snow the cars touch is
   a height field in tiles 96 units square of 16 by 16 cells, 6 units each,
-  made where something presses (2048 tiles at most, a tile freed once the
-  snowfall has filled it in). Each corner keeps the height it was pressed
+  made where something presses (4096 tiles at most, about 21 MB, a tile
+  freed once the snowfall has filled it in; with no room left the tile
+  pressed longest ago that is out of every player's sight, 4500 from their
+  car, is used again, so the ruts a player sees never vanish: 2048 until
+  11 Dec 2026, when only the cars near a player pressed). Each corner keeps the height it was pressed
   down to and when, and the snow heaped on it and when; the top shown is
   the pressed height filling back to the bed over a minute
   (`Snow.RUT_FILLS`), plus the heap settling over the same.
@@ -630,8 +633,13 @@ it sits in the snow.
     hill (`SnowPress.hill`) 2.6 half-widths out on the outside, just ahead
     of where it will be, 2.4 half-widths long along the car and 1.1 wide,
     lumpy too, a third of the bed's depth high at most: it moves out with
-    the slide, grows while it lasts and stays where it ends. A computer car
-    presses with its rear wheels.
+    the slide, grows while it lasts and stays where it ends. Every car
+    presses with every wheel on the ground, near a player or not, so a
+    player coming by later finds its ruts (until 11 Dec 2026 a computer car
+    pressed only within 9000 of a player and only with its rear wheels, which
+    the blind review found against "each wheel on the ground presses its own
+    rut"); only the powder and clumps it throws are left out away from the
+    players.
   - **Bodies**: an upright car's underside is measured across its body (the
     lowest of it every 3 units across), and each tick that profile is swept
     along its path: where it is lower than the snow, the snow is pressed to

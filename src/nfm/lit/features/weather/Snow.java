@@ -42,7 +42,7 @@ final class Snow {
 
     /** Ticks of snowfall that fill a trail in again ({@link SnowPress}). */
     static final int RUT_FILLS = 19 * 60;
-    /** Only the cars within this of a player leave trails (their rear wheels'; a player's car all four). */
+    /** Every car presses its ruts; only the cars within this of a player throw powder and clumps that are drawn. */
     static final float RUTS_WITHIN = 9000F;
     /** Farther than this from the eye heaps are not drawn. */
     static final float SEEN = 7000F;
@@ -479,6 +479,9 @@ final class Snow {
         tick = r.tick;
         depth = deep;
         press.tick(tick, SnowBed.deep(deep));
+        for (int h = 0; h < humans; h++) {
+            press.player(h, r.x[h], r.z[h]);
+        }
         java.util.Arrays.fill(atScreen, 0);
         blasts();
         for (int c = 0; c < cars; c++) {
@@ -500,10 +503,11 @@ final class Snow {
         boolean landed = r.grounded[c] && lastAir[c] > 0;
         boolean hard = landed && lastAir[c] >= HARD_LANDING;
         int touching = 0;
-        boolean trails = c < humans || nearPlayer(r, c);
+        boolean trails = marks(r, c); // near a player: the powder it throws is seen
         boolean down = SnowBed.lying(r, c); // on its side or roof
-        // only the flat ground has the bed to press (a stage's piece above it, or a crater, has a thin layer)
-        boolean presses = trails && !r.wasted[c] && (r.grounded[c] || down)
+        // every car presses the snow, near a player or not, so the ruts are there when a player comes by; only
+        // the flat ground has the bed to press (a stage's piece above it, or a crater, has a thin layer)
+        boolean presses = !r.wasted[c] && (r.grounded[c] || down)
                 && Math.abs(groundUnder(r, c) - GROUND) < 1F && !field.overBump(r.x[c], r.z[c]);
         double yaw = Math.toRadians(r.xz[c]);
         float acrossX = (float) Math.cos(yaw);
@@ -527,7 +531,7 @@ final class Snow {
             float x = r.wheelX[at];
             float y = r.wheelY[at];
             float z = r.wheelZ[at];
-            if (presses && !r.onRamp[at] && Math.abs(y - GROUND) < 1F && !(w < 2 && c >= humans)) {
+            if (presses && !r.onRamp[at] && Math.abs(y - GROUND) < 1F) {
                 float side = (x - r.x[c]) * acrossX + (z - r.z[c]) * acrossZ;
                 float load = BASE_LOAD + LEAN_LOAD * (side < 0F ? aSide : -aSide)
                         + PITCH_LOAD * (w < 2 ? -aLong : aLong) + landing;
@@ -854,7 +858,7 @@ final class Snow {
         return c >= 0 && c < clearance.length ? clearance[c] : 16F;
     }
 
-    /** True if car {@code c} is near enough to a player for its marks to matter. */
+    /** True if car {@code c} is near enough to a player for the powder and drifts it bursts to be seen. */
     boolean marks(RaceView r, int c) {
         return c < humans || nearPlayer(r, c);
     }

@@ -153,6 +153,7 @@ public final class WeatherCheck {
             c.beamFades();
             c.faintByDay();
             c.bedAnywhere();
+            c.everyCarPresses();
             c.snowField();
             c.windWaves();
             c.deepAcrossTheMap();
@@ -2565,6 +2566,83 @@ public final class WeatherCheck {
         check(F, "a fast car throws a rooster tail and bow spray", tails >= 20 && bows >= 8 && slowTails == 0,
                 tails + " puffs of rooster tail and " + bows + " of bow spray in 40 ticks at 60 a tick; "
                         + slowTails + " at 8 a tick");
+    }
+
+    /**
+     * A computer car far from every player presses a rut under each of its four wheels, as a player's car does;
+     * when the ruts fill every tile there is room for, the ruts a player can see are the last to go.
+     */
+    private void everyCarPresses() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        for (int t = 0; t < 30; t++) {
+            drive(40F, 0F, true); // the player's own ruts, from 0 to 1200
+        }
+        float mineX = v.x[0] - 40F;
+        float mineZ = v.z[0] - 600F;
+        float myBed = snow.field.height(mineX, mineZ);
+        // car 1, a computer car, well past the distance its powder is drawn within, drives on with every wheel down
+        float far = Snow.RUTS_WITHIN * 2F;
+        v.x[1] = 0F;
+        v.z[1] = far;
+        int ticks = 0;
+        int full = -1;
+        float pressedAt = 0F;
+        int pressed = 0;
+        StringBuilder floors = new StringBuilder();
+        while (ticks < 1000 && full < 0) {
+            float speed = ticks < 30 ? 40F : 130F;
+            v.vz[1] = speed;
+            v.z[1] += speed;
+            v.y[1] = 220F;
+            v.grounded[1] = true;
+            for (int w = 0; w < RaceView.WHEELS; w++) {
+                int at = RaceView.WHEELS + w;
+                v.contact[at] = true;
+                v.wheelX[at] = v.x[1] + tread(w);
+                v.wheelY[at] = 250F;
+                v.wheelZ[at] = v.z[1] + (w < 2 ? 70F : -70F);
+            }
+            ticks(1);
+            ticks++;
+            if (ticks == 30) {
+                pressedAt = v.z[1] - 600F;
+                for (int w = 0; w < RaceView.WHEELS; w++) {
+                    float x = v.x[1] + tread(w);
+                    float bed = snow.field.height(x, pressedAt);
+                    float rut = topAt(snow, x, pressedAt);
+                    if (rut < bed * 0.5F) {
+                        pressed++;
+                    }
+                    floors.append(w == 0 ? "" : ", ").append(n(rut)).append(" in ").append(n(bed));
+                }
+            }
+            if (snow.press.tiles() >= SnowPress.MOST_TILES) {
+                full = ticks;
+            }
+        }
+        // a few more ticks with every tile taken: new ruts take the place of the oldest out of sight
+        for (int t = 0; t < 40; t++) {
+            v.z[1] += 130F;
+            for (int w = 0; w < RaceView.WHEELS; w++) {
+                v.wheelZ[RaceView.WHEELS + w] = v.z[1] + (w < 2 ? 70F : -70F);
+            }
+            ticks(1);
+        }
+        float mine = topAt(snow, mineX, mineZ);
+        check(F, "every car presses its ruts, near a player or far", pressed == RaceView.WHEELS
+                && full > 0 && mine < myBed - 2F,
+                pressed + " of the computer car's " + RaceView.WHEELS + " wheels pressed a rut " + n(far)
+                        + " from the player (each rut's floor in the bed's top, 600 back: " + floors + "); every one"
+                        + " of the " + SnowPress.MOST_TILES + " tiles taken after " + full + " ticks, and 40 ticks"
+                        + " on the player's own rut 600 behind it still " + n(mine) + " up in a bed " + n(myBed)
+                        + " up, filling in with the snowfall (it is in sight)");
+    }
+
+    /** Where wheel {@code w} runs across the car: the rear wheels wider apart than the front, so each leaves a rut of its own. */
+    private static float tread(int w) {
+        return ((w & 1) == 0 ? -1F : 1F) * (w < 2 ? 40F : 80F);
     }
 
     /** The bed lies everywhere: far from the track a car leaves the same marks, cut in relief. */
