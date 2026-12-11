@@ -43,7 +43,7 @@ import nfm.lit.features.RaceView;
 final class SnowField {
 
     /** A facet is this long along the drifts and this wide across them; each corner lies up to this share of one off its place. */
-    static final float ALONG = 300F;
+    static final float ALONG = 150F;
     static final float ACROSS = 75F;
     static final float JITTER = 0.15F;
     private static final float DIAGONAL = (float) Math.sqrt(ALONG * ALONG + ACROSS * ACROSS);

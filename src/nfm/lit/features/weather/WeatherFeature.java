@@ -105,7 +105,7 @@ public final class WeatherFeature implements Feature {
      * the pieces, as it does the ground ({@link Air#WET_GROUND}).
      */
     static final int SNOW_SIDES_RGB = 0xd2dbe8;
-    static final float SNOW_SIDES = 0.6F;
+    static final float SNOW_SIDES = 0.8F;
     static final int SNOW_HILLS_RGB = 0xe2eaf6;
     static final float SNOW_HILLS = 0.9F;
     static final float RAIN_SIDES_DARK = 0.55F;

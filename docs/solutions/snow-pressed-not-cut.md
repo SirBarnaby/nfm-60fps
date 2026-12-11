@@ -42,7 +42,9 @@ front, so the trench showed over the cars.
   wide: under three corners per wave, so they read as random shards. Four facets per wave (75)
   showed the long slope and the steep lee, but still as hard blue and white stripes; six per wave
   (450 apart), rounded over the crest, wandering ridges and a shading half as steep (4.5) read as
-  soft snow. Real wind waves lie across the wind; the old ridges ran along it.
+  soft snow. Real wind waves lie across the wind; the old ridges ran along it. Facets 300 long
+  along the ridges still read as long straight stripes from a car's height; at 150 the ridge
+  line itself wanders between its corners and the bed reads as rippled snow.
 - **Ask the other AI with the card's pictures, and believe it.** All the checks passed at cf621db
   and the other AI still rated the snow 3 of 10 ("jagged, faceted ice", "regular stripes",
   "serrated rut edges", "a loose chunk", "lavender puffs"). Each complaint had one cause: shading

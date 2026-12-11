@@ -257,9 +257,10 @@ What the cover does not reach, and the far land, the weather grades too
 2026-12-10: "some maps have a sort of a background and terrain color which
 does not coincide well with rain or like snow"):
 
-- **Snow**: a stage piece's sides, walls and steep faces are mixed 60% of the
+- **Snow**: a stage piece's sides, walls and steep faces are mixed 80% of the
   way to a cold frost (`WeatherFeature.SNOW_SIDES_RGB`) by how little they
-  hold, and the far hills 90% to a cold white before the haze is laid on
+  hold (60% until 11 Dec 2026, when a tan ramp's steep face still read as
+  sand), and the far hills 90% to a cold white before the haze is laid on
   them (`Medium.drawmountains`); a wheel's dust off a covered road takes the
   road's cover (`ContO.pdust`).
 - **Rain**: every face of a stage piece is mixed 30% of the way to the
@@ -486,7 +487,8 @@ it sits in the snow.
   are cut into"; "The wind shapes the snow in waves across the map", Owner,
   2026-12-10: "if wind carries snow, then it can be a little bit mimicking
   the waves"): out to 3800 units from the eye the bed's top is a grid of
-  cells 300 units along the ridges and 75 across them, their corners up to
+  cells 150 units along the ridges and 75 across them (300 along until
+  11 Dec 2026, when the ridges still read as long straight stripes), their corners up to
   0.15 of a cell off their places, each split into two flat-shaded
   triangles. The corners stand on the waves the wind has cut: ridges across
   the wind, 450 apart (six cells), bending 110 units either way over 2600
