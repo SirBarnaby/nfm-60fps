@@ -1,0 +1,25 @@
+﻿Codex is reviewing f82c70c..229b81a (a few minutes)...
+# Blind review of f82c70c..229b81a
+
+2026-12-11 05:09, Codex adversarial review against openspec\specs, run by test\blind-review.ps1.
+Commits after f82c70c9c70c215d1a7265d14080e3eefebd5c4b up to 229b81a4144f1b36e1ea047153fd4a77c91511c0, read from a clean checkout of 229b81a4144f1b36e1ea047153fd4a77c91511c0.
+
+No live test run was found (test\live.ps1 writes them to %TEMP%\nfm-live), so Codex had no live test evidence.
+
+**Verdict: needs-attention**
+
+Do not ship: the new nearest-object requirement is not met for polygons without usable depth. Live performance and appearance remain unjudged.
+
+## Findings (1)
+
+### high: Polygons without depth can still cover nearer objects
+
+`src/nfm/lit/SoftDepth.java` lines 233-236, confidence 0.97
+
+When an exact polygon has no usable corner depths, `depth` is false and this branch draws it without an occlusion check. The depth check explicitly expects a later no-depth polygon to cover a nearer one (`SoftDepthCheck.noDepthInOrder`), which conflicts with the new requirement that the nearer object show at every shared pixel. A race addition using this path can therefore render over a car or surface. Give world polygons usable depth, reserve order-only drawing for screen overlays, and check that a farther late-queued no-depth polygon cannot cover a nearer object.
+
+Recommendation: Depth-test world polygons without exact depths or prevent them from entering the kept race scene; add an overlap check for this case.
+
+Codex session: `codex resume 01a26311-3380-76d3-8ba5-ddb5c3dc28f1`
+
+blind review: needs-attention, 1 findings (docs\reviews\2026-12-11-0509-229b81a.md)

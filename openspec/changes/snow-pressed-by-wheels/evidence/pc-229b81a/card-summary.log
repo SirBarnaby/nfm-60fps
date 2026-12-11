@@ -1,0 +1,18 @@
+﻿a-snow exit 0 killed=False 130s pngs=380
+b-slide exit 0 killed=False 155s pngs=306
+c-side exit 0 killed=False 157s pngs=329
+d-projection exit 0 killed=False 155s pngs=373
+e-night10 exit 0 killed=False 157s pngs=345
+f-crater exit 0 killed=False 157s pngs=354
+g1-split-gpu exit 0 killed=False 164s pngs=217
+g2-split-soft exit 0 killed=False 106s pngs=128
+card done 2026-12-11T05:34:37.0276874+02:00
+numbers from the game logs (every run ended by itself, exit 0, power at end Online 100%):
+  a-snow: depth test 20 shots, 0.20-1.88% of pixels differ; no frame held
+  b-slide: whip from speed 206, car turned to 118 and back to 69 in 28 ticks; no frame held
+  c-side: card held 1 frame (129 ms, race); race 58 fps, longest 138 ms
+  d-projection: 40 tests, worst 0.0178% of pixels; no frame held
+  e-night10: card held 3 frames (668 ms in the countdown, 172 and 137 ms in the race)
+  f-crater: card held 2 frames (127 and 115 ms, countdown); crater drawn (shots 45, 121)
+  g1-split-gpu: card held 6 frames (112-222 ms, split race); split race 43 and 49 fps, longest 284 ms
+  g2-split-soft: software split race 5 and 6 fps (longest 466 ms), as before

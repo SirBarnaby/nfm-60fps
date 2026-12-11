@@ -1,0 +1,2 @@
+﻿2026-12-11T05:05:47.8075480+02:00 start: Win32_Battery BatteryStatus=2 (2 = on AC) charge=100%; PowerLineStatus=Online; keep-awake loop SetThreadExecutionState(0x80000003) every 30 s started; head 229b81a Ruts: higher lips and stronger wall shading
+2026-12-11T05:40:10.3190020+02:00 end: Win32_Battery BatteryStatus=2 charge=100%; PowerLineStatus=Online; every card run logged power at end Online 100%; keep-awake loop told to stop

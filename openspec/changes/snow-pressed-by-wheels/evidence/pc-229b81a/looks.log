@@ -1,0 +1,54 @@
+looks.log - what I saw in the card's pictures of 229b81a (PC, Direct3D 11, 1920x1080, on the charger)
+Pictures are in %TEMP%\nfm-1211c\<run>\ (not committed). "-gpu.png" = read back from the card, what the screen showed.
+Shot names in ms are not race time (the autotest clock moves 100 ms a loop pass).
+
+Draw order: snow, ruts, marks, drifts or dust over a nearer car
+- With the depth test on (the default) I found no snow, rut, mark, drift or dust drawn over a car that is nearer.
+  a-snow\depth-002-off/on.png: six cars on the start, every one whole in front of the snow with the test on;
+  the changes are at the bottoms of the tyres, which the snow in front now hides (cars sit in their ruts).
+- a-snow\depth-017-on.png: the car beside the wall stays whole; what the test removes there is spray that lay
+  over the wall. I did not see a car cut by the wall in this round's depth shots (last round depth-009 did).
+- Drawn over a car: white stipple of powder at the wheels, a hard white arc over each wheel arch, and a sharp
+  solid white wedge that starts at the front wheel's hub and runs forward and down across the wheel's face
+  (c-side\51-ingame-6900ms-gpu.png, close up). The wedge may be spray thrown out on the camera's side, but it is
+  a flat hard-edged polygon and reads as something drawn over the car; Codex said the same of this picture.
+  At night the red stipple of the tail lights lies over the car's own rear (e-night10\69-ingame-7400ms-gpu.png).
+
+Ruts and their lips
+- Clearly deeper-looking than last round: each wheel cuts a channel with a raised white lip on both sides and a
+  shaded inner wall (a-snow\20-ingame-3000ms-gpu.png: the player and four cars ahead, every rut with lips;
+  g1-split-gpu\58-race2-02400ms-gpu.png both panes).
+- Up close the inner walls are still a band of small triangles in a saw-tooth (a-snow\20 bottom left,
+  c-side\51 behind the car), and the lips' outer edges are jagged.
+
+The slide (-Dnfm.seed=7, whip at tick 300: from speed 206 the car turned to 118 and back to 69 in 28 ticks)
+- The slide happened in a corner of the track wall. b-slide\97-ingame-20400ms-gpu.png and 98-ingame-20800ms-gpu.png:
+  a wide pressed patch behind the car with curved rut marks and scalloped, lumpy edges, stopping in a straight
+  line at the wall. No single heap pushed up by the sliding side. The car itself is not seen broadside in any shot.
+
+The game's dust in snow
+- Now see-through: round stipple puffs in the snow's colour behind the wheels, the snow showing through them
+  (a-snow\20-ingame-3000ms-gpu.png behind the player, c-side\51 behind the car).
+- At night they are grey stipple in the snow's light (e-night10\69-ingame-7400ms-gpu.png, both rear wheels):
+  no lavender or mauve solid hexagons in the night shots I looked at (20, 44, 56, 69, 81, 93, 105, 118).
+
+The snow round the crater (powerups on, the car held still, a stick blown ahead)
+- f-crater\45-ingame-3400ms-gpu.png: an octagon of flat pale grey-green snow with rubble blocks, edged by the
+  bed in straight lines; no hole showing the sky, no bare ground in the far crater. Its straight octagon edge
+  reads as a cut-out plate rather than a blasted bowl.
+- f-crater\121-ingame-15800ms-gpu.png: a second blast close to the left of the car: a deep bowl with brown-grey
+  ground faces inside (bare ground where the snow was blown out) under a see-through grey smoke cloud; the
+  car in front stays whole.
+
+The bed across the map
+- Still long, straight, sharp-edged stripes of pale blue and white that run to the horizon and fan out
+  (c-side\30-ingame-1900ms-gpu.png, c-side\103-ingame-26000ms-gpu.png); close to the camera big smooth facets
+  (c-side\51 foreground). Drifts stand as thin white curved slabs (c-side\82, 92).
+
+Night (stage 10, lights)
+- The snow is a flat grey under the violet sky (e-night10\69). Headlights light the falling snow ahead as a white
+  sparkle cone; the tail lights put a strong, nearly solid red patch on the snow behind (e-night10\69).
+
+Split screen
+- Card (g1-split-gpu\58-race2-02400ms-gpu.png) and software (g2-split-soft\14-race1-05700ms.png): each player's car
+  with lipped ruts in its own pane; nothing of one pane drawn in the other.
