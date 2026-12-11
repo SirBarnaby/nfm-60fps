@@ -281,7 +281,9 @@ final class RetainedScene implements SoftDepth.Corners {
     /**
      * A corner the game put at {@code (x, y)} on screen, belonging to point
      * {@code anchor}: it keeps its place next to that point, nearer or
-     * farther as the point is.
+     * farther as the point is. The anchor is a {@link #CAMERA} or
+     * {@link #CAR_AT} point (Precise.anchor), whose {@link #reach} the
+     * corner's depth takes off.
      */
     int screen(int anchor, float x, float y) {
         place(anchor);
@@ -343,7 +345,7 @@ final class RetainedScene implements SoftDepth.Corners {
             out.writeInt(polygons[p]);
             out.writeInt(n);
             for (int k = 0; k < n; k++) {
-                out.writeFloat(depthOf(nfm.lit.gpu.ScenePoints.depthPoint(kinds, codes[code + k], codes[code + n + k])));
+                out.writeFloat(cornerDepth(p / 3, k));
             }
         }
     }
@@ -370,28 +372,17 @@ final class RetainedScene implements SoftDepth.Corners {
     public float cornerDepth(int p, int k) {
         int n = polygons[p * 3 + 1];
         int code = polygons[p * 3 + 2];
-        return depthOf(nfm.lit.gpu.ScenePoints.depthPoint(kinds, codes[code + k], codes[code + n + k]));
-    }
-
-    /**
-     * The depth of point {@code point} as {@link nfm.lit.gpu.ScenePoints#depthPoint} names it: a corner worked
-     * out on screen as near as what it belongs to reaches ({@link #reach}), as the card has it (the projected
-     * vertex shader's place).
-     */
-    private float depthOf(int point) {
+        int point = nfm.lit.gpu.ScenePoints.depthPoint(kinds, codes[code + k], codes[code + n + k]);
         if (point == nfm.lit.gpu.ScenePoints.FARTHEST) {
             return Float.POSITIVE_INFINITY;
         }
         if (point < 0) {
             return Float.NaN;
         }
+        // a corner worked out on screen: as near as what it belongs to reaches (the card's place does the same)
         int kind = kinds[point];
-        if (kind != SCREEN && kind != SCREEN_TRAIL) {
-            return placedZ[point];
-        }
-        int anchor = (int) points[point * STRIDE];
-        int anchorKind = kinds[anchor];
-        return placedZ[point] - (anchorKind == CAMERA || anchorKind == CAR_AT ? points[anchor * STRIDE + REACH] : 0F);
+        return kind == SCREEN || kind == SCREEN_TRAIL ? placedZ[point] - points[(int) points[point * STRIDE] * STRIDE + REACH]
+                : placedZ[point];
     }
 
     /**

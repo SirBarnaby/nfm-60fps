@@ -426,10 +426,13 @@ final class SnowPress {
                     float s = len2 < 1e-3F ? 0F : Math.max(0F, Math.min(1F, ((x - x0) * ax + (z - z0) * az) / len2));
                     float dx = x - (x0 + ax * s);
                     float dz = z - (z0 + az * s);
+                    float d2 = dx * dx + dz * dz;
+                    if (d2 >= reach * reach) {
+                        return; // past the widest a lip reaches
+                    }
                     // how far out, in tyre half-widths: the rut wanders wider and narrower along its way
-                    float u = (float) Math.sqrt(dx * dx + dz * dz)
-                            / (half * (1F + WIDTH_WANDER * (2F * lumps(x, z, WANDER, 1) - 1F)));
-                    float wallTop = WALL_TOP * (1F + WALL_WANDER * (2F * lumps(x, z, WANDER, 2) - 1F));
+                    float u = (float) Math.sqrt(d2) / (half * wander(x, z, WIDTH_WANDER, 1));
+                    float wallTop = WALL_TOP * wander(x, z, WALL_WANDER, 2);
                     if (u < wallTop) {
                         float floor = floor0 + (floor1 - floor0) * s + LUMPS * (lumps(x, z, LUMP, 3) - 0.5F);
                         float wall = smooth((u - FLOOR_EDGE) / (wallTop - FLOOR_EDGE));
@@ -439,7 +442,7 @@ final class SnowPress {
                     if (u > HEAP_FROM && u < HEAP_TO) {
                         float side = dx * rightX + dz * rightZ >= 0F ? heapRight : heapLeft;
                         float c = (float) (0.5 * (1.0 - Math.cos(2.0 * Math.PI * (u - HEAP_FROM) / (HEAP_TO - HEAP_FROM))));
-                        float h = side * c * (CLUMPS_LEAST + CLUMPS_MORE * lumps(x, z, CLUMP, 4));
+                        float h = side * c * clumps(x, z, 4);
                         if (h > SAME) {
                             heapTo(t, i, j, h);
                         }
@@ -464,7 +467,7 @@ final class SnowPress {
             float e = a * a + b * b;
             if (e < 1F) {
                 float round = 1F - e;
-                float h = high * round * (float) Math.sqrt(round) * (CLUMPS_LEAST + CLUMPS_MORE * lumps(cx, cz, CLUMP, 5));
+                float h = high * round * (float) Math.sqrt(round) * clumps(cx, cz, 5);
                 if (h > SAME) {
                     heapTo(t, i, j, h);
                 }
@@ -478,10 +481,8 @@ final class SnowPress {
         float v = z / size;
         int i = (int) Math.floor(u);
         int j = (int) Math.floor(v);
-        float fu = u - i;
-        float fv = v - j;
-        fu = fu * fu * (3F - 2F * fu);
-        fv = fv * fv * (3F - 2F * fv);
+        float fu = smooth(u - i);
+        float fv = smooth(v - j);
         float h00 = Fall.hash(i, j, 90 + seed);
         float h10 = Fall.hash(i + 1, j, 90 + seed);
         float h01 = Fall.hash(i, j + 1, 90 + seed);
@@ -489,6 +490,16 @@ final class SnowPress {
         float top = h00 + (h10 - h00) * fu;
         float bottom = h01 + (h11 - h01) * fu;
         return top + (bottom - top) * fv;
+    }
+
+    /** 1, made {@code share} more or less by the lumps over {@link #WANDER} at {@code (x, z)}. */
+    private static float wander(float x, float z, float share, int seed) {
+        return 1F + share * (2F * lumps(x, z, WANDER, seed) - 1F);
+    }
+
+    /** How much of a heap stands at {@code (x, z)}: its clumps over {@link #CLUMP}. */
+    private static float clumps(float x, float z, int seed) {
+        return CLUMPS_LEAST + CLUMPS_MORE * lumps(x, z, CLUMP, seed);
     }
 
     private static float smooth(float t) {

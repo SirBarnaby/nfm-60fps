@@ -47,7 +47,7 @@ final class SoftDepth {
         /** Where polygon {@code p}'s exact x corners start in the scene's commands. */
         int polygonAt(int p);
 
-        /** Polygon {@code p}'s corner {@code k}'s depth from the camera, NaN if it has none of its own. */
+        /** Polygon {@code p}'s corner {@code k}'s depth from the camera: NaN on the lens, infinite on a sky or ground band. */
         float cornerDepth(int p, int k);
 
         /** The nearest depth the game projects at: a corner nearer counts as there, and keeps no depth. */

@@ -311,13 +311,11 @@ final class Shaders {
                     y = c.x + (y - c.x) * u_cam[2].w;
                 }
                 uint anchor = (uint) a.y;
-                float4 anchorA = texel(anchor, 0u);
                 float4 anchorB = texel(anchor, 1u);
-                float3 at = placeBasic(anchor, anchorA, anchorB);
-                // its depth: as near as what it belongs to reaches (RetainedScene.reach), kept by an anchor in the
-                // world or by a car's middle
-                int anchorKind = (int) anchorA.x;
-                float depth = at.z - (anchorKind == 0 || anchorKind == 8 ? anchorB.w : 0.0);
+                float3 at = placeBasic(anchor, texel(anchor, 0u), anchorB);
+                // its depth: as near as what it belongs to reaches (RetainedScene.reach, kept by its anchor, a point in
+                // the world or by a car's middle)
+                float depth = at.z - anchorB.w;
                 float cz = u_cam[0].z;
                 if (b.z < 10.0 || at.z < 10.0) {
                     return float3(x, y, depth); // behind the camera: left where it was

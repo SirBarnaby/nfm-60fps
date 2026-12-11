@@ -286,7 +286,6 @@ final class Snow {
             gathered = new float[cars * RaceView.WHEELS];
         }
         java.util.Arrays.fill(wheelOn, false);
-        java.util.Arrays.fill(gathered, 0F);
         if (bodyOn.length < cars) {
             bodyOn = new boolean[cars];
             bodyX = new float[cars];
@@ -511,7 +510,6 @@ final class Snow {
             int at = c * RaceView.WHEELS + w;
             if (!r.contact[at] || r.wasted[c]) {
                 wheelOn[at] = false;
-                gathered[at] = 0F;
                 continue;
             }
             touching++;
@@ -535,26 +533,26 @@ final class Snow {
                 float out = pushed * (1F + SnowPress.SLIDE_MORE * slide);
                 float in = pushed * (1F - SnowPress.SLIDE_LESS * slide);
                 // pressed on to where it will be a tick on, so the rut reaches it in every frame between ticks
-                press.wheel(x0, z0, x + r.wheelVX[at], z + r.wheelVZ[at], tyre[c] / 2F, f0, floor,
-                        sideways >= 0F ? out : in, sideways >= 0F ? in : out, acrossX, acrossZ);
+                float x1 = x + r.wheelVX[at];
+                float z1 = z + r.wheelVZ[at];
+                float half = tyre[c] / 2F;
+                press.wheel(x0, z0, x1, z1, half, f0, floor, sideways >= 0F ? out : in, sideways >= 0F ? in : out,
+                        acrossX, acrossZ);
                 // sliding, it gathers what it pushes across into one hill just ahead of it on the outside: the hill
                 // moves out with the slide, grows as it goes on, and stays where the slide ends
-                if (slide > HILL_FROM) {
-                    gathered[at] = Math.min(bed * SnowPress.HEAP_MOST, gathered[at] + GATHERS * slide * pushed);
-                    float outward = (sideways >= 0F ? 1F : -1F) * tyre[c] / 2F * SnowPress.HILL_OUT;
-                    press.hill(x + r.wheelVX[at] + acrossX * outward, z + r.wheelVZ[at] + acrossZ * outward, headX,
-                            headZ, tyre[c] / 2F, gathered[at]);
-                } else {
-                    gathered[at] = 0F;
+                float had = wheelOn[at] ? gathered[at] : 0F;
+                gathered[at] = slide > HILL_FROM ? Math.min(bed * SnowPress.HEAP_MOST, had + GATHERS * slide * pushed) : 0F;
+                if (gathered[at] > 0F) {
+                    float outward = (sideways >= 0F ? 1F : -1F) * half * SnowPress.HILL_OUT;
+                    press.hill(x1 + acrossX * outward, z1 + acrossZ * outward, headX, headZ, half, gathered[at]);
                 }
                 wheelOn[at] = true;
-                wheelLastX[at] = x + r.wheelVX[at];
-                wheelLastZ[at] = z + r.wheelVZ[at];
+                wheelLastX[at] = x1;
+                wheelLastZ[at] = z1;
                 wheelFloor[at] = floor;
                 frontPressed |= w < 2;
             } else {
                 wheelOn[at] = false;
-                gathered[at] = 0F;
             }
             // powder behind the rear wheels at speed: a plume that hangs and blows off with the wind
             float plume = Math.max(0F, Math.min(1F, (speed - PLUME_FROM) / (PLUME_FULL - PLUME_FROM)));

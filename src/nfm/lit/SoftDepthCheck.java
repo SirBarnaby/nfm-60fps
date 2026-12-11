@@ -148,25 +148,21 @@ public final class SoftDepthCheck {
         scene.begin();
         int middle = scene.camera(0F, 0F, 1000F, 1, Medium.cz);
         scene.reach(middle, 120F);
-        int[] around = new int[4];
-        float[] ex = new float[4];
-        float[] ey = new float[4];
-        float[] wx = new float[4];
-        float[] wy = new float[4];
+        float[] shape = new float[4]; // a corner's x and y stand for the same point
+        float[] itself = new float[4];
         for (int k = 0; k < 4; k++) {
-            around[k] = scene.screen(middle, k == 1 || k == 2 ? 30F : -30F, k >= 2 ? 30F : -30F);
-            ex[k] = ey[k] = RetainedScene.handle(around[k]);
-            wx[k] = wy[k] = RetainedScene.handle(middle); // the object's middle itself
+            shape[k] = RetainedScene.handle(scene.screen(middle, k == 1 || k == 2 ? 30F : -30F, k >= 2 ? 30F : -30F));
+            itself[k] = RetainedScene.handle(middle); // the object's middle itself
         }
-        scene.polygon(0, 4, ex, ey);
-        scene.polygon(8, 4, wx, wy);
+        scene.polygon(0, 4, shape, shape);
+        scene.polygon(8, 4, itself, itself);
         int[] data = new int[16];
         scene.realize(scene.recorded, data);
-        float shape = scene.cornerDepth(0, 0);
+        float shown = scene.cornerDepth(0, 0);
         float world = scene.cornerDepth(1, 0);
         ExtrasCheck.check(F, "a shape worked out on screen is as near as what it belongs to reaches",
-                !Float.isNaN(shape) && Math.abs(world - 120F - shape) < 0.01F,
-                "the shape's corner at depth " + shape + ", the object's middle at " + world + ", reaching 120 nearer");
+                !Float.isNaN(shown) && Math.abs(world - 120F - shown) < 0.01F,
+                "the shape's corner at depth " + shown + ", the object's middle at " + world + ", reaching 120 nearer");
     }
 
     /**
