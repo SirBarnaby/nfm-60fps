@@ -714,9 +714,6 @@ final class SnowField {
             }
             return;
         }
-        if (band == 0 && Craters.SEEN.near(mx, mz, ALONG / 2F)) {
-            return; // none over a crater's bowl near the eye (farther off, the snow over it hides it)
-        }
         if (count == inView.length) {
             inView = Arrays.copyOf(inView, count * 2);
             viewBand = Arrays.copyOf(viewBand, count * 2);
@@ -910,6 +907,54 @@ final class SnowField {
     private final float[] px = new float[3];
     private final float[] py = new float[3];
     private final float[] pz = new float[3];
+
+    /* an octagon's corners round a crater, a unit out: cos and sin of each eighth of a turn */
+    private static final float[] EIGHTH_X = new float[8];
+    private static final float[] EIGHTH_Z = new float[8];
+    /* the octagon round the crater being cut, and the quarter of it cut at a time */
+    private final float[] octX = new float[8];
+    private final float[] octZ = new float[8];
+    private final float[] quadX = new float[4];
+    private final float[] quadZ = new float[4];
+    /** The octagon is cut as three quads, by its corners: together they are all of it. */
+    private static final int[][] OCTAGON_QUADS = {{0, 1, 2, 3}, {3, 4, 5, 6}, {6, 7, 0, 3}};
+
+    static {
+        for (int k = 0; k < 8; k++) {
+            EIGHTH_X[k] = (float) Math.cos(k * Math.PI / 4D);
+            EIGHTH_Z[k] = (float) Math.sin(k * Math.PI / 4D);
+        }
+    }
+
+    /**
+     * Cuts each crater near the eye ({@code (eyeX, eyeZ)}) out of the bed: an octagon with its corners where the
+     * crater's lip ends, so no bed lies over a crater's bowl, the bed lies over the lip's low outer edge, and no
+     * more of the ground is bare. Whole facets were left out over a crater until 11 Dec 2026: a flat bare patch up
+     * to 300 units long round it. Farther off than band 0's facets the snow over a crater hides it.
+     */
+    void craterHoles(float eyeX, float eyeZ) {
+        Craters c = Craters.SEEN;
+        for (int i = 0; i < c.count() && holes + OCTAGON_QUADS.length <= MOST_HOLES; i++) {
+            float r = c.reach(i);
+            float dx = c.x(i) - eyeX;
+            float dz = c.z(i) - eyeZ;
+            float near = SEEN + r;
+            if (dx * dx + dz * dz > near * near) {
+                continue;
+            }
+            for (int k = 0; k < 8; k++) {
+                octX[k] = c.x(i) + r * EIGHTH_X[k];
+                octZ[k] = c.z(i) + r * EIGHTH_Z[k];
+            }
+            for (int[] quad : OCTAGON_QUADS) {
+                for (int k = 0; k < 4; k++) {
+                    quadX[k] = octX[quad[k]];
+                    quadZ[k] = octZ[quad[k]];
+                }
+                hole(quadX, quadZ);
+            }
+        }
+    }
 
     /** No holes in the bed (as the checks draw it, and as each frame starts). */
     void clearHoles() {

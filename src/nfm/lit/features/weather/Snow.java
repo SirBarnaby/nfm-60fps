@@ -1177,6 +1177,7 @@ final class Snow {
      */
     void drawField(Canvas canvas) {
         field.clearHoles();
+        field.craterHoles(eye.eyeX, eye.eyeZ); // first: a crater's octagon is never left out for want of room
         press.holes(eye);
         field.draw(canvas, eye); // the holes stay for the frame: the road's ruts, drawn next, are not over them
         press.draw(canvas, eye);
