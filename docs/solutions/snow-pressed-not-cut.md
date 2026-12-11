@@ -40,8 +40,18 @@ front, so the trench showed over the cars.
 
 - **Waves the facets cannot draw are noise.** The bed's drifts were 300 apart on facets 110
   wide: under three corners per wave, so they read as random shards. Four facets per wave (75)
-  show the long slope and the steep lee. Real wind waves lie across the wind; the old ridges ran
-  along it.
+  showed the long slope and the steep lee, but still as hard blue and white stripes; six per wave
+  (450 apart), rounded over the crest, wandering ridges and a shading half as steep (4.5) read as
+  soft snow. Real wind waves lie across the wind; the old ridges ran along it.
+- **Ask the other AI with the card's pictures, and believe it.** All the checks passed at cf621db
+  and the other AI still rated the snow 3 of 10 ("jagged, faceted ice", "regular stripes",
+  "serrated rut edges", "a loose chunk", "lavender puffs"). Each complaint had one cause: shading
+  9 times steeper than the slope, rut walls narrower than a cell (teeth along a rut across the
+  grid), one colour per cell instead of per triangle, a lip too low to read (0.22 of what was
+  pressed out), and snow powder lit by the night stage's violet light instead of the snow's.
+- **Flat colour on a grid steps along a diagonal.** With no colour per corner, a rut across the
+  grid shows teeth a cell wide however it is lit; make the wall span two cells or more and give
+  each triangle the light of its own three corners, so the steps are half a cell and faint.
 - **A thing set at one height floats over waves.** The drifts were laid at the bed's level and
   floated over the troughs once the waves were deeper; each point now stands on the bed under it.
 - **"Lies flat" was too strict.** Cover only on faces no higher than half their narrower side left

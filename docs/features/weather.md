@@ -487,22 +487,27 @@ it sits in the snow.
   2026-12-10: "if wind carries snow, then it can be a little bit mimicking
   the waves"): out to 3800 units from the eye the bed's top is a grid of
   cells 300 units along the ridges and 75 across them, their corners up to
-  a quarter of a cell off their places, each split into two flat-shaded
+  0.15 of a cell off their places, each split into two flat-shaded
   triangles. The corners stand on the waves the wind has cut: ridges across
-  the wind, 300 apart (four cells), bending 70 units either way over 2600;
+  the wind, 450 apart (six cells), bending 110 units either way over 2600
+  and wandering 40 more over 650, so no two run side by side for long;
   along the wind each rises over about three quarters of the way to its
-  crest (0.74, give or take 0.05) and falls steeply on its lee, from 0.55 of
+  crest (0.74, give or take 0.05) and falls more steeply on its lee, rounded
+  over the crest and in the trough (a smoothstep), from 0.55 of
   the bed's depth in a trough to all of it on the crest, the crest rising and
   dying away along the ridge over about 1500 (0.6 to all of its height),
-  give or take 7% at each corner (the same every frame and every race; the
+  give or take 4% at each corner (the same every frame and every race; the
   wind of the race's start sets their way). On a road the snow is the bed's
   own, packed down to 0.3 of that relief about the bed's level; a corner on
   a road, or of any facet whose middle lies on one, is packed, so the
   road's snow and the bed's meet with no seam. Each facet is lit by its
   slope from one side (the sun from across the ridges), in the picture's
   colours: towards the light near white (`SnowField.WHITE`), away from it
-  the picture's blue (`SnowField.SHADOW`), level snow in between, so the
-  long slopes lie white and the steep lees blue; a darker stage's light dims
+  a pale blue (`SnowField.SHADOW`, #aec3e4), level snow in between, so the
+  long slopes lie white and the lees blue, the slope shaded as if 4.5 times
+  steeper than it is (9 times, a deeper blue and a shard every 300 until
+  11 Dec 2026, when the other AI rated the snow "jagged, faceted ice"
+  3 of 10); a darker stage's light dims
   every colour of the snow as one, and its fog fades it (`Canvas.shown`).
   None is drawn near a crater or from under the ground.
 - **Deep across the whole map** (the owner, 6 Dec 2026: "snow must have
@@ -577,14 +582,16 @@ it sits in the snow.
   - **Wheels**: each tick each wheel on the flat ground (not on a ramp, not
     in the air) presses along its path from where it was to where it will
     be a tick on, so its rut reaches it in every frame between ticks: a
-    floor a tyre wide (0.72 of its half-width flat, walls rising smoothly to
-    1.4) down to where the tyre stands plus a soft layer (0.4 of the bed)
+    floor a tyre wide (half its half-width flat, walls rising smoothly to
+    1.9, over two cells or more, so a rut across the cells shows no teeth)
+    down to where the tyre stands plus a soft layer (0.4 of the bed)
     that the load presses out. The load is 0.45 of the car's, more on the
     outside wheels in a corner (0.08 per unit of sideways pull), on the
     front under braking (0.05 per unit), and after a landing (0.04 a tick
     in the air, at most 0.55), so a rut deepens smoothly where the load
-    grows. A share (0.22) of what the wheel pushes out is heaped beside the
-    rut, a raised cosine from 1.3 to 3 half-widths out; a sliding wheel
+    grows. A share (0.38) of what the wheel pushes out is heaped beside the
+    rut, a raised cosine from 1.5 to 3.4 half-widths out: a soft lip along
+    each edge, the wall running on up into it; a sliding wheel
     heaps up to 2.6 times as much on the side it slides to and 0.3 on the
     other, never more than a third of the bed's depth: the little hill a
     drift leaves. A computer car presses with its rear wheels.
@@ -603,12 +610,15 @@ it sits in the snow.
     average the change about them, so a rut narrower than a cell shows
     shallower and wider, never in steps), each cell split along the
     diagonal whose ends stand nearer the same height, with a short skirt
-    under its edges so no crack shows between details. A cell is lit as the
-    bed's facet under it plus what the pressing changed of its slope
-    (worked out at its four corners, so both its triangles show the same
-    and a rut's wall shades smoothly along it), turned to the trench's blue
-    the deeper it is pressed (all of it 14 under the bed) and whiter where
-    it is heaped; faces turned from the eye are left out. Ahead of a
+    under its edges (lit as the bed under the tile, so where it shows it
+    shows as the bed) so no crack shows between details. Each triangle is
+    lit as the bed's facet under it plus what the pressing changed of the
+    light at its own three corners (each corner lit by the slope about it,
+    2.6 times steeper, so a rut's wall shades smoothly along it and a rut
+    across the cells steps half a cell at a time), turned towards the
+    trench's blue the deeper it is pressed (0.35 of it 14 under the bed)
+    and a quarter whiter where it is heaped; faces turned from the eye are
+    left out. Ahead of a
     pressing car a lid of bed-coloured snow runs to where its wheels will
     be, moving with the car, so the rut never shows ahead of it.
 - **Shadows on snow**: a car's shadow on level snow (the ground, a level
@@ -638,7 +648,11 @@ it sits in the snow.
 - **Powder**: above 30 units a tick a car trails a plume of powder,
   fullest from 130, thin and low so the chase camera looks through it (it
   began at 14 and stood twice as high and thick until 27 Nov 2026: "wayy
-  too strong when driving, even slowly"); it drifts with the gusts.
+  too strong when driving, even slowly"); it drifts with the gusts. It is
+  the snow's white in the snow's own light (`Particles.inLight`), so a
+  night stage's violet light does not turn it lavender, and the game's own
+  dust in snow takes the snow's colour where it took the sky's
+  (`FeatureBridge.dustSky`).
 - **Spindrift**: 150 streamers of snow run low over the ground with the
   wind, more in a gust.
 
