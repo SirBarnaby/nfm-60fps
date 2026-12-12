@@ -510,8 +510,10 @@ public final class Explosions {
             }
             float across = block ? dice.between(30F, 58F) * (0.6F + 0.4F * size) : dice.between(8F, 20F);
             float tall = block ? across * dice.between(0.25F, 0.4F) : 0F;
+            // most chips triangles, some of four or five corners (one draw, as the 3 to 6 it was)
+            int shape = dice.below(8);
             strewn.fling(x + (float) Math.cos(a) * from, y - 4F, z + (float) Math.sin(a) * from, (float) Math.cos(a)
-                    * out, -up, (float) Math.sin(a) * out, across, tall, rgb, 3 + dice.below(4));
+                    * out, -up, (float) Math.sin(a) * out, across, tall, rgb, shape < 5 ? 3 : shape < 7 ? 4 : 5);
         }
     }
 

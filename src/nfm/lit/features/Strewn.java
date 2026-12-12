@@ -58,9 +58,13 @@ public final class Strewn {
     /** How far a flying piece turns a tick, radians: shown turning smoothly between ticks, not a step a tick. */
     private static final float SPINS = 0.4F;
     private static final float DRAG = 0.02F;
-    /** The kinds of piece: a flat chip, or a low block (a clod, a slab of road, a chunk). */
+    /**
+     * The kinds of piece: a flat chip, a low block (a clod, a slab of road, a chunk), or a low block on three
+     * corners (a PhysX wedge, shard or plate come to rest, so it lies as the shard it flew as, not a box).
+     */
     public static final byte CHIP = 0;
     public static final byte BLOCK = 1;
+    public static final byte PRISM = 2;
 
     /* the pieces, lying or (kicked) flying */
     private int capacity;
@@ -118,6 +122,9 @@ public final class Strewn {
     /* the level way each flying piece flips about, end over end: across the way it was thrown */
     private float[] fAx = new float[256];
     private float[] fAz = new float[256];
+    /* each flying piece's number, from which its outline in the air comes (Shards), and the next one's */
+    private int[] fPiece = new int[256];
+    private int pieces;
     private int[] fRgb = new int[256];
     private byte[] fSides = new byte[256];
     private int[] fSlot = new int[256];
@@ -197,6 +204,7 @@ public final class Strewn {
         dropped = 0;
         kicked = 0;
         flying = 0;
+        pieces = 0;
         Arrays.fill(keys, EMPTY);
         used = 0;
         dice.reset(r.seed, "strewn");
@@ -252,7 +260,12 @@ public final class Strewn {
     }
 
     public boolean block(int i) {
-        return sides[i] == BLOCK;
+        return chunk(sides[i]);
+    }
+
+    /** True for a block of either kind ({@link #BLOCK}, {@link #PRISM}): not a flat chip. */
+    private static boolean chunk(byte kind) {
+        return kind == BLOCK || kind == PRISM;
     }
 
     /**
@@ -267,6 +280,11 @@ public final class Strewn {
     /** A block {@code across} wide and {@code tall} high lands at {@code (px, py, pz)}; its slot. */
     public int dropBlock(float px, float py, float pz, float across, float tall, int color, float angle) {
         return lay(-1, px, py, pz, across, tall, color, BLOCK, angle);
+    }
+
+    /** A block on three corners, {@code across} long and {@code tall} high, lands at {@code (px, py, pz)}; its slot. */
+    public int dropPrism(float px, float py, float pz, float across, float tall, int color, float angle) {
+        return lay(-1, px, py, pz, across, tall, color, PRISM, angle);
     }
 
     /**
@@ -299,6 +317,7 @@ public final class Strewn {
             fSpin = Arrays.copyOf(fSpin, n);
             fAx = Arrays.copyOf(fAx, n);
             fAz = Arrays.copyOf(fAz, n);
+            fPiece = Arrays.copyOf(fPiece, n);
             fRgb = Arrays.copyOf(fRgb, n);
             fSides = Arrays.copyOf(fSides, n);
             fSlot = Arrays.copyOf(fSlot, n);
@@ -320,6 +339,7 @@ public final class Strewn {
         float level = (float) Math.sqrt(vx * vx + vz * vz);
         fAx[f] = level > 1e-3F ? -vz / level : (float) Math.cos(spin);
         fAz[f] = level > 1e-3F ? vx / level : (float) Math.sin(spin);
+        fPiece[f] = pieces++;
         fRgb[f] = color;
         fSides[f] = kind;
         fSlot[f] = slot;
@@ -525,6 +545,7 @@ public final class Strewn {
         fSpin[to] = fSpin[from];
         fAx[to] = fAx[from];
         fAz[to] = fAz[from];
+        fPiece[to] = fPiece[from];
         fRgb[to] = fRgb[from];
         fSides[to] = fSides[from];
         fSlot[to] = fSlot[from];
@@ -710,7 +731,7 @@ public final class Strewn {
         int to = up ? raisedTo[n] : raisedFrom[n];
         for (int j = up ? raisedFrom[n] : flatFrom[n]; j < to; j++) {
             int i = pick[j];
-            if (sides[i] == BLOCK) {
+            if (chunk(sides[i])) {
                 block(canvas, i, pickNear[j] < SIDES_NEAR * SIDES_NEAR);
             } else {
                 chip(canvas, i);
@@ -762,10 +783,12 @@ public final class Strewn {
         float ux = turnCos[i];
         float uz = turnSin[i];
         float h = high[i];
-        // the footprint's corners, along the block's length (u) and across it, the top h over its floor
-        for (int k = 0; k < 4; k++) {
-            float along = k < 2 ? len : -len;
-            float across = k == 0 || k == 3 ? wide : -wide;
+        // the footprint's corners, along the block's length (u) and across it, the top h over its floor: four,
+        // or three of a lopsided triangle
+        int n = sides[i] == PRISM ? 3 : 4;
+        for (int k = 0; k < n; k++) {
+            float along = n == 3 ? PRISM_ALONG[k] * len : k < 2 ? len : -len;
+            float across = n == 3 ? PRISM_ACROSS[k] * wide : k == 0 || k == 3 ? wide : -wide;
             ox[k] = along * ux - across * uz;
             oz[k] = along * uz + across * ux;
             cx[k] = x[i] + ox[k];
@@ -774,8 +797,8 @@ public final class Strewn {
         }
         canvas.dither(1F);
         if (near && h > 0F) {
-            for (int k = 0; k < 4; k++) {
-                int k2 = (k + 1) & 3;
+            for (int k = 0; k < n; k++) {
+                int k2 = (k + 1) % n;
                 // the side's outward way: from the middle to the edge's middle
                 float mx = (ox[k] + ox[k2]) / 2F;
                 float mz = (oz[k] + oz[k2]) / 2F;
@@ -800,8 +823,12 @@ public final class Strewn {
             }
         }
         canvas.color(canvas.fog(Rgb.litOut(rgb[i], 0F, -1F, 0F), x[i], y[i], z[i]));
-        canvas.world(cx, cy, cz, 4);
+        canvas.world(cx, cy, cz, n);
     }
+
+    /* a block on three corners: its corners along its length and across it, as shares, wound as a box's are */
+    private static final float[] PRISM_ALONG = {1F, -0.6F, -0.3F};
+    private static final float[] PRISM_ACROSS = {0.1F, -1F, 1F};
 
     private final float[] ox = new float[4];
     private final float[] oz = new float[4];
@@ -819,7 +846,9 @@ public final class Strewn {
      */
     private void drawFlying(Canvas canvas, int f) {
         float r = fSize[f] / 2F;
-        int n = fSides[f] == BLOCK ? 4 : fSides[f];
+        // a chip has the corners it lies with, a block its shard's: each an uneven outline of its own
+        boolean chunk = chunk(fSides[f]);
+        int n = chunk ? Shards.corners(fPiece[f]) : fSides[f];
         float ax = fAx[f];
         float az = fAz[f];
         // its face's other way: upright, turned about (ax, 0, az) by its spin, towards (-az, 0, ax)
@@ -827,11 +856,12 @@ public final class Strewn {
         float sn = (float) Math.sin(fSpin[f]);
         float ux = -az * sn;
         float uz = ax * sn;
-        float[] corner = NGON[n];
-        float squash = fSides[f] == BLOCK ? 0.8F : 0.6F;
+        float squash = chunk ? 0.8F : 0.6F;
         for (int k = 0; k < n; k++) {
-            float along = corner[k * 2] * r;
-            float up = corner[k * 2 + 1] * r * squash;
+            float a = Shards.angle(fPiece[f], k, n);
+            float reach = Shards.reach(fPiece[f], k) * r;
+            float along = (float) Math.cos(a) * reach;
+            float up = (float) Math.sin(a) * reach * squash;
             cx[k] = fx[f] + ax * along + ux * up;
             cy[k] = fy[f] + c * up;
             cz[k] = fz[f] + az * along + uz * up;

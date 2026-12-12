@@ -5,7 +5,7 @@ import static nfm.lit.features.ExtrasCheck.n;
 
 /**
  * Checks that particles and flying pieces go on with no step where one
- * tick's frames meet the next's (physx, "Pieces move smoothly in every
+ * tick's frames meet the next's, and that the small ones are shards (physx, "Pieces move smoothly in every
  * frame"; the owner, 2026-12-12: the physics particles "are stuttery across
  * different frames"): a clod falling and bouncing, a puff of smoke the
  * eddies carry, a lasting cloud's puff wandering about its place, a spark,
@@ -28,6 +28,103 @@ public final class SmoothCheck {
         SmoothCheck c = new SmoothCheck();
         c.particles();
         c.flying();
+        c.shapes();
+    }
+
+    /**
+     * The small pieces explosions throw, clods and chips, are shards, more than half of them triangles and no
+     * two neighbours alike (physx, "Pieces and particles come in different shapes"; the owner, 2026-12-12:
+     * "all physics particles right now seem to be squares").
+     */
+    private void shapes() {
+        RaceView r = new RaceView();
+        r.fit(1);
+        r.cars = 1;
+        r.humans = 1;
+        r.seed = 15L;
+        r.x[0] = 50000F;
+        r.y[0] = 220F;
+        r.groundColor = 0x8a7a5a;
+        java.util.List<float[]> outlines = new java.util.ArrayList<>();
+        try {
+            Strewn.raceStarts(r);
+            Explosions e = new Explosions("check");
+            e.start(r);
+            for (int k = 0; k < 8; k++) {
+                e.explode(r, k * 3000F, 250F, 0F, 250F, false, 1F, null, false);
+            }
+            r.tick = 1;
+            e.tick(r);
+            Strewn.RACE.tick(r);
+            DrawQueue queue = new DrawQueue();
+            queue.begin(0F, -400F, -3000F, 1);
+            queue.view(0, 0F, 20F, 16F / 9F);
+            queue.owner(0);
+            Strewn.RACE.queue(queue);
+            Particles p = e.particles;
+            float[] middle = new float[3];
+            for (int i = 0; i < p.capacity(); i++) {
+                if (p.position(i, middle) && !p.isSpark(i) && !p.isPuff(i)) {
+                    canvas.reset();
+                    canvas.keeping = true;
+                    p.draw(canvas, i);
+                    canvas.keeping = false;
+                    if (canvas.kept.size() == 1) {
+                        outlines.add(outline(canvas.kept.get(0), middle));
+                    }
+                }
+            }
+            for (int f = 0; f < Strewn.SHOWN; f++) {
+                canvas.reset();
+                canvas.keeping = true;
+                Strewn.RACE.draw(canvas, f);
+                canvas.keeping = false;
+                if (canvas.turning == 1) {
+                    float[] t = canvas.keptTurn.get(0);
+                    outlines.add(outline(canvas.kept.get(0), t));
+                }
+            }
+        } finally {
+            Strewn.raceEnds();
+        }
+        int three = 0;
+        int alike = 0;
+        int[] corners = new int[7];
+        for (int k = 0; k < outlines.size(); k++) {
+            float[] o = outlines.get(k);
+            three += o.length == 3 ? 1 : 0;
+            corners[Math.min(6, o.length)]++;
+            if (k > 0 && java.util.Arrays.equals(o, outlines.get(k - 1))) {
+                alike++;
+            }
+        }
+        int all = outlines.size();
+        check(F, "small pieces are shards, most of them triangles, no two neighbours alike",
+                all >= 100 && three * 2 > all && alike == 0 && corners[4] + corners[5] > 0,
+                all + " clods and chips from 8 explosions: " + three + " of three corners, " + corners[4] + " of four, "
+                        + corners[5] + " of five, " + corners[6] + " of six; " + alike + " alike the one before");
+    }
+
+    /**
+     * A polygon's outline about its middle, as each corner's distance from the middle over the farthest's, to two
+     * places, in order from the nearest: the same however it is turned or how big it is.
+     */
+    private static float[] outline(float[] corners, float[] middle) {
+        int n = corners.length / 3;
+        float[] d = new float[n];
+        float most = 1e-6F;
+        for (int k = 0; k < n; k++) {
+            float dx = corners[k * 3] - middle[0];
+            float dy = corners[k * 3 + 1] - middle[1];
+            float dz = corners[k * 3 + 2] - middle[2];
+            d[k] = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+            most = Math.max(most, d[k]);
+        }
+        for (int k = 0; k < n; k++) {
+            d[k] = Math.round(d[k] / most * 100F) / 100F;
+        }
+        java.util.Arrays.sort(d);
+        return d;
     }
 
     /** The eye at tick {@code t}: moving on steadily, as a chase camera does. */

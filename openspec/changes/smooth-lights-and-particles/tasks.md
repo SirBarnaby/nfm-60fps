@@ -21,20 +21,20 @@
 
 ## 4. Shapes
 
-- [ ] 4.1 `Particles` irregular shards, triangles most; `Strewn` flying chips
-- [ ] 4.2 PhysX convex wedges, shards and plates (`PhysWorld`), drawn by their faces (`PhysxFeature`); `PhysxCheck` faces and rest on a face
-- [ ] 4.3 Pictures: an explosion, a crash, PhysX shown
+- [x] 4.1 `Particles` irregular shards, triangles most (`Shards`); `Strewn` flying chips; explosions' chips mostly triangles
+- [x] 4.2 PhysX convex wedges, shards and plates (`PhysWorld`, `PieceShape`), drawn by their faces (`PhysxFeature`); `PhysxCheck` faces and rest on a face; at rest they lie as three-cornered blocks (`Strewn.PRISM`)
+- [x] 4.3 Pictures: an explosion, PhysX shown (software)
 
 ## 5. Tyre grit
 
-- [ ] 5.1 `SkidmarksFeature`: grit and rubber crumbs from spinning and sliding tyres; own dice
-- [ ] 5.2 Check: grit on dirt flies back and lands; crumbs on tarmac; none from a wheel in the air
-- [ ] 5.3 Picture: a car spinning on dirt
+- [x] 5.1 `SkidmarksFeature`: grit and rubber crumbs from spinning and sliding tyres; own dice and pool
+- [x] 5.2 Check: grit on dirt flies back and lands; crumbs on tarmac; none from a wheel in the air
+- [x] 5.3 Picture: a car sliding on sand (software)
 
 ## 6. Lamps
 
-- [ ] 6.1 `DamageEffects`/`CarState`: lamps crack on a hard hit, break on the second or a heavy one; repair clears
-- [ ] 6.2 `RealismCheck` "lamps take two hard hits"
+- [x] 6.1 `DamageEffects`/`CarState`: lamps crack on a hard hit, break on the second or a heavy one; repair clears
+- [x] 6.2 `RealismCheck` "lights work and break": whole after one hard hit, dark after the second or a heavy one
 
 ## 7. Finish
 
