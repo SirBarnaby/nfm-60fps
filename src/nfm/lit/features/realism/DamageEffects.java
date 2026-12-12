@@ -27,6 +27,11 @@ final class DamageEffects {
     static final float FLAT = HEAVY * 1.3F;
     /** The hard hits on an end that break its lamps (one heavy hit does at once). */
     static final int LAMP_HITS = 2;
+    /**
+     * Hard hits on an end this many ticks or fewer after the one before are the same crash: a head-on crash
+     * hits both front wheels, in the same tick or the next, and is one hit on the lamps.
+     */
+    static final int ONE_CRASH = 5;
     /** The most a wheel bends, degrees. */
     static final float MOST_BENT = 9F;
     /** How fast debris falls, units a tick each tick (about the world's gravity). */
@@ -321,13 +326,18 @@ final class DamageEffects {
                 s.ram = Math.min(1F, s.ram + RAM + (force - HARD) / 400F);
             }
             if (!across) {
-                // a lamp takes a hard hit; the second one on its end, or one heavy hit, breaks it (the owner,
-                // 2026-12-12: "the headlights and taillights of a car should brake a little bit harder")
+                // a lamp takes a hard hit, one a crash however many corners of the end feel it; the second
+                // crash on its end, or one heavy hit, breaks it (the owner, 2026-12-12: "the headlights and
+                // taillights of a car should brake a little bit harder")
                 boolean heavy = force >= HEAVY;
                 if (front) {
-                    s.frontBroken |= ++s.frontHits >= LAMP_HITS || heavy;
+                    s.frontHits += race.tick - s.frontHitTick > ONE_CRASH ? 1 : 0;
+                    s.frontHitTick = race.tick;
+                    s.frontBroken |= s.frontHits >= LAMP_HITS || heavy;
                 } else {
-                    s.rearBroken |= ++s.rearHits >= LAMP_HITS || heavy;
+                    s.rearHits += race.tick - s.rearHitTick > ONE_CRASH ? 1 : 0;
+                    s.rearHitTick = race.tick;
+                    s.rearBroken |= s.rearHits >= LAMP_HITS || heavy;
                 }
             }
             float degrees = Math.min(MOST_BENT, 3F + (force - HARD) / 25F);

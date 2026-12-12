@@ -895,8 +895,10 @@ public final class RealismCheck {
         drive(60F, true, false);
         hit(0, 2, -230F); // a heavy front hit: radiator, engine, front lights, a bent flat wheel, cracks
         drive(60F, true, false);
-        hit(2, 2, 120F); // the rear lights: a second hard hit breaks them
-        drive(60F, true, false);
+        hit(2, 2, 120F); // the rear lights: a second hard crash breaks them
+        for (int t = 0; t <= DamageEffects.ONE_CRASH; t++) {
+            drive(60F, true, false);
+        }
         hit(2, 2, 120F);
         drive(60F, true, false);
         hit(1, 0, -200F); // the right window
@@ -1281,8 +1283,9 @@ public final class RealismCheck {
     private static final int MORE_PIECES = 100_000;
 
     /**
-     * Lights: the brake lights light while braking; a heavy rear hit leaves them dark; the headlights take one
-     * hard front hit and still light, and go dark at a second (realism, "Lights take more to break").
+     * Lights: the brake lights light while braking; a heavy rear hit leaves them dark; the headlights take a
+     * hard head-on crash on both front wheels as one hit and still light, and go dark at a second crash
+     * (realism, "Lights take more to break").
      */
     private void lights() {
         start();
@@ -1304,11 +1307,18 @@ public final class RealismCheck {
         brakesSeen &= real.brakeLampsLit(0) == (dark == 1);
         // the weather's lit rain and snow see the same lamps: the rear ones broken, the headlights still whole
         boolean rearOut = !real.lampsWork(0, true) && real.lampsWork(0, false);
-        // the headlights take a hard hit and still light; the second one there breaks them (the owner,
-        // 2026-12-12: "the headlights and taillights of a car should brake a little bit harder")
+        // a head-on crash: both front wheels feel it, the second again a tick later; the headlights take it as
+        // one hard hit and still light; a second crash a second later breaks them (the owner, 2026-12-12: "the
+        // headlights and taillights of a car should brake a little bit harder")
         hit(0, 2, -120F);
+        hit(1, 2, -120F);
+        drive(50F, true, false);
+        hit(1, 2, -120F);
         drive(50F, true, false);
         boolean frontAfterOne = real.lampsWork(0, false);
+        for (int t = 0; t < 19; t++) {
+            drive(50F, true, false);
+        }
         hit(0, 2, -120F);
         drive(50F, true, false);
         real.color(0, FRONT_LIGHT, FRONT_LIGHT_RGB);
@@ -1328,7 +1338,8 @@ public final class RealismCheck {
                 && rearOut && frontAfterOne && frontOut && brakesSeen && offUnlit;
         check(F, "lights work and break", ok, "braking: lit " + (lit == 1) + " " + hex(braking) + "; not braking "
                 + hex(off) + "; after a heavy rear hit dark " + (dark == 0) + " " + hex(broken) + "; headlights whole"
-                + " after one hard front hit " + frontAfterOne + ", dark after a second " + (headlight == 0)
+                + " after a hard head-on crash on both front wheels " + frontAfterOne + ", dark after a second crash "
+                + (headlight == 0)
                 + "; a car with no rear lights of its own gets " + drawnLamps
                 + " drawn lamps; the weather sees them whole " + whole + ", the rear ones out " + rearOut
                 + ", the headlights out " + frontOut + ", the brake lamps as drawn " + brakesSeen
