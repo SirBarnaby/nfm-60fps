@@ -1,8 +1,6 @@
 package nfm.lit.features.weather;
 
 import nfm.lit.features.Rgb;
-import java.util.HashSet;
-import java.util.Set;
 
 import nfm.lit.features.Canvas;
 import nfm.lit.features.Craters;
@@ -60,7 +58,7 @@ final class SnowBed {
     /** Drifts flattened kept, the latest: every car flattens them, so enough for seven cars' 45 seconds. */
     private static final int FLAT = 512;
 
-    private final Set<Long> blocked = new HashSet<>();
+    private final CellMap<Boolean> blocked = new CellMap<>(256);
     private final long[] flatKey = new long[FLAT];
     private final int[] flatTick = new int[FLAT];
     private int flats;
@@ -250,7 +248,7 @@ final class SnowBed {
     /* ------------------------------------------------------------ drifts */
 
     private static long key(int ix, int iz) {
-        return (long) ix << 32 ^ iz & 0xffffffffL;
+        return CellMap.key(ix, iz);
     }
 
     /** The drift in square {@code (ix, iz)} into {@code out}: its middle x and z, half its length and width, its share of the full height, its turn from the wind; false if the square has none. */
@@ -286,7 +284,7 @@ final class SnowBed {
             for (int ix = (int) Math.floor(x0 / CELL); ix <= ix1; ix++) {
                 for (int iz = (int) Math.floor(z0 / CELL); iz <= iz1; iz++) {
                     if (drift(ix, iz, d) && d[0] > x0 && d[0] < x1 && d[1] > z0 && d[1] < z1) {
-                        blocked.add(key(ix, iz));
+                        blocked.put(key(ix, iz), Boolean.TRUE);
                     }
                 }
             }
