@@ -1,0 +1,106 @@
+Codex token use of past blind reviews and realism looks. Read only; no Codex command was run. Times are local (UTC+2).
+
+codex version: 0.171.0 (from the installed npm package)
+config.toml: model=gpt-6.2-astra  model_reasoning_effort=high  review_model=(not set)
+config.toml: 18 plugins and 3 MCP servers configured (names left out: this repo is public)
+
+SOURCES
+A. %USERPROFILE%\.codex\sessions\**\rollout-*.jsonl, sessions started 2026-11-20 or later. Exact figures.
+   It holds NO blind review: the Codex plugin starts them as ephemeral threads (codex.mjs, ephemeral: true),
+   which Codex never writes there.
+B. %USERPROFILE%\.codex\logs_2.sqlite, opened read only: "post sampling token usage" lines of the threads whose
+   checkout was %TEMP%\nfm-review-*. It starts 2026-12-01 21:45, so the reviews of 2026-11-21..23 are not measured.
+   It gives one total per request (input + output + an estimate of tool output waiting for the next request).
+   It has no cached-input figure, no input/output split and no rate limits, so those columns are n/a.
+   Checked against A on the two sessions in both, over the 33 requests both recorded: B is 3.6% and 2.1% higher.
+   For a review the true total is between sum-(last-first) and sum.
+Sessions of kind "other" (not NFM:LIT work) are left out, figures included: this repo is public.
+
+BLIND REVIEWS (source B)
+start             thread id                             model          effort requests tools  secs  first   last        sum  outcome
+2026-12-03 01:53  01a2392d-59b7-70e0-a737-8c957e55d44d  gpt-6.2-astra  high         11    11    47  31073  63261     417109  cut off: account limit
+2026-12-04 20:39  01a2425a-534a-7283-8b32-12911be29d92  gpt-6.2-astra  high         39    39   221  28973 149709    3263048  finished
+2026-12-04 20:57  01a2426b-847f-76d1-af6e-7451e1ecc973  gpt-6.2-astra  high         32    32   188  29222 128199    2489203  cut off: account limit
+2026-12-04 21:01  01a2426e-be02-7890-a7c0-ec3a039228b3  gpt-6.2-astra  high          0     0     4      0      0          0  refused: account limit
+2026-12-05 00:40  01a24337-056e-7e52-8c52-a9494437d3e8  gpt-6.2-astra  high         37    37   311  33572 166250    3871854  finished
+2026-12-05 03:10  01a243c0-f291-7fe1-a429-bdccff8cb367  gpt-6.2-astra  high         30    30   184  35888 154683    2835124  cut off: account limit
+2026-12-05 03:18  01a243c7-b29b-79a3-aaa0-7171c2f5993b  gpt-6.2-astra  high          0     0     5      0      0          0  refused: account limit
+2026-12-05 15:43  01a24671-bb23-7493-b1bb-600e8455cf0c  gpt-6.2-astra  high         39    39   267  43890 182606    4645332  cut off: account limit
+2026-12-05 15:48  01a24676-7876-7862-90e2-789b4aff3142  gpt-6.2-astra  high          0     0     6      0      0          0  refused: account limit
+2026-12-06 17:30  01a24bfa-2da4-7ed0-8763-d6feeff5302e  gpt-6.2-astra  high          0     0    15      0      0          0  refused: account limit
+2026-12-10 20:21  01a26130-8aaf-7dc2-9722-34f6d298b063  gpt-6.2-astra  high          0     0     6      0      0          0  no turn ran (no error recorded)
+2026-12-10 20:22  01a26131-5c1d-71e2-a67f-61cd722f4ee2  gpt-5.5        high          0     0     5      0      0          0  refused: model not supported for this account
+2026-12-10 20:25  01a26133-b658-7b92-8c81-32b2fc86a6ab  gpt-6-luna     high          9     8   129  64676 101374     750757  finished
+2026-12-10 21:41  01a26179-f320-7bc0-b234-724f82adcab0  gpt-6-luna     high         21    21   245  26139 139967    1968292  finished
+2026-12-10 22:05  01a2618f-26c9-73f2-9c24-f380eb74fdc3  gpt-6-luna     high         11    10   113  26799  88414     616439  finished
+2026-12-11 00:25  01a2620f-f100-7533-a071-a49166800168  gpt-6-luna     high         14    14   125  26204  89462     826787  finished
+2026-12-11 03:23  01a262b2-50fb-7dc1-af68-034f2d49f2d4  gpt-6-luna     high         28    28   265  26016 128059    2102776  finished
+2026-12-11 04:27  01a262ed-34c2-76f1-8c08-44d775f1bdd6  gpt-6-luna     high         16    15   140  27335 102857     994840  finished
+2026-12-11 05:06  01a26311-3380-76d3-8ba5-ddb5c3dc28f1  gpt-6-luna     high         15    15   135  28514  78770     608673  finished
+2026-12-11 06:25  01a26359-9b6b-7873-af65-2ffb5787f5da  gpt-6.2-astra  high          0     0     4      0      0          0  refused: model not supported for this account
+2026-12-11 06:26  01a2635a-2145-7a61-a18c-07f8a6441d24  gpt-6-luna     high         17    17   207  30487 128035    1434688  finished
+2026-12-11 07:53  01a263a9-c667-70a3-8b9d-3df3604b0a66  gpt-6-luna     high         16    16   125  31850 109350    1073019  finished
+2026-12-11 09:12  01a263f2-3cff-70f0-8c1c-7bbfcc3a9e88  gpt-6-luna     high         16    16   149  33362 105186    1015211  finished
+account limit: Codex stopped because of a limit on the account, not because of the review, the model or its context size.
+
+gpt-6.2-astra finished              count  2  sum   7134902  average  3567451  (range 3263048..3871854; average requests 38.0, average last context 157979)
+gpt-6.2-astra cut off: account limit count  4  sum  10386768  average  2596692  (range 417109..4645332; average requests 28.0, average last context 132187)
+gpt-6-luna    finished              count 10  sum  11391482  average  1139148  (range 608673..2102776; average requests 16.3, average last context 107147)
+all           any                   count 23  sum  28913152  (7 ran no request)
+
+SESSIONS IN SOURCE A (NFM:LIT only). 5h and wk: used_percent at the first -> last token_count.
+start             kind          session id                            model          effort tools    input   cached  output reasoning    total  5h       wk
+2026-11-23 23:16  nfm-other     01a20a44-95b1-7b83-b62f-cdd25834c6c4  (none)         -          0      n/a      n/a     n/a       n/a      358  n/a      n/a
+2026-11-23 23:16  nfm-other     01a20a44-a244-7b11-8920-f378ecc66a81  (none)         -          0      n/a      n/a     n/a       n/a   631352  n/a      n/a
+2026-12-01 22:33  nfm-other     01a23350-7014-7ed0-8c80-22c89fa41a3a  (none)         -          0      n/a      n/a     n/a       n/a     5330  n/a      n/a
+2026-12-01 22:33  nfm-other     01a23350-7018-7441-8040-b4ef5a23beaf  (none)         -          0      n/a      n/a     n/a       n/a     1186  n/a      n/a
+2026-12-01 22:33  nfm-other     01a23350-70bc-7f91-8d8a-571635c71e77  (none)         -          0      n/a      n/a     n/a       n/a    12434  n/a      n/a
+2026-12-01 22:33  nfm-other     01a23350-7135-7402-8b19-a4e05fc6a141  (none)         -          0      n/a      n/a     n/a       n/a    65533  n/a      n/a
+2026-12-01 22:33  nfm-other     01a23350-7195-7f51-8a2c-8759fce376e1  (none)         -          0      n/a      n/a     n/a       n/a    14869  n/a      n/a
+2026-12-01 22:34  nfm-other     01a23350-8572-7c92-98f8-7a9d87de964b  (none)         -          0      n/a      n/a     n/a       n/a    17051  n/a      n/a
+2026-12-01 22:34  nfm-other     01a23350-8601-77e0-a110-fd3ae9357ef1  (none)         -          0      n/a      n/a     n/a       n/a    12519  n/a      n/a
+2026-12-01 22:34  nfm-other     01a23350-8762-7772-bc2e-b0ade92a114b  (none)         -          0      n/a      n/a     n/a       n/a      555  n/a      n/a
+2026-12-01 22:34  nfm-other     01a23350-87a3-74c3-9b11-d8b42be2eede  (none)         -          0      n/a      n/a     n/a       n/a    30805  n/a      n/a
+2026-12-02 21:58  nfm-other     01a23856-7001-71d0-a0f4-ae5e105c413a  gpt-6.2-astra  high       4   175782   138624     678         0   176460  0->6     33->34
+2026-12-02 22:00  nfm-other     01a23857-c03a-7562-a4ce-e311e4bbd179  gpt-6.2-astra  high       1    68448    48128     303         0    68751  6->14    34->35
+2026-12-02 22:00  nfm-other     01a23857-c07d-7873-ae47-c9d30cec333a  gpt-6.2-astra  high       1    69385    33408     298         0    69683  6->15    34->35
+2026-12-02 22:00  nfm-other     01a23858-8a8d-7541-8459-b97c16800545  gpt-6.2-astra  high       1    68496    55168     335         0    68831  15->20   35->36
+2026-12-02 22:01  nfm-other     01a23858-e63e-72a0-a652-1227e360f784  gpt-6.2-astra  high       1    68500    48128     342         0    68842  17->22   35->36
+2026-12-02 22:01  nfm-other     01a23859-71d3-7e20-926c-e5d7cc406f3c  gpt-6.2-astra  high       1    68507    55168     298         0    68805  20->23   36->36
+2026-12-02 22:02  nfm-other     01a2385a-10f4-7493-9c72-ab3de1d2e311  gpt-6.2-astra  high       1    68540    55296     314         0    68854  23->27   36->37
+2026-12-02 22:02  nfm-other     01a2385a-44b6-7ea3-bda4-6adb07ca8a76  gpt-6.2-astra  high       1    68511    55296     311         0    68822  25->27   37->37
+2026-12-02 22:03  nfm-other     01a2385b-17d7-7b03-bca1-6c50605a0946  gpt-6.2-astra  high       1    68458    55168     329         0    68787  28->33   37->38
+2026-12-02 22:03  nfm-other     01a2385b-26e3-7f60-8105-d6afd4a2a0f1  gpt-6.2-astra  high       1    69295    48512     240         0    69535  28->33   37->38
+2026-12-02 22:04  nfm-other     01a2385b-d733-7ab0-9893-4a42dc140ea0  gpt-6.2-astra  high       2   102198    88448     607       102   102805  33->38   38->39
+2026-12-02 22:04  nfm-other     01a2385c-14ca-73a1-abfc-53ac2dece46a  gpt-6.2-astra  high       1    69377    56192     267         0    69644  36->41   38->39
+2026-12-02 22:05  nfm-other     01a2385c-b6f6-7fb2-8390-11e11d975022  gpt-6.2-astra  high       1    69372    48640     291         0    69663  38->42   39->39
+2026-12-02 22:05  nfm-other     01a2385d-15ac-7f52-b076-22f55a2e801e  gpt-6.2-astra  high       1    68493    55296     360         0    68853  42->46   39->40
+2026-12-02 22:06  nfm-other     01a2385d-6980-7100-9330-3563b8e68df8  gpt-6.2-astra  high       1    68481    55168     328         0    68809  44->47   40->40
+2026-12-02 22:12  nfm-other     01a23862-c98b-7b52-88ca-c8dbe481c73a  (none)         -          0      n/a      n/a     n/a       n/a     4076  n/a      n/a
+2026-12-03 11:44  nfm-other     01a23b4a-b335-7ab2-ad2d-4fb01c6f93c9  (none)         -          0      n/a      n/a     n/a       n/a     5362  n/a      n/a
+2026-12-11 03:49  realism-look  01a262ca-446a-7110-b0f0-3d4183cd9676  gpt-6-luna     high       0    37841        0    1490       669    39331  1->1     8->8
+2026-12-11 04:49  realism-look  01a26301-309c-7a60-97d9-f3e614fd5a10  gpt-6-luna     high       0    38222        0    1420       597    39642  1->1     8->8
+2026-12-11 05:36  realism-look  01a2632c-a236-7f72-b29f-fbffecf1f484  gpt-6-luna     high       0    38222        0    1308       516    39530  1->1     8->8
+2026-12-11 06:59  realism-look  01a26378-eba3-7b61-a856-6097b15cdd34  gpt-6-luna     high       0    38222        0    1379       738    39601  2->2     8->8
+2026-12-11 07:52  realism-look  01a263a8-cc2e-71b2-86e1-f92e8ed28d8e  gpt-6-luna     high       0    38225        0    1298       583    39523  2->2     8->8
+2026-12-11 09:11  realism-look  01a263f1-2144-76d0-8304-884731c0f017  gpt-6-luna     high       0    38222        0    1279       652    39501  0->0     8->8
+(none): threads the Codex app holds with one token figure, no model turn and no rate limits; left out of the averages.
+
+PER KIND (source A, sessions with a model)
+kind          model          count   sum total  average total  avg input-cached  avg output  avg weekly rise (points)
+realism-look  gpt-6-luna         6      237128          39521             38159        1362  0.00
+nfm-other     gpt-6.2-astra     15     1177144          78476             18346         353  0.73
+blind-review  see above      input/cached/output split and weekly rise: not recorded for any of them
+nfm-other with a model = 15 image edits for the weather look, 2026-12-02 21:58..22:06, several at once, so one
+session's rise includes the others'. The batch as a whole: 1177144 tokens, 5-hour +47 points, weekly +7 points.
+
+WHAT A REVIEW COSTS OF THE LIMITS (worked out, not recorded)
+gpt-6-luna: the weekly figure read 8% at all 6 realism looks from 2026-12-11 03:49 to 2026-12-11 09:11. 4 blind reviews
+  (4111220 tokens) ran between them, so together they moved it by less than about one point.
+gpt-6.2-astra: no reading brackets a review. At the image batch's rate (5.9 weekly points per million tokens) an
+  average finished review (3.6 million) would be about 21 weekly points. Rough, and likely the high end:
+  making images may cost extra, and a review may be cached more than that batch was.
+
+NEWEST RATE LIMITS SEEN (2026-12-11 09:11)
+5-hour: used 0%, window 300 minutes, resets 2026-12-11 14:11
+weekly: used 8%, window 10080 minutes, resets 2026-12-15 02:02
