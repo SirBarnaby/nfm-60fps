@@ -1,0 +1,12 @@
+== test\extras-check.ps1 depth
+[extras] depth: the nearest shows, whatever order it was queued in: ok (shared pixel d02020 (near d02020), the farther alone 2040d0, 600 pixels hidden)
+[extras] depth: a mark is tested but hides nothing: ok (shared pixel 2040d0 (the farther surface 2040d0))
+[extras] depth: a sky or ground band lies behind everything, whatever order it was queued in: ok (shared pixel d02020 (near d02020), the band alone 2040d0)
+[extras] depth: a polygon on the lens, queued at the eye, lies in front of the world: ok (shared pixel 2040d0 (the lens 2040d0))
+[extras] depth: a shape worked out on screen is as near as what it belongs to reaches: ok (the shape's corner at depth 880.0, the object's middle at 1000.0, reaching 120 nearer)
+[extras] depth: far scenery (mountains, clouds) lies behind everything, the stage keeps its depth: ok (a mountain's corner at depth Infinity, a cloud's at Infinity, the stage's at 3000.0 (3000 off))
+[extras] depth: on the card too, a mountain goes behind everything and the stage keeps its depth: ok (the card's depth flags [10, 3, 28, 0] (per polygon where it starts, then 3 behind everything, 0 its depth written))
+[extras] depth: a line behind a surface is hidden: ok (behind d02020, clear of it 2040d0)
+[extras] depth: every polygon drawn while a scene is kept is placed, none drawn in order alone: ok (in the scene a fill as 6 and a line as 7 (placed: 6, 7), after it a fill as 2 (2))
+[extras] checks: 9 passed, 0 failed
+== exit 0, 3 s
