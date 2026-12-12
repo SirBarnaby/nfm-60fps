@@ -1,0 +1,25 @@
+play copy update, started 2026-12-12T23:03:31.4929724+02:00; line=Offline battery=94% status=1 (2 = on AC) charge=High
+games running from the play copy: 0
+was at: 7d14774 Lamps: one crash is one hit, however many corners of the end feel it
+settings, cache and replays: 89 files noted; a copy of data\cookies.radq kept in %TEMP%\nfm-1212r\play-copy-before
+From https://github.com/SirBarnaby/nfm-60fps
+ * branch            staging    -> FETCH_HEAD
+   544b744..3b8bf93  staging    -> origin/staging
+Previous HEAD position was 7d14774 Lamps: one crash is one hit, however many corners of the end feel it
+HEAD is now at 544b744 Merge remote-tracking branch 'origin/staging' into staging
+now at: 544b744 Merge remote-tracking branch 'origin/staging' into staging
+build.ps1 exit 0, 185 s; last lines:
+  Training the AOT cache (the hidden smoke test, about two minutes)...
+  Picked up JAVA_TOOL_OPTIONS: -Djava.class.path=madness.jar -XX:+UseZGC -XX:+UseCompactObjectHeaders -XX:-DontCompileHugeMethods -XX:PerMethodTrapLimit=0 -XX:PerBytecodeTrapLimit=0 -XX:ZUncommitDelay=30 -XX:+DisableExplicitGC --enable-native-access=ALL-UNNAMED -Dnfm.debug=false -Dnfm.renderer=gpu -Dnfm.autotest=%USERPROFILE%\AppData\Local\Temp\nfm-aot-training-27112 -XX:AOTCacheOutput=madness.aot -XX:AOTConfiguration=madness.aot.config -XX:AOTMode=create
+  AOT cache: madness.aot, 41 MB.
+  Done. Start the game with madness64.exe.
+AOT check exit 0, 58247 lines, lines starting [ with error: 0
+hidden start: exit 0, killed at 240 s: False, 128 s, pictures: 308
+  [autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 23:07:39.018213700
+  [autotest] phase MAINMENU -> SETTINGS at 23:07:40.175498800
+  [autotest] phase SETTINGS -> MAINMENU at 23:07:44.103483600
+  [autotest] phase MAINMENU -> INSTRUCTIONS at 23:07:44.860625500
+settings, cache and replays after: 89 files, 0 differences
+git status: 0 local changes
+to go back: git checkout --detach 7d14774, then build.ps1
+done 2026-12-12T23:09:40.8891290+02:00; line=Offline battery=85% status=1 (2 = on AC) charge=High; free 2158 MB

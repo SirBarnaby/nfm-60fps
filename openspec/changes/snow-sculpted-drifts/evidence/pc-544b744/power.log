@@ -2,3 +2,7 @@ start 2026-12-12T22:30:48.1641937+02:00: line=Online battery=100% status=2 (2 = 
 Battery saver: Disabled
 keep-awake: SetThreadExecutionState(0x80000003) every 30 s, process 16288, and in the scripts that run the checks
 head: 544b744 Merge remote-tracking branch 'origin/staging' into staging
+card runs ended 22:55:40 on the charger at 100%; every gate and card run was on the charger
+by 23:03:31 the charger was off: the play copy's build and its hidden start ran on battery (94% to 85%)
+end 2026-12-12T23:09:53.2753349+02:00: line=Offline battery=85%
+keep-awake process 16288 stopped
