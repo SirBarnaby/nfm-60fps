@@ -5689,13 +5689,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
 
     /** As {@link #drawSelectCar(Graphics2D, ContO)}, the car being car {@code car}: with what the extras fit it with (wipers, an exhaust pipe). */
     static void drawSelectCar(Graphics2D g, ContO model, int car) {
-        Medium.crs = true;
-        Medium.x = -GameFacts.GAME_WIDTH / 2;
-        Medium.y = -(int) (GameFacts.GAME_HEIGHT * 0.83);
-        Medium.z = 200;
-        Medium.xz = 0;
-        Medium.zy = 10;
-        Medium.ground = 570;
+        selectCamera();
         try (var _ = Medium.menuView()) {
             FeatureBridge.showroom(g, model, car, false);
             model.d(g);
@@ -5703,15 +5697,31 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         }
     }
 
-    /** True while the car select stands still: no car sliding in or out, the screen in (see SelectFrames). */
-    boolean selectSteady() {
-        return flipo == 0 && flatrstart == 6;
+    /** The car select's camera, in the statics: where {@link #drawSelectCar} looks from. */
+    private static void selectCamera() {
+        Medium.crs = true;
+        Medium.x = -GameFacts.GAME_WIDTH / 2;
+        Medium.y = -(int) (GameFacts.GAME_HEIGHT * 0.83);
+        Medium.z = 200;
+        Medium.xz = 0;
+        Medium.zy = 10;
+        Medium.ground = 570;
+    }
+
+    /** The box the car select draws {@code model} within, as it stands now, in the menus' picture. */
+    static java.awt.Rectangle selectCarReach(ContO model) {
+        selectCamera();
+        try (var _ = Medium.menuView()) {
+            return model.reach();
+        }
     }
 
     public void carselect(Control control, ContO models[], Madness car) {
         /* this is a mess... */
 
-        if (flatrstart == 6) {
+        // the tick the screen comes in on flashes over the last picture, the car where it last stood
+        boolean cameIn = flatrstart != 6;
+        if (!cameIn) {
             rd.drawImage(carsBackdrop(), 0, 0, null);
         } else {
             rd.setColor(new Color(255, 255, 255, 50));
@@ -5721,7 +5731,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         }
         intertrack.play();
         rd.drawImage(selectcar, Utility.centeredImageX(selectcar), 12, null);
-        SelectFrames.beforeCar(models[sc[0]], sc[0]);
+        SelectFrames.beforeCar(models[sc[0]], sc[0], cameIn);
         drawSelectCar(rd, models[sc[0]], sc[0]);
         Graphics2D overCar = SelectFrames.afterCar();
         if (overCar != null) {
@@ -5898,7 +5908,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                     models[sc[0]].zy = 0;
                 }
                 models[sc[0]].y += 100;
-                System.out.println(flipo + ", " + models[sc[0]].y);
             }
             flipo--;
         }

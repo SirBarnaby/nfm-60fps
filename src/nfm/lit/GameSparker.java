@@ -2527,7 +2527,7 @@ public class GameSparker extends Panel implements Runnable {
         prevFrameValid = true;
     }
 
-    private static int mix(int a, int b, float t) {
+    static int mix(int a, int b, float t) {
         return a + Math.round((b - a) * t);
     }
 
@@ -2773,7 +2773,7 @@ public class GameSparker extends Panel implements Runnable {
      * Interpolates a value that wraps every {@code period} units, along the
      * shorter way round. Wheel roll, for example, wraps every 45 degrees.
      */
-    private static int mixPeriodic(int a, int b, float t, int period) {
+    static int mixPeriodic(int a, int b, float t, int period) {
         int half = period / 2;
         int delta = Math.floorMod(b - a + half, period) - half;
         return a + Math.round(delta * t);
@@ -7246,6 +7246,8 @@ public class GameSparker extends Panel implements Runnable {
     private static final long MENU_HOLD_MILLIS = Long.getLong("nfm.autotest.menuhold", 0L);
     /** How long a hidden test run stays in the car select, for measuring its frames: -Dnfm.autotest.carhold=<ms>. */
     private static final long CAR_HOLD_MILLIS = Long.getLong("nfm.autotest.carhold", 0L);
+    /** While it stays there, the next car is picked every so often, to watch it drop in: -Dnfm.autotest.carswitch=<ms>. */
+    private static final long CAR_SWITCH_MILLIS = Long.getLong("nfm.autotest.carswitch", 0L);
 
     /**
      * Window sizes a hidden test run changes to during the race, as a player
@@ -8343,6 +8345,17 @@ public class GameSparker extends Panel implements Runnable {
         }
     }
 
+    /** Right, tapped once in a menu by a hidden test run: pressed, and let go once the menu has it. */
+    private void pressRight() {
+        synchronized (inputLock) {
+            live[0].right = true;
+            if (!latching) {
+                applyLiveKeys();
+            }
+            live[0].right = false;
+        }
+    }
+
     /**
      * The hidden test run plays split screen instead:
      * -Dnfm.autotest.split=auto|side|stacked[,computer cars]. Main menu,
@@ -8576,6 +8589,7 @@ public class GameSparker extends Panel implements Runnable {
         final long startMillis = System.currentTimeMillis();
 
         long lastMenuPress = 0L;
+        long lastCarSwitch = 0L;
         int weatherPicks = 0;
         long lastWeatherPick = 0L;
         long inGameMillis = 0L;
@@ -8691,6 +8705,17 @@ public class GameSparker extends Panel implements Runnable {
                     || phase == Phase.CARSELECT || phase == Phase.STAGESELECT || phase == Phase.PREGAME;
             if (phase == Phase.CARSELECT && now - phaseSettledAt < CAR_HOLD_MILLIS) {
                 menu = false;
+                if (CAR_SWITCH_MILLIS > 0L && now - lastMenuPress >= CAR_SWITCH_MILLIS) {
+                    ui.unlocked = Math.max(ui.unlocked, GameFacts.numberOfStages); // whichever car it ends on, Enter takes it
+                    pressRight();
+                    lastMenuPress = now;
+                    lastCarSwitch = now;
+                    System.out.println("[autotest] the next car");
+                }
+                if (lastCarSwitch != 0L && now - lastCarSwitch >= 200L) {
+                    saveFrame(directory, String.format("%02d-carselect-dropping.png", shots++)); // halfway down
+                    lastCarSwitch = 0L;
+                }
             }
             if (phase == Phase.STAGESELECT && WEATHER_PICKS != null && weatherPicks <= WEATHER_PICKS.length) {
                 menu = false; // the weather is picked first, a press at a time, each shown
@@ -9306,7 +9331,7 @@ public class GameSparker extends Panel implements Runnable {
             if (gameUi.fase == Phase.CARSELECT) {
                 SelectFrames.begin(offImage instanceof BufferedImage drawn ? drawn : null, gameUi.getTarget());
                 gameUi.carselect(u[0], models, drivers[0]);
-                SelectFrames.end(gameUi, gameUi.selectSteady() && gameUi.fase == Phase.CARSELECT);
+                SelectFrames.end(gameUi, models[gameUi.sc[0]]);
                 gameUi.ctachm(xm, ym, mouses, u[0]);
                 if (mouses == 2)
                     mouses = 0;
