@@ -521,6 +521,17 @@ final class Snow {
         float aLong = ax * headX + az * headZ;
         float landing = landed ? Math.min(LANDING_MOST, lastAir[c] * LANDING_LOAD) : 0F;
         boolean frontPressed = false;
+        boolean lidding = presses && seen && speed > 1F;
+        if (lidding) {
+            // the snow ahead of its leading end as it is before the car presses on to where it will be a tick on
+            boolean forward = r.vx[c] * headX + r.vz[c] * headZ >= 0F;
+            float reach = forward ? nose[c] : tail[c];
+            float mx = r.x[c] + headX * reach;
+            float mz = r.z[c] + headZ * reach;
+            float half = halfWide[c] + tyre[c] * 0.5F;
+            press.lidFrom(mx - acrossX * half, mz - acrossZ * half, mx + acrossX * half, mz + acrossZ * half, r.vx[c],
+                    r.vz[c]);
+        }
         // a heap holds no more than this (a drift's little hill)
         float most = SnowBed.deep(depth) * SnowPress.HEAP_MOST;
         for (int w = 0; w < RaceView.WHEELS; w++) {
@@ -646,15 +657,8 @@ final class Snow {
         if (!presses || !upright) {
             bodyOn[c] = false;
         }
-        if (frontPressed && seen && speed > 1F) {
-            // the snow pressed ahead of its leading end lies under a lid until it gets there
-            boolean forward = r.vx[c] * headX + r.vz[c] * headZ >= 0F;
-            float reach = forward ? nose[c] : tail[c];
-            float mx = r.x[c] + headX * reach;
-            float mz = r.z[c] + headZ * reach;
-            float half = halfWide[c] + tyre[c] * 0.5F;
-            press.lid(mx - acrossX * half, mz - acrossZ * half, mx + acrossX * half, mz + acrossZ * half, r.vx[c],
-                    r.vz[c]);
+        if (frontPressed && lidding) {
+            press.keepLid(); // the snow pressed ahead of its leading end lies under a lid until it gets there
         }
         // its shadow on the snow it stands on: the top under its middle, no higher than its floor
         float topHere = press.top(r.x[c], r.z[c], bedHere);

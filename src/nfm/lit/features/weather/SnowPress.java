@@ -929,29 +929,76 @@ final class SnowPress {
 
     /** Room for this many lids a tick: one at each pressing car's leading end. */
     static final int LIDS = 16;
+    /**
+     * A lid lies on the snow as it was before the car pressed ahead, an older trench under it still a trench and
+     * the bed's facets still standing, and only where the car changed it (the card's played frames, 2026-12-12: a
+     * flat light plate across the trench behind a car, one quad at the bed's height): cut into this many pieces
+     * across (narrower than a rut, so none lies between two corners), and along into one for each {@link #LID_ROW}
+     * of the way it moves, at most {@link #LID_ROWS}.
+     */
+    static final int LID_ACROSS = 16;
+    static final int LID_ROWS = 10;
+    static final float LID_ROW = 15F;
+    private static final int LID_CORNERS = (LID_ACROSS + 1) * (LID_ROWS + 1);
+    /** A piece of lid whose corners the car changed less than this is left out: the snow there shows as it was. */
+    static final float LID_SAME = 0.25F;
+    /** Taller than any bed: the change at a point is the top over this less this (no top clamped at the ground). */
+    private static final float OVER_ALL = 1000F;
     /** Each lid's ends and its move a tick: ax, az, bx, bz, vx, vz. */
     private static final int LID = 6;
     private final float[] lid = new float[LIDS * LID];
+    private final int[] lidRows = new int[LIDS];
+    /** Each lid's corners' change from the bed (below it pressed, above it heaped), far row first. */
+    private final float[] lidChange = new float[LIDS * LID_CORNERS];
     private int lids;
 
     /**
      * Car's leading end runs from {@code (ax, az)}-{@code (bx, bz)} now to
      * there plus {@code (vx, vz)} by the next tick, and the snow ahead of it
-     * is pressed already (so the ruts reach the wheels in every frame between
-     * ticks): until the car gets there it is covered by a lid at the bed's
-     * top, whose near edge moves on with the car.
+     * is about to be pressed (so the ruts reach the wheels in every frame
+     * between ticks): until the car gets there it is covered by a lid, the
+     * snow there as it is now, whose near edge moves on with the car. Kept by
+     * {@link #keepLid} once the car has pressed ahead.
      */
-    void lid(float ax, float az, float bx, float bz, float vx, float vz) {
+    void lidFrom(float ax, float az, float bx, float bz, float vx, float vz) {
         if (lids == LIDS) {
             return;
         }
-        int at = lids++ * LID;
+        int at = lids * LID;
         lid[at] = ax;
         lid[at + 1] = az;
         lid[at + 2] = bx;
         lid[at + 3] = bz;
         lid[at + 4] = vx;
         lid[at + 5] = vz;
+        int rows = Math.max(1, Math.min(LID_ROWS, (int) Math.ceil(Math.sqrt(vx * vx + vz * vz) / LID_ROW)));
+        lidRows[lids] = rows;
+        for (int k = 0; k <= rows; k++) {
+            for (int i = 0; i <= LID_ACROSS; i++) {
+                lidChange[lids * LID_CORNERS + k * (LID_ACROSS + 1) + i] = changeAt(lidX(lids, i, k), lidZ(lids, i, k));
+            }
+        }
+    }
+
+    /** How much the snow at {@code (x, z)} was pressed (below 0) or heaped (above) from the bed. */
+    private float changeAt(float x, float z) {
+        return top(x, z, OVER_ALL) - OVER_ALL;
+    }
+
+    /** The lid last taken by {@link #lidFrom} is drawn this tick. */
+    void keepLid() {
+        lids = Math.min(LIDS, lids + 1);
+    }
+
+    /** Where corner {@code i} across, row {@code k} (0 the far one, where the end will be) of lid {@code n} lies. */
+    private float lidX(int n, int i, int k) {
+        int at = n * LID;
+        return lid[at] + (lid[at + 2] - lid[at]) * i / LID_ACROSS + lid[at + 4] * (1F - k / (float) lidRows[n]);
+    }
+
+    private float lidZ(int n, int i, int k) {
+        int at = n * LID;
+        return lid[at + 1] + (lid[at + 3] - lid[at + 1]) * i / LID_ACROSS + lid[at + 5] * (1F - k / (float) lidRows[n]);
     }
 
     /* ------------------------------------------------------------ drawing */
@@ -1336,45 +1383,78 @@ final class SnowPress {
         }
     }
 
-    private final float[] lidTop = new float[4];
+    /* a lid's corners as drawn: where they lie and how high (the bed as the tiles have it, and the change) */
+    private final float[] lidCx = new float[LID_CORNERS];
+    private final float[] lidCy = new float[LID_CORNERS];
+    private final float[] lidCz = new float[LID_CORNERS];
+    private final float[] lidUp = new float[LID_CORNERS];
+    private final boolean[] lidSame = new boolean[LID_CORNERS];
 
     private void drawLids(Canvas canvas, Ahead eye, int lit, int shade) {
-        float[] h = lidTop;
         for (int n = 0; n < lids; n++) {
             int at = n * LID;
-            float ax = lid[at];
-            float az = lid[at + 1];
-            float bx = lid[at + 2];
-            float bz = lid[at + 3];
             float vx = lid[at + 4];
             float vz = lid[at + 5];
-            float dx = (ax + bx) / 2F - eyeX;
-            float dz = (az + bz) / 2F - eyeZ;
+            float dx = (lid[at] + lid[at + 2]) / 2F - eyeX;
+            float dz = (lid[at + 1] + lid[at + 3]) / 2F - eyeZ;
             if (dx * dx + dz * dz > seen * seen) {
                 continue;
             }
-            // from where the end will be (still) to where it is (moving on with the car)
-            cx[0] = ax + vx;
-            cz[0] = az + vz;
-            cx[1] = bx + vx;
-            cz[1] = bz + vz;
-            cx[2] = bx;
-            cz[2] = bz;
-            cx[3] = ax;
-            cz[3] = az;
-            for (int k = 0; k < 4; k++) {
-                // the bed as it lay (the ruts under it are pressed ahead), as the tiles under it have it
-                h[k] = bedAt(cx[k], cz[k]);
-                if (Float.isNaN(h[k])) {
-                    h[k] = field.height(cx[k], cz[k]);
+            int rows = lidRows[n];
+            for (int k = 0; k <= rows; k++) {
+                for (int i = 0; i <= LID_ACROSS; i++) {
+                    int c = k * (LID_ACROSS + 1) + i;
+                    float x = lidX(n, i, k);
+                    float z = lidZ(n, i, k);
+                    // the bed as the tiles under it have it, changed as the snow there was before the car came
+                    float bed = bedAt(x, z);
+                    bed = Float.isNaN(bed) ? field.height(x, z) : bed;
+                    float change = lidChange[n * LID_CORNERS + c];
+                    lidSame[c] = Math.abs(changeAt(x, z) - change) < LID_SAME;
+                    lidCx[c] = x;
+                    lidCz[c] = z;
+                    lidUp[c] = change;
+                    lidCy[c] = GROUND - Math.max(0F, bed + change);
                 }
-                cy[k] = GROUND - h[k];
             }
-            float f = SnowField.facing(cx[0], h[0], cz[0], cx[1], h[1], cz[1], cx[2], h[2], cz[2]);
-            canvas.color(field.show(canvas, Rgb.mix(shade, lit, f), (ax + bx) / 2F, GROUND, (az + bz) / 2F));
-            eye.stretch(cx[0], cz[0], cx[3], cz[3], vx, 0F, vz);
-            eye.world(canvas, cx, cy, cz, 4);
+            float soft = SnowField.soft((float) Math.sqrt(dx * dx + dz * dz));
+            // from where the end will be (still) to where it is (moving on with the car)
+            eye.stretch(lid[at] + vx, lid[at + 1] + vz, lid[at], lid[at + 1], vx, 0F, vz);
+            for (int k = 0; k < rows; k++) {
+                for (int i = 0; i < LID_ACROSS; i++) {
+                    int c = k * (LID_ACROSS + 1) + i;
+                    int d = c + LID_ACROSS + 1;
+                    if (!lidSame[c] || !lidSame[c + 1] || !lidSame[d + 1] || !lidSame[d]) {
+                        lidQuad(canvas, eye, c, c + 1, d + 1, d, lit, shade, soft);
+                    }
+                }
+            }
             eye.still();
         }
+    }
+
+    /** A piece of a lid through corners {@code a, b, c, d}, lit and tinted as a face of the tiles is ({@link #face}). */
+    private void lidQuad(Canvas canvas, Ahead eye, int a, int b, int c, int d, int lit, int shade, float soft) {
+        lidCorner(0, a);
+        lidCorner(1, b);
+        lidCorner(2, c);
+        lidCorner(3, d);
+        float f = SnowField.facing(SnowField.SHOWS, cx[0], GROUND - cy[0], cz[0], cx[1], GROUND - cy[1], cz[1], cx[2],
+                GROUND - cy[2], cz[2]);
+        int rgb = Rgb.mix(shade, lit, SnowField.LEVEL + (f - SnowField.LEVEL) * soft);
+        float change = (lidUp[a] + lidUp[b] + lidUp[c] + lidUp[d]) / 4F;
+        if (change < 0F) {
+            rgb = Rgb.mix(rgb, Snow.TRENCH, BLUE * smooth(-change / BLUE_DEEP));
+        } else if (change > 0F) {
+            rgb = Rgb.mix(rgb, lit, WHITER * Math.min(1F, change / WHITER_HIGH));
+        }
+        canvas.color(field.show(canvas, rgb, (cx[0] + cx[2]) / 2F, GROUND, (cz[0] + cz[2]) / 2F));
+        eye.world(canvas, cx, cy, cz, 4);
+    }
+
+    private void lidCorner(int k, int c) {
+        cx[k] = lidCx[c];
+        cy[k] = lidCy[c];
+        cz[k] = lidCz[c];
     }
 }

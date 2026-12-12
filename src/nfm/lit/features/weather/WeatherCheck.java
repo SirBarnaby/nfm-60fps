@@ -164,6 +164,7 @@ public final class WeatherCheck {
             c.snowOverRaisedRoad();
             c.trench();
             c.keepsUpAndFlattens();
+            c.lidOverAnOldTrench();
             c.deepFromTheStart();
             c.carInTheSnow();
             c.onTheSnow();
@@ -3609,8 +3610,71 @@ public final class WeatherCheck {
         check(F, "a car's newest rut reaches its wheels between ticks, and the snow it drives through lies flat",
                 ahead <= bed * 0.3F && moving >= 1 && heapBefore >= 1F && heapAfter < 0F,
                 "half a tick ahead of a wheel the snow is pressed already to " + n(ahead) + " in a bed " + n(bed)
-                        + ", under " + moving + " lid moving on with the car; the snow pushed beside a rut stands "
+                        + ", under " + moving + " pieces of lid moving on with the car; the snow pushed beside a rut stands "
                         + n(heapBefore) + " high, " + n(heapAfter) + " once a wheel has run through it");
+    }
+
+    /**
+     * The lid over the snow a car presses ahead of itself lies on the snow as it was (the card's played frames,
+     * 2026-12-12: a flat light plate across the trench behind a car, one quad at the bed's height): over a trench a
+     * car left earlier it lies in the trench, or leaves it as it is where the car changes nothing.
+     */
+    private void lidOverAnOldTrench() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        float z0 = v.z[0];
+        for (int w = 0; w < RaceView.WHEELS; w++) {
+            v.wheelVZ[w] = 40F;
+        }
+        for (int t = 0; t < 30; t++) {
+            drive(40F, 0F, true);
+        }
+        // in fresh snow the lid over the left wheels' rut pressed ahead lies on the bed
+        float rx = v.x[0] - 40F;
+        float freshZ = v.z[0] + 80F + 20F;
+        float freshBed = snow.field.height(rx, freshZ);
+        float fresh = lidAt(rx, freshZ);
+        int freshPieces = lidPieces;
+        // back to where it began and along its own ruts again: its lid lies over the left wheels' old rut
+        v.z[0] = z0 + 300F;
+        float rz = v.z[0] + 40F + 80F + 20F;
+        float was = topAt(snow, rx, rz);
+        float bed = snow.field.height(rx, rz);
+        drive(40F, 0F, true);
+        float old = lidAt(rx, rz);
+        for (int w = 0; w < RaceView.WHEELS; w++) {
+            v.wheelVZ[w] = 0F;
+        }
+        check(F, "the lid over the snow a car presses ahead lies on the snow as it was, in an older trench",
+                Math.abs(fresh - freshBed) < 2F && was < bed * 0.5F && (Float.isNaN(old) || Math.abs(old - was) < 2F),
+                "in fresh snow over the left wheels' rut pressed ahead " + n(fresh) + " high on a bed " + n(freshBed)
+                        + " (" + freshPieces + " pieces); over that rut of 30 ticks before the snow's top was " + n(was)
+                        + " in a bed " + n(bed) + ", the lid (" + lidPieces + " pieces) lies "
+                        + (Float.isNaN(old) ? "nowhere" : n(old) + " high") + " there");
+    }
+
+    /* pieces of lid in the last frame {@link #lidAt} looked at */
+    private int lidPieces;
+
+    /** How high the lid over the snow a car presses ahead lies at {@code (x, z)}, seen from behind the car; NaN if none. */
+    private float lidAt(float x, float z) {
+        canvas.keeping = true;
+        frame(v.x[0], 100F, v.z[0] - 500F, 0F, 0F, WeatherFeature.SNOW_FIELD_ITEM, WeatherFeature.SNOW_FIELD_ITEM + 1);
+        canvas.keeping = false;
+        float at = Float.NaN;
+        lidPieces = 0;
+        for (int j = 0; j < canvas.kept.size(); j++) {
+            float[] c = canvas.kept.get(j);
+            if (!canvas.keptMoving.get(j) || c.length != 12) {
+                continue;
+            }
+            lidPieces++;
+            float h = inTriangle(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], x, z);
+            h = Float.isNaN(h) ? inTriangle(c[0], c[1], c[2], c[6], c[7], c[8], c[9], c[10], c[11], x, z) : h;
+            at = Float.isNaN(h) ? at : Fall.GROUND - h;
+        }
+        return at;
     }
 
     /**
