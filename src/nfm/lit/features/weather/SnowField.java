@@ -98,7 +98,7 @@ final class SnowField {
     private static final float FOG_FROM = 3000F;
     /** The facets' shading is worked out as if they were this many times steeper. */
     static final float SHOWS = 2.2F;
-    /** The bed's top on the whole lies this share of its depth up (the drifts' mean: where the heaps stand and the checks look). */
+    /** The bed's top on the whole lies this share of its depth up: the drifts' mean, where the checks look (what is pressed or heaped stands on the bed's own {@link #height}). */
     static final float LEVEL_UP = 1.1F;
     /**
      * Concept B's drifts, in shares of the bed's depth {@code d} (24 units at the snow's cap): between them the bed
@@ -463,48 +463,55 @@ final class SnowField {
      */
     static float top(float x, float z, float deepNow) {
         float a = along(x, z);
-        float t = acrossRidge(x, z);
-        int k = ridge;
-        float rise = RISE + RISE_MORE * (Fall.hash(k, 0, 71) - 0.5F) * 2F;
+        float p = ridgePos(a, x, z);
+        int k = (int) Math.floor(p);
+        float t = p - k;
+        float rise = rise(k);
         float s = t < rise ? (float) Math.pow(t / rise, RISE_POWER)
                 : 1F - (float) Math.pow((t - rise) / (1F - rise), FALL_POWER);
         float swell = SWELL * (2F * SnowPress.lumps(x, z, SWELLS, 20) - 1F);
         return deepNow * (BASE + swell + DRIFT_UP * s * crest(a, k));
     }
 
-    /** The ridge {@link #acrossRidge} last found (static as the drifts' way is: the snow is drawn on one thread). */
-    private static int ridge;
-
     /**
-     * How far across its drift {@code (x, z)} lies, 0 in the trough on its windward side to 1 in the next, the
-     * crest at about {@link #RISE}; the drift's ridge is left in {@link #ridge}.
+     * Which drift {@code (x, z)}, {@code a} along the ridges, lies on and how far across it: its whole part the
+     * ridge, its fraction 0 in the trough on the windward side to 1 in the next, the crest at about {@link #rise}.
      */
-    private static float acrossRidge(float x, float z) {
-        float a = along(x, z);
+    private static float ridgePos(float a, float x, float z) {
         float b = across(x, z) + BEND * (smooth(a / BENDS, 74) * 2F - 1F) + WIGGLE * (smooth(a / WIGGLES, 76) * 2F - 1F);
-        float p = b / DRIFT_GAP;
-        ridge = (int) Math.floor(p);
-        return p - ridge;
+        return b / DRIFT_GAP;
+    }
+
+    /** How far across its drift ridge {@code k}'s crest lies: about {@link #RISE}, give or take {@link #RISE_MORE}. */
+    private static float rise(int k) {
+        return RISE + RISE_MORE * (Fall.hash(k, 0, 71) - 0.5F) * 2F;
+    }
+
+    /** How far {@code a} lies past {@code b} across a drift, both 0 to 1 across it: 0 to 1, round past the next trough. */
+    static float after(float a, float b) {
+        return a >= b ? a - b : a + 1F - b;
     }
 
     /** How high ridge {@code k}'s crest has risen at {@code a} along it, {@link #CREST_LEAST} to 1: it rises and dies away. */
     private static float crest(float a, int k) {
         float v = 0.65F * smooth(a / (DRIFT_LONG * (0.7F + 0.6F * Fall.hash(k, 0, 72))) + 17F * Fall.hash(k, 0, 73), k)
                 + 0.35F * smooth(a / (0.37F * DRIFT_LONG) + 11F * Fall.hash(k, 0, 77), k + 7919);
-        float c = Math.max(0F, Math.min(1F, (v - 0.27F) / 0.46F));
-        return CREST_LEAST + (1F - CREST_LEAST) * c * c * (3F - 2F * c);
+        return CREST_LEAST + (1F - CREST_LEAST) * SnowPress.smooth((v - 0.27F) / 0.46F);
     }
 
     /**
-     * The drift at {@code (x, z)}, into {@code out}: how far across it the place lies ({@link #acrossRidge}), its
+     * The drift at {@code (x, z)}, into {@code out}: how far across it the place lies ({@link #ridgePos}), its
      * ridge, how far across it its crest lies, and how far along the ridges the place lies (for the shards, the
      * cars running into a crest and the checks).
      */
     static void ridgeAt(float x, float z, float[] out) {
-        out[0] = acrossRidge(x, z);
-        out[1] = ridge;
-        out[2] = RISE + RISE_MORE * (Fall.hash(ridge, 0, 71) - 0.5F) * 2F;
-        out[3] = along(x, z);
+        float a = along(x, z);
+        float p = ridgePos(a, x, z);
+        int k = (int) Math.floor(p);
+        out[0] = p - k;
+        out[1] = k;
+        out[2] = rise(k);
+        out[3] = a;
     }
 
     /* ------------------------------------------------------------ the lee of the roads */
@@ -554,31 +561,47 @@ final class SnowField {
         if (lee.length < n) {
             lee = new float[n];
         }
-        // the roads first, as cells: 1 on a road
+        // the cells a road may lie upwind of first (each road's box swept downwind as far as its lee goes, and a
+        // cell more): every other cell keeps none of a lee, unmarched (a big stage's grid holds two million cells)
         Arrays.fill(lee, 0, n, 0F);
+        for (int i = 0; i < road.boxes; i++) {
+            float sx0 = Math.min(road.boxX0[i], road.boxX0[i] + downX * LEE_GONE) - leeCell;
+            float sx1 = Math.max(road.boxX1[i], road.boxX1[i] + downX * LEE_GONE) + leeCell;
+            float sz0 = Math.min(road.boxZ0[i], road.boxZ0[i] + downZ * LEE_GONE) - leeCell;
+            float sz1 = Math.max(road.boxZ1[i], road.boxZ1[i] + downZ * LEE_GONE) + leeCell;
+            int i0 = Math.max(0, (int) Math.floor((sx0 - leeX0) / leeCell));
+            int i1 = Math.min(leeW - 1, (int) Math.ceil((sx1 - leeX0) / leeCell));
+            int j0 = Math.max(0, (int) Math.floor((sz0 - leeZ0) / leeCell));
+            int j1 = Math.min(leeH - 1, (int) Math.ceil((sz1 - leeZ0) / leeCell));
+            for (int j = j0; j <= j1; j++) {
+                Arrays.fill(lee, j * leeW + i0, j * leeW + i1 + 1, MARCH);
+            }
+        }
+        // then the roads, as cells: {@link #ROAD_CELL} on a road
         for (int i = 0; i < road.boxes; i++) {
             int i0 = Math.max(0, (int) Math.ceil((road.boxX0[i] - leeX0) / leeCell));
             int i1 = Math.min(leeW - 1, (int) Math.floor((road.boxX1[i] - leeX0) / leeCell));
             int j0 = Math.max(0, (int) Math.ceil((road.boxZ0[i] - leeZ0) / leeCell));
             int j1 = Math.min(leeH - 1, (int) Math.floor((road.boxZ1[i] - leeZ0) / leeCell));
             for (int j = j0; j <= j1; j++) {
-                Arrays.fill(lee, j * leeW + i0, j * leeW + i1 + 1, -1F);
+                Arrays.fill(lee, j * leeW + i0, j * leeW + i1 + 1, ROAD_CELL);
             }
         }
         int steps = (int) (LEE_GONE / LEE_STEP);
         for (int j = 0; j < leeH; j++) {
             for (int i = 0; i < leeW; i++) {
                 int at = j * leeW + i;
-                if (lee[at] < 0F) {
-                    continue; // on a road
+                if (lee[at] != MARCH) {
+                    continue; // on a road, or no road upwind near enough
                 }
+                lee[at] = 0F;
                 float x = leeX0 + i * leeCell;
                 float z = leeZ0 + j * leeCell;
                 for (int s = 1; s <= steps; s++) {
                     float d = s * LEE_STEP;
                     int ui = Math.round((x - downX * d - leeX0) / leeCell);
                     int uj = Math.round((z - downZ * d - leeZ0) / leeCell);
-                    if (ui >= 0 && uj >= 0 && ui < leeW && uj < leeH && lee[uj * leeW + ui] < 0F) {
+                    if (ui >= 0 && uj >= 0 && ui < leeW && uj < leeH && lee[uj * leeW + ui] == ROAD_CELL) {
                         lee[at] = hump(d) * (0.55F + 0.45F * SnowPress.lumps(x, z, LEE_LUMP, 21));
                         break;
                     }
@@ -590,13 +613,16 @@ final class SnowField {
         }
     }
 
+    /* {@link #lee}'s marks while it works: a cell on a road, and one to march upwind from */
+    private static final float ROAD_CELL = -1F;
+    private static final float MARCH = -2F;
+
     /** The lee's drift {@code d} units downwind of a road, 0 to 1: rising from {@link #LEE_FROM} to its highest at {@link #LEE_PEAK}, gone by {@link #LEE_GONE}. */
     static float hump(float d) {
         if (d <= LEE_FROM || d >= LEE_GONE) {
             return 0F;
         }
-        float u = d < LEE_PEAK ? (d - LEE_FROM) / (LEE_PEAK - LEE_FROM) : 1F - (d - LEE_PEAK) / (LEE_GONE - LEE_PEAK);
-        return u * u * (3F - 2F * u);
+        return SnowPress.smooth(d < LEE_PEAK ? (d - LEE_FROM) / (LEE_PEAK - LEE_FROM) : 1F - (d - LEE_PEAK) / (LEE_GONE - LEE_PEAK));
     }
 
     /** The share of the lee's drift at {@code (x, z)}, 0 to 1, between the cells about it. */
@@ -621,7 +647,7 @@ final class SnowField {
 
     /** How high the bed stands at {@code (x, z)} before a road packs it: its drift, the lee of a road, no higher than {@link #HIGHEST}. */
     float bed(float x, float z) {
-        return Math.min(deep * HIGHEST, top(x, z, deep) + deep * LEE * leeAt(x, z));
+        return Math.min(highest(deep), top(x, z, deep) + deep * LEE * leeAt(x, z));
     }
 
     /** Smooth noise along one way, 0 to 1, a new value at each whole {@code u} ({@code seed} picks which). */
@@ -655,7 +681,7 @@ final class SnowField {
     /** The bed's top at grid corner {@code (ia, ib)}: its drift's, a little off, packed down low on a road, over the raised road. */
     private float corner(int ia, int ib, float x, float z, boolean packed) {
         float h = bedTop(ia, ib, x, z) + deep * ROUGH * (Fall.hash(ia, ib, 41) - 0.5F) * 2F;
-        h = Math.max(0F, Math.min(deep * HIGHEST, packed ? Math.min(h, ROAD_SNOW) : h));
+        h = Math.max(0F, Math.min(highest(deep), packed ? Math.min(h, ROAD_SNOW) : h));
         float[] bump = bumped.isEmpty() ? null : bumped.get(key(ia, ib));
         return bump == null ? h : Math.max(h, bump[0] + deep * OVER_BUMP);
     }
@@ -708,7 +734,21 @@ final class SnowField {
         return Math.max(0F, bed(x, z));
     }
 
-    /** While set, the bed's top is its drift's wherever it lies, as near the eye ({@link #perDeep}). */
+    /**
+     * How high the bed's top stands at {@code (x, z)} as its facets lie near the eye, wherever the eye is: what
+     * a race tick presses into ({@link Snow}'s wheels and bodies), as the pressed tiles hold the bed
+     * ({@link #perDeep}), so a car far from every eye presses the drift there and not the far plain drawn.
+     */
+    float settled(float x, float z) {
+        nearOnly = true;
+        try {
+            return height(x, z);
+        } finally {
+            nearOnly = false;
+        }
+    }
+
+    /** While set, the bed's top is its drift's wherever it lies, as near the eye ({@link #perDeep}, {@link #settled}). */
     private boolean nearOnly;
 
     /**

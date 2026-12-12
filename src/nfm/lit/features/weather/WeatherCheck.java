@@ -355,6 +355,11 @@ public final class WeatherCheck {
 
     /** Everything the weather draws in a frame of player 0's, the eye at {@code (x, y, z)} turned {@code yaw}, tilted {@code pitch}. */
     private int frame(float x, float y, float z, float yaw, float pitch) {
+        return frame(x, y, z, yaw, pitch, 0, Integer.MAX_VALUE);
+    }
+
+    /** As {@link #frame(float, float, float, float, float)}, drawing only the weather's items {@code from} to before {@code to}. */
+    private int frame(float x, float y, float z, float yaw, float pitch, int from, int to) {
         DrawQueue queue = new DrawQueue();
         queue.begin(x, y, z, v.tick);
         queue.view(0, yaw, pitch, 16F / 9F);
@@ -362,7 +367,11 @@ public final class WeatherCheck {
         weather.queue(queue);
         queue.sort();
         canvas.reset();
-        DrawQueue.Drawer drawer = (f, item) -> weather.draw(canvas, item);
+        DrawQueue.Drawer drawer = (f, item) -> {
+            if (item >= from && item < to) {
+                weather.draw(canvas, item);
+            }
+        };
         queue.before(Integer.MAX_VALUE, false, drawer);
         for (int c = 0; c < v.cars; c++) {
             queue.after(c, drawer);
@@ -887,8 +896,6 @@ public final class WeatherCheck {
         float[] look = new float[9];
         for (int kind = Weather.RAIN; kind <= Weather.SNOW; kind += 2) {
             start(kind);
-            // what falls, not the bed: that lies on the ground, where the game leaves out what reaches the eye
-            weather.snow.bed.stop();
             canvas.keeping = true;
             for (int k = 0; k < 60; k++) {
                 // the player's car, which the camera follows, at every speed and heading, climbing and falling
@@ -896,15 +903,14 @@ public final class WeatherCheck {
                 v.vz[0] = (k % 5 - 2) * 40F;
                 v.vy[0] = (k % 3 - 1) * 30F;
                 ticks(1);
-                // powder the car's own wheels throw up in the deep snow is not what falls: it is checked against the
-                // cars (puffs drawn among their polygons), and the eye here is set far from the car
-                weather.snow.puffs.clear();
                 float yaw = k * 37F;
                 float pitch = (k % 9 - 4) * 12F;
                 float ex = k * 130F;
                 float ey = 240F - (k % 6) * 150F;
                 float ez = -k * 90F;
-                frame(ex, ey, ez, yaw, pitch);
+                // what falls only: the bed lies on the ground, where the game leaves out what reaches the eye, and the
+                // powder a car throws up is drawn among the cars' polygons
+                frame(ex, ey, ez, yaw, pitch, WeatherFeature.FALL_ITEMS, WeatherFeature.FALL_ITEMS + Fall.SHELLS);
                 DrawQueue q = new DrawQueue();
                 q.view(0, yaw, pitch, 16F / 9F);
                 q.look(look);
@@ -4096,7 +4102,7 @@ public final class WeatherCheck {
             float ax = x + SnowField.downwindZ() * k * 50F;
             float az = z - SnowField.downwindX() * k * 50F;
             SnowField.ridgeAt(ax, az, r);
-            float to = (r[2] >= r[0] ? r[2] - r[0] : r[2] + 1F - r[0]) * SnowField.DRIFT_GAP;
+            float to = SnowField.after(r[2], r[0]) * SnowField.DRIFT_GAP;
             float cx = ax + SnowField.downwindX() * to;
             float cz = az + SnowField.downwindZ() * to;
             float h = SnowField.top(cx, cz, 24F);
@@ -4653,8 +4659,8 @@ public final class WeatherCheck {
     }
 
     /**
-     * Each snow deformation quality (the owner, 2026-12-12, "like Forza Horizon 3"): a step up presses the same
-     * ruts in finer cells and keeps and draws them farther out; the setting is in the game's settings, the
+     * Each snow deformation quality (the owner, 2026-12-12, "like Forza Horizon 3"): a car presses ruts at each,
+     * a step up in finer cells, kept and drawn farther out; the setting is in the game's settings, the
      * console and {@code -Dnfm.snowdeform}, kept in a cookie of its own, and hidden runs use High.
      */
     private void deformQualities() {
@@ -4667,7 +4673,7 @@ public final class WeatherCheck {
                 FeatureSettings.set(SnowPress.DEFORM, q);
                 start(Weather.SNOW);
                 Snow snow = weather.snow;
-                ticks(WeatherFeature.SNOW_FULL_TICKS);
+                ticks(1); // the quality applies from the first tick
                 for (int t = 0; t < 20; t++) {
                     drive(40F, 0F, true);
                 }

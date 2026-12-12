@@ -3,7 +3,6 @@ package nfm.lit.features.weather;
 import nfm.lit.features.Rgb;
 
 import nfm.lit.features.Canvas;
-import nfm.lit.features.Craters;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.Dice;
 import nfm.lit.features.DrawQueue;
@@ -29,7 +28,7 @@ final class SnowBed {
 
     /**
      * How deep the bed is, units (60 to a metre): {@code THIN} and as much of {@code DEEPENS} as the snow's
-     * depth, its top on the whole about 28 cm up when a race starts and 36 cm at its cap, the crests 40 cm (the owner,
+     * depth (its drifts stand from about half of it to over three times it: {@link SnowField#top}) (the owner,
      * 2026-12-01: "accumulate during the race"; 2026-12-03, picked "Deep like the picture", which lifted the
      * cap of about ten centimetres).
      */
@@ -61,8 +60,7 @@ final class SnowBed {
 
     private final long[] flatKey = new long[FLAT];
     private final int[] flatTick = new int[FLAT];
-    private int flats;
-    /** Drifts cars have broken since the race started. */
+    /** Drifts cars have broken since the race started (the latest {@link #FLAT} of them kept). */
     int flattened;
 
     /* --------------------------------------------------------- spindrift */
@@ -92,7 +90,6 @@ final class SnowBed {
 
     private final Snow snow;
     private int cars;
-    private float deep = THIN;
     private int tick;
     private float windX = 1F;
     private float windZ;
@@ -119,14 +116,13 @@ final class SnowBed {
     private final float[] cx = new float[CORNERS];
     private final float[] cy = new float[CORNERS];
     private final float[] cz = new float[CORNERS];
-    private final float[] mx = new float[4];
-    private final float[] my = new float[4];
-    private final float[] mz = new float[4];
+    private final float[] mx = new float[3];
+    private final float[] my = new float[3];
+    private final float[] mz = new float[3];
     private final float[] px = new float[16];
     private final float[] py = new float[16];
     private final float[] pz = new float[16];
 
-    int drawnFaces;
     int drawnNoses;
     int drawnStreamers;
     /** Shards drawn in the last frame. */
@@ -144,7 +140,7 @@ final class SnowBed {
         this.snow = snow;
     }
 
-    /** A race starts in snow: each car's outline, and where the stage's pieces leave no room for a drift. */
+    /** A race starts in snow: the wind, and each car's outline. */
     void start(RaceView r, float windX, float windZ, Gusts gusts) {
         float wind = (float) Math.sqrt(windX * windX + windZ * windZ);
         this.windX = wind < 1e-3F ? 1F : windX / wind;
@@ -152,7 +148,6 @@ final class SnowBed {
         this.gusts = gusts;
         tick = r.tick;
         cars = r.cars;
-        flats = 0;
         flattened = 0;
         if (carX.length < cars) {
             lastAir = new int[cars];
@@ -186,13 +181,12 @@ final class SnowBed {
 
     /* -------------------------------------------------------------- tick */
 
-    /** One tick of a race in snow lying {@code deepNow} units deep. */
-    void tick(RaceView r, float deepNow) {
+    /** One tick of a race in snow. */
+    void tick(RaceView r) {
         if (r.cars != cars) {
             return; // the snow starts over first
         }
         tick = r.tick;
-        deep = deepNow;
         Dice dice = snow.dice();
         for (int c = 0; c < cars; c++) {
             car(r, c, dice, snow.seen(r, c));
@@ -242,7 +236,7 @@ final class SnowBed {
                 touching += r.contact[at] && !r.onRamp[at] && !r.wasted[c] ? 1 : 0;
             }
             // the snow pushed ahead of the nose, the more where the snow stands above the car's floor
-            float cut = snow.field.height(r.x[c], r.z[c]) - snow.clearance(c);
+            float cut = snow.field.settled(r.x[c], r.z[c]) - snow.clearance(c);
             float speed = r.groundSpeed(c);
             plough[c] = touching >= 2 && cut > 1F && speed > 4F ? cut * Math.min(1F, speed / 20F) : 0F;
         }
@@ -250,13 +244,9 @@ final class SnowBed {
 
     /* ------------------------------------------------------------ drifts */
 
-    private static long key(int ix, int iz) {
-        return CellMap.key(ix, iz);
-    }
-
     /** How much of its height the drift piece {@code key} has now: 0 just broken, back to 1 as the snow builds it up. */
     private float grown(long key) {
-        for (int n = flats - 1; n >= Math.max(0, flats - FLAT); n--) {
+        for (int n = flattened - 1; n >= Math.max(0, flattened - FLAT); n--) {
             if (flatKey[n % FLAT] == key) {
                 return Math.min(1F, (tick - flatTick[n % FLAT]) / (float) REGROWS);
             }
@@ -276,14 +266,13 @@ final class SnowBed {
         if (high < HITS) {
             return;
         }
-        long key = key((int) ridge[1], (int) Math.floor(ridge[3] / DRIFT_PIECE));
+        long key = CellMap.key((int) ridge[1], (int) Math.floor(ridge[3] / DRIFT_PIECE));
         float had = grown(key);
         if (had < 0.25F) {
             return;
         }
-        flatKey[flats % FLAT] = key;
-        flatTick[flats % FLAT] = tick;
-        flats++;
+        flatKey[flattened % FLAT] = key;
+        flatTick[flattened % FLAT] = tick;
         flattened++;
         if (!seen) {
             return;
@@ -324,7 +313,6 @@ final class SnowBed {
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
         queue.look(look);
-        drawnFaces = 0;
         drawnNoses = 0;
         drawnStreamers = 0;
         drawnShards = 0;
@@ -347,12 +335,6 @@ final class SnowBed {
                         wheelBase + c);
             }
         }
-    }
-
-    private boolean near(float x, float z, float far) {
-        float dx = x - eyeX;
-        float dz = z - eyeZ;
-        return dx * dx + dz * dz < far * far;
     }
 
     /** Draws the cars' shapes in the bed, and the spindrift over it. */
@@ -394,7 +376,7 @@ final class SnowBed {
             float x = midX + wrap(Fall.hash(s, round, 31) * STREAM_SIDE - mod(midX), STREAM_SIDE);
             float z = midZ + wrap(Fall.hash(s, round, 32) * STREAM_SIDE - mod(midZ), STREAM_SIDE);
             SnowField.ridgeAt(x, z, ridge);
-            float back = (ridge[0] >= ridge[2] ? ridge[0] - ridge[2] : ridge[0] + 1F - ridge[2]) * SnowField.DRIFT_GAP;
+            float back = SnowField.after(ridge[0], ridge[2]) * SnowField.DRIFT_GAP;
             x -= SnowField.downwindX() * back;
             z -= SnowField.downwindZ() * back;
             float rx = x - eyeX;
@@ -472,7 +454,6 @@ final class SnowBed {
         return m < -half ? m + side : m >= half ? m - side : m;
     }
 
-    /** Draws drift {@code i} of those queued for the frame. */
     /** Draws the wave of snow at car {@code c}'s nose, if it ploughs. */
     void drawAbout(Canvas canvas, int c) {
         if (c < 0 || c >= cars) {
@@ -491,7 +472,7 @@ final class SnowBed {
     }
 
     /**
-     * A ridge of snow: its middle at {@code (x, y, z)} on the ground (y NaN: standing on the bed), its
+     * A ridge of snow: its middle at {@code (x, y, z)} on the ground, its
      * crest along {@code (ax, az)}, half its length {@code l} and width
      * {@code w}, {@code h} high; sides in three stretches to each side of the
      * crest (short ones: the game leaves out a polygon that reaches the
@@ -532,7 +513,6 @@ final class SnowBed {
             float across, float up) {
         px[k] = x + ax * along + nx * across;
         pz[k] = z + az * along + nz * across;
-        // on the bed: as the bed is drawn at its middle, and the waves' rise and fall from there to each point
         py[k] = y - up;
     }
 
@@ -560,8 +540,8 @@ final class SnowBed {
         if (len < 1e-4F) {
             return;
         }
-        // lit as the bed's own facets are (the same light, shades and steepening), so a drift is a swell of
-        // the bed and not a white pillow laid on it
+        // lit as the bed's own facets are (the same light, shades and steepening), so the wave is the bed's own
+        // snow and not a white pillow laid on it
         float f = SnowField.facing(SnowField.SHOWS, px[a], GROUND - py[a], pz[a], px[b], GROUND - py[b], pz[b],
                 px[c], GROUND - py[c], pz[c]);
         float far = (float) Math.sqrt((px[a] - eyeX) * (px[a] - eyeX) + (pz[a] - eyeZ) * (pz[a] - eyeZ));
@@ -589,6 +569,5 @@ final class SnowBed {
         } else {
             canvas.world(cx, cy, cz, n);
         }
-        drawnFaces++;
     }
 }

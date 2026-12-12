@@ -603,7 +603,7 @@ final class SnowRoads {
         float grown = grown(i);
         float back = joinsBack[i] ? Math.min(grown, grown(i - 1)) : grown;
         float on = joinsOn[i] ? Math.min(grown, grown(i + 1)) : grown;
-        float lvl = SnowField.ROAD_SNOW;
+        float road = SnowField.ROAD_SNOW; // the road's packed snow, where the bank rises from
         float high = BANK_HIGH * deep;
         float nx = bankNX[i];
         float nz = bankNZ[i];
@@ -627,13 +627,13 @@ final class SnowRoads {
             float crest = BANK_WIDE * (0.22F + 0.16F * Fall.hash(hx, hz, 73));
             float shoulder = BANK_WIDE * (0.5F + 0.18F * Fall.hash(hx, hz, 75));
             int k = st * ACROSS;
-            point(k, ex - nx * 6F, lvl, ez - nz * 6F);
-            point(k + 1, ex + nx * lip, lvl + h * (0.7F + 0.3F * Fall.hash(hx, hz, 76)), ez + nz * lip);
-            point(k + 2, ex + nx * crest, lvl + h, ez + nz * crest);
+            point(k, ex - nx * 6F, road, ez - nz * 6F);
+            point(k + 1, ex + nx * lip, road + h * (0.7F + 0.3F * Fall.hash(hx, hz, 76)), ez + nz * lip);
+            point(k + 2, ex + nx * crest, road + h, ez + nz * crest);
             float fx = ex + nx * BANK_WIDE;
             float fz = ez + nz * BANK_WIDE;
             float field = snow.field.bed(fx, fz);
-            point(k + 3, ex + nx * shoulder, lvl + Math.max(h * (0.5F + 0.25F * Fall.hash(hx, hz, 77)), field * 0.6F),
+            point(k + 3, ex + nx * shoulder, road + Math.max(h * (0.5F + 0.25F * Fall.hash(hx, hz, 77)), field * 0.6F),
                     ez + nz * shoulder);
             point(k + 4, fx, field, fz); // its outer foot on the bed
         }
