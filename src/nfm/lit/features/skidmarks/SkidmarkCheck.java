@@ -809,16 +809,33 @@ public final class SkidmarkCheck {
                 tick();
             }
             int inTheAir = marks.grit.count();
+            // a burnout on dirt under the snow's bed: the snow throws its own, no grit of the ground under it
+            start();
+            nfm.lit.features.Weather.set(nfm.lit.features.Weather.SNOW);
+            nfm.lit.features.Weather.bed((x, z) -> 24F);
+            for (int t = 0; t < 12; t++) {
+                place(0F, 0F, 0F, 0F, 0F, 25F, 0);
+                for (int w = 0; w < RaceView.WHEELS; w++) {
+                    v.surface[w] = 1;
+                }
+                tick();
+            }
+            int inSnow = marks.grit.count();
+            nfm.lit.features.Weather.bed(null);
+            nfm.lit.features.Weather.set(nfm.lit.features.Weather.DRY);
             check(F, "grit from the tyres", thrown >= 20 && back == thrown && rising == thrown && earthy == thrown
                     && flying == 0 && behind >= thrown * 9 / 10 && burnoutCrumbs == 0 && crumbs >= 10
-                    && dark == crumbs && inTheAir == 0,
+                    && dark == crumbs && inTheAir == 0 && inSnow == 0,
                     "a burnout on dirt: " + thrown + " grains thrown, " + back + " back from the tyres, " + rising
                             + " rising, " + earthy + " in the ground's colours; a second later " + flying
                             + " in the air, " + seen + " lying with the clods the slide threw, " + behind
                             + " of them behind the rear wheels; a burnout on"
                             + " the road: " + burnoutCrumbs + " crumbs; a slide on the road: " + crumbs + " crumbs, "
-                            + dark + " dark; spinning in the air: " + inTheAir);
+                            + dark + " dark; spinning in the air: " + inTheAir + "; a burnout in the snow's bed: "
+                            + inSnow);
         } finally {
+            nfm.lit.features.Weather.bed(null);
+            nfm.lit.features.Weather.set(nfm.lit.features.Weather.DRY);
             nfm.lit.features.Strewn.raceEnds();
         }
     }

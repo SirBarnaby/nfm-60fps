@@ -32,7 +32,7 @@ Each particle keeps where it was drawn a tick ago (`lastX/Y/Z`), its size and tu
 
 ## Tyre grit
 
-`SkidmarksFeature` throws from each wheel on the ground: spinning (the wheel's roll faster than the ground under it, `slipLong`) or sliding (`slipSide`), on loose ground grit and small stones in the ground's colour, darker and lighter, back from the tyre and up (a third of the wheel's speed back, 3 to 9 up), on tarmac rubber crumbs from a sliding tyre only. Grit is a small irregular particle that falls, bounces once and stays (`Particles.keep`, handed to `Strewn` where it lands). Its random numbers come from a dice of its own ("skidmarks grit"), so the litter and the clods fall as before. At most 6 a wheel a tick, fewer by the "throwing" level the extra already has.
+`SkidmarksFeature` throws from each wheel on the ground: spinning (the wheel's roll faster than the ground under it, `slipLong`) or sliding (`slipSide`), on loose ground grit and small stones in the ground's colour, darker and lighter, back from the tyre and up (a third of the wheel's speed back, 3 to 9 up), on tarmac rubber crumbs from a sliding tyre only. Grit is a small irregular particle that falls, bounces once and stays (`Particles.keep`, handed to `Strewn` where it lands). Its random numbers come from a dice of its own ("skidmarks grit"), so the litter and the clods fall as before. At most 6 a wheel a tick, fewer by the "throwing" level the extra already has. A wheel in the snow's bed (`Weather.bedAbove` above 0) throws none: the snow throws its own powder and lumps there (`Snow`), and the ground's colour under the bed would read as tan grit out of white snow.
 
 ## Lamps
 

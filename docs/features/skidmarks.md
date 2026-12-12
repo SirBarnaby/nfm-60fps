@@ -91,7 +91,8 @@ fewer, and none from a wheel spinning on the spot on the road. How many is
 how hard the wheel slips and how much it is throwing (6 a tick at most).
 Each is a small shard that flies under gravity, bounces once and stays
 where it lands, as the race's other debris does (`Strewn`). A wheel in the
-air throws nothing. Grit is a look: it draws from its own random stream
+air throws nothing, and a wheel in the snow's bed none either: the snow
+throws its own powder and lumps there, not grit of the ground under it. Grit is a look: it draws from its own random stream
 (`skidmarks grit`) and the race never reads it.
 
 ## Litter (`Litter`)
@@ -142,8 +143,9 @@ handbrake 180, a stationary burnout, a T-bone, landing turning (first wheel
 first, a bounce's gap), landing backwards, two wheels and the metal scrape,
 mud onto tarmac, particles, grit and crumbs (a burnout on dirt throws
 grit of the ground's colour backwards and up, all landing behind the rear
-wheels; standing still, a road burnout and a wheel spinning in the air throw
-none; a slide on the road throws only dark crumbs), the litter (three laps of a drift through the
+wheels; standing still, a road burnout, a wheel spinning in the air and a
+burnout in the snow's bed throw none; a slide on the road throws only dark
+crumbs), the litter (three laps of a drift through the
 same corner: the first lap's bits all still there, none from a car rolling
 cleanly, stones of the ground's colour on loose ground; a car driving past
 at speed rocks and shifts a crumb, a slow car and a car far off do not),

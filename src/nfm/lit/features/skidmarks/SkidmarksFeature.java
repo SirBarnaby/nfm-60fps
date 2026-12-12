@@ -11,6 +11,7 @@ import nfm.lit.features.Feature;
 import nfm.lit.features.FeatureSettings;
 import nfm.lit.features.Particles;
 import nfm.lit.features.RaceView;
+import nfm.lit.features.Weather;
 
 /**
  * Skidmarks, made per wheel (effects, "Skidmarks are per wheel" and "show
@@ -331,10 +332,11 @@ public final class SkidmarksFeature implements Feature {
      * {@code (hx, hz)}) digs up: on loose ground grit and small stones in the ground's colours, darker and
      * lighter, back from the tyre as far as it spins (a third of how much faster it turns than it rolls), out
      * along its slide and up; on the road crumbs of rubber, from a sliding tyre only. Each is a small shard
-     * that falls, bounces once and stays where it lands.
+     * that falls, bounces once and stays where it lands. A wheel in the snow's bed throws none: the snow
+     * throws its own powder and lumps there (weather, {@code Snow}), not grit of the ground under it.
      */
     private void throwGrit(RaceView race, int c, int at, int kind, boolean loose, float y, float hx, float hz) {
-        if (!loose && kind == SkidSlip.SPIN) {
+        if (!loose && kind == SkidSlip.SPIN || Weather.bedAbove(race.wheelX[at], race.wheelZ[at]) > 0F) {
             return;
         }
         int count = Math.round(GRIT_MOST * intensity[at] * throwing * (loose ? 1F : 0.4F));
