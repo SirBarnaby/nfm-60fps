@@ -1,0 +1,56 @@
+card-look: pictures of four hidden card runs of 5ffe319, looked at by Claude on the PC, 2026-12-12 23:43 to 23:53
+All at 1920x1080, 30 depth shots a run, 120 in all. depth-NNN-on.png is the frame as the player sees it, -off the same
+moment without the depth test, -changes where they differ. Boxes are x0,y0,x1,y1. Pictures are in %TEMP%\nfm-1212-m\<run>.
+POWER: m1 and m2 ran on battery (38 to 31%), m3 started on battery and ended on the charger, m4 ran on the charger. So by
+the rule for these checks the card results count as INCONCLUSIVE where time matters (frames held). What is drawn in front of
+what does not depend on power. Max Payne 3 was running on the PC as well.
+
+a) FAR MOUNTAINS AND CLOUDS NO LONGER HIDE ANYTHING: 0 of 119
+   Shots with mountains on screen, counted from horizon strips stretched in contrast: m1 29 of 30 (019 is a lightning flash),
+   m2 30, m3 30, m4 30. Shots where a car, hoop or gate in front of them is cut or missing in -on and whole in -off: none.
+   How it was looked for: every patch the depth test changed above the horizon was listed by a script with its box and
+   colours, and the ones on cars, hoops, gates and ramps were looked at enlarged. The same script run on the old pictures
+   of e58125b does list the old fault (e-depth 007 and 010, h1 005, 006 and 007), so it can see it.
+   Whole in front of mountains or clouds, as examples:
+   - cars in the air: m1 006 (760,330,1120,480); m2 007 and 009; m3 006 (820,130,1060,360), 010, 011, 012 (400,300,720,460)
+   - hoops: m1 003, 004, 020; m2 004, 005, 006 (80,180,240,330), 010, 011 (540,130,700,300); m3 002; m4 013, 014, 015
+   - gates: m1 008, 013, 020; m2 008, 009 and 015 to 021; stage 10's gate m3 002 (1060,260,1340,400), 012, 013; m4 002, 003
+
+b) OTHER ORDER FAULTS WITH THE DEPTH TEST ON (none of them new in this fix, all clean in the matching -off)
+   1. GROUND OVER THE ROAD at the bottom of the picture: flat pieces of the sand (stage 1) or of the purple ground (stage 10)
+      cover the road and its painted lines with a straight edge.
+      m2 004 (559,1028,864,1080), 005 (0,1006,560,1080), 007 (974,896,1320,1080: the road's shoulder is cut off);
+      m3 003 (135,1028,539,1080), 005 (0,984,743,1080; 3.2% of the picture); m1 010 (342,989,477,1080), hardly visible.
+      6 of 120 shots, most of them at the start line. In the e58125b pictures too: h1 005, 006, 015 and h2 004, 005, 006.
+      I missed it in the check of e58125b, whose card-look put the largest changes down to ground patches of nearly the same
+      colour. Cause not looked for. Session 44's "grey ground patches on the road" in snow may be the same thing.
+   2. THE PLAYER'S CAR BEHIND THE STAGE WALL: in the view from around the car the camera can stand outside the wall, and the
+      wall then hides the car: all of it in m4 014 (708,414,822,490) and 023 (648,560,1002,712), all but its rear in 013
+      (592,424,762,520), a corner in 015. The wall really is nearer there; the original always drew the car. Session 44
+      reported the same in the chase view.
+   3. A CAR'S SHADOW AND ITS DUST LOST ON A SLOPE: m2 012 (820,540,1260,900): the shadow, two dust puffs and the bottoms of
+      the rear wheels are gone, hidden by the dirt hill the car drives up.
+   4. Small: the electric lines in a repair hoop poke a few pixels over its ring: m2 006, 011; m4 024, 025. In e58125b too.
+   Better with the test on: lit rain no longer shows through walls (m1 012, 016 to 018, 022 to 030; m3 015 to 030), the
+   checkpoint's light beams and a car stand behind its frame (m1 010), fence posts stand in front of the ramp (m4 014).
+
+c) TAIL GLOW AND PIECES
+   - Glow on the ground (m1, m3): its lower edge is now round and it fades outwards in two steps of dots, much better than the
+     old solid half disc. NOT free of straight edges: its top ends in a straight line where the car's shadow begins.
+     m1 011 and 023 (780,540,1140,860), 005 and m3 010 and 020 (760,540,1120,860).
+     Dust behind the car still cuts it with hard edges or hides most of it: m1 004 (780,540,1140,860), 013 (700,500,1140,800).
+     The glow round the lamps themselves is round and soft in all of these.
+   - Flying pieces (m2): pyramids, wedges, shards and thin plates, all tapering: 003 (1200,680,1480,900), 013
+     (740,660,1060,880), 021 (800,460,1120,680). The big dark diamond in 006 (1340,660,1560,880) is a shaded pyramid close to
+     the camera.
+   - Lying pieces (m2): leaning sides: 028, 029 (1200,740,1500,1000), 030 (1580,700,1880,860). No plain box was seen.
+
+d) NUMBERS
+   run                  exit  killed  time   changed pixels min / median / max     frames held   stalls
+   m1-depth-nightrain   0     no      157 s  0.03% / 0.86% / 14.53% (shot 23)      0             none
+   m2-depth-physx-day   0     no      156 s  0.00% / 0.19% / 25.66% (shot 16)      1 (312 ms)    none
+   m3-depth-stage10     0     no      148 s  0.09% / 1.10% / 16.40% (shot 11)      0             none
+   m4-depth-around      0     no      155 s  0.00% / 0.04% /  6.84% (shot 23)      0             none
+   The one held frame came while the game waited to leave the loading screen, not in a race.
+   The large maxima (m1 023, m2 016, m3 011) are ground patches of nearly the same colour swapping order. m4 023 is the
+   hidden car and such patches.

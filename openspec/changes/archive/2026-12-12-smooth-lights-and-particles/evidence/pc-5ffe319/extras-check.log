@@ -1,0 +1,93 @@
+== test\extras-check.ps1 depth
+[extras] depth: the nearest shows, whatever order it was queued in: ok (shared pixel d02020 (near d02020), the farther alone 2040d0, 600 pixels hidden)
+[extras] depth: a mark is tested but hides nothing: ok (shared pixel 2040d0 (the farther surface 2040d0))
+[extras] depth: a sky or ground band lies behind everything, whatever order it was queued in: ok (shared pixel d02020 (near d02020), the band alone 2040d0)
+[extras] depth: a polygon on the lens, queued at the eye, lies in front of the world: ok (shared pixel 2040d0 (the lens 2040d0))
+[extras] depth: a shape worked out on screen is as near as what it belongs to reaches: ok (the shape's corner at depth 880.0, the object's middle at 1000.0, reaching 120 nearer)
+[extras] depth: far scenery (mountains, clouds) lies behind everything, the stage keeps its depth: ok (a mountain's corner at depth Infinity, a cloud's at Infinity, the stage's at 3000.0 (3000 off))
+[extras] depth: on the card too, a mountain goes behind everything and the stage keeps its depth: ok (the card's depth flags [10, 3, 28, 0] (per polygon where it starts, then 3 behind everything, 0 its depth written))
+[extras] depth: a line behind a surface is hidden: ok (behind d02020, clear of it 2040d0)
+[extras] depth: every polygon drawn while a scene is kept is placed, none drawn in order alone: ok (in the scene a fill as 6 and a line as 7 (placed: 6, 7), after it a fill as 2 (2))
+[extras] checks: 9 passed, 0 failed
+== exit 0, 4 s
+== test\extras-check.ps1 realism
+[extras] damage and heat: cosmetic only: ok (the race view is the same after a tick with a heavy hit; in the game, test\verify-races.ps1 -Features realism plays every recorded race with it on)
+[extras] damage and heat: brake discs glow: ok (after four hard stops: fronts 0.923, rears 0.497 (shows from 0.450), a front disc glows in 12 openings of its wheel, glow 0.788; gone in 2.68 s at speed, 6.32 s standing)
+[extras] damage and heat: discs heat only from the brakes, on the road: ok (three seconds of brake and handbrake in the air: 0.00; a drift with no key (rear tyres sliding 12 a tick): 0.00; the handbrake held on the road: the rears show after 1.32 s, the fronts 0.00)
+[extras] damage and heat: the brake disc sits inside the wheel: ok (16 cars, 64 wheels, each disc seen in 6 openings (384); the farthest any opening or disc reaches out of its wheel's face -0.120 (0 is on the face, less is inside), past its rim -1.81, out of its own triangle of the face 0.00; 16 wheels whose hub stood out (by up to 39.0) drawn flat with the point on the hub, 96 of their 96 triangles)
+[extras] damage and heat: a crushed radiator steams: ok (front-left hit: left leaks true; driving, the steam is 129 behind the corner on the left (x -11.4); stopped, it rises 6.43 and drifts 0.141; puffs 33 then 21 as the coolant falls to 0.260)
+[extras] damage and heat: side pods steam on a side hit: ok (after a front hit crush 0.00, after a right side hit 0.650, from z -5.10)
+[extras] damage and heat: light damage does not smoke: ok (0 puffs of smoke at 35% damage after two hard rams on the engine's end (the engine hurt 0.350, smoke from 0.500))
+[extras] damage and heat: a damaged engine smokes: ok (wisps 6, blue-grey on throttle 22, dark puffs 27 (each alone at its level); 0.218 from a front engine; a mid engine's at z -20.6)
+[extras] damage and heat: the exhaust shows the engine's state: ok (lift-off flames true (4 polygons), gone after true; nitrous flame 4 blue polygons 15.4 long, two at once 4 red 21.6 long; idle shimmer 2 puffs at z -56.7)
+[extras] damage and heat: exhaust pops are heard and seen: ok (a car that pops, six lift-offs: 16 pops heard, 16 flashes, 16 in the same tick with a flame (the flash 2 polygons), a bang with every first flame true, none once the flames are out true; a car that does not: 0 pops, 0 flashes)
+[extras] damage and heat: hot metal ticks: ok (exhaust 1.00 after 30 s flat out; ticks per 5 s stopped [19, 17, 13, 4, 0, 0, 0, 0])
+[extras] damage and heat: no bonnets or bumpers: ok (after heavy hits on both ends: 0 flapping panels, 0 bonnet or bumper polygons drawn, 0 sparks at the ends, the bonnet's colour as it was)
+[extras] damage and heat: repair hoops fix all damage: ok (before the hoop: radiator engine cracks window lights wheels scratches electrics oil exhaust suspension; after it: nothing, 0 puffs of smoke or steam in the next 3 s; the lamps the weather sees out before it true, whole after it true)
+[extras] damage and heat: Sword of Justice sparks when it rams: ok (three rams by a car with spikes: 3 bursts of sparks where they touched, 3 glints heard; by a car without: 0 and 0)
+[extras] damage and heat: glass cracks and shatters: ok (1 crack star, 12 polygons; left window shattered true, right false; 13 bits, 13 lying on the road)
+[extras] damage and heat: a bent wheel wobbles: ok (front-right bent 5.00 degrees, tilted as drawn true, the others true true, shared with the skidmarks true (their wavy marks are checked with them); rear-right flat true, 12 rim sparks)
+[extras] damage and heat: dirt builds up: ok (after 16 s on soft ground dirt 1.00: the lower side a6937a (clean d0d0d0, ground 8a6a40), the roof d0d0d0, a tyre 765c3b; after 32 s on tarmac 0.712)
+[extras] damage and heat: rain washes the dust off, and wet dirt leaves a different stain: ok (dust 1.00 (the lower side a6937a); in the rain it is gone in 20 s (side d0d0d0); rolling over wet soft ground mud 0.00 and dust 0.00, sliding over it mud 1.00: the side 675640, darker than the dust's)
+[extras] damage and heat: scrapes leave scratches: ok (1 scratches on the left, 0 on the right; seen from the left 4 polygons, from the right 0)
+[extras] damage and heat: bottoming out sparks: ok (11 sparks; heard [xtra-thud, xtra-scrape])
+[extras] damage and heat: debris stays: ok (16 pieces after a crash, 16 a lap later; after 100000 more, 100016 lie and the first is still where it fell)
+[extras] damage and heat: lights work and break: ok (braking: lit true e63026; not braking 802020; after a heavy rear hit dark true 2d0b0b; headlights whole after a hard head-on crash on both front wheels true, dark after a second crash true; whole after a car rams the nose twice in four ticks true, dark after the wall two ticks later true; a car with no rear lights of its own gets 2 drawn lamps; the weather sees them whole true, the rear ones out true, the headlights out true, the brake lamps as drawn true and none with the extra off true)
+[extras] damage and heat: heat haze: ok (engine 1.00, exhaust 1.00; shimmer over the engine 2, behind 7)
+[extras] damage and heat: loose parts rattle: ok (damaged, 10 s over bumps: 27 rattles slow, 83 fast; undamaged 0)
+[extras] damage and heat: every car has wipers and an exhaust pipe: ok (of the game's 16 car models 15 have wipers (none: [formula7], which has no windscreen to carry them) and 16 an exhaust pipe (3 their model's own); made-up cars, pipes fitted/wiper polygons seen from ahead: tail 2/4, single 1/4, truck 2/4, sider 2/4, own 0/4, the car select's car has 2 pipes and shows 4 wiper polygons; a model with no windscreen has wipers: false)
+[extras] damage and heat: electrical damage sets the wipers off: ok (at 40% damage 20 hits by the windscreen: electrics hold true; at 65% hit at the tail: hold true; hit by the windscreen: they go after 2 hits, 113 wet wipes each with a spray (113), 11 drops of washer water in the air; the last wet wipe after 143 s, then 45 dry wipes at 0.150 against 0.340 and 0 drops; the blades sweep 0.00 to 1.00)
+[extras] damage and heat: an oil leak: ok (at 50% damage 20 hits underneath: no leak true; at 75% it leaks after 2 hits: 20 spots in the first 10 s, 381 in 200 s, the last 381 kept, 381 of them on the ground where it drove, 381 seen behind the car; the engine runs harsh after 160 s (0.600))
+[extras] damage and heat: a broken exhaust: ok (at 50% damage hit at the tail: whole true; at 75% hit at the nose: whole true, at the tail: blats at 0.700; side pipes hit along: whole true, from the side: 0.700; stacks hit at the tail: whole true, on its roof: 0.980 (a loud engine's louder); the sixteen cars' pitches 0.849 to 1.41, the two nearest (formula7 and radicalone) 0.020 apart)
+[extras] damage and heat: a damaged suspension squeaks: ok (a whole car at 75% damage turning 5 s: 0 squeaks; a hard hit at 50%: suspension whole true, at 75%: hurt true; then 5 s straight 0, 5 s turning 10 at 0.175 at most (a crash's thud is 0.9), turning on the spot 0)
+[extras] damage and heat: each car has a short sheet: ok (16 sheets in src\nfm\lit\features\realism\car-sheets.txt, every car has one)
+[extras] damage and heat: the owner has looked the sheets over: WAITING FOR THE OWNER (suggested from each car's look; src\nfm\lit\features\realism\car-sheets.txt says "Looked over by the owner: no" until the owner has put them right (docs\features\car-sheets.md lists them))
+[extras] damage and heat: car parts found: ok (bonnet from z 16.0 to 50.0, windscreen polygon 1, engine at z 33.0)
+[extras] checks: 31 passed, 0 failed, 1 waiting for the owner
+== exit 0, 4 s
+== test\extras-check.ps1 physx
+[36;1m[+0.0s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 2 cars and 3 of the stage's 3 pieces stand in its scene[0m
+[extras] physx: PhysX runs in the race: ok (PhysX 5.12.0, 3 of the stage's 3 pieces in its scene)
+[extras] physx: a hard hit knocks panels off the car: ok (a hit of 160: 3 panels, 3 loose pieces (one from 60, one more for every 45))
+[extras] physx: the pieces fly, tumble, fall and come to rest on the ground: ok (highest 86.1 above the ground, turned to |w| 0.000973; 12 s later 3 of 3 lie on the ground or on each other, 3 at rest)
+[extras] physx: a car driving into a piece shoves it away: ok (a car at 30 a tick drove through a piece lying still: it ended 2.17e+03 from where it lay, 2.75 above the ground)
+[36;1m[+0.1s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 2 cars and 3 of the stage's 3 pieces stand in its scene[0m
+[extras] physx: a piece rests on a raised floor: ok (dropped over a floor 100 above the ground: it came to rest with 3 of its corners on the floor, its lowest -0.0428 above it)
+[extras] physx: a piece meets a ramp above the ground: ok (dropped on a ramp whose middle is 60 above the ground: a second later its middle was 60.6 above the ground, in the end 60.5 at z 23.8)
+[extras] physx: a wall stops a piece: ok (thrown at 20 a tick at a wall whose near face is at z 2980: it lies at z 2.96e+03)
+[36;1m[+0.1s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 2 cars and 3 of the stage's 3 pieces stand in its scene[0m
+[extras] physx: wrecks, explosions and broken snow throw pieces: ok (a car wasted: 9 chunks; an explosion: 12; two lumps of snow: 2 blocks)
+[extras] physx: pieces go after a while: ok (23 pieces; after 14 s the snow is gone (21 left), after 28 s all (0 left))
+[36;1m[+0.2s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 2 cars and 3 of the stage's 3 pieces stand in its scene[0m
+[extras] physx: never more pieces than the scene holds: ok (200 thrown: 160 loose (room for 160))
+[36;1m[+0.2s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 2 cars and 3 of the stage's 3 pieces stand in its scene[0m
+[extras] physx: a piece at rest lies on with the race's others: ok (3 of 3 pieces at rest handed over, 0 left in PhysX; 3 lie, each this far off its floor (the ground, a raised floor, a ramp): 0.00, 0.00, 0.00)
+[36;1m[+0.2s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 2 cars and 3 of the stage's 3 pieces stand in its scene[0m
+[extras] physx: the pieces are wedges, shards and plates, each at rest on a face of its own: ok (a wreck, an explosion and a hard hit threw 23 pieces: {wedge=8, shard=8, plate=7}; 23 lie on a face, three corners or more on the ground, none under it)
+[36;1m[+0.3s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 2 cars and 3 of the stage's 3 pieces stand in its scene[0m
+[extras] physx: a piece is drawn by its faces: ok (one piece 600 ahead, a wedge: 2 of its 5 faces drawn (those turned to the eye); from 8100 away: 0)
+[36;1m[+0.3s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 2 cars and 3 of the stage's 3 pieces stand in its scene[0m
+[extras] physx: a piece shows the faces turned to the eye, and only those: ok (pieces lying still, each seen from 4 pairs of eyes on opposite sides: wedge 2+3, 3+2, 3+2, 3+2 of 5; shard 2+2, 2+2, 2+2, 1+3 of 4; plate 3+2, 2+3, 2+3, 2+3 of 5 faces drawn; 12 of 12 pairs drew every face once, 0 faces drawn turned away from their eye)
+[36;1m[+0.3s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 2 cars and 3 of the stage's 3 pieces stand in its scene[0m
+[extras] physx: a tumbling piece turns on between the ticks, its corners going round: ok (a piece thrown up and bouncing for 40 ticks (up to 27 degrees a tick, 4 ticks turning another way than the tick before): 182 of the 182 faces drawn, with and without run-ahead, handed over turning; moved and turned by a tick, their corners end at most 0.0001 from the piece's own at the tick's other end; about its middle, the corners' paths bend at a tick by 0.0 degrees (median of 108), straight across from pose to pose 23.8)
+[36;1m[+0.3s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 2 cars and 3 of the stage's 3 pieces stand in its scene[0m
+[extras] physx: only a look: the race's copy is left as it was: ok (160 pieces about two cars for 60 ticks: the cars' places, speeds, turns and damage unchanged)
+[extras] physx: particles go on from where each tick's frames left them, drawn between the ticks and ahead: ok (the farthest a corner is from where the tick before left it, units: between the last two ticks: falling clod 1.53e-05 over 33 ticks, swirling puff 1.53e-05 over 33 ticks, wandering puff 6.10e-05 over 33 ticks, spark 2.38e-07 over 33 ticks; drawn ahead: falling clod 1.53e-05 over 33 ticks, swirling puff 1.53e-05 over 33 ticks, wandering puff 6.10e-05 over 33 ticks, spark 2.38e-07 over 33 ticks)
+[extras] physx: a flung chip goes on from where each tick's frames left it, drawn between the ticks and ahead: ok (the farthest a corner is from where the tick before left it: 1.53e-05 units between the ticks over 27 ticks, 3.05e-05 drawn ahead over 27)
+[extras] physx: small pieces are shards, most of them triangles, no two neighbours alike: ok (1120 clods and chips from 8 explosions: 682 of three corners, 291 of four, 147 of five, 0 of six; 0 alike the one before)
+[extras] checks: 19 passed, 0 failed
+== exit 0, 5 s
+== test\extras-check.ps1 night
+[extras] night: a day stage at night: sky, ground and fog at most a third as bright; the night stages as they were: ok (stage 1's sky 73.6 against 234 by day, ground 58.8 against 211, fog 68.7 against 217; nfm2/10 the same, nfm2/14 the same; of 33 stages 33 night already or at night as dark as stage 14 or darker (the brightest 0.811 of stage 14's sky, ground or fog))
+[extras] night: the owner signs off night mode: WAITING FOR THE OWNER (the owner races a day stage at night, dry, in the rain and in the snow, and says whether it reads as night)
+[extras] night: seven cars at night in the dry: a patch of light ahead of each fading out by 1,400, a red one behind, brighter braking; broken lamps and wrecks nothing; none by day: ok (5 of 5 working cars lit ahead, 5 red behind; the light reaches 1.40e+03 to 1.40e+03, its nearest band 0.219 covered, its last 0.0451; braking 0.340 against 0.160; broken and wasted dark; 133 polygons drawn for car 0, 133 marks, 133 going with the car; by day 0 lit)
+[extras] night: the owner signs off every racer's lights: WAITING FOR THE OWNER (the owner races at night among the other cars and says whether every racer's lights work)
+[extras] night: a car's lights go with it: its patches of light, glow and glares drawn in its own frame: ok (133 on the ground with the car (133 fan quads and glow), 2 glares on its body; drawn 0.000183 from where the tick put them; turned 15 degrees and moved on, 0.000244 from turned and moved with the car)
+[extras] night: a car in a beam: the light stops at it and carries on beside it, its near side brighter, the shadow moved with it by the next tick: ok (6 sectors stopped at most 434 from the lamps, 22 lit on to 1.40e+03; its back 898478 against its front 404040; the shadow at 0.00 degrees, -15.5 after it moved 150 to the right)
+[extras] night: a wall in a beam: no light on the ground beyond it: ok (the light ends at z 630 before a wall from z 630; over a low one it reaches z 1.45e+03)
+[extras] night: two headlights: two beams, one from each lamp; a pole before one lamp shadows only its light: ok (two fans, their lamps 26.4 apart; behind a pole 250 ahead of the left lamp the left lamp's light is shadowed, the right lamp's lies there)
+[extras] night: the owner signs off two headlights: WAITING FOR THE OWNER (the owner races at night and says whether every car is seen with two headlights)
+[extras] night: the next checkpoint glows at night, more than the others, and moves on as each is passed; none by day: ok (3 gates drawn, the brightest gate 0 (covering 0.700 against 0.100 for the others); player 2's brightest 2; after gate 0 is passed the brightest 1; by day 0 drawn)
+[extras] night: the headlights' light on the road is lighter, fading out band by band: ok (the nearest band covers 0.34 of its pixels (0.42 before), the farthest 0.07)
+[extras] checks: 8 passed, 0 failed, 3 waiting for the owner
+== exit 0, 3 s
