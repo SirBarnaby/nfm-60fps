@@ -67,6 +67,14 @@ final class SelectFrames {
     private static final Rectangle region = new Rectangle();
     /** True if anything drawn over the car lies in {@link #region}. */
     private static boolean overInRegion;
+    /**
+     * The rows of {@link #over} drawn in by the last tick, in bands of rows
+     * next to each other, each as wide as what was drawn in its rows: all
+     * that has to be put on the picture, and cleared for the next tick.
+     */
+    private static final java.util.List<Rectangle> overBands = new java.util.ArrayList<>();
+    /** False until {@link #overBands} holds the layer's drawing (a new layer, or one that cannot be read). */
+    private static boolean overBanded;
 
     private SelectFrames() {
     }
@@ -87,6 +95,8 @@ final class SelectFrames {
             under = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
             over = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
             overGraphics = over.createGraphics();
+            overBands.clear();
+            overBanded = true; // a new layer is clear
         }
         picture = drawnInto;
         target = into;
@@ -127,9 +137,7 @@ final class SelectFrames {
         capturing = false;
         captured = true;
         carBox();
-        overGraphics.setComposite(AlphaComposite.Clear);
-        overGraphics.fillRect(0, 0, over.getWidth(), over.getHeight());
-        overGraphics.setComposite(AlphaComposite.SrcOver);
+        clearOver();
         overGraphics.setTransform(target.getTransform()); // the menus' picture's scale, as the picture's
         overGraphics.setClip(null);
         overGraphics.setRenderingHints(target.getRenderingHints());
@@ -151,9 +159,18 @@ final class SelectFrames {
         }
         ui.setTarget(target);
         AffineTransform scale = target.getTransform();
+        findOverBands();
         try {
             target.setTransform(new AffineTransform());
-            target.drawImage(over, 0, 0, null);
+            if (overBanded) {
+                for (Rectangle band : overBands) {
+                    int right = band.x + band.width;
+                    int bottom = band.y + band.height;
+                    target.drawImage(over, band.x, band.y, right, bottom, band.x, band.y, right, bottom, null);
+                }
+            } else {
+                target.drawImage(over, 0, 0, null);
+            }
         } finally {
             target.setTransform(scale);
         }
@@ -164,6 +181,65 @@ final class SelectFrames {
         }
         overInRegion = valid && anyCover(over, region);
     }
+
+    /** Clears {@link #over} for the tick: only the bands the last tick drew in, when they are known. */
+    private static void clearOver() {
+        int[] p = pixels(over);
+        if (p == null || !overBanded) {
+            overGraphics.setTransform(new AffineTransform());
+            overGraphics.setClip(null);
+            overGraphics.setComposite(AlphaComposite.Clear);
+            overGraphics.fillRect(0, 0, over.getWidth(), over.getHeight());
+            overGraphics.setComposite(AlphaComposite.SrcOver);
+            return;
+        }
+        int w = over.getWidth();
+        for (Rectangle band : overBands) {
+            for (int y = band.y; y < band.y + band.height; y++) {
+                int row = y * w;
+                java.util.Arrays.fill(p, row + band.x, row + band.x + band.width, 0);
+            }
+        }
+    }
+
+    /**
+     * {@link #overBands}: the rows of {@link #over} the tick drew in. A row
+     * left clear is all zeros, so rows are compared with a clear one whole.
+     */
+    private static void findOverBands() {
+        overBands.clear();
+        int[] p = pixels(over);
+        overBanded = p != null;
+        if (p == null) {
+            return;
+        }
+        int w = over.getWidth();
+        int h = over.getHeight();
+        if (clearRow.length != w) {
+            clearRow = new int[w];
+        }
+        Rectangle band = null;
+        for (int y = 0; y < h; y++) {
+            int row = y * w;
+            int first = java.util.Arrays.mismatch(p, row, row + w, clearRow, 0, w);
+            if (first < 0) {
+                band = null;
+                continue;
+            }
+            int last = w - 1;
+            while (p[row + last] == 0) {
+                last--;
+            }
+            if (band == null) {
+                band = new Rectangle(first, y, last - first + 1, 1);
+                overBands.add(band);
+            } else {
+                band.add(new Rectangle(first, y, last - first + 1, 1));
+            }
+        }
+    }
+
+    private static int[] clearRow = new int[0];
 
     private static void pose(ContO m, int[] into) {
         into[X] = m.x;
@@ -213,15 +289,32 @@ final class SelectFrames {
         int top = Integer.MAX_VALUE;
         int bottom = -1;
         for (int y = mid.y; y < mid.y + mid.height; y++) {
-            int row = y * w;
-            for (int x = mid.x; x < mid.x + mid.width; x++) {
-                if (((now[row + x] ^ was[row + x]) & 0xFFFFFF) != 0) {
-                    left = Math.min(left, x);
-                    right = Math.max(right, x);
-                    top = Math.min(top, y);
-                    bottom = y;
+            int from = y * w + mid.x;
+            int to = from + mid.width;
+            int i = from;
+            int first = -1;
+            while (i < to) { // rows alike are passed over whole, compared many pixels at a time
+                int at = java.util.Arrays.mismatch(now, i, to, was, i, to);
+                if (at < 0) {
+                    break;
                 }
+                if (((now[i + at] ^ was[i + at]) & 0xFFFFFF) != 0) {
+                    first = i + at;
+                    break;
+                }
+                i += at + 1; // only the unused top byte differs
             }
+            if (first < 0) {
+                continue;
+            }
+            int last = to - 1;
+            while (((now[last] ^ was[last]) & 0xFFFFFF) == 0) {
+                last--;
+            }
+            left = Math.min(left, first - y * w);
+            right = Math.max(right, last - y * w);
+            top = Math.min(top, y);
+            bottom = y;
         }
         if (right < 0) {
             return; // nothing drawn: keep the whole middle
@@ -294,6 +387,15 @@ final class SelectFrames {
     /** True if a frame between two ticks can be shown now. */
     static boolean valid() {
         return valid;
+    }
+
+    /**
+     * The part of the picture (its own pixels) a frame between two ticks
+     * draws again, all it changes since the tick's picture; null when no
+     * such frame is drawn.
+     */
+    static Rectangle region() {
+        return valid ? new Rectangle(region) : null;
     }
 
     /**
