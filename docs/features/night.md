@@ -55,8 +55,12 @@ lamps work, worked out once a tick from where each car's model puts them
   wall. A car standing in another's beam has the faces turned to the lamps
   brightened towards their warm white (`FaceLight`, by how squarely each
   face is turned), more near the lamps.
-- **Tail lights**: a red half disc on the ground behind each car with
-  working tail lights, 125 out, 0.16 of each pixel, 0.34 while it brakes.
+- **Tail lights**: a red glow on the ground round the tail lights of each
+  car with working tail lights, an egg 125 out behind, 40 forward under the
+  car and 40 beside the lamps, so it never shows a straight edge or a gap to
+  its car (the card's pictures, 2026-12-12: the red patch looked detached);
+  0.16 of each pixel (0.34 while it brakes) out to 0.55 of the way, then a
+  ring at 0.45 of that.
 - **Glare**: a small bright star on each lit lamp turned to the eye, white
   at the front, red behind (brighter braking), glowing on an HDR display.
 - **With the car between ticks**: the car's lights "seem to like lag

@@ -64,16 +64,31 @@ final class NightLights {
     static final float REAR = 125F;
     static final float REAR_COVER = 0.16F;
     static final float BRAKE_COVER = 0.34F;
-    private static final int REAR_STEPS = 6;
-    /* the half disc's angles from the nose, from one side round the back to the other */
-    private static final float[] REAR_COS = new float[REAR_STEPS + 1];
-    private static final float[] REAR_SIN = new float[REAR_STEPS + 1];
+    /**
+     * The glow is an egg round the tail lights, not a half disc: {@link #REAR} out behind, {@link #GLOW_FRONT}
+     * forward under the car and {@link #GLOW_SIDE} beside the lamps across, so no straight edge sticks out beside
+     * the car and no gap shows between the car and its glow (the card's pictures, 2026-12-12: the red patch looked
+     * detached from its car). It fades: full out to {@link #CORE_SHARE} of the way, a ring beyond at
+     * {@link #RING_COVER} of that.
+     */
+    static final float GLOW_FRONT = 40F;
+    static final float GLOW_SIDE = 40F;
+    static final float CORE_SHARE = 0.55F;
+    static final float RING_COVER = 0.45F;
+    private static final int GLOW_STEPS = 12;
+    /** The polygons of one car's glow: its middle and the ring's pieces. */
+    static final int GLOW_POLYGONS = 1 + GLOW_STEPS;
+    /* its corners: the middle's, then the ring's outer edge */
+    private static final int GLOW_CORNERS = 2 * GLOW_STEPS;
+    /* the egg's angles from the nose, round from one side */
+    private static final float[] GLOW_COS = new float[GLOW_STEPS];
+    private static final float[] GLOW_SIN = new float[GLOW_STEPS];
 
     static {
-        for (int k = 0; k <= REAR_STEPS; k++) {
-            double a = Math.PI / 2D + Math.PI * k / REAR_STEPS;
-            REAR_COS[k] = (float) Math.cos(a);
-            REAR_SIN[k] = (float) Math.sin(a);
+        for (int k = 0; k < GLOW_STEPS; k++) {
+            double a = 2D * Math.PI * k / GLOW_STEPS;
+            GLOW_COS[k] = (float) Math.cos(a);
+            GLOW_SIN[k] = (float) Math.sin(a);
         }
     }
     /** A fan or glow is drawn for a car this near the eye at most. */
@@ -198,12 +213,12 @@ final class NightLights {
         sectorLit = new float[fans][MOST_SECTORS];
         sectorAngle = new float[fans][MOST_SECTORS];
         sectors = new int[fans];
-        rx = new float[cars][REAR_STEPS + 2];
-        ry = new float[cars][REAR_STEPS + 2];
-        rz = new float[cars][REAR_STEPS + 2];
-        rearX = new float[cars][REAR_STEPS + 2];
-        rearY = new float[cars][REAR_STEPS + 2];
-        rearZ = new float[cars][REAR_STEPS + 2];
+        rx = new float[cars][GLOW_CORNERS];
+        ry = new float[cars][GLOW_CORNERS];
+        rz = new float[cars][GLOW_CORNERS];
+        rearX = new float[cars][GLOW_CORNERS];
+        rearY = new float[cars][GLOW_CORNERS];
+        rearZ = new float[cars][GLOW_CORNERS];
         rearCover = new float[cars];
         rear = new boolean[cars];
         litLevel = new float[cars];
@@ -385,22 +400,30 @@ final class NightLights {
         frames[c].toCar(xs, ys, zs, qn * 4, localX[f], localY[f], localZ[f]);
     }
 
-    /** Car {@code c}'s red glow behind it: a half disc round its tail lights, on the ground. */
+    /**
+     * Car {@code c}'s red glow round its tail lights, on the ground: an egg reaching far behind, a little under the
+     * car and beside it; its middle at full cover and a ring round it fainter.
+     */
     private void glow(int c) {
         int t0 = (c * CarLamps.LAMPS + 2) * 3;
         int t1 = t0 + 3;
         float ox = (lamp[t0] + lamp[t1]) / 2F;
         float oz = (lamp[t0 + 2] + lamp[t1 + 2]) / 2F;
+        float dx = lamp[t1] - lamp[t0];
+        float dz = lamp[t1 + 2] - lamp[t0 + 2];
+        float across = (float) Math.sqrt(dx * dx + dz * dz) / 2F + GLOW_SIDE;
         float[] xs = rx[c];
         float[] ys = ry[c];
         float[] zs = rz[c];
-        corner(xs, ys, zs, 0, ox, oz);
-        for (int k = 0; k <= REAR_STEPS; k++) {
-            float wx = noseX[c] * REAR_COS[k] - noseZ[c] * REAR_SIN[k];
-            float wz = noseZ[c] * REAR_COS[k] + noseX[c] * REAR_SIN[k];
-            corner(xs, ys, zs, k + 1, ox + wx * REAR, oz + wz * REAR);
+        for (int k = 0; k < GLOW_STEPS; k++) {
+            float along = GLOW_COS[k] * (GLOW_COS[k] > 0F ? GLOW_FRONT : REAR);
+            float side = GLOW_SIN[k] * across;
+            float wx = noseX[c] * along - noseZ[c] * side;
+            float wz = noseZ[c] * along + noseX[c] * side;
+            corner(xs, ys, zs, k, ox + wx * CORE_SHARE, oz + wz * CORE_SHARE);
+            corner(xs, ys, zs, k + GLOW_STEPS, ox + wx, oz + wz);
         }
-        frames[c].toCar(xs, ys, zs, REAR_STEPS + 2, rearX[c], rearY[c], rearZ[c]);
+        frames[c].toCar(xs, ys, zs, GLOW_CORNERS, rearX[c], rearY[c], rearZ[c]);
         rearCover[c] = braking[c] ? BRAKE_COVER : REAR_COVER;
         rear[c] = true;
     }
@@ -684,13 +707,30 @@ final class NightLights {
 
     private final float[] gy = new float[4];
 
-    /** Car {@code c}'s red glow behind it. */
+    /** Car {@code c}'s red glow behind it: its middle, then the fainter ring round it piece by piece. */
     void drawRear(Canvas canvas, int c) {
         canvas.mark(true);
-        canvas.color(canvas.shown(TAIL_RGB, rx[c][0], ry[c][0], rz[c][0]));
+        canvas.color(canvas.shown(TAIL_RGB, rx[c][GLOW_STEPS / 2], ry[c][GLOW_STEPS / 2], rz[c][GLOW_STEPS / 2]));
         canvas.dither(rearCover[c]);
-        canvas.onGround(c, rearX[c], rearY[c], rearZ[c], ry[c], REAR_STEPS + 2);
+        canvas.onGround(c, rearX[c], rearY[c], rearZ[c], ry[c], GLOW_STEPS);
+        canvas.dither(rearCover[c] * RING_COVER);
+        for (int k = 0; k < GLOW_STEPS; k++) {
+            int next = (k + 1) % GLOW_STEPS;
+            ring(c, 0, k);
+            ring(c, 1, next);
+            ring(c, 2, next + GLOW_STEPS);
+            ring(c, 3, k + GLOW_STEPS);
+            canvas.onGround(c, cx, cy, cz, gy, 4);
+        }
         canvas.mark(false);
+    }
+
+    /** Corner {@code i} of a piece of car {@code c}'s glow ring: its glow corner {@code at}. */
+    private void ring(int c, int i, int at) {
+        cx[i] = rearX[c][at];
+        cy[i] = rearY[c][at];
+        cz[i] = rearZ[c][at];
+        gy[i] = ry[c][at];
     }
 
     /**

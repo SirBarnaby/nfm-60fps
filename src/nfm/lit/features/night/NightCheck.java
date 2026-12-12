@@ -302,8 +302,10 @@ public final class NightCheck {
             }
         }
         check(F, "a car's lights go with it: its patches of light, glow and glares drawn in its own frame",
-                onGround == l.quads[0] + l.quads[1] + 1 && onBody >= 2 && placed < 0.05F && off < 0.05F,
-                onGround + " on the ground with the car (" + (l.quads[0] + l.quads[1] + 1) + " fan quads and glow), "
+                onGround == l.quads[0] + l.quads[1] + NightLights.GLOW_POLYGONS && onBody >= 2 && placed < 0.05F
+                        && off < 0.05F,
+                onGround + " on the ground with the car (" + (l.quads[0] + l.quads[1] + NightLights.GLOW_POLYGONS)
+                        + " fan quads and glow), "
                         + onBody + " glares on its body; drawn " + n(placed) + " from where the tick put them; turned"
                         + " 15 degrees and moved on, " + n(off) + " from turned and moved with the car");
     }
