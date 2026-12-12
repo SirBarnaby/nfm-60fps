@@ -58,9 +58,10 @@ public final class ScenePoints {
     /**
      * Whether {@code point} is one of the far scenery's: a point that moves
      * with the camera divided (the game places mountains in a world 30 times
-     * smaller, clouds 20 times, so they creep past as if very far off). Its
-     * placed depth is the small world's, a thirtieth of the real one, so it
-     * would hide a car or a hoop well in front of the real mountain; the
+     * smaller, clouds 20 times, so they creep past as if very far off;
+     * RetainedScene.camera's divisor). Its placed depth is the small
+     * world's, a thirtieth of the real one (a twentieth for the clouds), so
+     * it would hide a car or a hoop well in front of the real mountain; the
      * real one lies past everything on the stage, so it lies behind it all.
      */
     static boolean farScenery(int[] kinds, float[] points, int point) {

@@ -316,7 +316,8 @@ final class Precise {
      * code has them just before it turns them by the camera, into exact
      * screen corners {@code ex/ey}. Distant scenery moves with the camera
      * divided by {@code divisor} (whole-number division in the game: 1 for
-     * the ground, 20 for clouds, 30 for mountains). {@code nearZ} is where
+     * the ground, 20 for clouds, 30 for mountains; any but 1 puts them
+     * behind everything in the depth test). {@code nearZ} is where
      * {@code Utility.ys} clamps them (its mode 0 is {@code Medium.cz}, mode
      * 1 is 10). Bind them with {@link #bind}.
      */

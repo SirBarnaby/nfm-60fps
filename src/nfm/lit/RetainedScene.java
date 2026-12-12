@@ -177,7 +177,10 @@ final class RetainedScene implements SoftDepth.Corners {
      * A point at {@code (x, y, z)} from the camera as recorded, before the
      * camera turns it, which moves with the camera divided by
      * {@code divisor} and is projected with {@code Utility.ys}'s near limit
-     * {@code nearZ}.
+     * {@code nearZ}. A divisor other than 1 marks the far scenery (30 the
+     * mountains, 20 the clouds), which the depth test puts behind
+     * everything (ScenePoints.depthPoint): never pass one for anything that
+     * must hide what is behind it.
      */
     int camera(float x, float y, float z, int divisor, int nearZ) {
         return add(CAMERA, x, y, z, 1F / divisor, nearZ, 0F, 0F);

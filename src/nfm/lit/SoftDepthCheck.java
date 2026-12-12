@@ -62,6 +62,7 @@ public final class SoftDepthCheck {
         c.lensInFront();
         c.shapeAsNearAsItsObject();
         c.farSceneryBehindAll();
+        c.farSceneryOnTheCard();
         c.lineBehind();
         c.keptScenePlaced();
     }
@@ -199,6 +200,52 @@ public final class SoftDepthCheck {
                         && Math.abs(stageAt - 3000F) < 1F,
                 "a mountain's corner at depth " + mountainAt + ", a cloud's at " + cloudAt + ", the stage's at "
                         + stageAt + " (3000 off)");
+    }
+
+    /**
+     * The card's side of {@link #farSceneryBehindAll}: a mountain and a stage polygon recorded as the game records
+     * them (Precise.camera with the divisor Medium.drawmountains passes, bound and filled while a scene is kept), then
+     * built as the card gets them: the mountain goes to the card behind everything (role 3: no depth written, hidden
+     * wherever anything has one), the stage with its depth written (0).
+     */
+    private void farSceneryOnTheCard() {
+        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(W, H,
+                java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g = image.createGraphics();
+        SceneRecorder recorder = new SceneRecorder();
+        RetainedScene scene = new RetainedScene();
+        nfm.lit.gpu.ProjectedScene card = new nfm.lit.gpu.ProjectedScene();
+        int[] xs = {4, 40, 40, 4};
+        int[] ys = {4, 4, 40, 40};
+        int[] px = {-200, 200, 200, -200};
+        int[] py = {-100, -100, 100, 100};
+        int[] pz = new int[4];
+        float[] ex = new float[4];
+        float[] ey = new float[4];
+        int[] flags;
+        try {
+            scene.begin();
+            recorder.begin(g);
+            Precise.begin(recorder, scene);
+            java.util.Arrays.fill(pz, 500);
+            Precise.camera(px, py, pz, 4, 30, 10, ex, ey); // a mountain, in its world 30 times smaller
+            Precise.bind(xs, ys, ex, ey, 4, 1);
+            recorder.fillPolygon(xs, ys, 4);
+            java.util.Arrays.fill(pz, 3000);
+            Precise.camera(px, py, pz, 4, 1, 10, ex, ey); // the stage
+            Precise.bind(xs, ys, ex, ey, 4, 2);
+            recorder.fillPolygon(xs, ys, 4);
+            Precise.end();
+            scene.export(card.points());
+            flags = card.depthFlags(recorder.list());
+        } finally {
+            Precise.end();
+            g.dispose();
+        }
+        ExtrasCheck.check(F, "on the card too, a mountain goes behind everything and the stage keeps its depth",
+                flags.length == 4 && flags[1] == 3 && flags[3] == 0,
+                "the card's depth flags " + java.util.Arrays.toString(flags)
+                        + " (per polygon where it starts, then 3 behind everything, 0 its depth written)");
     }
 
     /**

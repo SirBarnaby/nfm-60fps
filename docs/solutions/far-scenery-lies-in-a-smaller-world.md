@@ -17,7 +17,10 @@ corner's depth by, counts a `CAMERA` point whose divisor is not 1 as
 `FARTHEST`, as a sky band's: behind everything, writing no depth, and among
 themselves the mountains and clouds keep the game's order as before.
 `ExtrasCheck depth` ("far scenery lies behind everything") fails on the old
-rule and passes on the new.
+rule and passes on the new, and a second check records a mountain as
+`Medium.drawmountains` does and builds it as the card gets it: it goes to the
+card with the role of a sky band (behind everything), the stage with its
+depth. The shader keys on that role, so it needed no change.
 
 A point that moves with the camera divided lives in another world: never
 compare its depth with the stage's.

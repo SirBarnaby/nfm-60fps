@@ -31,8 +31,9 @@ the card: the nearest of the polygons with depth (all corners placed, none
 nearer than the camera's own 50 units: those write no depth, nor does a
 mark laid on a surface, a car's shadow: see SceneList.MARK), then the
 game's order, a polygon kept at a pixel where it lies within the tolerance
-of the nearest there or has no depth (a sky or ground band, a corner the
-game worked out on the screen; a polygon reaching the eye is tested on its
+of the nearest there or has no depth (a sky or ground band, the far
+mountains and clouds, a corner the game worked out on the screen; a
+polygon reaching the eye is tested on its
 corners as placed, clamped at 50). It lists the pairs left, and by what
 drew them the pixels the test hides that the game's order showed: a mark
 laid on a surface but under it (a shadow, a far trail) shows there, to be
@@ -259,7 +260,7 @@ def analyse_scene(path, names, only=None, card=True):
         top[sl][mm] = k
         masks[k] = m
         if z is None or len(z) != len(xy) or not np.isfinite(z).all():
-            continue  # no depth written (a sky or ground band, behind everything; a corner on the lens)
+            continue  # no depth written (a sky or ground band or far scenery, behind everything; a corner on the lens)
         if (z < NEAR_Z).any():
             tested[k] = plane(xy, np.maximum(z, NEAR_Z))  # reaching the eye: writes no depth
             continue
@@ -373,7 +374,7 @@ def picture(colour, wrong, path):
 
 def flag_check(polys, flags):
     """Whether the card gives each of the scene's polygons the depth flag its corners' depths say (3 behind
-    everything: a corner on a sky or ground band, infinitely far; 1 on the lens: a corner with no depth; 2 a mark
+    everything: a corner on a sky or ground band or of the far scenery, infinitely far; 1 on the lens: a corner with no depth; 2 a mark
     laid on a surface; 0 its depth written): how many were checked, how many differ and
     the first that does (where its corners start, the flag wanted, the card's); None for a probe without them."""
     if flags is None:
