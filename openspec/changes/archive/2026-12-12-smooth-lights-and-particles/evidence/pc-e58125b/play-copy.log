@@ -1,0 +1,13 @@
+play copy Desktop\nfm-lit-latest, 2026-12-12T21:32:29, power Online, 100%, High, plan unknown plan
+commit before: ee363be; asked for: 7d14774
+commit after:  7d14774 Lamps: one crash is one hit, however many corners of the end feel it
+build.ps1 (full): exit 0, 187 s; last lines:
+  -Dnfm.autotest=%USERPROFILE%\AppData\Local\Temp\nfm-aot-training-18876 -XX:AOTCacheOutput=madness.aot 
+  -XX:AOTConfiguration=madness.aot.config -XX:AOTMode=create
+  AOT cache: madness.aot, 41 MB.
+  Done. Start the game with madness64.exe.
+AOT check: 58075 lines, 0 starting with [ and containing error; madness.aot 42860544 bytes
+hidden start: the main menu was reached, its picture 01-mainmenu-gpu.png saved 8.3 s after the start
+kept files (cookies, cache, replays, mods, logs): 235 before, 236 now; missing 0, changed 0
+tracked files changed by the update: 0
+to go back: git -C Desktop\nfm-lit-latest checkout --detach ee363be, then build.ps1

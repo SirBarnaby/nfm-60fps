@@ -68,3 +68,8 @@ checked against the pictures by Claude on the PC:
  - pictures 1, 2 and 5, lights: each beam and halo starts at its lamp (card-look.log, 1). What it calls detached is the red
    ground patch, which has a gap to the car and a straight front edge. That, the streaks of lit rain that read as sparks,
    and puffs that read as flat blobs are fair points about the look.
+CORRECTED the same evening: the five pictures were drawn by the card without its depth test (see card-look.log), so Codex
+ judged what hides what on frames the player does not see.
+ - pictures 1, 2, 5, "rain not blocked by cars and walls": in the player's frames lit rain does stop at walls and pillars
+   (h3-depth-night10 022, 030; h4-depth-split 011, 015, 018). Codex was asked once, as planned, and not again.
+ - picture 3, "in front of surfaces that should hide them": h1-depth-physx-day 019 shows pieces behind the car hidden.
