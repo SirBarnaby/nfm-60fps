@@ -1,0 +1,40 @@
+note: there are uncommitted changes; they are not reviewed.
+Codex's limits: 5-hour limit 1% used (resets Sun 13 Dec 01:27), weekly limit 9% used (resets Tue 15 Dec 02:02); the workspace's spend cap is reached, but the plan's included use is still allowed
+Codex (gpt-6-luna, reasoning high) is reviewing 1ee8c5e..000931d (a few minutes)...
+2026-12-12T18:53:15.369504Z ERROR codex_app_server::bespoke_event_handling: request failed with client error: JSONRPCErrorError { code: -32000, data: None, message: "command execution approval is not supported in exec mode for thread `01a26b99-fa8f-73c0-aeb1-2d2ec0cb8605`" }
+2026-12-12T18:53:15.370999Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+2026-12-12T18:53:22.485960Z ERROR codex_app_server::bespoke_event_handling: request failed with client error: JSONRPCErrorError { code: -32000, data: None, message: "command execution approval is not supported in exec mode for thread `01a26b99-fa8f-73c0-aeb1-2d2ec0cb8605`" }
+2026-12-12T18:53:22.488973Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+# Blind review of 1ee8c5e..000931d
+
+2026-12-12 20:54, Codex adversarial review against openspec\specs, run by test\blind-review.ps1 (codex exec, gpt-6-luna, reasoning high).
+Commits after 1ee8c5efb5eb5a8ac710d1c40e11c53372ed37b2 up to 000931d81ee0e8a8afc5d72c7c5709c5e43cea94, read from a clean checkout of 000931d81ee0e8a8afc5d72c7c5709c5e43cea94.
+Codex was given 12 of the 12 files changed and their whole diff; the other 0 are test records, counted only.
+Tokens: 210,927 in all; input 207,139, of it cached 150,144; output 3,788, of it reasoning 3,156. Commands Codex ran: 2, 0 of them refused.
+Before the review: Codex's limits: 5-hour limit 1% used (resets Sun 13 Dec 01:27), weekly limit 9% used (resets Tue 15 Dec 02:02); the workspace's spend cap is reached, but the plan's included use is still allowed
+After it: Codex's limits: 5-hour limit 1% used (resets Sun 13 Dec 01:27), weekly limit 9% used (resets Tue 15 Dec 02:02); the workspace's spend cap is reached, but the plan's included use is still allowed
+
+No live test run was found (test\live.ps1 writes them to %TEMP%\nfm-live; the speed tests are paused by the owner), so Codex had no live test evidence.
+
+**Verdict: needs-attention**
+
+Do not ship yet: the new loading and car-select requirements cannot be verified from this checkout, while the change records unsupported check results as completed.
+
+## Findings (1)
+
+### high: Reported verification has no supporting test output
+
+`openspec/changes/smooth-menus-and-loading/tasks.md` lines 19-24, confidence 0.99
+
+The change marks the cloud gates complete and the solution note reports measured results, including 118 car-select frames per second, but the supplied repository context contains no test records or evidence logs. The owner-PC checks and blind review are also explicitly unchecked in tasks. As a result, neither new requirement’s Check scenario can be judged from the available evidence, and the recorded verification claims are unsupported. Add the check outputs to the repository and reconcile the checked task and solution claims with them; until then, report these results as unverified.
+
+Recommendation: Provide the outputs for the claimed cloud and owner-PC checks, including the loading log and car-select run, and complete the blind review; otherwise mark the claims unverified and leave the corresponding tasks incomplete.
+
+## Next steps
+
+- Capture and retain the outputs needed to judge both new Check scenarios, then rerun the blind review against 1ee8c5e.
+
+Codex session: `codex resume 01a26b99-fa8f-73c0-aeb1-2d2ec0cb8605`
+
+blind review: needs-attention, 1 findings (docs\reviews\2026-12-12-2054-000931d.md)
+exit 1

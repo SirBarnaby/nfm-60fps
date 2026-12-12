@@ -1,0 +1,3 @@
+﻿20:40:03 start: charger Online, battery 94%, cpu 56%; running: java 5140 (another NFM check, out\turn-1212d, on the card), MaxPayne3 since 20:29:11 (another lab)
+card-d-carselect start: 2026-12-12 20:56:12 charger=Online battery=98%, cpu 96%, other java/MaxPayne3: MaxPayne3.exe 23428, java.exe 19776
+card-e-carselect start: 2026-12-12 20:59:05 charger=Online battery=98%, cpu 90%, other java/MaxPayne3: java.exe 20508
