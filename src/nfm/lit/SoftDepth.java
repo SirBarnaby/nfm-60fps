@@ -23,8 +23,9 @@ import nfm.lit.gpu.SceneList;
  * ({@code FILL_POLYGON}, {@code DRAW_POLYGON}): only a screen overlay drawn
  * after the kept scene (the HUD) is one, as while a scene is kept
  * {@link SceneRecorder} places every polygon's corners ({@code SoftDepthCheck}
- * checks it); a sky or ground band lies behind everything, hidden by
- * whatever has a depth; a shape worked out on screen (a dust puff, a burning
+ * checks it); a sky or ground band, and the far scenery (mountains, clouds,
+ * placed in a world shrunk 30 and 20 times), lies behind everything, hidden
+ * by whatever has a depth; a shape worked out on screen (a dust puff, a burning
  * wreck) is as near as what it belongs to reaches
  * ({@code RetainedScene.cornerDepth}); a mark (a car's shadow), a line
  * and a see-through polygon are tested but keep no depth; a see-through one
@@ -228,7 +229,7 @@ final class SoftDepth {
                             clamped |= z < near;
                             pw[k] = 1F / Math.max(z, near);
                         }
-                        if (far) { // a sky or ground band: behind everything, hidden by whatever has a depth
+                        if (far) { // a sky or ground band, or far scenery: behind everything, hidden by whatever has a depth
                             Arrays.fill(pw, 0, n, 0F);
                         }
                         depth = far || !lens;

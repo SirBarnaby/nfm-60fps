@@ -334,8 +334,8 @@ final class RetainedScene implements SoftDepth.Corners {
      * placed them. The polygon count, then per polygon where its exact x
      * corners start in the scene's data, its corner count and each corner's
      * depth ({@link #cornerDepth}): NaN for a corner kept as a value (on the
-     * lens), infinite for one on a sky or ground band's edge
-     * (ScenePoints#depthPoint, as the card's depth test has it).
+     * lens), infinite for one on a sky or ground band's edge or of the far
+     * scenery (ScenePoints#depthPoint, as the card's depth test has it).
      */
     void writeDepths(java.io.DataOutputStream out) throws java.io.IOException {
         out.writeInt(polygonCount);
@@ -366,13 +366,14 @@ final class RetainedScene implements SoftDepth.Corners {
      * Polygon {@code p}'s corner {@code k}'s depth from the camera as
      * {@link #realize} last placed it: NaN for a corner kept as a value,
      * which lies on the lens, and infinite for one on a sky or ground band's
-     * edge, which lies behind everything (ScenePoints#depthPoint).
+     * edge or of the far scenery (mountains, clouds), which lies behind
+     * everything (ScenePoints#depthPoint).
      */
     @Override
     public float cornerDepth(int p, int k) {
         int n = polygons[p * 3 + 1];
         int code = polygons[p * 3 + 2];
-        int point = nfm.lit.gpu.ScenePoints.depthPoint(kinds, codes[code + k], codes[code + n + k]);
+        int point = nfm.lit.gpu.ScenePoints.depthPoint(kinds, points, codes[code + k], codes[code + n + k]);
         if (point == nfm.lit.gpu.ScenePoints.FARTHEST) {
             return Float.POSITIVE_INFINITY;
         }

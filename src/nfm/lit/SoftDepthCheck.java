@@ -8,9 +8,9 @@ import nfm.lit.gpu.SceneList;
  * (picture, "Both renderers draw what is nearest, for every addition"):
  * whatever lies nearest shows whatever order it was queued in; a mark is
  * tested but hides nothing; a sky band lies behind everything and a drop on
- * the lens, queued at the eye, in front of the world; a shape worked out on
- * screen is as near as what it belongs to reaches; a line behind a surface is
- * hidden.
+ * the lens, queued at the eye, in front of the world; the far scenery
+ * (mountains, clouds) behind everything; a shape worked out on screen is as
+ * near as what it belongs to reaches; a line behind a surface is hidden.
  */
 public final class SoftDepthCheck {
 
@@ -61,6 +61,7 @@ public final class SoftDepthCheck {
         c.skyBehindAll();
         c.lensInFront();
         c.shapeAsNearAsItsObject();
+        c.farSceneryBehindAll();
         c.lineBehind();
         c.keptScenePlaced();
     }
@@ -163,6 +164,41 @@ public final class SoftDepthCheck {
         ExtrasCheck.check(F, "a shape worked out on screen is as near as what it belongs to reaches",
                 !Float.isNaN(shown) && Math.abs(world - 120F - shown) < 0.01F,
                 "the shape's corner at depth " + shown + ", the object's middle at " + world + ", reaching 120 nearer");
+    }
+
+    /**
+     * The game places mountains in a world 30 times smaller than the stage's, and clouds in one 20 times smaller,
+     * so they creep past as if very far off: their placed depth is the small world's. Taken as it is, a mountain
+     * 500 off in its world would hide a car or a repair hoop 3000 off on the stage, though the real mountain is
+     * 15000 off; so a corner of the far scenery lies behind everything, as a sky band does, on the card too
+     * (the same rule, ScenePoints.depthPoint), while a corner on the stage keeps its depth.
+     */
+    private void farSceneryBehindAll() {
+        RetainedScene scene = new RetainedScene();
+        scene.begin();
+        float[] mountain = new float[4];
+        float[] cloud = new float[4];
+        float[] stage = new float[4];
+        for (int k = 0; k < 4; k++) {
+            float x = k == 1 || k == 2 ? 200F : -200F;
+            float y = k >= 2 ? 100F : -100F;
+            mountain[k] = RetainedScene.handle(scene.camera(x, y, 500F, 30, 10));
+            cloud[k] = RetainedScene.handle(scene.camera(x, y, 400F, 20, 10));
+            stage[k] = RetainedScene.handle(scene.camera(x, y, 3000F, 1, Medium.cz));
+        }
+        scene.polygon(0, 4, mountain, mountain);
+        scene.polygon(8, 4, cloud, cloud);
+        scene.polygon(16, 4, stage, stage);
+        int[] data = new int[24];
+        scene.realize(scene.recorded, data);
+        float mountainAt = scene.cornerDepth(0, 0);
+        float cloudAt = scene.cornerDepth(1, 0);
+        float stageAt = scene.cornerDepth(2, 0);
+        ExtrasCheck.check(F, "far scenery (mountains, clouds) lies behind everything, the stage keeps its depth",
+                mountainAt == Float.POSITIVE_INFINITY && cloudAt == Float.POSITIVE_INFINITY
+                        && Math.abs(stageAt - 3000F) < 1F,
+                "a mountain's corner at depth " + mountainAt + ", a cloud's at " + cloudAt + ", the stage's at "
+                        + stageAt + " (3000 off)");
     }
 
     /**
