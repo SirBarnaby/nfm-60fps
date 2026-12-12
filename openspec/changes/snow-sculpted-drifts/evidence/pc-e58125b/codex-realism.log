@@ -1,0 +1,106 @@
+== codex realism 2026-12-12T21:58:14.1070716+02:00
+command: codex exec --ignore-user-config --sandbox read-only -m gpt-6-luna <prompt> -i <each picture>
+pictures, in order (frames as the game shows them in play, with the depth test; three clean, three with the trench fault):
+  %TEMP%\nfm-1212s\a-snow\depth-018-on.png
+  %TEMP%\nfm-1212s\h2-offroad-play\depth-007-on.png
+  %TEMP%\nfm-1212s\i2-ultra-play\depth-029-on.png
+  %TEMP%\nfm-1212s\e2-night10-play\depth-027-on.png
+  %TEMP%\nfm-1212s\b2-slide-play\depth-014-on.png
+  %TEMP%\nfm-1212s\g2-split-play\depth-028-on.png
+prompt: These are screenshots from a racing game in deep wind-blown snow: the snow off the road lies in sculpted faceted drifts, the road is packed lower between windrows, and a car that leaves the road cuts a trench. Does the snow look realistic, like real deep wind-blown snow after cars drove through it? For each picture say what looks real and what looks wrong (the drifts' shapes, the road's windrows, the trench and ruts, anything blown off the crests, any snow drawn in front of a car that should be behind it, choppy or blocky shapes, colours that do not fit), most important first, and rate the realism from 1 to 10.
+== answer
+Reading additional input from stdin...
+OpenAI Codex v0.171.0
+--------
+workdir: %USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212e
+model: gpt-6-luna
+provider: openai
+approval: untrusted
+sandbox: read-only
+reasoning effort: none
+reasoning summaries: none
+session id: 01a26bd5-af9c-7b43-9db8-8e0f0d695058
+--------
+user
+These are screenshots from a racing game in deep wind-blown snow: the snow off the road lies in sculpted faceted drifts, the road is packed lower between windrows, and a car that leaves the road cuts a trench. Does the snow look realistic, like real deep wind-blown snow after cars drove through it? For each picture say what looks real and what looks wrong (the drifts' shapes, the road's windrows, the trench and ruts, anything blown off the crests, any snow drawn in front of a car that should be behind it, choppy or blocky shapes, colours that do not fit), most important first, and rate the realism from 1 to 10.
+warning: Configured value for `approval_policy` is disallowed by requirements; falling back to required value UnlessTrusted. Details: invalid value for `approval_policy`: `Never` is not in the allowed set [UnlessTrusted, OnRequest] (set by enterprise-managed requirements Baseline (e5b3b5b4-966c-4e69-b751-ffad4b179dda))
+codex
+I’ll assess each screenshot against real wind-shaped snow: drift form, packed tracks, displaced snow, depth ordering, and color. The images are gameplay captures, so I’ll distinguish plausible stylization from details that would read as physically wrong.
+codex
+## 1. Snow straightaway — 5/10
+
+**Looks real:** The broad, shallow trough in the driving line and the raised, wind-shaped banks beside it suggest a road packed down through deeper snow. The pale blue-gray shadows fit a cold, overcast scene.
+
+**Looks wrong:** The drifts break into many sharp, evenly faceted wedges, more like cracked ice or angular rocks than wind-smoothed snow. The wheel tracks behind the car are broad, repeated bands with little clear compression or piled snow at their edges. Snow flecks are scattered uniformly through the sky and foreground rather than visibly blowing off drift crests. The snow drawn over the car’s wake also makes the trench harder to read.
+
+## 2. Open snowfield — 4/10
+
+**Looks real:** There’s a clear difference between the smoother, flatter packed route and the deeper snow around it. The car leaves a recessed track with raised edges, which is the right basic effect for driving off-road in deep snow.
+
+**Looks wrong:** The field is covered in large triangular plates and abrupt ridges; real wind-shaped snow tends to have softer, connected forms, even when the surface is crusted. The trench looks like a chain of sharp-edged blocks rather than compressed snow pushed outward by tires. The road’s windrows are faint and hard to distinguish from the general surface. The little snow fragments read as floating white flecks, not material lifted from specific crests.
+
+## 3. Car beside another vehicle — 6/10
+
+**Looks real:** This has the strongest sense of snow displaced by traffic. The disturbed tracks behind both cars overlap, and the churned surface is rougher than the untouched snow. The raised wall along the road gives a convincing sense of a plowed or packed boundary.
+
+**Looks wrong:** The churned area is extremely jagged and high-contrast, like broken shards. Tire ruts would usually read as continuous compressed grooves, with softer spoil pushed to the sides. The regular triangular facets across the rest of the snow also make it feel generated rather than wind-sculpted. The flying snow is subtle, but it does not seem tied to either car’s tires.
+
+## 4. Night scene — 5/10
+
+**Looks real:** The disturbed track catches the light behind the car, which helps it feel like churned snow. The smoother, flatter surface ahead contrasts with the rougher trail, and the muted blue-violet palette can work under colored night lighting.
+
+**Looks wrong:** The trail is a broad, angular trench with sharp, repeated chunks, rather than a pair of compressed ruts and softer displaced snow. The bright, speckled patch ahead of the car looks like a surface texture or reflection more than airborne snow. A few large purple shapes in the foreground look like solid blocks. The lighting makes it hard to judge the snow’s natural color, but the strong purple tint feels more like a filter than snow under ordinary night light.
+
+## 5. Car sliding by the wall — 6/10
+
+**Looks real:** The car’s angled position and the disturbed track behind it suggest a slide through deep snow. Raised snow along the boundary and the smoother packed route give the scene a readable road edge.
+
+**Looks wrong:** The track is too wide and sharply sculpted; it resembles a plowed channel or frozen rubble more than a tire trench. The large facets in the foreground are particularly blocky. The cloud-like mass overhead is so large and geometric that it draws attention away from the snow surface. Small colored fragments around the car and wall look detached from the snow, with no clear source.
+
+## 6. Split-screen — 5/10
+
+**Looks real:** Both views show a packed route beside a deeper snowfield, and the trails behind the cars help communicate where they have driven. The raised road edge is a useful shape for showing the boundary between the two surfaces.
+
+**Looks wrong:** The main snow surface is still dominated by repeated sharp, triangular facets. In the top view, the tracks look like broad, flat streaks rather than paired ruts; in the bottom view, the trench is more convincing but too blocky and irregular. The wall and windrows read as a continuous hard barrier, with little soft accumulation at its base. The smaller car in the lower view appears to have very little snow disturbance for the track it is making.
+
+**Overall:** The scenes communicate deep snow and driving through it, and the packed route beside deeper banks is a good starting point. The biggest realism gap is the surface language: too many hard, regularly repeated facets, and too little soft compression, rounded drift shaping, and snow piled along tire ruts.
+tokens used
+40,482
+## 1. Snow straightaway — 5/10
+
+**Looks real:** The broad, shallow trough in the driving line and the raised, wind-shaped banks beside it suggest a road packed down through deeper snow. The pale blue-gray shadows fit a cold, overcast scene.
+
+**Looks wrong:** The drifts break into many sharp, evenly faceted wedges, more like cracked ice or angular rocks than wind-smoothed snow. The wheel tracks behind the car are broad, repeated bands with little clear compression or piled snow at their edges. Snow flecks are scattered uniformly through the sky and foreground rather than visibly blowing off drift crests. The snow drawn over the car’s wake also makes the trench harder to read.
+
+## 2. Open snowfield — 4/10
+
+**Looks real:** There’s a clear difference between the smoother, flatter packed route and the deeper snow around it. The car leaves a recessed track with raised edges, which is the right basic effect for driving off-road in deep snow.
+
+**Looks wrong:** The field is covered in large triangular plates and abrupt ridges; real wind-shaped snow tends to have softer, connected forms, even when the surface is crusted. The trench looks like a chain of sharp-edged blocks rather than compressed snow pushed outward by tires. The road’s windrows are faint and hard to distinguish from the general surface. The little snow fragments read as floating white flecks, not material lifted from specific crests.
+
+## 3. Car beside another vehicle — 6/10
+
+**Looks real:** This has the strongest sense of snow displaced by traffic. The disturbed tracks behind both cars overlap, and the churned surface is rougher than the untouched snow. The raised wall along the road gives a convincing sense of a plowed or packed boundary.
+
+**Looks wrong:** The churned area is extremely jagged and high-contrast, like broken shards. Tire ruts would usually read as continuous compressed grooves, with softer spoil pushed to the sides. The regular triangular facets across the rest of the snow also make it feel generated rather than wind-sculpted. The flying snow is subtle, but it does not seem tied to either car’s tires.
+
+## 4. Night scene — 5/10
+
+**Looks real:** The disturbed track catches the light behind the car, which helps it feel like churned snow. The smoother, flatter surface ahead contrasts with the rougher trail, and the muted blue-violet palette can work under colored night lighting.
+
+**Looks wrong:** The trail is a broad, angular trench with sharp, repeated chunks, rather than a pair of compressed ruts and softer displaced snow. The bright, speckled patch ahead of the car looks like a surface texture or reflection more than airborne snow. A few large purple shapes in the foreground look like solid blocks. The lighting makes it hard to judge the snow’s natural color, but the strong purple tint feels more like a filter than snow under ordinary night light.
+
+## 5. Car sliding by the wall — 6/10
+
+**Looks real:** The car’s angled position and the disturbed track behind it suggest a slide through deep snow. Raised snow along the boundary and the smoother packed route give the scene a readable road edge.
+
+**Looks wrong:** The track is too wide and sharply sculpted; it resembles a plowed channel or frozen rubble more than a tire trench. The large facets in the foreground are particularly blocky. The cloud-like mass overhead is so large and geometric that it draws attention away from the snow surface. Small colored fragments around the car and wall look detached from the snow, with no clear source.
+
+## 6. Split-screen — 5/10
+
+**Looks real:** Both views show a packed route beside a deeper snowfield, and the trails behind the cars help communicate where they have driven. The raised road edge is a useful shape for showing the boundary between the two surfaces.
+
+**Looks wrong:** The main snow surface is still dominated by repeated sharp, triangular facets. In the top view, the tracks look like broad, flat streaks rather than paired ruts; in the bottom view, the trench is more convincing but too blocky and irregular. The wall and windrows read as a continuous hard barrier, with little soft accumulation at its base. The smaller car in the lower view appears to have very little snow disturbance for the track it is making.
+
+**Overall:** The scenes communicate deep snow and driving through it, and the packed route beside deeper banks is a good starting point. The biggest realism gap is the surface language: too many hard, regularly repeated facets, and too little soft compression, rounded drift shaping, and snow piled along tire ruts.
+== exit 0

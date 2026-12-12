@@ -1,0 +1,99 @@
+Card pictures of snow-sculpted-drifts, staging e58125b, 2026-12-12. Graphics card, hidden autotest, 1920x1080, snow depth 1.
+Looked at by Claude: contact sheets of every run, then full size and crops. Boxes are x0-x1 x y0-y1 in the full picture.
+Pictures are in %TEMP%\nfm-1212s\<run>\ on the owner's PC (not committed).
+
+WHICH PICTURES SHOW WHAT THE PLAYER SEES
+The autotest's own race pictures (*-gpu.png) are drawn WITHOUT the card's depth test: GameSparker.presentOnGpu hands
+showOnGpu null for the card's scenes, so GpuDisplay.submitScene gets held == null and leaves the test off. A played frame
+goes through the presenter with k.cardScenes() and has the test on. Found by reading the code; the pictures agree with it.
+So the first seven runs could not show the faults below. Runs a2, b2, e2, h2, i2 and g2 were added with -Dnfm.depthshots=60:
+their depth-NNN-on.png are the frame as played, depth-NNN-off.png the same frame without the test.
+
+(1) SCULPTED DRIFTS: YES. Long gentle slopes up to sharp crests, steep blue-shaded lee faces, chunky facets, no visible grid,
+    crests clearly above the troughs.
+    h-offroad 17-ingame-0600ms; i-ultra 23-ingame-1100ms (right half), 21, 25; b-slide 49, 92; a-snow 42;
+    played frames a2 depth-016-on, depth-022-on.
+
+(2) ROAD LOWER, WINDROWS, DRIFT DOWNWIND: YES, with blemishes. The road is low, packed and rutted between chunky lumpy banks,
+    with deeper snow beyond them.
+    i-ultra 20, 21, 24; h-offroad 16; a-snow 19, 29, 73; played frames a-snow depth-001-on, depth-007-on.
+    Blemishes: the bank's road side is ruler-straight in i-ultra 21 (1495-1660 x 460-1080); a bank ends in a sheer cut block
+    in g1-split-gpu 18 (540-665 x 430-540).
+    From the code, a windrow's crest works out at 26 to 60 units; the spec asks for at least 30. Not measured in a run.
+
+(3) BODY TRENCH: PARTLY.
+    Good near the start: h2 depth-007-on shows a trench as wide as the car with a lower blue floor, deeper wheel ruts, walls and
+    berms. Also i-ultra 23, 25, 33; a-snow depth-015-on, depth-018-on.
+    On High (h-offroad 18, 19) the middle is nearly level with the bed, so there it reads as two ruts and not as a body trench.
+    Snow is pushed up beside the front wheels; a bow of snow ahead of the car cannot be seen from the chase camera.
+    ULTRA IS CLEARLY FINER: smoother ruts, smaller facets, crisper berms (h-offroad 18 beside i-ultra 25, 770-1180 x 670-1080).
+    In play the trench is broken up by fault A below.
+
+(4) SHARDS OFF THE CRESTS IN GUSTS: CANNOT BE TOLD FROM STILL PICTURES. Small white triangles lie over the crests in every snow
+    picture and none look like sparks, but the falling flakes are triangles too. No plume is seen coming off a crest
+    (i-ultra 23, 1280-1920 x 560-960).
+
+(5) NIGHT STAGE 10: flakes light up white in the headlights (e-night10 49, 56, 61, 83, 94; e2 depth-007-on, depth-028-on).
+    NO red spark-like flakes; a few small pale pink ones near the tail lamps (e-night10 83, 740-1260 x 720-1080;
+    e2 depth-028-on). The red glow on the ground has hard polygon edges, and the beam seen from the side is a flat purple
+    shape (e-night10 94, 460-890 x 395-745): both belong to the lights change.
+
+(6) WRONG IN PLAYED FRAMES (depth test on), each clean in the matching -off.png:
+    A. PIECES OF THE SNOW BED IN THE TRENCH. Pointed or flat pieces of uncut bed lie over the trench floor and the ruts behind
+       the car, and at times hide the wheels, the bumper or the car's shadow. Common off the road, worse far from the map's
+       centre and at night on stage 10. Counts by numbers are at the end.
+       Worst: e2 depth-036-on, 039-on, 043-on; i2 depth-017-on, 019-on, 023-on, 029-on; a2 depth-022-on, 029-on, 036-on;
+       h2 depth-036-on to 040-on.
+       LIKELY CAUSE: SnowField.twiceArea (line 1490) multiplies whole world coordinates in float, so far from the centre the
+       areas come out wrong; SnowField.cut then finds its tiling "did not come out" and keeps the bed's triangle whole inside
+       the trench's hole. Its comment says the trench is then drawn over it, which the depth test no longer allows.
+       Numbers, from a scratch test that calls the game's own hole() and cut() on rows of rut tiles:
+         facets that keep bed inside the holes    High (cell 6)   Ultra (cell 4)
+         at the centre                             1.5%            3.3%
+         10,000 units out                          5.5%            9.2%
+         30,000 units out                         45.1%           57.1%
+         60,000 units out                         85.0%           89.4%
+       Pieces in the nfm2 stage files reach 32,600 units out on stage 1, 77,800 on stage 10 and 106,100 on stage 14.
+       TRIAL FIX, in a scratch class only, nothing changed in the repo: twiceArea measured from the polygon's first corner.
+       The same test then gives 0.9% to 3.3% at every distance, and the card run card-a3-cutfix-scratch.log shows no pointed
+       pieces in the trench in shots 011 to 050. That run drove another way than a2, so it is strong evidence and not an exact
+       before-and-after. The 1% to 3% left come from where two rut tiles meet; a lone tile always comes out clean.
+    B. GREY GROUND PATCHES ON THE ROAD. Large flat pieces with straight edges, colour about 220,228,236 against the snow's
+       224,232,245, lie over the packed road snow and hide the ruts and the car's shadow.
+       a-snow depth-013-on (28.7% of the picture), a small one in depth-012-on. Both while the car is in the air or landing.
+       Not seen again in the added runs. The outlines look like the original game's tinted ground patches
+       (Medium.groundpolys). Cause not found.
+    C. THE PLAYER'S CAR HIDDEN BY THE STAGE WALL when it drives up against it: whole car gone in i2 depth-031-on and
+       a3 depth-030-on, nearly gone in e2 depth-026-on, half gone in a2 depth-015-on and b2 depth-011-on. The original always
+       drew the car. Not a snow fault.
+    D. HALF THE CAR HIDDEN BY THE ROAD while it stands on its tail: e2 depth-014-on. In the same picture the far checkpoint
+       gate is gone (seen with the test off). Another session reported the same for far mountains hiding a repair hoop and a car.
+    ALSO, with and without the depth test:
+    - Rut and berm edges with evenly spaced teeth, like a twisted rope or a comb: b-slide 49 (440-1080 x 720-1080), 41, 50, 51,
+      56; i-ultra 33 and 39 (360-1070 x 720-1080); e-night10 61 (1105-1180 x 740-1080); i2 depth-043-on, 046-on, 050-on,
+      where the teeth stand over the bumper.
+    - The game's own dotted dust over the snow: grey in i-ultra 25 (840-1195 x 850-1040) and h-offroad 18, 19; grey-green in
+      a-snow 73, 75, 81; purple at night in e-night10 83 (840-918 x 758-865).
+    - Thin pale crack lines in ruts: h-offroad 18 (1060-1145 x 810-1000), 19 (1060-1110 x 820-960); b2 depth-018-on.
+    - Dashed lines on the far road: h-offroad 18 (0-720 x 470-560), i-ultra 23 (0-700 x 450-560).
+    - A hard cross seam in the road's tracks: i-ultra 20 (1140-1440 x 765-835), i2 depth-007-on; other cars' tracks cut off
+      with a straight edge: i-ultra 24 (990-1250 x 800-1080); a trail that starts as a hard rectangle: b-slide 34
+      (620-960 x 780-1000).
+    No holes or black gaps were seen. Flicker cannot be judged from pictures seconds apart.
+
+(7) SPLIT SCREEN: both panes show the drifts, the low road, the banks and the trenches right, in the race and the replay
+    (g1-split-gpu 18, 23, 29, 45, 66 to 75; played frames g2 depth-006-on, 023-on, 034-on, 039-on). Fault A shows there too:
+    g2 depth-028-on and 050-on, Player 1. Ten of the 50 played frames were looked at.
+
+HOW OFTEN FAULT A SHOWS, by numbers: the share of the picture, below its upper 45%, where the depth test puts lighter snow in solid
+pieces over darker snow (stage 1, day, on.png against off.png at half size; the stage wall and the dust left out)
+    run                  shots   with 0.25% of the picture or more   mean    worst
+    a2-depth60           37      10                                  0.31%   3.21% (036)
+    b2-slide-play        50       5                                  0.10%   0.65% (030)
+    h2-offroad-play      52      43                                  0.92%   2.63% (038)
+    i2-ultra-play        57      25                                  0.53%   2.16% (019)
+    a3-cutfix-scratch    58       0                                  0.00%   0.04% (031)   the trial fix, not the game as built
+    a-snow: 20 shots, 1 over the line, and that one (013) is the grey patch of fault B.
+    The night run e2 and the split run g2 were judged by eye only: at night the trench is broken up in most shots off the road
+    (019 to 049). An earlier count of mine also took the snow's edge against the stage wall for the fault and was thrown away.
+    A shot's last pair can be cut off when the run ends; those were left out.

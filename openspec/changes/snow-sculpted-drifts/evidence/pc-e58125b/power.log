@@ -1,0 +1,7 @@
+﻿start 2026-12-12T19:38:05.2530322+02:00: line=Online battery=52% status=2 (2 = on AC) charge=Charging
+Battery saver: Disabled
+keep-awake: SetThreadExecutionState(0x80000003) every 30 s, process 17540, and in the script that runs the checks
+head: e58125b Loading: the game starts again on Windows, its presenter no longer quits before the first frame
+end 2026-12-12T22:13:11.0486681+02:00: line=Online battery=100% status=2 (2 = on AC) charge=High
+keep-awake process 17540 stopped: True
+on the charger before and after every card run (card-summary.log)
