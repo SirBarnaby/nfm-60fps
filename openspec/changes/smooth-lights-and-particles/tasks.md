@@ -1,0 +1,47 @@
+## 1. Probe
+
+- [ ] 1.1 `test/seams.py` reads the MARK command; `-Dnfm.motiontest.seams.ahead=true` probes run-ahead frames
+- [ ] 1.2 Baseline: probe night stage 10 in the rain, PhysX shown, both modes (numbers into the design)
+
+## 2. Lights and the rain on the cars
+
+- [ ] 2.1 `RaceView.toCar`; `CheckCanvas` turns polygons on a car into the world for checks given the race
+- [ ] 2.2 `NightLights`: fans, glow and glare on the car (`onCar`)
+- [ ] 2.3 `RainLight`: haze sheets, halos and crowns on the car; crowns queued within the car after their face, one item a site
+- [ ] 2.4 `Reflections`: the lamps' reflections on the car
+- [ ] 2.5 Checks: `NightCheck`/`WeatherCheck` pass; new "on the car": every light and crown polygon is drawn on its car
+- [ ] 2.6 Probe after, both modes; pictures (night stage 10 rain, a turn; crowns from behind)
+
+## 3. Particles and flying debris
+
+- [ ] 3.1 `Particles`: last place, size and turn; move by the mode; clods turning
+- [ ] 3.2 `Strewn` flying pieces the same
+- [ ] 3.3 Checks: a particle and a flying piece meet where the last tick left them, both modes
+- [ ] 3.4 Probe after, both modes
+
+## 4. Shapes
+
+- [ ] 4.1 `Particles` irregular shards, triangles most; `Strewn` flying chips
+- [ ] 4.2 PhysX convex wedges, shards and plates (`PhysWorld`), drawn by their faces (`PhysxFeature`); `PhysxCheck` faces and rest on a face
+- [ ] 4.3 Pictures: an explosion, a crash, PhysX shown
+
+## 5. Tyre grit
+
+- [ ] 5.1 `SkidmarksFeature`: grit and rubber crumbs from spinning and sliding tyres; own dice
+- [ ] 5.2 Check: grit on dirt flies back and lands; crumbs on tarmac; none from a wheel in the air
+- [ ] 5.3 Picture: a car spinning on dirt
+
+## 6. Lamps
+
+- [ ] 6.1 `DamageEffects`/`CarState`: lamps crack on a hard hit, break on the second or a heavy one; repair clears
+- [ ] 6.2 `RealismCheck` "lamps take two hard hits"
+
+## 7. Finish
+
+- [ ] 7.1 README, docs/features pages, lesson in `docs/solutions`
+- [ ] 7.2 Cleanup pass (/simplify)
+- [ ] 7.3 Cloud gates: `cloud/build.sh`, `cloud/check.sh` (20 matched, golden same, extras 0 failed), rollback 50, looks, `openspec validate --specs --strict`
+- [ ] 7.4 PC through Remote Control on the charger: `build.ps1`, `test\verify-races.ps1`, `test\spec-check.ps1`, extras, card runs (night rain, PhysX, split), projection test; play copy
+- [ ] 7.5 `test\live.ps1`, `test\perf.ps1`: held by the owner's rule of 2026-12-04 (speed not tested); not run
+- [ ] 7.6 Blind review `test\blind-review.ps1 -Base 1ee8c5e` (by hand if Codex is capped); real findings fixed
+- [ ] 7.7 Archive, specs copy refreshed, memory note, report

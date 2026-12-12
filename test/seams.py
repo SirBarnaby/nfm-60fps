@@ -101,7 +101,7 @@ def parse(data):
         elif op == 1:
             color = int(d[i + 1]) & 0xffffff
             i += 2
-        elif op == 5 or op == 9:
+        elif op == 5 or op == 9 or op == 12:  # antialias, glow, mark: no corners
             i += 2
         elif op == 11:
             cover = int(d[i + 1])
