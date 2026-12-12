@@ -53,11 +53,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
     private final int[] credColors = {
             25, 50, 100
     };
-    /**
-     * test image for the network load feature
-     */
-    private Image aimLogo;
-
     private Graphics2D rd;
     private ImageObserver ob;
     private final GameSparker app;
@@ -70,7 +65,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
     private boolean shaded;
     public int flipo;
     private boolean nextc;
-    private int gatey;
     public int looped;
     public final int[] sc;
     public boolean setnumber;
@@ -363,14 +357,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
     private int instructions_back_button_x = stage_select_back_button_x;
     private int instructions_continue_button_x; // see fitScreen
 
-    private final int[] pgatx = {
-            146, 175, 215, 267, 334, 401, 452, 493, 521
-    };
-    private final int[] pgaty = {
-            168, 188, 201, 212, 219, 214, 203, 189, 171
-    };
-    private final int[] pgady;
-    private final boolean[] pgas;
     private int lxm;
     private int lym;
     private int pwait;
@@ -2394,27 +2380,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
             HLogger.error("Error Reading Images: " + e);
             e.printStackTrace();
         }
-    }
-
-    /**
-     * Loads images from the web
-     *
-     * @author Kaffeinated
-     */
-    public void loadnetworkimages() {
-        Utility.startTimer();
-        addLoaded(12);
-        try {
-            aimLogo = Utility.webGet("http://i59.servimg.com/u/f59/14/03/33/42/logo10.png"); /// aim games logo
-
-            /// URL goes here
-            //
-            addLoaded(3);
-        } catch (Exception ex) {
-            HLogger.error("Error Loading Network Images: " + ex);
-        }
-        System.gc();
-        Utility.stopTimer();
     }
 
     public void pausedgame(int stage, Control control, Record record) {
@@ -4611,7 +4576,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         shaded = false;
         flipo = 0;
         nextc = false;
-        gatey = 0;
         looped = 1;
         sc = new int[51];
         holdit = false;
@@ -4684,8 +4648,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         insano_mainmenu_y = 2 + main_menu_height_origin;
         insano_mainmenu_target_x = 0;
         insano_mainmenu_target_y = 0;
-        pgady = new int[9];
-        pgas = new boolean[9];
         lxm = -10;
         lym = -10;
         pwait = 7;
@@ -5634,37 +5596,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 rd.drawImage(next[pnext], car_select_next_button_x, car_select_next_back_button_y, null);
             }
             if ((sc[0] - 7) * 2 >= unlocked) {
-                // if (gatey == 300) {
-                // int i = 0;
-                // do {
-                // pgas[i] = false;
-                // pgady[i] = 0;
-                // } while (++i < 9);
-                // pgas[0] = true;
-                // }
-                // int j = 0;
-                // do {
-                // rd.drawImage(pgate, pgatx[j], (pgaty[j] + pgady[j]) - gatey, null);
-                // if (flatrstart == 6) {
-                // if (pgas[j]) {
-                // pgady[j] -= ((80 + 100 / (j + 1)) - Math.abs(pgady[j])) / 3;
-                // if (pgady[j] < -(70 + 100 / (j + 1))) {
-                // pgas[j] = false;
-                // if (j != 8) {
-                // pgas[j + 1] = true;
-                // }
-                // }
-                // } else {
-                // pgady[j] += ((80 + 100 / (j + 1)) - Math.abs(pgady[j])) / 3;
-                // if (pgady[j] > 0) {
-                // pgady[j] = 0;
-                // }
-                // }
-                // }
-                // } while (++j < 9);
-                // if (gatey != 0) {
-                // gatey -= 100;
-                // }
                 models[sc[0]].blackout = true;
                 if (flatrstart == 6) {
                     drawcs((int) (GameFacts.screenHeight * 0.91), "[ Car Locked ]", 210, 210, 210, 3);
@@ -5742,7 +5673,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         } else {
             pback = 0;
             pnext = 0;
-            gatey = 300;
             car_select_delay--;
             if (flipo > 10) {
                 models[sc[0]].y -= 100;
