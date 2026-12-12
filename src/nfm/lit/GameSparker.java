@@ -5731,7 +5731,13 @@ public class GameSparker extends Panel implements Runnable {
      * at random and could be shown while the next one was half drawn.
      */
     private void presentFrame(boolean capture) {
-        if (presenter != null ? presenter.show(capture) : presentOnGpu(capture)) {
+        boolean shown;
+        try {
+            shown = presenter != null ? presenter.show(capture) : presentOnGpu(capture);
+        } finally {
+            pictureChange = null; // for this frame only
+        }
+        if (shown) {
             return;
         }
         syncBackBuffer(); // a frame meant for the card goes on screen in software after all
@@ -5767,6 +5773,12 @@ public class GameSparker extends Panel implements Runnable {
      */
     private long frameMotionNanos = FrameLog.NO_MOTION;
     private long frameChosenNanos;
+    /**
+     * The part of the picture the game thread's next frame changed, when
+     * that is all it changed since the frame before (the car select between
+     * its ticks), so only that part goes to the card; null for the whole.
+     */
+    private volatile Rectangle pictureChange;
 
     /**
      * Ends a frame whose scene was recorded for the graphics card: keeps the
@@ -5947,12 +5959,13 @@ public class GameSparker extends Panel implements Runnable {
                     }
                 }
                 if (capture) {
-                    capturedGpu = gpu.presentAndCapture(picture, size, place, smooth);
+                    capturedGpu = gpu.presentAndCapture(picture, size, place, smooth,
+                            picture == offImage ? pictureChange : null);
                     capturedGpuScene = picture == null ? gpu.takeSceneCapture() : null;
                     capturedGlow = picture == null ? gpu.takeGlowCapture() : null;
                     shown = true;
                 } else {
-                    shown = gpu.present(picture, size, place, smooth);
+                    shown = gpu.present(picture, size, place, smooth, picture == offImage ? pictureChange : null);
                 }
                 if (shown) {
                     long gpuNanos = gpu.gpuFrameNanos();
@@ -10102,9 +10115,11 @@ public class GameSparker extends Panel implements Runnable {
             if (selectFrame && renderNanos == 0L && selectDue) {
                 nextRenderNanos = frameNow + SELECT_FRAME_LEAST_NANOS; // no frame limit: still not a busy loop
             }
+            Rectangle selectChange = null;
             if (selectDue) {
                 double share = (double) (frameNow - tickStartNanos) / (double) currentTickNanos;
                 SelectFrames.draw((float) Math.max(0D, Math.min(1D, share)));
+                selectChange = SelectFrames.region();
             }
             if (!unpaced && !presented && (scenePhase ? frameDue : ticked || selectDue)) {
                 if (renderNanos > 0L) {
@@ -10207,6 +10222,8 @@ public class GameSparker extends Panel implements Runnable {
                 profileFrames++;
 
                 long presentStart = System.nanoTime();
+                // a car select frame between ticks changed only that part: the card is sent only it
+                pictureChange = gameUi.debugmode ? null : selectChange;
                 presentFrame(capture);
                 racePaused = !scenePhase && (raceOnScreen || racePaused) && pauseMenu(gameUi.fase);
                 raceOnScreen = scenePhase;
