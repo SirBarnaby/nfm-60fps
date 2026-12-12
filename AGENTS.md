@@ -165,14 +165,15 @@ format, https://openspec.dev). They come only from the owner's answers
   checks the quota first and writes the tokens it used into the review: keep
   the defaults (the PC's default model, `gpt-6.2-astra`, took about 20 points
   of the week a review, worked out, against under one point for four on
-  `gpt-6-luna`, and hit the workspace's spend cap). Exit 3 means Codex is
-  nearly out (a limit at 80%, `-MaxUsed`, or the spend cap): do not retry;
+  `gpt-6-luna`, and ran into the account's limit). Exit 3 means Codex is
+  nearly out (a limit at 80%, `-MaxUsed`, or Codex saying no more may be
+  used): do not retry;
   review by hand, a reviewer with no word from you against the specs only, into
   `docs\reviews\`. A look by the other AI at pictures (`codex exec -i`, such as
   whether the snow looks realistic) runs once per round on the final pictures,
   after `test\blind-review.ps1 -Quota` exits 0, as `codex exec
-  --ignore-user-config --sandbox read-only -m gpt-6-luna -i <picture> ...
-  "<question>"`. A range of only evidence logs and reviews needs no review.
+  --ignore-user-config --sandbox read-only -m gpt-6-luna "<question>" -i
+  <picture> ...` (the question first: `-i` takes every file after it). A range of only evidence logs and reviews needs no review.
 
 ## How things are done here
 

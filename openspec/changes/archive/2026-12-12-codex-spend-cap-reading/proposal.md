@@ -2,6 +2,8 @@
 
 ## Why
 
+A requirement's Check scenario is MODIFIED (done-and-testing, "Codex reviews spare the owner's quota", scenario "no Codex when the quota is nearly used up"), within the owner's decision of 2026-12-12 that the requirement already carries; its text is unchanged.
+
 The first real run of the new `test\blind-review.ps1` on the PC (2026-12-12, `archive/2026-12-12-codex-review-budget/evidence/pc-bd0afae/quota.log`) stopped before the review: Codex's 5-hour limit was at 0% and its weekly limit at 9%, but the account answer also said the workspace's spend cap was reached (`spendControlReached: true`) next to `ordinaryUsageAllowed: true`, and the script took the spend cap alone as "no more may be used now".
 
 The spend cap is the workspace's ceiling on paid use beyond the plan. Codex's own status line counts the account as usable while it still allows the plan's included use, and only blocks credits once the cap is reached; the reviews on `gpt-6-luna` run on the plan's included use (four moved the weekly limit by less than a point). So the reading was too strict: every review would have gone by hand while the owner's plan had 91% of its week left, which the owner did not ask for.

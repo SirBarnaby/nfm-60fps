@@ -195,11 +195,15 @@ try {
 function Test-Room($limits) { -not $limits.full -and $limits.max -lt $MaxUsed }
 
 # The review in docs\reviews\ that ended at $baseSha (its first line, "# Blind review of <from>..<to>"), the newest
-# if there are several; nothing when -Base is not where an earlier review ended
+# if there are several, when it left findings to follow up; nothing when -Base is not where an earlier review
+# ended, or that review approved (a new round may start there)
 function Find-EarlierReview([string]$baseSha) {
     foreach ($file in @(Get-ChildItem (Join-Path $root $reviews) -Filter '*.md' -ErrorAction SilentlyContinue | Sort-Object Name -Descending)) {
         $first = [string](Get-Content $file.FullName -TotalCount 1)
-        if ($first -match '^# Blind review of \S+\.\.([0-9a-f]{7,40})\s*$' -and $baseSha.StartsWith($Matches[1])) { return $file }
+        if ($first -match '^# Blind review of \S+\.\.([0-9a-f]{7,40})\s*$' -and $baseSha.StartsWith($Matches[1])) {
+            if ([IO.File]::ReadAllText($file.FullName) -notmatch '\*\*Verdict: approve\*\*') { return $file }
+            return
+        }
     }
 }
 
