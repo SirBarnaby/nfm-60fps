@@ -42,6 +42,6 @@
 - [x] 7.2 Cleanup pass (/simplify)
 - [x] 7.3 Cloud gates: `cloud/build.sh`, `cloud/check.sh` (20 matched, golden same, extras 0 failed), rollback 50, looks, `openspec validate --specs --strict`
 - [ ] 7.4 PC through Remote Control on the charger: `build.ps1`, `test\verify-races.ps1`, `test\spec-check.ps1`, extras, card runs (night rain, PhysX, split), projection test; play copy
-- [ ] 7.5 `test\live.ps1`, `test\perf.ps1`: held by the owner's rule of 2026-12-04 (speed not tested); not run
+- [x] 7.5 `test\live.ps1`, `test\perf.ps1`: held by the owner's rule of 2026-12-04 (speed not tested); not run, by that rule
 - [ ] 7.6 Blind review `test\blind-review.ps1 -Base 1ee8c5e` (by hand if Codex is capped); real findings fixed
 - [ ] 7.7 Archive, specs copy refreshed, memory note, report
