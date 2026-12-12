@@ -792,13 +792,14 @@ final class Fall {
                 // it glitters in the light it falls through, as brightly as that light; at the faintest it glitters
                 // in, it looks as in the dark (the light's own drops, not seen in the dark, not at all)
                 float look = litLook(s);
-                float tint = LIT_TINT * look * glint[i] * (snow && shineRgb[i] == RainLight.TAIL_RGB ? TAIL_FLAKE : 1F);
+                boolean tail = shineRgb[i] == RainLight.TAIL_RGB;
+                float tint = LIT_TINT * look * glint[i] * (snow && tail ? TAIL_FLAKE : 1F);
                 canvas.color(Rgb.mix(colour, shineRgb[i], Math.min(1F, tint)));
                 canvas.glow(LIT_GLOW * look);
                 canvas.dither(Math.min(1F, (i < litOnly ? 0F : cover) + LIT_COVERS * look));
                 litLast = true;
                 glittering++;
-                if (shineRgb[i] == RainLight.TAIL_RGB) {
+                if (tail) {
                     glitteringRed++;
                 }
             } else {

@@ -30,6 +30,8 @@ final class SnowPress {
      * drawn whole and the marks drawn flat past them, the tiles kept and those drawn whole in a frame at most.
      */
     static final String DEFORM = "snowdeform";
+    /** The quality hidden runs and a new player have: High. */
+    static final int HIGH = 2;
     static final float[] CELL_BY = {12F, 9F, CELL, 4F};
     static final float[] SEEN_BY = {900F, 1200F, 1600F, 2200F};
     static final float[] MARKS_BY = {2500F, 3500F, 4500F, 5500F};
@@ -43,7 +45,7 @@ final class SnowPress {
      * Tiles kept at most at High (about 21 MB; every car presses, so 2048 lasted a few seconds of seven cars' ruts);
      * past it the one pressed longest ago that no player can see is used again.
      */
-    static final int MOST_TILES = TILES_BY[2];
+    static final int MOST_TILES = TILES_BY[HIGH];
     /** With no room, the oldest this many tiles are looked through for one out of every player's sight. */
     static final int LOOKS_FOR_UNSEEN = 256;
     /** Ticks of snowfall that fill a rut in and settle a heap. */
@@ -113,13 +115,13 @@ final class SnowPress {
     /** A body's polygon steeper than this (its normal's upward share) presses along its edges only. */
     static final float STEEP = 0.25F;
     /** At High tiles are drawn out to this far from the eye: cells of one within {@link #FINE}, of two within {@link #MID}, else of four (each as far again as {@link #SEEN_BY} has it). */
-    static final float SEEN = SEEN_BY[2];
+    static final float SEEN = SEEN_BY[HIGH];
     static final float FINE = 450F;
     static final float MID = 900F;
     /** Tiles drawn whole in one frame at most at High, the nearest (what they cost to draw, and each one's hole in the bed); those past them are far marks. */
-    static final int MOST_SHOWN = SHOWN_BY[2];
+    static final int MOST_SHOWN = SHOWN_BY[HIGH];
     /** At High, past {@link #SEEN} and out to this, a rut is a flat mark over the bed, in cells of four. */
-    static final float MARKS_SEEN = MARKS_BY[2];
+    static final float MARKS_SEEN = MARKS_BY[HIGH];
     /** A cell pressed this far on the whole shows as a mark far off, the deeper the thicker. */
     static final float MARK_FROM = 2F;
     static final float MARK_COVER = 0.6F;
@@ -172,7 +174,7 @@ final class SnowPress {
     }
 
     private final SnowField field;
-    /* the sizes of the snow deformation quality the race started with ({@link #quality}) */
+    /* the sizes of the snow deformation quality set now ({@link #quality}: a change in the settings applies at once) */
     private float cell = CELL;
     private float tileSide = CELL * CELLS;
     private float seen = SEEN;
@@ -181,7 +183,7 @@ final class SnowPress {
     private float marksSeen = MARKS_SEEN;
     private int mostTiles = MOST_TILES;
     private int mostShown = MOST_SHOWN;
-    private int quality = 2;
+    private int quality = HIGH;
     /** The tiles by their place, and in the order they were last pressed: {@link #oldest} first, a tile pressed put last again. */
     private final CellMap<Tile> tiles = new CellMap<>(mostTiles);
     private Tile oldest;
@@ -227,11 +229,6 @@ final class SnowPress {
         mostShown = SHOWN_BY[q];
         clear();
         spare = null;
-    }
-
-    /** The snow deformation quality, 0 Low to 3 Ultra. */
-    int quality() {
-        return quality;
     }
 
     /** A cell's side at this quality, units. */
@@ -564,6 +561,10 @@ final class SnowPress {
         void at(Tile t, int i, int j, float x, float z);
     }
 
+    /* what each step along a steep side's edges presses to ({@link #body}): one Corner made once, not one a step */
+    private float pressH;
+    private final Corner pressToH = (t, i, j, x, z) -> pressTo(t, i, j, pressH);
+
     private void corners(float x0, float z0, float x1, float z1, Corner at) {
         corners(x0, z0, x1, z1, 0F, 0F, 0F, 0F, Float.MAX_VALUE, at);
     }
@@ -648,7 +649,7 @@ final class SnowPress {
                     }
                     if (u > HEAP_FROM && u < HEAP_TO) {
                         float side = dx * rightX + dz * rightZ >= 0F ? heapRight : heapLeft;
-                        float c = (float) (0.5 * (1.0 - Math.cos(2.0 * Math.PI * (u - HEAP_FROM) / (HEAP_TO - HEAP_FROM))));
+                        float c = raised(u - HEAP_FROM, HEAP_TO - HEAP_FROM);
                         float h = side * c * clumps(x, z, 4);
                         if (h > SAME) {
                             heapTo(t, i, j, h);
@@ -709,7 +710,12 @@ final class SnowPress {
         return CLUMPS_LEAST + CLUMPS_MORE * lumps(x, z, CLUMP, seed);
     }
 
-    private static float smooth(float t) {
+    /** A raised cosine {@code width} wide, 0 at {@code off} 0 and {@code width}, 1 halfway. */
+    private static float raised(float off, float width) {
+        return (float) (0.5 * (1.0 - Math.cos(2.0 * Math.PI * off / width)));
+    }
+
+    static float smooth(float t) {
         float c = Math.max(0F, Math.min(1F, t));
         return c * c * (3F - 2F * c);
     }
@@ -778,9 +784,8 @@ final class SnowPress {
                 float px = x[k] + ex * f;
                 float py = y[k] + ey * f;
                 float pz = z[k] + ez * f;
-                float h = GROUND - py - BODY_UNDER;
-                corners(px - cell * 0.5F, pz - cell * 0.5F, px + cell * 0.5F, pz + cell * 0.5F,
-                        (t, i, j, qx, qz) -> pressTo(t, i, j, h));
+                pressH = GROUND - py - BODY_UNDER;
+                corners(px - cell * 0.5F, pz - cell * 0.5F, px + cell * 0.5F, pz + cell * 0.5F, pressToH);
             }
         }
     }
@@ -851,7 +856,7 @@ final class SnowPress {
                             }
                             float from = wide * BERM_FROM;
                             if (out > from && out < from + BERM_WIDE) {
-                                float c = (float) (0.5 * (1.0 - Math.cos(2.0 * Math.PI * (out - from) / BERM_WIDE)));
+                                float c = raised(out - from, BERM_WIDE);
                                 float high = BERM_SHARE * (bed - side) * c * clumps(x, z, 6);
                                 if (high > SAME) {
                                     heapTo(t, i, j, high, BERM_MOST);

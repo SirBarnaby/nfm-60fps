@@ -7,6 +7,7 @@ import nfm.lit.features.CarShape;
 import nfm.lit.features.Craters;
 import nfm.lit.features.Dice;
 import nfm.lit.features.DrawQueue;
+import nfm.lit.features.FeatureSettings;
 import nfm.lit.features.Features;
 import nfm.lit.features.Particles;
 import nfm.lit.features.RaceView;
@@ -478,7 +479,7 @@ final class Snow {
         }
         tick = r.tick;
         depth = deep;
-        press.quality(nfm.lit.features.FeatureSettings.get(SnowPress.DEFORM)); // turned in the settings: from now on
+        press.quality(FeatureSettings.get(SnowPress.DEFORM)); // turned in the settings: from now on
         press.tick(tick, SnowBed.deep(deep));
         press.players(r, humans);
         java.util.Arrays.fill(atScreen, 0);
@@ -487,7 +488,7 @@ final class Snow {
             car(r, c);
         }
         rams(r);
-        bed.tick(r, SnowBed.deep(deep));
+        bed.tick(r);
         field.tick(SnowBed.deep(deep), r.groundColor);
         roads.tick(r, SnowBed.deep(deep), field.white());
         place(r);
@@ -520,6 +521,8 @@ final class Snow {
         float aLong = ax * headX + az * headZ;
         float landing = landed ? Math.min(LANDING_MOST, lastAir[c] * LANDING_LOAD) : 0F;
         boolean frontPressed = false;
+        // a heap holds no more than this (a drift's little hill)
+        float most = SnowBed.deep(depth) * SnowPress.HEAP_MOST;
         for (int w = 0; w < RaceView.WHEELS; w++) {
             int at = c * RaceView.WHEELS + w;
             if (!r.contact[at] || r.wasted[c]) {
@@ -535,7 +538,7 @@ final class Snow {
                 float load = BASE_LOAD + LEAN_LOAD * (side < 0F ? aSide : -aSide)
                         + PITCH_LOAD * (w < 2 ? -aLong : aLong) + landing;
                 load = Math.max(0F, Math.min(1F, load));
-                float bed = field.height(x, z);
+                float bed = field.settled(x, z);
                 float floor = bed * SnowPress.SOFT * (1F - load);
                 float x0 = wheelOn[at] ? wheelLastX[at] : x;
                 float z0 = wheelOn[at] ? wheelLastZ[at] : z;
@@ -545,7 +548,6 @@ final class Snow {
                 float slide = Math.min(1F, Math.abs(r.slipSide[at]) / SLIDE_FULL);
                 // (no more than a heap holds, and a straight run's share of that: a wheel in deep snow presses most
                 // of it down, not aside, so the hill outside a slide still stands over what lies beside a straight run)
-                float most = SnowBed.deep(depth) * SnowPress.HEAP_MOST;
                 float pushed = Math.min(SnowPress.HEAP_SHARE * Math.max(0F, bed - floor), most * SnowPress.STRAIGHT);
                 float out = Math.min(most, pushed * (1F + SnowPress.SLIDE_MORE * slide));
                 float in = pushed * (1F - SnowPress.SLIDE_LESS * slide);
@@ -622,7 +624,7 @@ final class Snow {
             arch[c] = Math.min(1F, arch[c] + 1F / ARCH_FILLS);
         }
         // the body presses the snow only where it is lower than the snow: now, and a tick on
-        float bedHere = field.height(r.x[c], r.z[c]);
+        float bedHere = field.settled(r.x[c], r.z[c]);
         boolean upright = !down;
         if (presses && shapes[c] != null && clearanceNow(r, c) < SnowField.highest(SnowBed.deep(depth)) + 1F) {
             if (upright && profileBins[c] > 1) {
