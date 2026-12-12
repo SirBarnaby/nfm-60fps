@@ -318,6 +318,15 @@ public final class RealismCheck {
         v.hitForce[v.hits++] = force;
     }
 
+    /** Car {@code other} rammed corner {@code wheel} of the car checked this tick, as the game tells the extras. */
+    private void rammedBy(int other, int wheel) {
+        v.ramCar[v.rams] = other;
+        v.ramWheel[v.rams] = 2;
+        v.ramOther[v.rams] = 0;
+        v.ramOtherWheel[v.rams] = wheel;
+        v.ramPush[v.rams++] = 120F;
+    }
+
     private int frame(float x, float y, float z) {
         return canvas.frame(real, x, y, z, v.tick);
     }
@@ -1324,6 +1333,23 @@ public final class RealismCheck {
         real.color(0, FRONT_LIGHT, FRONT_LIGHT_RGB);
         int headlight = real.lamp();
         boolean frontOut = !real.lampsWork(0, false);
+        // what a crash ran into tells two apart: a car ramming the nose, touching again three ticks later, is one
+        // crash; the wall two ticks after it is a second, however soon (blind review 544b744: two hard impacts
+        // within the window counted as one)
+        start();
+        drive(50F, true, false);
+        hit(0, 2, -120F);
+        rammedBy(1, 0);
+        drive(50F, true, false);
+        drive(50F, true, false);
+        hit(0, 2, -120F);
+        rammedBy(1, 0);
+        drive(50F, true, false);
+        boolean oneCar = real.lampsWork(0, false);
+        drive(50F, true, false);
+        hit(1, 2, -120F); // the wall
+        drive(50F, true, false);
+        boolean thenWall = !real.lampsWork(0, false);
         start(CarSheet.DEFAULT, false);
         drive(50F, false, true);
         real.particles.clear();
@@ -1335,11 +1361,12 @@ public final class RealismCheck {
         boolean offUnlit = !real.brakeLampsLit(0);
         boolean ok = lit == 1 && light(braking) > light(REAR_LIGHT_RGB) && off == REAR_LIGHT_RGB && gameLit == -1
                 && dark == 0 && light(broken) < light(REAR_LIGHT_RGB) && headlight == 0 && drawnLamps == 2 && whole
-                && rearOut && frontAfterOne && frontOut && brakesSeen && offUnlit;
+                && rearOut && frontAfterOne && frontOut && oneCar && thenWall && brakesSeen && offUnlit;
         check(F, "lights work and break", ok, "braking: lit " + (lit == 1) + " " + hex(braking) + "; not braking "
                 + hex(off) + "; after a heavy rear hit dark " + (dark == 0) + " " + hex(broken) + "; headlights whole"
                 + " after a hard head-on crash on both front wheels " + frontAfterOne + ", dark after a second crash "
-                + (headlight == 0)
+                + (headlight == 0) + "; whole after a car rams the nose twice in four ticks " + oneCar
+                + ", dark after the wall two ticks later " + thenWall
                 + "; a car with no rear lights of its own gets " + drawnLamps
                 + " drawn lamps; the weather sees them whole " + whole + ", the rear ones out " + rearOut
                 + ", the headlights out " + frontOut + ", the brake lamps as drawn " + brakesSeen

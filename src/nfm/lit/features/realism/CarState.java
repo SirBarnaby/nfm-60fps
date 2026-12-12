@@ -62,9 +62,11 @@ final class CarState {
     boolean rearBroken;
     int frontHits;
     int rearHits;
-    /* the tick of each end's last hard hit: hits close together are one crash */
+    /* the tick of each end's last hard hit and what it ran into: hits on the same thing close together are one crash */
     int frontHitTick = NO_HIT;
     int rearHitTick = NO_HIT;
+    int frontHitBy = DamageEffects.STAGE;
+    int rearHitBy = DamageEffects.STAGE;
     static final int NO_HIT = Integer.MIN_VALUE / 2;
 
     /* each wheel bent (degrees) or flat */
@@ -171,6 +173,8 @@ final class CarState {
         rearHits = 0;
         frontHitTick = NO_HIT;
         rearHitTick = NO_HIT;
+        frontHitBy = DamageEffects.STAGE;
+        rearHitBy = DamageEffects.STAGE;
         Arrays.fill(bent, 0F);
         Arrays.fill(flat, false);
         Arrays.fill(scratches, 0);
