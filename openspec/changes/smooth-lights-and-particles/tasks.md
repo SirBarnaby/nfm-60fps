@@ -14,10 +14,10 @@
 
 ## 3. Particles and flying debris
 
-- [ ] 3.1 `Particles`: last place, size and turn; move by the mode; clods turning
-- [ ] 3.2 `Strewn` flying pieces the same
-- [ ] 3.3 Checks: a particle and a flying piece meet where the last tick left them, both modes
-- [ ] 3.4 Probe after, both modes
+- [x] 3.1 `Particles`: last place, speed, size and turn; move by the mode (ahead: the tick's own `step`); sparks' streaks per corner
+- [x] 3.2 `Strewn` flying pieces the same; they flip about their own level axis, not the eye's
+- [x] 3.3 Checks: a particle and a flying piece meet where the last tick left them, both modes (`SmoothCheck`)
+- [x] 3.4 Probe after, both modes
 
 ## 4. Shapes
 

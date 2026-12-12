@@ -54,6 +54,8 @@ public final class CheckCanvas implements Canvas {
      * in a tick ({@link Canvas#turning}); null for any other polygon.
      */
     public final java.util.List<float[]> keptTurn = new java.util.ArrayList<>();
+    /** For each kept polygon drawn moving, each corner's move a tick (x, y, z of each in turn); null for any other. */
+    public final java.util.List<float[]> keptMove = new java.util.ArrayList<>();
     private float glowNow;
 
     public void reset() {
@@ -64,6 +66,7 @@ public final class CheckCanvas implements Canvas {
         keptMoving.clear();
         keptMark.clear();
         keptTurn.clear();
+        keptMove.clear();
         marks = 0;
         glowNow = 0F;
         polygons = 0;
@@ -131,12 +134,30 @@ public final class CheckCanvas implements Canvas {
     @Override
     public void moving(float[] x, float[] y, float[] z, float vx, float vy, float vz, int n) {
         count(x, y, z, n, true);
+        if (keeping) {
+            float[] m = new float[n * 3];
+            for (int i = 0; i < n; i++) {
+                m[i * 3] = vx;
+                m[i * 3 + 1] = vy;
+                m[i * 3 + 2] = vz;
+            }
+            keptMove.set(keptMove.size() - 1, m);
+        }
         moving++;
     }
 
     @Override
     public void moving(float[] x, float[] y, float[] z, float[] vx, float[] vy, float[] vz, int n) {
         count(x, y, z, n, true);
+        if (keeping) {
+            float[] m = new float[n * 3];
+            for (int i = 0; i < n; i++) {
+                m[i * 3] = vx[i];
+                m[i * 3 + 1] = vy[i];
+                m[i * 3 + 2] = vz[i];
+            }
+            keptMove.set(keptMove.size() - 1, m);
+        }
         moving++;
     }
 
@@ -247,6 +268,7 @@ public final class CheckCanvas implements Canvas {
             keptMoving.add(moves);
             keptMark.add(marking);
             keptTurn.add(null);
+            keptMove.add(null);
         }
         colors.merge(lastColor, 1, Integer::sum);
         float widest = 0F;

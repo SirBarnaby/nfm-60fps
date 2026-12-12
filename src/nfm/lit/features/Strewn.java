@@ -106,9 +106,18 @@ public final class Strewn {
     private float[] fvx = new float[256];
     private float[] fvy = new float[256];
     private float[] fvz = new float[256];
+    /* where each flying piece was at the tick before */
+    private float[] lastFx = new float[256];
+    private float[] lastFy = new float[256];
+    private float[] lastFz = new float[256];
+    /** Whether the frames being drawn are run-ahead's (from the last tick to the next) or between the last two. */
+    private boolean ahead;
     private float[] fSize = new float[256];
     private float[] fHigh = new float[256];
     private float[] fSpin = new float[256];
+    /* the level way each flying piece flips about, end over end: across the way it was thrown */
+    private float[] fAx = new float[256];
+    private float[] fAz = new float[256];
     private int[] fRgb = new int[256];
     private byte[] fSides = new byte[256];
     private int[] fSlot = new int[256];
@@ -282,9 +291,14 @@ public final class Strewn {
             fvx = Arrays.copyOf(fvx, n);
             fvy = Arrays.copyOf(fvy, n);
             fvz = Arrays.copyOf(fvz, n);
+            lastFx = Arrays.copyOf(lastFx, n);
+            lastFy = Arrays.copyOf(lastFy, n);
+            lastFz = Arrays.copyOf(lastFz, n);
             fSize = Arrays.copyOf(fSize, n);
             fHigh = Arrays.copyOf(fHigh, n);
             fSpin = Arrays.copyOf(fSpin, n);
+            fAx = Arrays.copyOf(fAx, n);
+            fAz = Arrays.copyOf(fAz, n);
             fRgb = Arrays.copyOf(fRgb, n);
             fSides = Arrays.copyOf(fSides, n);
             fSlot = Arrays.copyOf(fSlot, n);
@@ -296,9 +310,16 @@ public final class Strewn {
         fvx[f] = vx;
         fvy[f] = vy;
         fvz[f] = vz;
+        // as if it came from a tick back at the speed it was given, so its first frames move as the rest
+        lastFx[f] = px - vx;
+        lastFy[f] = py - vy;
+        lastFz[f] = pz - vz;
         fSize[f] = across;
         fHigh[f] = tall;
         fSpin[f] = spin;
+        float level = (float) Math.sqrt(vx * vx + vz * vz);
+        fAx[f] = level > 1e-3F ? -vz / level : (float) Math.cos(spin);
+        fAz[f] = level > 1e-3F ? vx / level : (float) Math.sin(spin);
         fRgb[f] = color;
         fSides[f] = kind;
         fSlot[f] = slot;
@@ -466,6 +487,9 @@ public final class Strewn {
     /** A real tick has ended: the flying pieces move and land, and the cars kick the pieces they drive through. */
     public void tick(RaceView r) {
         for (int f = 0; f < flying; f++) {
+            lastFx[f] = fx[f];
+            lastFy[f] = fy[f];
+            lastFz[f] = fz[f];
             fx[f] += fvx[f];
             fy[f] += fvy[f];
             fz[f] += fvz[f];
@@ -493,9 +517,14 @@ public final class Strewn {
         fvx[to] = fvx[from];
         fvy[to] = fvy[from];
         fvz[to] = fvz[from];
+        lastFx[to] = lastFx[from];
+        lastFy[to] = lastFy[from];
+        lastFz[to] = lastFz[from];
         fSize[to] = fSize[from];
         fHigh[to] = fHigh[from];
         fSpin[to] = fSpin[from];
+        fAx[to] = fAx[from];
+        fAz[to] = fAz[from];
         fRgb[to] = fRgb[from];
         fSides[to] = fSides[from];
         fSlot[to] = fSlot[from];
@@ -558,6 +587,7 @@ public final class Strewn {
         eyeX = queue.eyeX();
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
+        ahead = queue.ahead();
         flyingShown = Math.min(flying, SHOWN);
         for (int f = 0; f < flyingShown; f++) {
             queue.at(fx[f], fy[f], fz[f], f);
@@ -780,33 +810,37 @@ public final class Strewn {
     private final float[] qz = new float[4];
 
     /**
-     * A piece in the air: a small tumbling polygon facing the eye, moving on by its speed and turning on by its
-     * spin between ticks (the owner, 2026-12-10: "Debris was also stuttery": it turned a step a tick).
+     * A piece in the air: a small polygon flipping end over end about the level way across its throw, moving on
+     * by its speed and turning on by its spin between ticks (the owner, 2026-12-10: "Debris was also stuttery":
+     * it turned a step a tick). Its shape is where it is and how far it has turned alone, not where the eye is,
+     * so drawn between the last two ticks it goes from where the tick before left it and no frame steps where
+     * one tick's frames meet the next's (the owner, 2026-12-12); drawn ahead, on by the speed the next tick
+     * moves it and the turn it gives it.
      */
     private void drawFlying(Canvas canvas, int f) {
         float r = fSize[f] / 2F;
         int n = fSides[f] == BLOCK ? 4 : fSides[f];
-        float dx = fx[f] - eyeX;
-        float dz = fz[f] - eyeZ;
-        float len = (float) Math.sqrt(dx * dx + dz * dz) + 1e-3F;
-        float ax = dz / len;
-        float az = -dx / len;
-        float[] corner = NGON[n];
+        float ax = fAx[f];
+        float az = fAz[f];
+        // its face's other way: upright, turned about (ax, 0, az) by its spin, towards (-az, 0, ax)
         float c = (float) Math.cos(fSpin[f]);
         float sn = (float) Math.sin(fSpin[f]);
+        float ux = -az * sn;
+        float uz = ax * sn;
+        float[] corner = NGON[n];
         float squash = fSides[f] == BLOCK ? 0.8F : 0.6F;
         for (int k = 0; k < n; k++) {
-            float kc = corner[k * 2];
-            float ks = corner[k * 2 + 1];
-            float across = (c * kc - sn * ks) * r;
-            float up = (sn * kc + c * ks) * r * squash;
-            cx[k] = fx[f] + ax * across;
-            cy[k] = fy[f] + up;
-            cz[k] = fz[f] + az * across;
+            float along = corner[k * 2] * r;
+            float up = corner[k * 2 + 1] * r * squash;
+            cx[k] = fx[f] + ax * along + ux * up;
+            cy[k] = fy[f] + c * up;
+            cz[k] = fz[f] + az * along + uz * up;
         }
         canvas.color(canvas.fog(fRgb[f], fx[f], fy[f], fz[f]));
         canvas.dither(1F);
-        // its spin turns it about the way to the eye: across (ax, 0, az) towards down (0, 1, 0)
-        canvas.turning(cx, cy, cz, fx[f], fy[f], fz[f], fvx[f], fvy[f], fvz[f], -az * SPINS, 0F, ax * SPINS, n);
+        float mx = ahead ? fvx[f] : fx[f] - lastFx[f];
+        float my = ahead ? fvy[f] : fy[f] - lastFy[f];
+        float mz = ahead ? fvz[f] : fz[f] - lastFz[f];
+        canvas.turning(cx, cy, cz, fx[f], fy[f], fz[f], mx, my, mz, ax * SPINS, 0F, az * SPINS, n);
     }
 }

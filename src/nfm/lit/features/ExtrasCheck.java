@@ -87,6 +87,7 @@ public final class ExtrasCheck {
         }
         if (wants(only, "physx")) {
             nfm.lit.features.physx.PhysxCheck.run();
+            SmoothCheck.run();
         }
         if (wants(only, "night")) {
             nfm.lit.features.night.NightCheck.run();
