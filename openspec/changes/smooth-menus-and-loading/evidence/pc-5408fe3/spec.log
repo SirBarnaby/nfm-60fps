@@ -1,0 +1,27 @@
+﻿âœ“ spec/agent-workflow
+âœ“ spec/car-personality
+âœ“ spec/code-health
+âœ“ spec/controls
+âœ“ spec/custom-game
+âœ“ spec/distribution
+âœ“ spec/done-and-testing
+âœ“ spec/effects
+âœ“ spec/first-person
+âœ“ spec/handling
+âœ“ spec/night
+âœ“ spec/performance
+âœ“ spec/physx
+âœ“ spec/picture
+âœ“ spec/powerups
+âœ“ spec/race-screens
+âœ“ spec/realism
+âœ“ spec/release-1-0
+âœ“ spec/settings
+âœ“ spec/sound
+âœ“ spec/split-screen
+âœ“ spec/weather
+Totals: 22 passed, 0 failed (22 items)
+spec check: 22 areas, 225 requirements, every one checked
+
+--- powershell -NoProfile -ExecutionPolicy Bypass -File test\spec-check.ps1
+--- exit 0 after 4 s; start 2026-12-12 19:28:36 charger=Online battery=36%; end 2026-12-12 19:28:39 charger=Online battery=36%

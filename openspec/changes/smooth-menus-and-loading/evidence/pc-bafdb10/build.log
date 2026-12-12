@@ -1,0 +1,17 @@
+Using JDK at C:\Users\barna\.jdks\openjdk-26
+C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\src\nfm\lit\audio\RadicalMod.java:93: warning: [removal] runFinalization() in System has been deprecated and marked for removal
+        System.runFinalization();
+              ^
+C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\src\nfm\lit\audio\RadicalMod.java:166: warning: [removal] runFinalization() in System has been deprecated and marked for removal
+            System.runFinalization();
+                  ^
+C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\src\nfm\lit\audio\RadicalMod.java:207: warning: [removal] runFinalization() in System has been deprecated and marked for removal
+            System.runFinalization();
+                  ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+Baked 9 shaders.
+Training the AOT cache (the hidden smoke test, about two minutes)...
+
+--- build.ps1 did not finish: its AOT training run hung on the loading screen (hang-loading-screen.log) and was stopped by hand

@@ -1,0 +1,708 @@
+﻿--- default (-Dnfm.renderer=gpu -Dnfm.window=1920x1080) at bafdb10, stopped after 40 s: past the loading screen: False; pictures 0
+[36;1m[+0.3s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+os.name: windows 10
+os.arch: amd64
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass.dll
+Re-Opening for reading: /bass.dll
+Re-Re-Opening for reading: /bass.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass.dll
+LOADED=bass.dll | FROM=.\lib\dlls\win64\
+bass successfully loaded
+loadWithSystem
+Opening for reading: /NativeBass64.dll
+Re-Opening for reading: /NativeBass64.dll
+Re-Re-Opening for reading: /NativeBass64.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\NativeBass64.dll
+LOADED=NativeBass64.dll | FROM=.\lib\dlls\win64\
+NativeBass successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_aac.dll
+Re-Opening for reading: /bass_aac.dll
+Re-Re-Opening for reading: /bass_aac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_aac.dll
+LOADED=bass_aac.dll | FROM=.\lib\dlls\win64\
+bass_aac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_ac3.dll
+Re-Opening for reading: /bass_ac3.dll
+Re-Re-Opening for reading: /bass_ac3.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_ac3.dll
+LOADED=bass_ac3.dll | FROM=.\lib\dlls\win64\
+bass_ac3 successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_alac.dll
+Re-Opening for reading: /bass_alac.dll
+Re-Re-Opening for reading: /bass_alac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_alac.dll
+LOADED=bass_alac.dll | FROM=.\lib\dlls\win64\
+bass_alac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_fx.dll
+Re-Opening for reading: /bass_fx.dll
+Re-Re-Opening for reading: /bass_fx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_fx.dll
+LOADED=bass_fx.dll | FROM=.\lib\dlls\win64\
+bass_fx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_mpc.dll
+Re-Opening for reading: /bass_mpc.dll
+Re-Re-Opening for reading: /bass_mpc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_mpc.dll
+LOADED=bass_mpc.dll | FROM=.\lib\dlls\win64\
+bass_mpc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_spx.dll
+Re-Opening for reading: /bass_spx.dll
+Re-Re-Opening for reading: /bass_spx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_spx.dll
+LOADED=bass_spx.dll | FROM=.\lib\dlls\win64\
+bass_spx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassenc.dll
+Re-Opening for reading: /bassenc.dll
+Re-Re-Opening for reading: /bassenc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassenc.dll
+LOADED=bassenc.dll | FROM=.\lib\dlls\win64\
+bassenc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassflac.dll
+Re-Opening for reading: /bassflac.dll
+Re-Re-Opening for reading: /bassflac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassflac.dll
+LOADED=bassflac.dll | FROM=.\lib\dlls\win64\
+bassflac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmidi.dll
+Re-Opening for reading: /bassmidi.dll
+Re-Re-Opening for reading: /bassmidi.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmidi.dll
+LOADED=bassmidi.dll | FROM=.\lib\dlls\win64\
+bassmidi successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmix.dll
+Re-Opening for reading: /bassmix.dll
+Re-Re-Opening for reading: /bassmix.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmix.dll
+LOADED=bassmix.dll | FROM=.\lib\dlls\win64\
+bassmix successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /basswv.dll
+Re-Opening for reading: /basswv.dll
+Re-Re-Opening for reading: /basswv.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\basswv.dll
+LOADED=basswv.dll | FROM=.\lib\dlls\win64\
+basswv successfully loaded
+[36;1m[+3.0s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+3.0s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+3.7s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+3.9s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+--- game threads at the end
+	at nfm.lit.GameSparker$Presenter.show(GameSparker.java:4616)
+	at nfm.lit.GameSparker.presentFrame(GameSparker.java:5728)
+	at nfm.lit.GameSparker.showLoading(GameSparker.java:8972)
+	at nfm.lit.GameSparker.run(GameSparker.java:9058)
+
+--- software (-Dnfm.renderer=software) at bafdb10, stopped after 30 s: past the loading screen: False; pictures 0
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+os.name: windows 10
+os.arch: amd64
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass.dll
+Re-Opening for reading: /bass.dll
+Re-Re-Opening for reading: /bass.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass.dll
+LOADED=bass.dll | FROM=.\lib\dlls\win64\
+bass successfully loaded
+loadWithSystem
+Opening for reading: /NativeBass64.dll
+Re-Opening for reading: /NativeBass64.dll
+Re-Re-Opening for reading: /NativeBass64.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\NativeBass64.dll
+LOADED=NativeBass64.dll | FROM=.\lib\dlls\win64\
+NativeBass successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_aac.dll
+Re-Opening for reading: /bass_aac.dll
+Re-Re-Opening for reading: /bass_aac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_aac.dll
+LOADED=bass_aac.dll | FROM=.\lib\dlls\win64\
+bass_aac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_ac3.dll
+Re-Opening for reading: /bass_ac3.dll
+Re-Re-Opening for reading: /bass_ac3.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_ac3.dll
+LOADED=bass_ac3.dll | FROM=.\lib\dlls\win64\
+bass_ac3 successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_alac.dll
+Re-Opening for reading: /bass_alac.dll
+Re-Re-Opening for reading: /bass_alac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_alac.dll
+LOADED=bass_alac.dll | FROM=.\lib\dlls\win64\
+bass_alac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_fx.dll
+Re-Opening for reading: /bass_fx.dll
+Re-Re-Opening for reading: /bass_fx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_fx.dll
+LOADED=bass_fx.dll | FROM=.\lib\dlls\win64\
+bass_fx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_mpc.dll
+Re-Opening for reading: /bass_mpc.dll
+Re-Re-Opening for reading: /bass_mpc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_mpc.dll
+LOADED=bass_mpc.dll | FROM=.\lib\dlls\win64\
+bass_mpc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_spx.dll
+Re-Opening for reading: /bass_spx.dll
+Re-Re-Opening for reading: /bass_spx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_spx.dll
+LOADED=bass_spx.dll | FROM=.\lib\dlls\win64\
+bass_spx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassenc.dll
+Re-Opening for reading: /bassenc.dll
+Re-Re-Opening for reading: /bassenc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassenc.dll
+LOADED=bassenc.dll | FROM=.\lib\dlls\win64\
+bassenc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassflac.dll
+Re-Opening for reading: /bassflac.dll
+Re-Re-Opening for reading: /bassflac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassflac.dll
+LOADED=bassflac.dll | FROM=.\lib\dlls\win64\
+bassflac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmidi.dll
+Re-Opening for reading: /bassmidi.dll
+Re-Re-Opening for reading: /bassmidi.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmidi.dll
+LOADED=bassmidi.dll | FROM=.\lib\dlls\win64\
+bassmidi successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmix.dll
+Re-Opening for reading: /bassmix.dll
+Re-Re-Opening for reading: /bassmix.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmix.dll
+LOADED=bassmix.dll | FROM=.\lib\dlls\win64\
+bassmix successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /basswv.dll
+Re-Opening for reading: /basswv.dll
+Re-Re-Opening for reading: /basswv.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\basswv.dll
+LOADED=basswv.dll | FROM=.\lib\dlls\win64\
+basswv successfully loaded
+[36;1m[+0.9s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+0.9s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+1.4s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+1.4s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+--- game threads at the end
+	at nfm.lit.GameSparker$Presenter.show(GameSparker.java:4616)
+	at nfm.lit.GameSparker.presentFrame(GameSparker.java:5728)
+	at nfm.lit.GameSparker.showLoading(GameSparker.java:8972)
+	at nfm.lit.GameSparker.run(GameSparker.java:9058)
+
+--- presenter-off (-Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.presenter=false) at bafdb10, stopped after 40 s: past the loading screen: True; pictures 64
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+os.name: windows 10
+os.arch: amd64
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass.dll
+Re-Opening for reading: /bass.dll
+Re-Re-Opening for reading: /bass.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass.dll
+LOADED=bass.dll | FROM=.\lib\dlls\win64\
+bass successfully loaded
+loadWithSystem
+Opening for reading: /NativeBass64.dll
+Re-Opening for reading: /NativeBass64.dll
+Re-Re-Opening for reading: /NativeBass64.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\NativeBass64.dll
+LOADED=NativeBass64.dll | FROM=.\lib\dlls\win64\
+NativeBass successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_aac.dll
+Re-Opening for reading: /bass_aac.dll
+Re-Re-Opening for reading: /bass_aac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_aac.dll
+LOADED=bass_aac.dll | FROM=.\lib\dlls\win64\
+bass_aac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_ac3.dll
+Re-Opening for reading: /bass_ac3.dll
+Re-Re-Opening for reading: /bass_ac3.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_ac3.dll
+LOADED=bass_ac3.dll | FROM=.\lib\dlls\win64\
+bass_ac3 successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_alac.dll
+Re-Opening for reading: /bass_alac.dll
+Re-Re-Opening for reading: /bass_alac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_alac.dll
+LOADED=bass_alac.dll | FROM=.\lib\dlls\win64\
+bass_alac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_fx.dll
+Re-Opening for reading: /bass_fx.dll
+Re-Re-Opening for reading: /bass_fx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_fx.dll
+LOADED=bass_fx.dll | FROM=.\lib\dlls\win64\
+bass_fx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_mpc.dll
+Re-Opening for reading: /bass_mpc.dll
+Re-Re-Opening for reading: /bass_mpc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_mpc.dll
+LOADED=bass_mpc.dll | FROM=.\lib\dlls\win64\
+bass_mpc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_spx.dll
+Re-Opening for reading: /bass_spx.dll
+Re-Re-Opening for reading: /bass_spx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_spx.dll
+LOADED=bass_spx.dll | FROM=.\lib\dlls\win64\
+bass_spx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassenc.dll
+Re-Opening for reading: /bassenc.dll
+Re-Re-Opening for reading: /bassenc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassenc.dll
+LOADED=bassenc.dll | FROM=.\lib\dlls\win64\
+bassenc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassflac.dll
+Re-Opening for reading: /bassflac.dll
+Re-Re-Opening for reading: /bassflac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassflac.dll
+LOADED=bassflac.dll | FROM=.\lib\dlls\win64\
+bassflac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmidi.dll
+Re-Opening for reading: /bassmidi.dll
+Re-Re-Opening for reading: /bassmidi.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmidi.dll
+LOADED=bassmidi.dll | FROM=.\lib\dlls\win64\
+bassmidi successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmix.dll
+Re-Opening for reading: /bassmix.dll
+Re-Re-Opening for reading: /bassmix.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmix.dll
+LOADED=bassmix.dll | FROM=.\lib\dlls\win64\
+bassmix successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /basswv.dll
+Re-Opening for reading: /basswv.dll
+Re-Re-Opening for reading: /basswv.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\basswv.dll
+LOADED=basswv.dll | FROM=.\lib\dlls\win64\
+basswv successfully loaded
+[36;1m[+1.6s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+1.6s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+2.3s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+2.6s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+4.2s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1829 ms)[0m
+[36;1m[+4.3s] [Info] [nfm.lit.GameSparker] Loaded in 2681 ms: the loading screen's first frame after 2667 ms (the graphics card started with it), then 1 more, the longest gap 14.4 ms[0m
+[36;1m[+4.3s] [Info] [nfm.lit.Utility] Timer ended at 2742 ms[0m
+[autotest] screenshots -> C:\Users\barna\AppData\Local\Temp\claude\s\302121877018\scratchpad\shots\presenter-off
+[autotest] phase null -> LOADING at 19:18:06.817459700
+[36;1m[+4.5s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 19:18:06.921456700
+[36;1m[+8.4s] [Info] [nfm.lit.GameUi] Developer Console triggered[0m
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 19:18:10.846235100
+[36;1m[+8.8s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 26 a second over 4.0 s, half within 40.0 ms, 99% within 42.6 ms, longest 43 ms, card 0.5 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 19:18:12.296839500
+[autotest] back from the settings
+[36;1m[+15.5s] [Info] [nfm.lit.FrameLog] Frames in settings: 21 a second over 5.2 s, half within 40.2 ms, 99% within 188.2 ms, longest 188 ms, 9 late, card 2.5 ms, 9 screenshot frames left out, picture 100%[0m
+[autotest] phase SETTINGS -> MAINMENU at 19:18:17.959519400
+[autotest] phase MAINMENU -> INSTRUCTIONS at 19:18:18.810627600
+[36;1m[+21.7s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 5.4 s, half within 39.9 ms, 99% within 42.9 ms, longest 44 ms, card 0.4 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 19:18:24.218757600
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 19:18:24.319719800
+[36;1m[+23.1s] [Info] [nfm.lit.GameSparker] Race seed -8424496807116852828[0m
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 19:18:25.546568300
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 19:18:25.749574
+[autotest] phase STAGESELECT -> PREGAME at 19:18:26.698632300
+[autotest] phase PREGAME -> INGAME at 19:18:28.049693100
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[36;1m[+25.7s] [Info] [nfm.lit.GameSparker] The countdown began 86 ticks into the warm-up of 96 (843 ms)[0m
+[36;1m[+29s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 118 ms in countdown[0m
+[36;1m[+32.4s] [Info] [nfm.lit.FrameLog] Frames in countdown: 31 a second over 6.8 s, half within 32.4 ms, 99% within 77.8 ms, longest 150 ms, 6 late, card 6.6 ms, the card held 1 up (longest 119 ms), 12 screenshot frames left out, motion: 99% within 32.3 ms of even, 66 frames off by over 4 ms (worst 120.1 ms, longest 167 ms in a row), kept scene 97%, recorded scene 3%[0m
+--- game threads at the end
+   Compiling: 5519       4       nfm.lit.ContO::pdust (2394 bytes)
+	at nfm.lit.GameUi.arrow(GameUi.java:1464)
+	at nfm.lit.GameUi.statPlayer(GameUi.java:2954)
+	at nfm.lit.GameUi.stat(GameUi.java:2567)
+	at nfm.lit.GameSparker.renderHud(GameSparker.java:5639)
+	at nfm.lit.GameSparker.advanceRace(GameSparker.java:3536)
+	at nfm.lit.GameSparker.run(GameSparker.java:9650)
+"nfm-autotest" #52 [24424] daemon prio=5 os_prio=0 cpu=15687.50ms elapsed=36.33s tid=0x0000022c9dbb98f0 nid=24424 runnable  [0x000000b8e861e000]
+	at nfm.lit.GameSparker.saveFrame(GameSparker.java:8235)
+	at nfm.lit.GameSparker.runAutoTest(GameSparker.java:8812)
+	at nfm.lit.GameSparker.lambda$startAutoTest$0(GameSparker.java:8285)
+	at nfm.lit.GameSparker$$Lambda/0x00000000bc410a00.run(Unknown Source)
+"nfm-framelog" #60 [24812] daemon prio=5 os_prio=0 cpu=15.62ms elapsed=35.92s tid=0x0000022cfeabee40 nid=24812 waiting on condition  [0x000000b8e8d1e000]
+
+
+=== the same runs with the fix (loopBegun) in the working tree
+
+--- fixed-card (-Dnfm.renderer=gpu -Dnfm.window=1920x1080) at bafdb10, stopped after 40 s: past the loading screen: True; pictures 75
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+os.name: windows 10
+os.arch: amd64
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass.dll
+Re-Opening for reading: /bass.dll
+Re-Re-Opening for reading: /bass.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass.dll
+LOADED=bass.dll | FROM=.\lib\dlls\win64\
+bass successfully loaded
+loadWithSystem
+Opening for reading: /NativeBass64.dll
+Re-Opening for reading: /NativeBass64.dll
+Re-Re-Opening for reading: /NativeBass64.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\NativeBass64.dll
+LOADED=NativeBass64.dll | FROM=.\lib\dlls\win64\
+NativeBass successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_aac.dll
+Re-Opening for reading: /bass_aac.dll
+Re-Re-Opening for reading: /bass_aac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_aac.dll
+LOADED=bass_aac.dll | FROM=.\lib\dlls\win64\
+bass_aac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_ac3.dll
+Re-Opening for reading: /bass_ac3.dll
+Re-Re-Opening for reading: /bass_ac3.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_ac3.dll
+LOADED=bass_ac3.dll | FROM=.\lib\dlls\win64\
+bass_ac3 successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_alac.dll
+Re-Opening for reading: /bass_alac.dll
+Re-Re-Opening for reading: /bass_alac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_alac.dll
+LOADED=bass_alac.dll | FROM=.\lib\dlls\win64\
+bass_alac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_fx.dll
+Re-Opening for reading: /bass_fx.dll
+Re-Re-Opening for reading: /bass_fx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_fx.dll
+LOADED=bass_fx.dll | FROM=.\lib\dlls\win64\
+bass_fx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_mpc.dll
+Re-Opening for reading: /bass_mpc.dll
+Re-Re-Opening for reading: /bass_mpc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_mpc.dll
+LOADED=bass_mpc.dll | FROM=.\lib\dlls\win64\
+bass_mpc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_spx.dll
+Re-Opening for reading: /bass_spx.dll
+Re-Re-Opening for reading: /bass_spx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_spx.dll
+LOADED=bass_spx.dll | FROM=.\lib\dlls\win64\
+bass_spx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassenc.dll
+Re-Opening for reading: /bassenc.dll
+Re-Re-Opening for reading: /bassenc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassenc.dll
+LOADED=bassenc.dll | FROM=.\lib\dlls\win64\
+bassenc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassflac.dll
+Re-Opening for reading: /bassflac.dll
+Re-Re-Opening for reading: /bassflac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassflac.dll
+LOADED=bassflac.dll | FROM=.\lib\dlls\win64\
+bassflac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmidi.dll
+Re-Opening for reading: /bassmidi.dll
+Re-Re-Opening for reading: /bassmidi.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmidi.dll
+LOADED=bassmidi.dll | FROM=.\lib\dlls\win64\
+bassmidi successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmix.dll
+Re-Opening for reading: /bassmix.dll
+Re-Re-Opening for reading: /bassmix.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmix.dll
+LOADED=bassmix.dll | FROM=.\lib\dlls\win64\
+bassmix successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /basswv.dll
+Re-Opening for reading: /basswv.dll
+Re-Re-Opening for reading: /basswv.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\basswv.dll
+LOADED=basswv.dll | FROM=.\lib\dlls\win64\
+basswv successfully loaded
+[36;1m[+1.0s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+1.0s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+1.5s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+1.5s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+2.7s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1159 ms)[0m
+[36;1m[+2.8s] [Info] [nfm.lit.GameSparker] Loaded in 1723 ms: the loading screen's first frame after 1708 ms (the graphics card started with it), then 1 more, the longest gap 15.4 ms[0m
+[36;1m[+2.8s] [Info] [nfm.lit.Utility] Timer ended at 1779 ms[0m
+[autotest] screenshots -> C:\Users\barna\AppData\Local\Temp\claude\s\302121877018\scratchpad\shots\fixed-card
+[autotest] phase null -> LOADING at 19:20:33.089860300
+[36;1m[+3.0s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 19:20:33.192820700
+[36;1m[+6.9s] [Info] [nfm.lit.GameUi] Developer Console triggered[0m
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 19:20:37.100900700
+[36;1m[+7.3s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 26 a second over 4.2 s, half within 40.0 ms, 99% within 49.0 ms, longest 49 ms, card 0.5 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 19:20:38.491615200
+[autotest] back from the settings
+[36;1m[+13.1s] [Info] [nfm.lit.FrameLog] Frames in settings: 25 a second over 4.5 s, half within 40.0 ms, 99% within 80.6 ms, longest 81 ms, 3 late, card 1.4 ms, 10 screenshot frames left out, picture 100%[0m
+[autotest] phase SETTINGS -> MAINMENU at 19:20:43.314227500
+[autotest] phase MAINMENU -> INSTRUCTIONS at 19:20:44.167203
+[36;1m[+19.3s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 5.4 s, half within 40.0 ms, 99% within 43.4 ms, longest 45 ms, card 0.8 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 19:20:49.532907700
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 19:20:49.736474600
+[36;1m[+20.5s] [Info] [nfm.lit.GameSparker] Race seed 92561351524579242[0m
+[autotest] phase CARSELECT -> STAGESELECT at 19:20:50.703016500
+[autotest] phase STAGESELECT -> PREGAME at 19:20:51.487129200
+[36;1m[+21.8s] [Info] [nfm.lit.GameSparker] Warmed up for the race: 96 ticks played ahead and put back in 495 ms[0m
+[autotest] phase PREGAME -> INGAME at 19:20:52.490282
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[36;1m[+29.3s] [Info] [nfm.lit.FrameLog] Frames in countdown: 51 a second over 7.0 s, half within 16.8 ms, 99% within 56.1 ms, longest 99 ms, 32 late, card 9.6 ms, 13 screenshot frames left out, motion: 99% within 272.3 ms of even, 82 frames off by over 4 ms (worst 325.8 ms, longest 288 ms in a row), kept scene 97%, recorded scene 3%, ticks: handed over 48.9 ms after due (worst 88 ms, 106 of 106 over 15 ms; longest tick 21.8 ms, tick ahead 0.0 ms, kept scene 23.0 ms, for the card 38.4 ms)[0m
+--- game threads at the end
+	at nfm.lit.PreciseSleep.waitNative(PreciseSleep.java:113)
+	at nfm.lit.PreciseSleep.sleepUntil(PreciseSleep.java:83)
+	at nfm.lit.GameSparker.run(GameSparker.java:10302)
+"nfm-presenter" #48 [8140] daemon prio=7 os_prio=1 cpu=5500.00ms elapsed=38.78s tid=0x000001e9e7cbc660 nid=8140 runnable  [0x00000087f0dfe000]
+	at nfm.lit.gpu.GpuDisplay.show(GpuDisplay.java:1170)
+	at nfm.lit.gpu.GpuDisplay.present(GpuDisplay.java:1108)
+	at nfm.lit.GameSparker.showOnGpu(GameSparker.java:5955)
+	at nfm.lit.GameSparker$Presenter.drawFrame(GameSparker.java:4784)
+	at nfm.lit.GameSparker$Presenter.run(GameSparker.java:4686)
+"nfm-autotest" #53 [21736] daemon prio=8 os_prio=1 cpu=12937.50ms elapsed=37.04s tid=0x000001e9ea762e20 nid=21736 runnable  [0x00000087f171e000]
+	at nfm.lit.GameSparker.saveFrame(GameSparker.java:8260)
+	at nfm.lit.GameSparker.runAutoTest(GameSparker.java:8818)
+	at nfm.lit.GameSparker.lambda$startAutoTest$0(GameSparker.java:8291)
+	at nfm.lit.GameSparker$$Lambda/0x000000002e3e1e00.run(Unknown Source)
+"nfm-framelog" #61 [24200] daemon prio=8 os_prio=1 cpu=15.62ms elapsed=36.72s tid=0x000001e9f3808bb0 nid=24200 waiting on condition  [0x00000087f1f1e000]
+"nfm-card-scene" #66 [8936] daemon prio=7 os_prio=1 cpu=2812.50ms elapsed=17.44s tid=0x000001e9e848f4d0 nid=8936 waiting on condition  [0x00000087f221f000]
+
+--- fixed-software (-Dnfm.renderer=software) at bafdb10, stopped after 30 s: past the loading screen: True; pictures 24
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+os.name: windows 10
+os.arch: amd64
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass.dll
+Re-Opening for reading: /bass.dll
+Re-Re-Opening for reading: /bass.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass.dll
+LOADED=bass.dll | FROM=.\lib\dlls\win64\
+bass successfully loaded
+loadWithSystem
+Opening for reading: /NativeBass64.dll
+Re-Opening for reading: /NativeBass64.dll
+Re-Re-Opening for reading: /NativeBass64.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\NativeBass64.dll
+LOADED=NativeBass64.dll | FROM=.\lib\dlls\win64\
+NativeBass successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_aac.dll
+Re-Opening for reading: /bass_aac.dll
+Re-Re-Opening for reading: /bass_aac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_aac.dll
+LOADED=bass_aac.dll | FROM=.\lib\dlls\win64\
+bass_aac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_ac3.dll
+Re-Opening for reading: /bass_ac3.dll
+Re-Re-Opening for reading: /bass_ac3.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_ac3.dll
+LOADED=bass_ac3.dll | FROM=.\lib\dlls\win64\
+bass_ac3 successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_alac.dll
+Re-Opening for reading: /bass_alac.dll
+Re-Re-Opening for reading: /bass_alac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_alac.dll
+LOADED=bass_alac.dll | FROM=.\lib\dlls\win64\
+bass_alac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_fx.dll
+Re-Opening for reading: /bass_fx.dll
+Re-Re-Opening for reading: /bass_fx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_fx.dll
+LOADED=bass_fx.dll | FROM=.\lib\dlls\win64\
+bass_fx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_mpc.dll
+Re-Opening for reading: /bass_mpc.dll
+Re-Re-Opening for reading: /bass_mpc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_mpc.dll
+LOADED=bass_mpc.dll | FROM=.\lib\dlls\win64\
+bass_mpc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_spx.dll
+Re-Opening for reading: /bass_spx.dll
+Re-Re-Opening for reading: /bass_spx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_spx.dll
+LOADED=bass_spx.dll | FROM=.\lib\dlls\win64\
+bass_spx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassenc.dll
+Re-Opening for reading: /bassenc.dll
+Re-Re-Opening for reading: /bassenc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassenc.dll
+LOADED=bassenc.dll | FROM=.\lib\dlls\win64\
+bassenc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassflac.dll
+Re-Opening for reading: /bassflac.dll
+Re-Re-Opening for reading: /bassflac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassflac.dll
+LOADED=bassflac.dll | FROM=.\lib\dlls\win64\
+bassflac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmidi.dll
+Re-Opening for reading: /bassmidi.dll
+Re-Re-Opening for reading: /bassmidi.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmidi.dll
+LOADED=bassmidi.dll | FROM=.\lib\dlls\win64\
+bassmidi successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmix.dll
+Re-Opening for reading: /bassmix.dll
+Re-Re-Opening for reading: /bassmix.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmix.dll
+LOADED=bassmix.dll | FROM=.\lib\dlls\win64\
+bassmix successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /basswv.dll
+Re-Opening for reading: /basswv.dll
+Re-Re-Opening for reading: /basswv.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\basswv.dll
+LOADED=basswv.dll | FROM=.\lib\dlls\win64\
+basswv successfully loaded
+[36;1m[+1.2s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+1.2s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+1.7s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+1.7s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+1.7s] [Info] [nfm.lit.GameSparker] Loaded in 440 ms: the loading screen's first frame after 270 ms (drawn in software), then 11 more, the longest gap 21.6 ms[0m
+[36;1m[+1.8s] [Info] [nfm.lit.Utility] Timer ended at 515 ms[0m
+[autotest] screenshots -> C:\Users\barna\AppData\Local\Temp\claude\s\302121877018\scratchpad\shots\fixed-software
+[autotest] phase null -> AWAITLOADDISMISSAL at 19:21:12.851255700
+[36;1m[+5.8s] [Info] [nfm.lit.GameUi] Developer Console triggered[0m
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 19:21:16.818819700
+[36;1m[+6.1s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.2 s, half within 40.0 ms, 99% within 43.2 ms, longest 43 ms, 2 screenshot frames left out, software 100%[0m
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 19:21:17.572836
+[autotest] back from the settings
+[36;1m[+9.4s] [Info] [nfm.lit.FrameLog] Frames in settings: 25 a second over 2.7 s, half within 40.2 ms, 99% within 79.5 ms, longest 79 ms, 2 late, 10 screenshot frames left out, software 100%[0m
+[autotest] phase SETTINGS -> MAINMENU at 19:21:20.457762500
+[autotest] phase MAINMENU -> INSTRUCTIONS at 19:21:20.977681200
+[36;1m[+15.4s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 5.5 s, half within 40.0 ms, 99% within 44.7 ms, longest 45 ms, 2 screenshot frames left out, software 100%[0m
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 19:21:26.530012300
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 19:21:26.632997300
+[36;1m[+16.2s] [Info] [nfm.lit.GameSparker] Race seed 3692315920143807821[0m
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 19:21:27.281944800
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 19:21:27.382662800
+[autotest] phase STAGESELECT -> PREGAME at 19:21:28.074483500
+[36;1m[+17.5s] [Info] [nfm.lit.GameSparker] Warmed up for the race: 96 ticks played ahead and put back in 486 ms[0m
+[autotest] phase PREGAME -> INGAME at 19:21:28.815532600
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[36;1m[+24.6s] [Info] [nfm.lit.FrameLog] Frames in countdown: 35 a second over 6.8 s, half within 27.2 ms, 99% within 46.2 ms, longest 72 ms, 10 late, 14 screenshot frames left out, motion: 99% within 16.9 ms of even, 79 frames off by over 4 ms (worst 79.4 ms, longest 157 ms in a row), software 100%[0m
+--- game threads at the end
+	at nfm.lit.SceneRecorder.retainedPolygon(SceneRecorder.java:406)
+	at nfm.lit.SceneRecorder.polygon(SceneRecorder.java:381)
+	at nfm.lit.SceneRecorder.fillPolygon(SceneRecorder.java:371)
+	at nfm.lit.Plane.d(Plane.java:1341)
+	at nfm.lit.ContO.d(ContO.java:829)
+	at nfm.lit.GameSparker.drawWorldObjects(GameSparker.java:2928)
+	at nfm.lit.GameSparker.renderScene(GameSparker.java:3424)
+	at nfm.lit.GameSparker.renderIngameScene(GameSparker.java:3203)
+	at nfm.lit.GameSparker.renderAheadScene(GameSparker.java:5511)
+	at nfm.lit.GameSparker.recordKept(GameSparker.java:3749)
+	at nfm.lit.GameSparker.recordRetained(GameSparker.java:3670)
+	at nfm.lit.GameSparker.drawRetained(GameSparker.java:3633)
+	at nfm.lit.GameSparker.run(GameSparker.java:10154)
+"nfm-presenter" #48 [24908] daemon prio=7 os_prio=1 cpu=31.25ms elapsed=29.00s tid=0x0000024f61005e90 nid=24908 in Object.wait()  [0x000000e840cff000]
+	at nfm.lit.GameSparker$Presenter.run(GameSparker.java:4648)
+"nfm-autotest" #51 [21952] daemon prio=8 os_prio=1 cpu=1734.38ms elapsed=28.52s tid=0x0000024f61646830 nid=21952 waiting on condition  [0x000000e8409ff000]
+	at nfm.lit.GameSparker.runAutoTest(GameSparker.java:8658)
+	at nfm.lit.GameSparker.lambda$startAutoTest$0(GameSparker.java:8291)
+	at nfm.lit.GameSparker$$Lambda/0x00000000b035ea00.run(Unknown Source)
+"nfm-framelog" #52 [17708] daemon prio=8 os_prio=1 cpu=15.62ms elapsed=28.38s tid=0x0000024f6164a6b0 nid=17708 waiting on condition  [0x000000e840aff000]
+

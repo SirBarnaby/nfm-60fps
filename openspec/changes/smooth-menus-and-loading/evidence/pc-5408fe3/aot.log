@@ -1,0 +1,9 @@
+﻿57163 lines printed; lines starting [ and containing error: 0
+1595:    Adapter idx:1595 Id:1596 size=928 'ILFFL'
+Number of shared symbols: 92346
+VM version: OpenJDK 64-Bit Server VM (26+35-2893) for windows-amd64 JRE (26+35-2893), built on 2026-02-12T17:04:02Z with MS VC++ 17.13 (VS2022)
+
+archive is valid
+
+--- runtime\bin\java --enable-native-access=ALL-UNNAMED -XX:AOTCache=madness.aot -XX:+PrintSharedArchiveAndExit -jar madness.jar
+--- exit 0 after 20 s; start 2026-12-12 19:24:55 charger=Online battery=29%; end 2026-12-12 19:25:14 charger=Online battery=29%

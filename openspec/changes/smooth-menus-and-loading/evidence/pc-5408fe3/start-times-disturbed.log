@@ -1,0 +1,31 @@
+﻿VOID: Max Payne 3 (another lab on this PC) took over 3 cores from 20:06:55 on, Firefox nearly 2 more; every launch after BASE 1 was slowed by it. See start-times.log for the repeat, if there is one.
+
+Start time, 1ee8c5e (BASE) against 5408fe3 (NEW); each launch stopped 12 s after it began
+options: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.fps=120
+power at start: 2026-12-12 20:06:43 charger=Online battery=87%
+
+== BASE launch 1; splash at 3.3 s; 2026-12-12 20:06:56 charger=Online battery=87%
+[36;1m[+1.9s] [Info] [nfm.lit.Utility] Timer ended at 905 ms[0m
+[36;1m[+3.3s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 767 ms)[0m
+[36;1m[+7.6s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 5.2 s, half within 39.9 ms, 99% within 46.5 ms, longest 46 ms, card 0.5 ms, 2 screenshot frames left out, picture 100%[0m
+
+== NEW launch 1; splash at 9.9 s; 2026-12-12 20:07:14 charger=Online battery=87%
+[36;1m[+4.0s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1129 ms)[0m
+[36;1m[+9.9s] [Info] [nfm.lit.GameSparker] Loaded in 7438 ms: the loading screen's first frame after 1723 ms (the graphics card started with it), then 658 more, the longest gap 29.0 ms[0m
+[36;1m[+9.9s] [Info] [nfm.lit.Utility] Timer ended at 7488 ms[0m
+
+== BASE launch 2; splash at  s; 2026-12-12 20:07:37 charger=Online battery=88%
+
+== NEW launch 2; splash at  s; 2026-12-12 20:07:52 charger=Online battery=88%
+
+== BASE launch 3; splash at 10.2 s; 2026-12-12 20:08:05 charger=Online battery=88%
+[36;1m[+10.2s] [Info] [nfm.lit.Utility] Timer ended at 5228 ms[0m
+
+== NEW launch 3; splash at 9.7 s; 2026-12-12 20:08:22 charger=Online battery=88%
+[36;1m[+4.6s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1401 ms)[0m
+[36;1m[+9.7s] [Info] [nfm.lit.GameSparker] Loaded in 7061 ms: the loading screen's first frame after 2083 ms (the graphics card started with it), then 584 more, the longest gap 43.1 ms[0m
+[36;1m[+9.7s] [Info] [nfm.lit.Utility] Timer ended at 7136 ms[0m
+[36;1m[+10.4s] [Info] [nfm.lit.FrameLog] Frames in loading: 117 a second over 7.7 s, half within 8.3 ms, 99% within 18.7 ms, longest 43 ms, 16 late, card 0.3 ms, picture 100%[0m
+
+BASE: 3.3, 10.2 s; mean 6.75 s
+NEW: 9.9, 9.7 s; mean 9.80 s

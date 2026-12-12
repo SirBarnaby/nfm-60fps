@@ -1,0 +1,191 @@
+﻿--- card-c-software in turn-1212a at 5408fe3
+--- options: -Dnfm.renderer=software -Dnfm.window=1720x720 -Dnfm.autotest.carhold=4000 -Dnfm.autotest.carswitch=1000 -Dnfm.fps=120
+--- exit 0; wall 101.7 s; pictures 83
+--- power at start: 2026-12-12 20:05:01 charger=Online battery=86%
+--- power at end: 2026-12-12 20:06:43 charger=Online battery=87%
+
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+os.name: windows 10
+os.arch: amd64
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass.dll
+Re-Opening for reading: /bass.dll
+Re-Re-Opening for reading: /bass.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass.dll
+LOADED=bass.dll | FROM=.\lib\dlls\win64\
+bass successfully loaded
+loadWithSystem
+Opening for reading: /NativeBass64.dll
+Re-Opening for reading: /NativeBass64.dll
+Re-Re-Opening for reading: /NativeBass64.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\NativeBass64.dll
+LOADED=NativeBass64.dll | FROM=.\lib\dlls\win64\
+NativeBass successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_aac.dll
+Re-Opening for reading: /bass_aac.dll
+Re-Re-Opening for reading: /bass_aac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_aac.dll
+LOADED=bass_aac.dll | FROM=.\lib\dlls\win64\
+bass_aac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_ac3.dll
+Re-Opening for reading: /bass_ac3.dll
+Re-Re-Opening for reading: /bass_ac3.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_ac3.dll
+LOADED=bass_ac3.dll | FROM=.\lib\dlls\win64\
+bass_ac3 successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_alac.dll
+Re-Opening for reading: /bass_alac.dll
+Re-Re-Opening for reading: /bass_alac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_alac.dll
+LOADED=bass_alac.dll | FROM=.\lib\dlls\win64\
+bass_alac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_fx.dll
+Re-Opening for reading: /bass_fx.dll
+Re-Re-Opening for reading: /bass_fx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_fx.dll
+LOADED=bass_fx.dll | FROM=.\lib\dlls\win64\
+bass_fx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_mpc.dll
+Re-Opening for reading: /bass_mpc.dll
+Re-Re-Opening for reading: /bass_mpc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_mpc.dll
+LOADED=bass_mpc.dll | FROM=.\lib\dlls\win64\
+bass_mpc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_spx.dll
+Re-Opening for reading: /bass_spx.dll
+Re-Re-Opening for reading: /bass_spx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_spx.dll
+LOADED=bass_spx.dll | FROM=.\lib\dlls\win64\
+bass_spx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassenc.dll
+Re-Opening for reading: /bassenc.dll
+Re-Re-Opening for reading: /bassenc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassenc.dll
+LOADED=bassenc.dll | FROM=.\lib\dlls\win64\
+bassenc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassflac.dll
+Re-Opening for reading: /bassflac.dll
+Re-Re-Opening for reading: /bassflac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassflac.dll
+LOADED=bassflac.dll | FROM=.\lib\dlls\win64\
+bassflac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmidi.dll
+Re-Opening for reading: /bassmidi.dll
+Re-Re-Opening for reading: /bassmidi.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmidi.dll
+LOADED=bassmidi.dll | FROM=.\lib\dlls\win64\
+bassmidi successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmix.dll
+Re-Opening for reading: /bassmix.dll
+Re-Re-Opening for reading: /bassmix.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmix.dll
+LOADED=bassmix.dll | FROM=.\lib\dlls\win64\
+bassmix successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /basswv.dll
+Re-Opening for reading: /basswv.dll
+Re-Re-Opening for reading: /basswv.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\basswv.dll
+LOADED=basswv.dll | FROM=.\lib\dlls\win64\
+basswv successfully loaded
+[36;1m[+2.8s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+2.9s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+4.7s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+5.5s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+5.5s] [Info] [nfm.lit.GameSparker] Loaded in 2489 ms: the loading screen's first frame after 241 ms (drawn in software), then 236 more, the longest gap 82.4 ms[0m
+[36;1m[+5.5s] [Info] [nfm.lit.Utility] Timer ended at 2608 ms[0m
+[autotest] screenshots -> C:\Users\barna\AppData\Local\Temp\claude\s\302121877018\scratchpad\shots\card-c-software
+[autotest] phase null -> LOADING at 20:05:07.905546
+[36;1m[+5.7s] [Info] [nfm.lit.GameSparker] Pictures now: menus and race 1720x720, scaled to fit[0m
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 20:05:08.006695300
+[36;1m[+5.7s] [Info] [nfm.lit.FrameLog] Frames in loading: 105 a second over 2.7 s, half within 8.3 ms, 99% within 37.0 ms, longest 82 ms, 12 late, software 100%[0m
+[36;1m[+9.6s] [Info] [nfm.lit.GameUi] Developer Console triggered[0m
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 20:05:11.863817200
+[36;1m[+10.3s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.6 s, half within 40.0 ms, 99% within 57.9 ms, longest 58 ms, 2 screenshot frames left out, software 100%[0m
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 20:05:13.182718900
+[autotest] back from the settings
+[36;1m[+14.5s] [Info] [nfm.lit.FrameLog] Frames in settings: 22 a second over 3.4 s, half within 39.8 ms, 99% within 210.7 ms, longest 211 ms, 5 late, 10 screenshot frames left out, software 100%[0m
+[autotest] phase SETTINGS -> MAINMENU at 20:05:16.816031500
+[autotest] phase MAINMENU -> INSTRUCTIONS at 20:05:17.494031700
+[36;1m[+20.9s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 5.7 s, half within 40.0 ms, 99% within 42.8 ms, longest 43 ms, 2 screenshot frames left out, software 100%[0m
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 20:05:23.270885900
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 20:05:23.479880
+[autotest] the next car
+[autotest] the next car
+[autotest] the next car
+[autotest] the next car
+[36;1m[+25.8s] [Info] [nfm.lit.FrameLog] Frames in carselect: 86 a second over 4.4 s, half within 8.4 ms, 99% within 52.8 ms, longest 56 ms, 110 late, 8 screenshot frames left out, software 100%[0m
+[36;1m[+25.9s] [Info] [nfm.lit.GameSparker] Race seed 391033967845749718[0m
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 20:05:28.175568700
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 20:05:28.276566200
+[autotest] phase STAGESELECT -> PREGAME at 20:05:28.972097400
+[autotest] phase PREGAME -> INGAME at 20:05:29.944180400
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[36;1m[+28.0s] [Info] [nfm.lit.GameSparker] The countdown began 43 ticks into the warm-up of 96 (647 ms)[0m
+[36;1m[+34.5s] [Info] [nfm.lit.FrameLog] Frames in countdown: 13 a second over 6.9 s, half within 81.1 ms, 99% within 148.8 ms, longest 149 ms, 4 late, 13 screenshot frames left out, motion: 99% within 47.2 ms of even, 29 frames off by over 4 ms (worst 47.2 ms, longest 365 ms in a row), software 100%[0m
+[autotest] requesting pause
+[36;1m[+58.8s] [Info] [nfm.lit.FrameLog] Frames in race: 21 a second over 24.3 s, half within 43.5 ms, 99% within 94.3 ms, longest 106 ms, 79 late, 46 screenshot frames left out, motion: 99% within 25.5 ms of even, 206 frames off by over 4 ms (worst 33.9 ms, longest 579 ms in a row), software 100%[0m
+[autotest] phase INGAME -> PAUSEMENU at 20:06:01.076613900
+[autotest] opening the settings from the pause menu
+[autotest] phase PAUSEMENU -> SETTINGS at 20:06:01.864026100
+[autotest] back from the settings
+[36;1m[+1.0min] [Info] [nfm.lit.FrameLog] Frames in settings: 20 a second over 2.7 s, half within 46.9 ms, 99% within 115.1 ms, longest 115 ms, 7 late, 8 screenshot frames left out, motion: 99% within 21.7 ms of even, 12 frames off by over 4 ms (worst 21.7 ms, longest 322 ms in a row), software 100%[0m
+[autotest] phase SETTINGS -> PAUSEMENU at 20:06:04.568509
+[autotest] requesting instant replay
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 20:06:04.669502900
+[36;1m[+1.3min] [Info] [nfm.lit.FrameLog] Frames in instantreplay: 33 a second over 15.9 s, half within 28.1 ms, 99% within 62.0 ms, longest 68 ms, 37 late, 10 screenshot frames left out, motion: 99% within 19.1 ms of even, 131 frames off by over 4 ms (worst 21.6 ms, longest 365 ms in a row), software 100%[0m
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 20:06:20.551186700
+[autotest] resuming race (replay seen: true)
+[autotest] phase PAUSEMENU -> INGAME at 20:06:20.653326100
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[autotest] entering a repair hoop
+[autotest] repair hoop OK: car fixed after 406 ms
+[autotest] finishing the race into the post-race highlight
+[36;1m[+1.4min] [Info] [nfm.lit.FrameLog] Frames in race: 37 a second over 6.6 s, half within 25.7 ms, 99% within 44.0 ms, longest 48 ms, 7 late, 14 screenshot frames left out, motion: 99% within 14.0 ms of even, 45 frames off by over 4 ms (worst 16.2 ms, longest 254 ms in a row), software 100%[0m
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 20:06:27.292218500
+[autotest] highlight camera: pitch 10, height -236, adv 100
+[autotest] highlight camera: pitch 3, height 0, adv 140
+[autotest] highlight camera: pitch 1, height 0, adv 170
+[autotest] highlight camera: pitch -3, height 0, adv 196
+[autotest] highlight camera: pitch -9, height -10, adv 224
+[autotest] highlight camera: pitch -10, height -36, adv 250
+[autotest] highlight camera: pitch -10, height -68, adv 282
+[autotest] highlight camera: pitch -10, height -96, adv 310
+[autotest] highlight camera: pitch -9, height -124, adv 338
+[autotest] highlight camera: pitch -9, height -243, adv 366
+[autotest] highlight camera: pitch -8, height -203, adv 396
+[autotest] highlight camera: pitch -7, height -208, adv 422
+[autotest] highlight camera: pitch -6, height -236, adv 450
+[autotest] highlight camera: pitch -5, height -266, adv 480
+[autotest] highlight camera: pitch -2, height -294, adv 508
+[autotest] highlight camera: pitch 2, height -324, adv 538
+[autotest] highlight camera: pitch 9, height -352, adv 566
+[autotest] highlight camera: pitch 18, height -382, adv 596
+[autotest] highlight camera: pitch 18, height -408, adv 622
+[autotest] highlight camera: pitch 18, height -438, adv 652
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+[autotest] finishing

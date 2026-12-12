@@ -1,0 +1,155 @@
+﻿--- card-b-split-gpu in turn-1212a at 5408fe3
+--- options: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.autotest.split=auto,3
+--- exit 0; wall 155.4 s; pictures 235
+--- power at start: 2026-12-12 20:02:25 charger=Online battery=84%
+--- power at end: 2026-12-12 20:05:01 charger=Online battery=86%
+
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+os.name: windows 10
+os.arch: amd64
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass.dll
+Re-Opening for reading: /bass.dll
+Re-Re-Opening for reading: /bass.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass.dll
+LOADED=bass.dll | FROM=.\lib\dlls\win64\
+bass successfully loaded
+loadWithSystem
+Opening for reading: /NativeBass64.dll
+Re-Opening for reading: /NativeBass64.dll
+Re-Re-Opening for reading: /NativeBass64.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\NativeBass64.dll
+LOADED=NativeBass64.dll | FROM=.\lib\dlls\win64\
+NativeBass successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_aac.dll
+Re-Opening for reading: /bass_aac.dll
+Re-Re-Opening for reading: /bass_aac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_aac.dll
+LOADED=bass_aac.dll | FROM=.\lib\dlls\win64\
+bass_aac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_ac3.dll
+Re-Opening for reading: /bass_ac3.dll
+Re-Re-Opening for reading: /bass_ac3.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_ac3.dll
+LOADED=bass_ac3.dll | FROM=.\lib\dlls\win64\
+bass_ac3 successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_alac.dll
+Re-Opening for reading: /bass_alac.dll
+Re-Re-Opening for reading: /bass_alac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_alac.dll
+LOADED=bass_alac.dll | FROM=.\lib\dlls\win64\
+bass_alac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_fx.dll
+Re-Opening for reading: /bass_fx.dll
+Re-Re-Opening for reading: /bass_fx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_fx.dll
+LOADED=bass_fx.dll | FROM=.\lib\dlls\win64\
+bass_fx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_mpc.dll
+Re-Opening for reading: /bass_mpc.dll
+Re-Re-Opening for reading: /bass_mpc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_mpc.dll
+LOADED=bass_mpc.dll | FROM=.\lib\dlls\win64\
+bass_mpc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_spx.dll
+Re-Opening for reading: /bass_spx.dll
+Re-Re-Opening for reading: /bass_spx.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bass_spx.dll
+LOADED=bass_spx.dll | FROM=.\lib\dlls\win64\
+bass_spx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassenc.dll
+Re-Opening for reading: /bassenc.dll
+Re-Re-Opening for reading: /bassenc.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassenc.dll
+LOADED=bassenc.dll | FROM=.\lib\dlls\win64\
+bassenc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassflac.dll
+Re-Opening for reading: /bassflac.dll
+Re-Re-Opening for reading: /bassflac.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassflac.dll
+LOADED=bassflac.dll | FROM=.\lib\dlls\win64\
+bassflac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmidi.dll
+Re-Opening for reading: /bassmidi.dll
+Re-Re-Opening for reading: /bassmidi.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmidi.dll
+LOADED=bassmidi.dll | FROM=.\lib\dlls\win64\
+bassmidi successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmix.dll
+Re-Opening for reading: /bassmix.dll
+Re-Re-Opening for reading: /bassmix.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\bassmix.dll
+LOADED=bassmix.dll | FROM=.\lib\dlls\win64\
+bassmix successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /basswv.dll
+Re-Opening for reading: /basswv.dll
+Re-Re-Opening for reading: /basswv.dll
+TRY=C:\Users\barna\Desktop\nfm-lit-master\out\turn-1212a\.\lib\dlls\win64\basswv.dll
+LOADED=basswv.dll | FROM=.\lib\dlls\win64\
+basswv successfully loaded
+[36;1m[+2.2s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+2.2s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+3.4s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+4.4s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+4.6s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1262 ms)[0m
+[36;1m[+4.7s] [Info] [nfm.lit.GameSparker] Loaded in 2330 ms: the loading screen's first frame after 2289 ms (the graphics card started with it), then 1 more, the longest gap 41.0 ms[0m
+[36;1m[+4.7s] [Info] [nfm.lit.Utility] Timer ended at 2479 ms[0m
+[autotest] split screen (auto,3) -> C:\Users\barna\AppData\Local\Temp\claude\s\302121877018\scratchpad\shots\card-b-split-gpu
+[autotest] phase null -> LOADING at 20:02:31.266518300
+[36;1m[+5.0s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 20:02:31.475104500
+[36;1m[+8.8s] [Info] [nfm.lit.GameUi] Developer Console triggered[0m
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 20:02:35.214443400
+[36;1m[+9.3s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.2 s, half within 40.0 ms, 99% within 47.0 ms, longest 47 ms, card 0.5 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] split screen from the main menu
+[autotest] phase MAINMENU -> SPLITCARSELECT at 20:02:37.083057200
+[36;1m[+11.4s] [Info] [nfm.lit.FrameLog] Frames in mainmenu: 26 a second over 2.1 s, half within 39.9 ms, 99% within 49.5 ms, longest 50 ms, card 0.5 ms, 1 screenshot frames left out, picture 100%[0m
+[autotest] phase SPLITCARSELECT -> SETTINGS at 20:02:39.199383100
+[autotest] phase SETTINGS -> SPLITCARSELECT at 20:02:41.552155600
+[36;1m[+15.5s] [Info] [nfm.lit.FrameLog] Frames in settings: 17 a second over 2.5 s, half within 40.6 ms, 99% within 175.0 ms, longest 175 ms, 4 late, card 1.0 ms, 4 screenshot frames left out, picture 100%[0m
+[36;1m[+17.1s] [Info] [nfm.lit.GameSparker] Race seed -2300970814499025911[0m
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 20:02:43.529723300
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 20:02:43.632780400
+[36;1m[+17.3s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 2560x1440 drawn at 1920x1080[0m
+[autotest] phase STAGESELECT -> PREGAME at 20:02:44.915331
+[autotest] phase PREGAME -> INGAME at 20:02:46.050957200
+[36;1m[+20.2s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 120 ms in split countdown[0m
+[36;1m[+24.0s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 117 ms in split countdown[0m
+[36;1m[+26.5s] [Info] [nfm.lit.FrameLog] Frames in split countdown: 51 a second over 7.0 s, half within 17.4 ms, 99% within 87.2 ms, longest 130 ms, 25 late, card 15.3 ms, the card held 2 up (longest 120 ms), 8 screenshot frames left out, motion: 99% within 108.3 ms of even, 111 frames off by over 4 ms (worst 173.3 ms, longest 258 ms in a row), kept scene 99%, recorded scene 1%, ticks: handed over 92.4 ms after due (worst 223 ms, 104 of 104 over 15 ms; longest tick 42.4 ms, tick ahead 0.0 ms, kept scene 57.8 ms, for the card 71.3 ms)[0m
+[autotest] phase INGAME -> PAUSEMENU at 20:03:56.466667
+[36;1m[+1.5min] [Info] [nfm.lit.FrameLog] Frames in split race: 59 a second over 63.5 s, half within 17.0 ms, 99% within 25.9 ms, longest 59 ms, 28 late, card 8.0 ms, 62 screenshot frames left out, motion: 99% within 8.6 ms of even, 200 frames off by over 4 ms (worst 40.5 ms, longest 182 ms in a row), kept scene 99%, recorded scene under 1%, ticks: handed over 39.2 ms after due (worst 115 ms, 1124 of 1124 over 15 ms; longest tick 22.8 ms, tick ahead 0.0 ms, kept scene 37.5 ms, for the card 47.9 ms)[0m
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 20:03:57.414366
+[36;1m[+1.7min] [Info] [nfm.lit.FrameLog] Frames in instantreplay: 60 a second over 16.0 s, half within 17.0 ms, 99% within 25.4 ms, longest 40 ms, 6 late, card 7.5 ms, 28 screenshot frames left out, motion: 99% within 9.2 ms of even, 56 frames off by over 4 ms (worst 19.5 ms, longest 83 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 41.0 ms after due (worst 85 ms, 273 of 273 over 15 ms; longest tick 16.2 ms, tick ahead 0.0 ms, kept scene 38.1 ms, for the card 39.4 ms)[0m
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 20:04:13.989681700
+[autotest] phase PAUSEMENU -> INGAME at 20:04:15.118922100
+[autotest] ending the race
+[36;1m[+2.5min] [Info] [nfm.lit.FrameLog] Frames in split race: 60 a second over 41.9 s, half within 16.8 ms, 99% within 22.4 ms, longest 33 ms, 8 late, card 8.4 ms, 44 screenshot frames left out, motion: 99% within 6.4 ms of even, 73 frames off by over 4 ms (worst 15.3 ms, longest 85 ms in a row), kept scene 99%, recorded scene under 1%, ticks: handed over 38.2 ms after due (worst 88 ms, 746 of 746 over 15 ms; longest tick 18.3 ms, tick ahead 0.0 ms, kept scene 31.5 ms, for the card 47.2 ms)[0m
+[36;1m[+2.5min] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[autotest] phase INGAME -> SPLITRESULTS at 20:04:57.786462300
+[36;1m[+2.5min] [Info] [nfm.lit.FrameLog] Frames in splitresults: 25 a second over 3.4 s, half within 39.8 ms, 99% within 148.5 ms, longest 148 ms, 1 late, card 0.6 ms, 2 screenshot frames left out, motion: 99% within 0.0 ms of even, 0 frames off by over 4 ms (worst 0.0 ms, longest 0 ms in a row), kept scene 1%, picture 99%[0m
+[autotest] phase SPLITRESULTS -> MAINMENU at 20:05:00.483385100
+[autotest] split test done
