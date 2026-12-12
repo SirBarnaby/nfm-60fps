@@ -1,0 +1,56 @@
+Codex's limits: 5-hour limit 1% used (resets Sun 13 Dec 01:27), weekly limit 9% used (resets Tue 15 Dec 02:02); the workspace's spend cap is reached, but the plan's included use is still allowed
+Codex (gpt-6-luna, reasoning high) is reviewing 544b744..fa92097, after 2026-12-12-2233-544b744.md (a few minutes)...
+2026-12-12T21:59:52.478212Z ERROR codex_app_server::bespoke_event_handling: request failed with client error: JSONRPCErrorError { code: -32000, data: None, message: "command execution approval is not supported in exec mode for thread `01a26c44-e224-74f0-ab38-6a3ad02285b7`" }
+2026-12-12T21:59:52.478977Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+2026-12-12T22:00:02.070548Z ERROR codex_app_server::bespoke_event_handling: request failed with client error: JSONRPCErrorError { code: -32000, data: None, message: "command execution approval is not supported in exec mode for thread `01a26c44-e224-74f0-ab38-6a3ad02285b7`" }
+2026-12-12T22:00:02.071096Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+# Blind review of 544b744..fa92097
+
+2026-12-13 00:01, Codex adversarial review against openspec\specs, run by test\blind-review.ps1 (codex exec, gpt-6-luna, reasoning high).
+Commits after 544b744a89d9575d391fc79d8aaa3b9225fafa64 up to fa92097c7c28760b44e6c0f820d2efe1a9e6454b, read from a clean checkout of fa92097c7c28760b44e6c0f820d2efe1a9e6454b.
+A follow-up of docs\reviews\2026-12-12-2233-544b744.md: only the commits after it were reviewed.
+Codex was given 24 of the 53 files changed and their whole diff; the other 29 are test records, counted only.
+Tokens: 219,291 in all; input 215,339, of it cached 154,880; output 3,952, of it reasoning 3,066. Commands Codex ran: 2, 0 of them refused.
+Before the review: Codex's limits: 5-hour limit 1% used (resets Sun 13 Dec 01:27), weekly limit 9% used (resets Tue 15 Dec 02:02); the workspace's spend cap is reached, but the plan's included use is still allowed
+After it: Codex's limits: 5-hour limit 1% used (resets Sun 13 Dec 01:27), weekly limit 9% used (resets Tue 15 Dec 02:02); the workspace's spend cap is reached, but the plan's included use is still allowed
+
+No live test run was found (test\live.ps1 writes them to %TEMP%\nfm-live; the speed tests are paused by the owner), so Codex had no live test evidence.
+
+**Verdict: needs-attention**
+
+Do not ship yet. The earlier car-select rate and loading-gap findings remain unmet; this change does not address them. The lamp fix distinguishes different collision targets, but still merges separate impacts against the same target within five ticks. Live frame rate, stutter, and on-screen appearance cannot be judged from the supplied results.
+
+## Findings (3)
+
+### medium: Separate impacts against the same target can still count as one crash
+
+`src/nfm/lit/features/realism/DamageEffects.java` lines 352-361, confidence 0.91
+
+The new target check only increments the hit count when the target changes or more than five ticks have passed. Two distinct hard impacts against the same car or the stage within five ticks therefore still count as one crash, so the second crash may not break the lights. The added check covers repeated contact with one car followed by a wall, but not two separate impacts against the same target. This leaves the earlier crash-identity concern only partly settled.
+
+Recommendation: Track crash or impact identity so contacts within one crash are deduplicated while distinct impacts against the same target count separately; add a check for both cases.
+
+### medium: The car-select rate requirement remains unmet
+
+`openspec/changes/archive/2026-12-12-smooth-menus-and-loading/tasks.md` lines 22-22, confidence 0.99
+
+The earlier review cites a recorded rate of 72 and 70 fps against the more-than-100-fps requirement. These commits do not address the car-select path or provide evidence that the gap was resolved, so the requirement remains unmet.
+
+Recommendation: Address the recorded car-select performance gap; when the owner lifts the speed-test pause, rerun the specified check and record whether it meets the requirement.
+
+### medium: The loading frame-gap requirement remains unmet
+
+`openspec/changes/archive/2026-12-12-smooth-menus-and-loading/tasks.md` lines 22-22, confidence 0.99
+
+The earlier review cites a 152.3 ms loading-frame gap against the 50 ms maximum. These commits do not address loading or provide new evidence resolving that result, so the requirement remains unmet.
+
+Recommendation: Address the recorded loading-frame gap; when the owner lifts the speed-test pause, repeat the launch check and record whether the gap is within 50 ms.
+
+## Next steps
+
+- Resolve the same-target impact-counting case and the two outstanding performance gaps before shipping.
+
+Codex session: `codex resume 01a26c44-e224-74f0-ab38-6a3ad02285b7`
+
+blind review: needs-attention, 3 findings (docs\reviews\2026-12-13-0001-fa92097.md)
+blind-review exit 1, 102 s

@@ -1,0 +1,8 @@
+start 2026-12-12T23:59:02.2377532+02:00: line=Online battery=47% charge=Charging
+Battery saver: off (it cannot be on while charging)
+keep-awake: SetThreadExecutionState(0x80000003) every 30 s, process 27112
+free on C: 2370 MB; nothing was deleted to make room
+head: fa92097 PC evidence for 5ffe319: far mountains no longer hide cars, hoops or gates
+free on C: before and during the card runs: 2215 MB after the gates, 1541 MB at the fourth run, 1224 MB at the sixth, never under 1 GB, so no pictures had to be deleted
+the six card runs were all on the charger, battery 57% to 81% (card-summary.log)
+end 2026-12-13T00:42:12.8350174+02:00: battery=93% status=2 (2 = on AC); free on C: 1705 MB; keep-awake stopped

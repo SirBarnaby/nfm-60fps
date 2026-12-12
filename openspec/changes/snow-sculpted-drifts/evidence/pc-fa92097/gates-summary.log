@@ -1,0 +1,10 @@
+gates start 2026-12-12T23:59:08.1222995+02:00 line=Online battery=47% status=2 (2 = on AC) charge=Charging
+build exit 0, 182 s
+   last: Done. Start the game with madness64.exe.
+verify-races exit 0, 110 s
+   last: [verify] golden frames: 95 same, 0 changed, 0 saved
+spec-check exit 0, 4 s
+   last: spec check: 22 areas, 233 requirements, every one checked
+extras-check exit 0, 56 s
+   last: [extras] checks: 313 passed, 0 failed, 23 waiting for the owner
+gates done 2026-12-13T00:05:01.4116542+02:00 line=Online battery=57% status=2 (2 = on AC) charge=Charging
