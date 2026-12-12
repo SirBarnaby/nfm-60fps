@@ -694,6 +694,23 @@ public class ContO {
         return true;
     }
 
+    /**
+     * The box on the picture that {@link #d} draws this object within, from
+     * the camera in the statics: round its middle, as far as its farthest
+     * point ({@link #maxR}) reaches at its depth. Drawing only.
+     */
+    java.awt.Rectangle reach() {
+        int viewX = Medium.cx + (int) ((x - Medium.x - Medium.cx) * RadicalMath.cos(Medium.xz) - (z - Medium.z - Medium.cz) * RadicalMath.sin(Medium.xz));
+        int viewZ = Medium.cz + (int) ((x - Medium.x - Medium.cx) * RadicalMath.sin(Medium.xz) + (z - Medium.z - Medium.cz) * RadicalMath.cos(Medium.xz));
+        int depth = Medium.cz + (int) ((y - Medium.y - Medium.cy) * RadicalMath.sin(Medium.zy) + (viewZ - Medium.cz) * RadicalMath.cos(Medium.zy));
+        int viewY = Medium.cy + (int) ((y - Medium.y - Medium.cy) * RadicalMath.cos(Medium.zy) - (viewZ - Medium.cz) * RadicalMath.sin(Medium.zy));
+        int left = Utility.cXs(viewX - maxR, depth - maxR);
+        int right = Utility.cXs(viewX + maxR, depth - maxR);
+        int top = Utility.cYs(viewY - maxR, depth - maxR);
+        int bottom = Utility.cYs(viewY + maxR, depth - maxR);
+        return new java.awt.Rectangle(left, top, right - left + 1, bottom - top + 1);
+    }
+
     public void d(Graphics2D rd) {
         if (dist != 0) {
             dist = 0;
