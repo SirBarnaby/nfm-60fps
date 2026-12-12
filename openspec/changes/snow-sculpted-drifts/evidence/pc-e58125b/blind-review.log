@@ -1,0 +1,62 @@
+Codex's limits: 5-hour limit 0% used (resets Sun 13 Dec 01:26), weekly limit 9% used (resets Tue 15 Dec 02:02); the workspace's spend cap is reached, but the plan's included use is still allowed
+Codex (gpt-6-luna, reasoning high) is reviewing 1ee8c5e..e58125b (a few minutes)...
+2026-12-12T18:27:20.085538Z ERROR codex_app_server::bespoke_event_handling: request failed with client error: JSONRPCErrorError { code: -32000, data: None, message: "command execution approval is not supported in exec mode for thread `01a26b82-3efd-7443-9f28-6a95de6afaeb`" }
+2026-12-12T18:27:20.091566Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+2026-12-12T18:27:25.061696Z ERROR codex_app_server::bespoke_event_handling: request failed with client error: JSONRPCErrorError { code: -32000, data: None, message: "command execution approval is not supported in exec mode for thread `01a26b82-3efd-7443-9f28-6a95de6afaeb`" }
+2026-12-12T18:27:25.062182Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+2026-12-12T18:27:32.460406Z ERROR codex_app_server::bespoke_event_handling: request failed with client error: JSONRPCErrorError { code: -32000, data: None, message: "command execution approval is not supported in exec mode for thread `01a26b82-3efd-7443-9f28-6a95de6afaeb`" }
+2026-12-12T18:27:32.460865Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+# Blind review of 1ee8c5e..e58125b
+
+2026-12-12 20:31, Codex adversarial review against openspec\specs, run by test\blind-review.ps1 (codex exec, gpt-6-luna, reasoning high).
+Commits after 1ee8c5efb5eb5a8ac710d1c40e11c53372ed37b2 up to e58125b9b33c74bb86854b9685189ef2a07df168, read from a clean checkout of e58125b9b33c74bb86854b9685189ef2a07df168.
+Codex was given 92 of the 98 files changed and the diff of 64 of them; the 28 biggest it read itself; the other 6 are test records, counted only.
+Tokens: 3,202,897 in all; input 3,192,427, of it cached 3,037,696; output 10,470, of it reasoning 7,325. Commands Codex ran: 3, 0 of them refused.
+Before the review: Codex's limits: 5-hour limit 0% used (resets Sun 13 Dec 01:26), weekly limit 9% used (resets Tue 15 Dec 02:02); the workspace's spend cap is reached, but the plan's included use is still allowed
+After it: Codex's limits: 5-hour limit 1% used (resets Sun 13 Dec 01:27), weekly limit 9% used (resets Tue 15 Dec 02:02); the workspace's spend cap is reached, but the plan's included use is still allowed
+
+No live test run was found (test\live.ps1 writes them to %TEMP%\nfm-live; the speed tests are paused by the owner), so Codex had no live test evidence.
+
+**Verdict: needs-attention**
+
+Hold for the lamp-hit counting bug: one multi-contact collision can break lamps after only one apparent hard hit.
+
+## Findings (1)
+
+### medium: Multiple contact records can count as two lamp-breaking hits
+
+`src/nfm/lit/features/realism/DamageEffects.java` lines 328-330, confidence 0.78
+
+`DamageEffects.tick` processes each entry in `race.hits` separately and calls this method for each qualifying wheel contact. These counters increment per contact record, with no grouping by collision or tick. If one frontal collision produces hard longitudinal contacts at both front wheels, the second record can break the lamps immediately, contrary to the requirement that one hard hit leaves them working. The existing check exercises separate calls, not a multi-contact collision in one tick.
+
+Recommendation: Count at most one hard hit per end for a single collision event, or deduplicate the wheel contacts that represent one impact. Add a check where one collision yields multiple hard contacts on the same end and confirm the lamps remain lit.
+
+## Next steps
+
+- Fix or explicitly define how same-collision contacts count, then recheck the one-hit and two-hit lamp scenarios.
+
+Codex session: `codex resume 01a26b82-3efd-7443-9f28-6a95de6afaeb`
+
+blind review: needs-attention, 1 findings (docs\reviews\2026-12-12-2031-e58125b.md)
+exit 1
+
+== notes by the session that ran it (not seen by Codex)
+- What Codex could read: the review file says "Commands Codex ran: 3, 0 of them refused". Codex's own session log
+  (01a26b82-3efd-7443-9f28-6a95de6afaeb) shows those 3 were its local "git diff" of SnowField, SnowPress, SnowBed and
+  SnowRoads, and all 3 were refused ("command execution approval is not supported in exec mode"). It then read commits
+  and files of the public repo through its GitHub connector, read only, mostly cut (the first 2500 characters of a
+  file's patch, the last 5000 of the four snow files' patches in ab72d92, then single ranges). So the biggest files of
+  this change, the snow's among them, were read only in part: no finding on the snow is not proof that it is right.
+- The finding, checked against the code by hand: true as read. race.hits has one entry per wheel (hitWheel), and
+  DamageEffects.tick (lines 118-135) calls hit() for each, which counts frontHits / rearHits each time (lines 328-330).
+  A frontal hit of 90 or more on both front wheels in one tick counts two and breaks the headlights at once.
+  It belongs to smooth-lights-and-particles (646e2a3), not to the snow. Not changed here.
+- The snow files' diffs read by hand, because Codex saw them only in part (SnowPress, SnowRoads, Snow, SnowBed, Fall's
+  flakes, SnowField whole; not WeatherCheck beyond the road check): one small thing. SnowRoads' windrow crest is
+  BANK_HIGH 1.8 x 24 = 43 units times 1 +- BANK_LUMPS 0.4, so 26 to 60 over the road's snow at the cap; the spec ("Check:
+  across a road") wants at least 30 and the comment there says 32 to 54. The check passes because the one straight road
+  it samples does not reach the noise's low end. design.md also still says SHOWS 3.8 and lumps 0.75-1.25; the code has
+  2.2 and 0.6-1.4.
+- The lamp finding was reproduced on e58125b by the other PC check (out\turn-1212d), as it told me; I did not run the
+  probe myself: one front wheel hit at force 95, 120 and 160 leaves the headlights working, both front wheels in the
+  same tick or a tick apart break them at once. That session reports it to the project; no source was changed.
