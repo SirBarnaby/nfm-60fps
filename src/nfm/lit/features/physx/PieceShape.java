@@ -22,9 +22,13 @@ enum PieceShape {
         {0, 1, 3, 2}, {4, 6, 7, 5}, {0, 4, 5, 1}, {2, 3, 7, 6}, {0, 2, 6, 4}, {1, 5, 7, 3},
     }),
 
-    /** A chunk: a lopsided triangle across x and y, as long as it is along z. */
+    /**
+     * A chunk: a lopsided triangle across x and y, narrowing along z to just over half of it at the other end
+     * (about the same middle line), so its long sides are not rectangles: a straight prism's three equal long
+     * sides read as a little box from the side (the card's pictures, 2026-12-12).
+     */
     WEDGE(new float[][] {
-        {-1, 1, -1}, {1, 1, -1}, {-0.3F, -1, -1}, {-1, 1, 1}, {1, 1, 1}, {-0.3F, -1, 1},
+        {-1, 1, -1}, {1, 1, -1}, {-0.3F, -1, -1}, {-0.595F, 0.7F, 1}, {0.505F, 0.7F, 1}, {-0.21F, -0.4F, 1},
     }, new int[][] {
         {0, 1, 2}, {3, 5, 4}, {0, 3, 4, 1}, {1, 4, 5, 2}, {2, 5, 3, 0},
     }),
