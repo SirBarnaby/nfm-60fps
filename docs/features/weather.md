@@ -537,6 +537,13 @@ colours. What changed from the bed described below:
   builds the crest again in 45 seconds; the old separate drift pieces are
   gone (the crests are the bed's own).
 
+- **Trenches cut anywhere** (`SnowField.cut`): the bed under a trench is cut
+  out at any distance from the map's middle (areas are measured from a
+  polygon's own corner, and repeated corners dropped), and the bed and the
+  road's banks are kept as wide as the scene the frames between ticks turn
+  into (`SnowField.keptSideways`). What a race tick presses reads the drift
+  wherever the eye is (`SnowField.settled`).
+
 What is not yet as the concept: near the eye the concept's facets are about
 40 units apart, the game's 60 by 90 (smaller ones would take 1.5 to 4 times
 the facets each frame).
