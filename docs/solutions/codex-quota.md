@@ -1,6 +1,6 @@
 # Codex's quota: the model costs more than everything else together
 
-*12 Dec 2026, from the owner's "I don't have too much tokens on my OpenAI account ... it has happened twice", measured from the PC's own Codex logs (`openspec\changes\codex-review-budget\evidence\pc-usage\codex-usage.log`).*
+*12 Dec 2026, from the owner's "I don't have too much tokens on my OpenAI account ... it has happened twice", measured from the PC's own Codex logs (`openspec\changes\archive\2026-12-12-codex-review-budget\evidence\pc-usage\codex-usage.log`).*
 
 ## The lesson
 

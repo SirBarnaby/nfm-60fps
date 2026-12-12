@@ -24,4 +24,4 @@
 
 - [x] 4.1 Cloud gates: `cloud/build.sh`, `cloud/check.sh` (no game file changes), `openspec validate --specs --strict`, `test\spec-check.ps1` under PowerShell 7
 - [ ] 4.2 PC: `test\spec-check.ps1` under Windows PowerShell 5.1, `test\blind-review.ps1 -Quota`, then `test\blind-review.ps1 -Base 1ee8c5e` (the first real run of the new script); `test\perf.ps1` and `test\live.ps1` paused by the owner
-- [ ] 4.3 Archive, refresh the specs copy in the project files
+- [x] 4.3 Archive (before the PC review, so Codex reads the two new requirements in openspec\specs), refresh the specs copy in the project files

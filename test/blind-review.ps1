@@ -4,7 +4,7 @@
 # its prompt and its output schema are read from the installed plugin, with the owner's question fixed here so
 # the agent under review cannot steer it. It runs with `codex exec`, read only, on -Model and without the PC's
 # own Codex settings (its default model, plugins and MCP servers), to spare the owner's quota (done-and-testing,
-# "Codex reviews spare the owner's quota"; what reviews cost: openspec\changes\codex-review-budget).
+# "Codex reviews spare the owner's quota"; what reviews cost: openspec\changes\archive\2026-12-12-codex-review-budget).
 #
 #   .\test\blind-review.ps1 -Base 1ccfa7f     reviews every commit after 1ccfa7f: once per round of work, at its
 #                                             end, with -Base at the commit before the round
