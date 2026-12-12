@@ -21,9 +21,9 @@
 
 ## 4. Shapes
 
-- [ ] 4.1 `Particles` irregular shards, triangles most; `Strewn` flying chips
-- [ ] 4.2 PhysX convex wedges, shards and plates (`PhysWorld`), drawn by their faces (`PhysxFeature`); `PhysxCheck` faces and rest on a face
-- [ ] 4.3 Pictures: an explosion, a crash, PhysX shown
+- [x] 4.1 `Particles` irregular shards, triangles most (`Shards`); `Strewn` flying chips; explosions' chips mostly triangles
+- [x] 4.2 PhysX convex wedges, shards and plates (`PhysWorld`, `PieceShape`), drawn by their faces (`PhysxFeature`); `PhysxCheck` faces and rest on a face; at rest they lie as three-cornered blocks (`Strewn.PRISM`)
+- [x] 4.3 Pictures: an explosion, PhysX shown (software)
 
 ## 5. Tyre grit
 

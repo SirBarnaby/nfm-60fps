@@ -9,10 +9,10 @@ package nfm.lit.features;
  * different frames"): drawn between the last two ticks, a particle goes
  * from where the tick before left it to where it is now; drawn ahead
  * (run-ahead), from where it is now to where the next tick takes it, the
- * eddies' part of that worked out a tick early ({@link #drift}). A puff of smoke, dust or vapour is a
- * dithered hexagon facing the camera that turns slowly as it grows; a clod
- * is a small tumbling square; a fast spark is a short glowing streak along
- * its path. Each corner is given its own move to the next tick, so growing
+ * eddies' part of that worked out at the tick's end ({@link #stir}) and the move itself the tick's own
+ * ({@link #step}). A puff of smoke, dust or vapour is a dithered hexagon facing the camera that turns
+ * slowly as it grows; a clod is a small tumbling shard, most of them triangles ({@link Shards}); a fast
+ * spark is a short glowing streak along its path. Each corner is given its own move to the next tick, so growing
  * and turning are as smooth as the flight. When the pool is full the oldest
  * particle makes way. Nothing is allocated after it is made.
  */
@@ -20,9 +20,8 @@ public final class Particles {
 
     /** The ground's height where a particle falls onto it (the flat ground). */
     private static final float GROUND = 250F;
-    /** Corners of a puff and of a clod. */
+    /** Corners of a puff (a clod's are its shard's, {@link Shards}). */
     private static final int PUFF = 6;
-    private static final int CLOD = 4;
     /** How far a puff and a clod turn a tick, radians. */
     private static final float PUFF_TURN = 0.05F;
     private static final float CLOD_TURN = 0.45F;
@@ -57,6 +56,9 @@ public final class Particles {
     private final boolean[] alive;
     private final float[] spin;
     private final float[] turn;
+    /** Each one's number, from which a clod's outline comes ({@link Shards}), and the number the next one gets. */
+    private final int[] piece;
+    private int pieces;
     /* where each was drawn at the tick before (its middle, its speed and its age then) */
     private final float[] lastX;
     private final float[] lastY;
@@ -157,6 +159,7 @@ public final class Particles {
         alive = new boolean[capacity];
         spin = new float[capacity];
         turn = new float[capacity];
+        piece = new int[capacity];
         floor = new float[capacity];
         stays = new boolean[capacity];
         isWater = new boolean[capacity];
@@ -187,6 +190,7 @@ public final class Particles {
         next = 0;
         plumes = 0;
         flowTime = 0F;
+        pieces = 0;
     }
 
     /** Particles alive now. */
@@ -277,6 +281,7 @@ public final class Particles {
         spin[i] = i * GOLDEN;
         float way = (i & 1) == 0 ? 1F : -1F;
         turn[i] = spark ? 0F : way * (rise < 0F ? CLOD_TURN : PUFF_TURN);
+        piece[i] = pieces++;
         floor[i] = GROUND;
         stays[i] = false;
         isWater[i] = false;
@@ -507,7 +512,8 @@ public final class Particles {
                 Strewn debris = CarLooks.debris();
                 if (debris != null) {
                     // it stays where it fell
-                    debris.drop(stepX, stepY, stepZ, size0[i] * 2F, rgb[i], lift[i] < 0F ? CLOD : 3, spin[i] + turn[i]);
+                    debris.drop(stepX, stepY, stepZ, size0[i] * 2F, rgb[i], lift[i] < 0F ? Shards.corners(piece[i]) : 3,
+                            spin[i] + turn[i]);
                     alive[i] = false;
                     count--;
                     continue;
@@ -729,8 +735,10 @@ public final class Particles {
             streak(i, px, py, pz, s, otherSize);
             canvas.moving(cx, cy, cz, mx, my, mz, 4);
         } else {
-            int n = lift[i] < 0F ? CLOD : PUFF;
-            facing(i, s, otherSize, ahead ? turn[i] : -turn[i], n);
+            // a clod is a shard (most of them triangles), a puff round
+            boolean clod = lift[i] < 0F;
+            int n = clod ? Shards.corners(piece[i]) : PUFF;
+            facing(i, s, otherSize, ahead ? turn[i] : -turn[i], n, clod);
             canvas.moving(cx, cy, cz, mx, my, mz, n);
         }
     }
@@ -767,7 +775,7 @@ public final class Particles {
      * {@code other} and turns it by {@code otherTurn}, its size and turn at
      * the frames' other end, so the shape grows and turns smoothly.
      */
-    private void facing(int i, float s, float other, float otherTurn, int n) {
+    private void facing(int i, float s, float other, float otherTurn, int n, boolean shard) {
         float px = x[i] + ox[i];
         float py = y[i] + oy[i];
         float pz = z[i] + oz[i];
@@ -782,12 +790,13 @@ public final class Particles {
         basis(px + sign * moveX - otherEyeX, py + sign * moveY - otherEyeY, pz + sign * moveZ - otherEyeZ);
         float step = (float) (2D * Math.PI / n);
         for (int k = 0; k < n; k++) {
-            float a = spin[i] + k * step;
-            float across = (float) Math.cos(a) * s;
-            float up = (float) Math.sin(a) * s;
+            float a = spin[i] + (shard ? Shards.angle(piece[i], k, n) : k * step);
+            float reach = shard ? Shards.reach(piece[i], k) : 1F;
+            float across = (float) Math.cos(a) * s * reach;
+            float up = (float) Math.sin(a) * s * reach;
             float b = a + otherTurn;
-            float acrossOther = (float) Math.cos(b) * other;
-            float upOther = (float) Math.sin(b) * other;
+            float acrossOther = (float) Math.cos(b) * other * reach;
+            float upOther = (float) Math.sin(b) * other * reach;
             float nx = ax * across + ux * up;
             float ny = uy * up;
             float nz = az * across + uz * up;

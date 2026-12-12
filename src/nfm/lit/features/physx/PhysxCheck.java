@@ -42,6 +42,7 @@ public final class PhysxCheck {
         c.stagePieces();
         c.wrecksBlastsAndSnow();
         c.restingLiesOn();
+        c.shapes();
         c.drawn();
         c.facesTurnedToTheEye();
         c.turnsBetweenTicks();
@@ -117,14 +118,16 @@ public final class PhysxCheck {
         ticks(19 * 10);
         int lying = 0;
         int resting = 0;
-        float off = 0F;
+        float thickest = 0F;
+        for (int n = 0; physx.pieceAt(n, at) != null; n++) {
+            thickest = Math.max(thickest, 2F * at[4]);
+        }
         Boolean rests;
         for (int n = 0; (rests = physx.pieceAt(n, at)) != null; n++) {
-            float under = GROUND - at[1];
-            // a box lying on the ground: its middle between its smallest and its largest half size above it
-            lying += under > at[4] - 1.5F && under < at[3] + 1.5F ? 1 : 0;
+            // on the ground, or on another panel (they fall in a heap): its lowest corner no higher than one is thick
+            physx.onFloor(n, GROUND, 1.5F, lies);
+            lying += lies[1] >= -1.5F && lies[1] <= thickest + 1.5F ? 1 : 0;
             resting += rests ? 1 : 0;
-            off = Math.max(off, Math.abs(under));
         }
         ExtrasCheck.check(F, "a hard hit knocks panels off the car", thrown == 3 && physx.count == 3,
                 "a hit of 160: " + thrown + " panels, " + physx.count + " loose pieces (one from "
@@ -132,8 +135,17 @@ public final class PhysxCheck {
         ExtrasCheck.check(F, "the pieces fly, tumble, fall and come to rest on the ground",
                 highest < GROUND - 40F && turned < 0.97F && lying == thrown && resting == thrown,
                 "highest " + ExtrasCheck.n(GROUND - highest) + " above the ground, turned to |w| "
-                        + ExtrasCheck.n(turned) + "; 12 s later " + lying + " of " + thrown + " lie on the ground, "
+                        + ExtrasCheck.n(turned) + "; 12 s later " + lying + " of " + thrown + " lie on the ground or on"
+                        + " each other, "
                         + resting + " at rest");
+    }
+
+    private final float[] lies = new float[2];
+
+    /** True if the {@code n}th loose piece lies on one of its faces on the floor at {@code floor}: three corners or more on it, none under it. */
+    private boolean liesOnAFace(int n, float floor) {
+        physx.onFloor(n, floor, 1.5F, lies);
+        return lies[0] >= 3F && Math.abs(lies[1]) <= 1.5F;
     }
 
     /** A car driven into the pieces lying there shoves them away. */
@@ -176,8 +188,9 @@ public final class PhysxCheck {
             }
         }
         physx.pieceAt(0, at);
-        float onFloor = 150F - at[1];
-        boolean floorOk = onFloor > 4F && onFloor < 12F && Math.abs(at[0] - 3000F) < 300F;
+        boolean floorOk = liesOnAFace(0, 150F) && Math.abs(at[0] - 3000F) < 300F;
+        int onFloor = (int) lies[0];
+        float underFloor = lies[1];
         physx.pieceAt(1, at);
         // the ramp's plane passes through (-3000, 190, 0): y - 190 = z tan 17; the piece was dropped on its middle
         float rampY = at[1];
@@ -185,8 +198,8 @@ public final class PhysxCheck {
         physx.pieceAt(2, at);
         float wallZ = at[2];
         ExtrasCheck.check(F, "a piece rests on a raised floor", floorOk,
-                "dropped over a floor 100 above the ground: its middle came to rest " + ExtrasCheck.n(onFloor)
-                        + " above the floor (a box 6 high lying, 10 on its end)");
+                "dropped over a floor 100 above the ground: it came to rest with " + onFloor + " of its corners on"
+                        + " the floor, its lowest " + ExtrasCheck.n(underFloor) + " above it");
         ExtrasCheck.check(F, "a piece meets a ramp above the ground", rampFirst < GROUND - 30F,
                 "dropped on a ramp whose middle is 60 above the ground: a second later its middle was "
                         + ExtrasCheck.n(GROUND - rampFirst) + " above the ground, in the end "
@@ -274,7 +287,51 @@ public final class PhysxCheck {
                 (PhysWorld.BODIES + 40) + " thrown: " + physx.count + " loose (room for " + PhysWorld.BODIES + ")");
     }
 
-    /** A piece ahead of the eye is drawn as a box of the faces turned to the eye; far off it is left out. */
+    /**
+     * The pieces are wedges, shards and plates, never boxes, and each comes to rest on one of its own faces on
+     * the ground (physx, "Pieces and particles come in different shapes"; the owner, 2026-12-12: "all physics
+     * particles right now seem to be squares"): a car wrecked, an explosion and a hard hit throw them.
+     */
+    private void shapes() {
+        start(true);
+        v.wasted[0] = true;
+        ticks(1);
+        // the wreck driven off, so its chunks fall clear of it
+        v.z[0] = -9000F;
+        Weather.blast(0F, 250F, -2500F, 1F);
+        v.hits = 1;
+        v.hitCar[0] = 1;
+        v.hitWheel[0] = 0;
+        v.hitForce[0] = 110F;
+        v.z[1] = 2500F;
+        ticks(1);
+        v.hits = 0;
+        v.z[1] = 9000F;
+        ticks(19 * 14);
+        java.util.Map<PieceShape, Integer> kinds = new java.util.TreeMap<>(
+                java.util.Comparator.comparingInt((PieceShape k) -> k.index));
+        int pieces = 0;
+        int onAFace = 0;
+        StringBuilder off = new StringBuilder();
+        for (int n = 0; physx.pieceAt(n, at) != null; n++) {
+            PieceShape kind = physx.shapeAt(n);
+            kinds.merge(kind, 1, Integer::sum);
+            pieces++;
+            if (liesOnAFace(n, GROUND)) {
+                onAFace++;
+            } else {
+                off.append(off.isEmpty() ? "; not: " : ", ").append(kind).append(' ').append((int) lies[0])
+                        .append(" corners on the ground, its lowest ").append(ExtrasCheck.n(lies[1])).append(" above");
+            }
+        }
+        ExtrasCheck.check(F, "the pieces are wedges, shards and plates, each at rest on a face of its own",
+                pieces >= 20 && !kinds.containsKey(PieceShape.BOX) && kinds.size() == 3 && onAFace == pieces,
+                "a wreck, an explosion and a hard hit threw " + pieces + " pieces: " + kinds + "; " + onAFace
+                        + " lie on a face, three corners or more on the ground, none under it" + off
+                        + (PhysWorld.notMade() == null ? "" : "; PhysX could not make " + PhysWorld.notMade()));
+    }
+
+    /** A piece ahead of the eye is drawn by the faces of its shape turned to the eye; far off it is left out. */
     private void drawn() {
         start(true);
         physx.piece(0F, 200F, 600F, 12F, 6F, 9F, 0F, 0F, 0F, 0xc02020, 19 * 60, false);
@@ -283,65 +340,75 @@ public final class PhysxCheck {
         int near = frame(canvas, 0F, 150F, 0F);
         int nearFaces = physx.drawnFaces;
         int far = frame(canvas, 0F, 150F, -PhysxFeature.SEEN - 500F);
-        ExtrasCheck.check(F, "a piece is drawn as a box", near >= 1 && near <= 3 && nearFaces == near && far == 0,
-                "one piece 600 ahead: " + near + " of its 6 faces drawn (those turned to the eye); from "
-                        + (int) (PhysxFeature.SEEN + 1100F) + " away: " + far);
+        PieceShape kind = physx.shapeAt(0);
+        ExtrasCheck.check(F, "a piece is drawn by its faces", near >= 1 && near <= 3 && nearFaces == near && far == 0,
+                "one piece 600 ahead, a " + kind + ": " + near + " of its " + kind.faces.length + " faces drawn (those"
+                        + " turned to the eye); from " + (int) (PhysxFeature.SEEN + 1100F) + " away: " + far);
     }
 
     /**
-     * The faces drawn are those turned to the eye, judged by each face's own corners: a piece lying still,
-     * seen from eyes all round it (each looking along a way that is in the piece's own frame never along a
-     * face, so three faces are turned to it), shows three faces, each turned to the eye, and from two eyes on
-     * opposite sides all six ("PhysX debris flipping each tick": four faces were judged by another face's
-     * side, the seam probe, 2026-12-04).
+     * The faces drawn are those turned to the eye, judged by each face's own corners: a wedge, a shard and a
+     * plate lying still, each seen from pairs of eyes on opposite sides of it (each looking along a way that is
+     * in the piece's own frame never along a face), show every face once over the pair, none turned away from
+     * its eye ("PhysX debris flipping each tick": four faces were judged by another face's side, the seam
+     * probe, 2026-12-04).
      */
     private void facesTurnedToTheEye() {
         start(true);
-        physx.piece(0F, 200F, 600F, 12F, 6F, 9F, 0F, 0F, 0F, 0xc02020, 19 * 60, false);
-        ticks(19 * 4);
-        physx.pieceAt(0, at);
+        // the first chunk thrown in a race is a wedge, the next a shard, a thin one a plate
+        float[][] sizes = {{12F, 6F, 9F}, {12F, 6F, 9F}, {12F, 2F, 9F}};
         float[][] ways = {{1F, 0.6F, 0.3F}, {-0.4F, 1F, 0.7F}, {0.5F, -0.3F, 1F}, {0.8F, 0.9F, -0.6F}};
         float[] way = new float[3];
         CheckCanvas canvas = new CheckCanvas();
         canvas.keeping = true;
-        int three = 0;
         int whole = 0;
+        int pairs = 0;
         int away = 0;
         StringBuilder drawn = new StringBuilder();
-        for (float[] w : ways) {
-            physx.turned(0, w[0], w[1], w[2], way);
-            int faces = 0;
-            for (int side = -1; side <= 1; side += 2) {
-                float ex = at[0] + side * way[0] * 1500F;
-                float ey = at[1] + side * way[1] * 1500F;
-                float ez = at[2] + side * way[2] * 1500F;
-                frame(canvas, ex, ey, ez);
-                for (float[] c : canvas.kept) {
-                    // the face's side by its winding (FACES are wound so that it points out of the box)
-                    float ax = c[3] - c[0];
-                    float ay = c[4] - c[1];
-                    float az = c[5] - c[2];
-                    float bx = c[6] - c[0];
-                    float by = c[7] - c[1];
-                    float bz = c[8] - c[2];
-                    float nx = ay * bz - az * by;
-                    float ny = az * bx - ax * bz;
-                    float nz = ax * by - ay * bx;
-                    if (nx * (ex - c[0]) + ny * (ey - c[1]) + nz * (ez - c[2]) <= 0F) {
-                        away++;
-                    }
-                }
-                int shown = canvas.kept.size();
-                three += shown == 3 ? 1 : 0;
-                faces += shown;
-                drawn.append(side < 0 ? (drawn.isEmpty() ? "" : ", ") : " and ").append(shown);
-            }
-            whole += faces == 6 ? 1 : 0;
+        // far apart, so each is the only one drawn from its own eyes
+        for (int p = 0; p < sizes.length; p++) {
+            physx.piece(p * 20000F, 200F, 600F, sizes[p][0], sizes[p][1], sizes[p][2], 0F, 0F, 0F, 0xc02020, 19 * 60,
+                    false);
         }
-        ExtrasCheck.check(F, "a piece shows the faces turned to the eye, and only those",
-                away == 0 && three == 2 * ways.length && whole == ways.length,
-                "a piece lying still seen from " + ways.length + " pairs of eyes on opposite sides: " + drawn
-                        + " faces drawn; " + whole + " of " + ways.length + " pairs drew all six, " + away
+        ticks(19 * 4);
+        for (int p = 0; p < sizes.length; p++) {
+            physx.pieceAt(p, at);
+            PieceShape kind = physx.shapeAt(p);
+            drawn.append(drawn.isEmpty() ? "" : "; ").append(kind).append(' ');
+            for (float[] w : ways) {
+                physx.turned(p, w[0], w[1], w[2], way);
+                int faces = 0;
+                for (int side = -1; side <= 1; side += 2) {
+                    float ex = at[0] + side * way[0] * 1500F;
+                    float ey = at[1] + side * way[1] * 1500F;
+                    float ez = at[2] + side * way[2] * 1500F;
+                    frame(canvas, ex, ey, ez);
+                    for (float[] c : canvas.kept) {
+                        // the face's side by its winding (each face is wound to point out of the piece)
+                        float ax = c[3] - c[0];
+                        float ay = c[4] - c[1];
+                        float az = c[5] - c[2];
+                        float bx = c[6] - c[0];
+                        float by = c[7] - c[1];
+                        float bz = c[8] - c[2];
+                        float nx = ay * bz - az * by;
+                        float ny = az * bx - ax * bz;
+                        float nz = ax * by - ay * bx;
+                        if (nx * (ex - c[0]) + ny * (ey - c[1]) + nz * (ez - c[2]) <= 0F) {
+                            away++;
+                        }
+                    }
+                    faces += canvas.kept.size();
+                    drawn.append(side < 0 ? (w == ways[0] ? "" : ", ") : "+").append(canvas.kept.size());
+                }
+                whole += faces == kind.faces.length ? 1 : 0;
+                pairs++;
+            }
+            drawn.append(" of ").append(kind.faces.length);
+        }
+        ExtrasCheck.check(F, "a piece shows the faces turned to the eye, and only those", away == 0 && whole == pairs,
+                "pieces lying still, each seen from " + ways.length + " pairs of eyes on opposite sides: " + drawn
+                        + " faces drawn; " + whole + " of " + pairs + " pairs drew every face once, " + away
                         + " faces drawn turned away from their eye");
     }
 
@@ -362,8 +429,8 @@ public final class PhysxCheck {
         float[] there = new float[3];
         float[] goes = new float[3];
         float[] last = null;
-        float[][] lastCorners = new float[8][3];
-        float[][] lastBefore = new float[8][3];
+        float[][] lastCorners = new float[PieceShape.MOST_CORNERS][3];
+        float[][] lastBefore = new float[PieceShape.MOST_CORNERS][3];
         java.util.List<Float> round = new java.util.ArrayList<>();
         java.util.List<Float> straight = new java.util.ArrayList<>();
         float worst = 0F;
@@ -401,7 +468,7 @@ public final class PhysxCheck {
             // while it tumbles: turning at least 3 degrees a tick in both ticks
             boolean tumbling = last != null && angle > 0.05F
                     && last[6] * last[6] + last[7] * last[7] + last[8] * last[8] > 0.05F * 0.05F;
-            for (int k = 0; k < 8; k++) {
+            for (int k = 0; k < physx.shapeAt(0).corners(); k++) {
                 float[] now = new float[3];
                 float[] before = new float[3];
                 corner(k, false, now);
@@ -442,9 +509,10 @@ public final class PhysxCheck {
                         + String.format("%.1f", straightBend));
     }
 
-    /** Corner {@code k} of the check's piece as it lies now, or a tick ago if {@code before}, into {@code out}. */
+    /** Corner {@code k} of the check's piece (half sizes 12, 6, 9) as it lies now, or a tick ago if {@code before}, into {@code out}. */
     private void corner(int k, boolean before, float[] out) {
-        physx.placed(0, before, (k & 4) == 0 ? -12F : 12F, (k & 2) == 0 ? -6F : 6F, (k & 1) == 0 ? -9F : 9F, out);
+        PieceShape kind = physx.shapeAt(0);
+        physx.placed(0, before, kind.x[k] * 12F, kind.y[k] * 6F, kind.z[k] * 9F, out);
     }
 
     /** How a point {@code r} from the middle of a piece handed over turning with {@code t} goes round it: w x r. */
@@ -477,7 +545,7 @@ public final class PhysxCheck {
     /** How far {@code at} is from the nearest corner of the check's piece as it lies now, or a tick ago if {@code before}. */
     private float nearestCorner(float[] at, boolean before, float[] corner) {
         float nearest = Float.MAX_VALUE;
-        for (int k = 0; k < 8; k++) {
+        for (int k = 0; k < physx.shapeAt(0).corners(); k++) {
             corner(k, before, corner);
             float dx = at[0] - corner[0];
             float dy = at[1] - corner[1];

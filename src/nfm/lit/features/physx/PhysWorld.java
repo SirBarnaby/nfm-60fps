@@ -11,9 +11,18 @@ import physx.common.PxIDENTITYEnum;
 import physx.common.PxQuat;
 import physx.common.PxTolerancesScale;
 import physx.common.PxTransform;
+import physx.common.PxBoundedData;
 import physx.common.PxVec3;
+import physx.cooking.PxConvexFlagEnum;
+import physx.cooking.PxConvexFlags;
+import physx.cooking.PxConvexMeshDesc;
+import physx.cooking.PxCookingParams;
 import physx.extensions.PxRigidBodyExt;
 import physx.geometry.PxBoxGeometry;
+import physx.geometry.PxConvexMesh;
+import physx.geometry.PxConvexMeshGeometry;
+import physx.geometry.PxGeometry;
+import physx.geometry.PxMeshScale;
 import physx.physics.PxFilterData;
 import physx.physics.PxMaterial;
 import physx.physics.PxPhysics;
@@ -25,6 +34,7 @@ import physx.physics.PxSceneDesc;
 import physx.physics.PxShape;
 import physx.physics.PxShapeFlagEnum;
 import physx.physics.PxShapeFlags;
+import physx.support.PxArray_PxVec3;
 
 /**
  * The PhysX scene of a race (physx, "PhysX to try out"): the only class
@@ -35,8 +45,10 @@ import physx.physics.PxShapeFlags;
  * step is a race tick (in two halves), and down is the way y grows. In it
  * stand the flat ground, the stage's pieces (floors, walls and ramps, as
  * boxes), and a box for each car that is moved to where the car is every
- * tick, so it shoves what lies in its way. The loose pieces are boxes PhysX
- * moves. Nothing here reaches the race: it reads the race's copy.
+ * tick, so it shoves what lies in its way. The loose pieces PhysX moves are
+ * wedges, shards and plates ({@link PieceShape}), each made once as a convex
+ * shape and scaled to the piece, or boxes where that cannot be done. Nothing
+ * here reaches the race: it reads the race's copy.
  */
 final class PhysWorld {
 
@@ -47,6 +59,8 @@ final class PhysWorld {
     /** A piece moves no faster than this, units a tick: a fast car's shove stays in sight. */
     private static final float FASTEST = 110F;
     private static final float GROUND = 250F;
+    /** A loose piece sleeps below this energy of its own, (units a tick) squared: under a tenth of a unit a tick. */
+    private static final float SLEEPS = 0.005F;
     /** A car set down farther than this from where it was is put there, not swept there. */
     private static final float JUMP = 500F;
 
@@ -58,6 +72,12 @@ final class PhysWorld {
     private static PxMaterial soft;
     private static PxShapeFlags flags;
     private static PxFilterData filter;
+    /** Each shape PhysX holds made ({@link PieceShape#index}); null where it could not be made (a box stands in). */
+    private static final PxConvexMesh[] convex = new PxConvexMesh[PieceShape.ALL.length];
+    /** The size a shape is made at, units a half size: big enough for PhysX's tolerances (a length of 50). */
+    private static final float MADE_AT = 50F;
+    /** Why a shape could not be made, or null. */
+    private static String notMade;
 
     private PxScene scene;
     private final PxVec3 v = new PxVec3(0F, 0F, 0F);
@@ -99,6 +119,61 @@ final class PhysWorld {
         flags = new PxShapeFlags(
                 (byte) (PxShapeFlagEnum.eSCENE_QUERY_SHAPE.value | PxShapeFlagEnum.eSIMULATION_SHAPE.value));
         filter = new PxFilterData(1, 1, 0, 0);
+        PxCookingParams params = new PxCookingParams(scale);
+        for (PieceShape shape : PieceShape.ALL) {
+            if (shape != PieceShape.BOX) {
+                try {
+                    convex[shape.index] = make(params, shape);
+                } catch (Throwable e) {
+                    notMade = shape + ": " + e;
+                }
+            }
+        }
+        params.destroy();
+    }
+
+    /** {@code shape} as a convex shape, its corners at {@link #MADE_AT} a half size; null if PhysX says no. */
+    private static PxConvexMesh make(PxCookingParams params, PieceShape shape) {
+        PxArray_PxVec3 points = new PxArray_PxVec3();
+        PxVec3 corner = new PxVec3();
+        for (int k = 0; k < shape.corners(); k++) {
+            corner.setX(shape.x[k] * MADE_AT);
+            corner.setY(shape.y[k] * MADE_AT);
+            corner.setZ(shape.z[k] * MADE_AT);
+            points.pushBack(corner);
+        }
+        PxBoundedData data = new PxBoundedData();
+        data.setCount(points.size());
+        data.setStride(PxVec3.SIZEOF);
+        data.setData(points.begin());
+        PxConvexMeshDesc desc = new PxConvexMeshDesc();
+        desc.setPoints(data);
+        PxConvexFlags how = new PxConvexFlags((short) PxConvexFlagEnum.eCOMPUTE_CONVEX.value);
+        desc.setFlags(how);
+        PxConvexMesh mesh = PxTopLevelFunctions.CreateConvexMesh(params, desc);
+        how.destroy();
+        desc.destroy();
+        data.destroy();
+        corner.destroy();
+        points.destroy();
+        if (mesh == null) {
+            notMade = shape + ": PhysX made nothing";
+        } else if (mesh.getNbVertices() != shape.corners()) {
+            notMade = shape + ": " + mesh.getNbVertices() + " corners made of " + shape.corners();
+            mesh.release();
+            return null;
+        }
+        return mesh;
+    }
+
+    /** True if PhysX holds {@code shape}: a piece of it collides as it is drawn (a box always). */
+    static boolean made(PieceShape shape) {
+        return shape == PieceShape.BOX || convex[shape.index] != null;
+    }
+
+    /** Why a shape could not be made, or null if every one was. */
+    static String notMade() {
+        return notMade;
     }
 
     /** PhysX's version, such as 5.4.1. */
@@ -330,14 +405,14 @@ final class PhysWorld {
     }
 
     /**
-     * Loose piece {@code slot} from now on: a box of half sizes
-     * {@code (hx, hy, hz)} at {@code (x, y, z)}, moving {@code (vx, vy, vz)}
+     * Loose piece {@code slot} from now on: a {@code kind} (a box where PhysX
+     * does not hold it) of half sizes {@code (hx, hy, hz)} at {@code (x, y, z)}, moving {@code (vx, vy, vz)}
      * a tick and turning {@code (wx, wy, wz)} radians a tick, {@code snow}
      * if it is a lump of snow (it hardly bounces). Whatever the slot held is
      * gone.
      */
-    void spawn(int slot, float x, float y, float z, float hx, float hy, float hz, float vx, float vy, float vz,
-            float wx, float wy, float wz, boolean snow) {
+    void spawn(int slot, PieceShape kind, float x, float y, float z, float hx, float hy, float hz, float vx, float vy,
+            float vz, float wx, float wy, float wz, boolean snow) {
         drop(slot);
         identity();
         v.setX(x);
@@ -345,8 +420,22 @@ final class PhysWorld {
         v.setZ(z);
         pose.setP(v);
         pose.setQ(q);
-        PxBoxGeometry geometry = new PxBoxGeometry(hx, hy, hz);
+        PxGeometry geometry;
+        PxMeshScale sized = null;
+        PxConvexMesh mesh = convex[kind.index];
+        if (mesh != null) {
+            v.setX(hx / MADE_AT);
+            v.setY(hy / MADE_AT);
+            v.setZ(hz / MADE_AT);
+            sized = new PxMeshScale(v, q);
+            geometry = new PxConvexMeshGeometry(mesh, sized);
+        } else {
+            geometry = new PxBoxGeometry(hx, hy, hz);
+        }
         PxShape shape = physics.createShape(geometry, snow ? soft : hard, true, flags);
+        if (sized != null) {
+            sized.destroy();
+        }
         geometry.destroy();
         shape.setSimulationFilterData(filter);
         PxRigidDynamic b = physics.createRigidDynamic(pose);
@@ -358,6 +447,9 @@ final class PhysWorld {
         b.setMaxDepenetrationVelocity(8F);
         b.setLinearDamping(0.004F);
         b.setAngularDamping(0.02F);
+        // it sleeps only once still: a wedge tipping slowly off an edge falls on over a face rather than sleeping
+        // balanced on the edge (PhysX's own threshold sleeps it below half a unit a tick)
+        b.setSleepThreshold(SLEEPS);
         v.setX(vx);
         v.setY(vy);
         v.setZ(vz);

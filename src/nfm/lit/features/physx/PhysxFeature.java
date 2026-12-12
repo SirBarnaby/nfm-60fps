@@ -73,6 +73,10 @@ public final class PhysxFeature implements Feature {
     private final float[] halfX = new float[BODIES];
     private final float[] halfY = new float[BODIES];
     private final float[] halfZ = new float[BODIES];
+    /** Each piece's shape. */
+    private final PieceShape[] shape = new PieceShape[BODIES];
+    /** Chunks thrown since the race started, of any kind: every other one is a shard, the rest wedges. */
+    private int thrown;
     /** Each piece's place and turn after the last tick, and after the one before. */
     private final float[] now = new float[BODIES * 7];
     private final float[] was = new float[BODIES * 7];
@@ -89,13 +93,13 @@ public final class PhysxFeature implements Feature {
     private float eyeZ;
     private final float[] out = new float[7];
     private final float[] p = new float[3];
-    private final float[] cornerX = new float[8];
-    private final float[] cornerY = new float[8];
-    private final float[] cornerZ = new float[8];
+    private final float[] cornerX = new float[PieceShape.MOST_CORNERS];
+    private final float[] cornerY = new float[PieceShape.MOST_CORNERS];
+    private final float[] cornerZ = new float[PieceShape.MOST_CORNERS];
     /* the corners at the drawn tick's other end */
-    private final float[] otherX = new float[8];
-    private final float[] otherY = new float[8];
-    private final float[] otherZ = new float[8];
+    private final float[] otherX = new float[PieceShape.MOST_CORNERS];
+    private final float[] otherY = new float[PieceShape.MOST_CORNERS];
+    private final float[] otherZ = new float[PieceShape.MOST_CORNERS];
     private final float[] cx = new float[4];
     private final float[] cy = new float[4];
     private final float[] cz = new float[4];
@@ -104,8 +108,8 @@ public final class PhysxFeature implements Feature {
     /** Faces drawn in the last frame. */
     int drawnFaces;
     /* the faces of the piece being drawn, in the order they are drawn, and how far each is turned to the eye */
-    private final int[] order = new int[6];
-    private final float[] facing = new float[6];
+    private final int[] order = new int[PieceShape.MOST_FACES];
+    private final float[] facing = new float[PieceShape.MOST_FACES];
 
     private PhysxFeature() {
     }
@@ -144,6 +148,7 @@ public final class PhysxFeature implements Feature {
         chunks = 0;
         snowLumps = 0;
         handed = 0;
+        thrown = 0;
         java.util.Arrays.fill(live, false);
         dice.reset(race.seed, "physx");
         show = Boolean.getBoolean("nfm.physx.show");
@@ -364,8 +369,10 @@ public final class PhysxFeature implements Feature {
         if (live[i]) {
             keep(i);
         }
-        world.spawn(i, x, y, z, hx, hy, hz, vx, vy, vz, dice.between(-0.4F, 0.4F), dice.between(-0.4F, 0.4F),
+        PieceShape kind = shapeOf(hx, hy, hz);
+        world.spawn(i, kind, x, y, z, hx, hy, hz, vx, vy, vz, dice.between(-0.4F, 0.4F), dice.between(-0.4F, 0.4F),
                 dice.between(-0.4F, 0.4F), snow);
+        shape[i] = kind;
         if (!live[i]) {
             count++;
         }
@@ -385,6 +392,18 @@ public final class PhysxFeature implements Feature {
         was[i * 7 + 2] -= vz;
     }
 
+    /**
+     * The shape of a piece of half sizes {@code (hx, hy, hz)}: a plate if it is thin (a panel), else a wedge or
+     * a shard in turn; a box only where PhysX could not make the shape.
+     */
+    private PieceShape shapeOf(float hx, float hy, float hz) {
+        float least = Math.min(hx, Math.min(hy, hz));
+        float most = Math.max(hx, Math.max(hy, hz));
+        PieceShape kind = least < most * 0.35F ? PieceShape.PLATE : (thrown++ & 1) == 0 ? PieceShape.WEDGE
+                : PieceShape.SHARD;
+        return PhysWorld.made(kind) ? kind : PieceShape.BOX;
+    }
+
     /** True while the race keeps the pieces that land ({@link Strewn}): a piece at rest is handed over rather than fading. */
     private static boolean kept() {
         return CarLooks.debris() != null;
@@ -393,7 +412,8 @@ public final class PhysxFeature implements Feature {
     /**
      * Piece {@code i} leaves PhysX and lies on where it is, for the rest of
      * the race, with every other piece that stays ({@link Strewn}): a block
-     * as tall as its side that stands most upright, as wide as the others.
+     * as tall as its side that stands most upright, as wide as the others, on
+     * three corners if it was a wedge, a shard or a plate.
      */
     private void keep(int i) {
         Strewn strewn = CarLooks.debris();
@@ -420,8 +440,13 @@ public final class PhysxFeature implements Feature {
             along = other;
         }
         turn(now, at, along == 0 ? 1F : 0F, along == 1 ? 1F : 0F, along == 2 ? 1F : 0F, p);
-        strewn.dropBlock(now[at], now[at + 1], now[at + 2], half[along] * 2F, half[upright] * 2F, rgb[i],
-                (float) Math.atan2(p[2], p[0]));
+        float angle = (float) Math.atan2(p[2], p[0]);
+        if (shape[i] == PieceShape.BOX) {
+            strewn.dropBlock(now[at], now[at + 1], now[at + 2], half[along] * 2F, half[upright] * 2F, rgb[i], angle);
+        } else {
+            // a wedge, shard or plate lies on as a low block on three corners, not a box
+            strewn.dropPrism(now[at], now[at + 1], now[at + 2], half[along] * 2F, half[upright] * 2F, rgb[i], angle);
+        }
         handed++;
     }
 
@@ -444,6 +469,38 @@ public final class PhysxFeature implements Feature {
             }
         }
         return null;
+    }
+
+    /** For checks: the {@code n}th loose piece's shape, or null past the last. */
+    PieceShape shapeAt(int n) {
+        for (int i = 0; i < BODIES; i++) {
+            if (live[i] && n-- == 0) {
+                return shape[i];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * For checks: how the {@code n}th loose piece lies on a floor at height {@code floor}: how many of its
+     * corners are within {@code near} of it, into {@code out[0]}, and how far its lowest corner is above it
+     * (below it: less than 0) into {@code out[1]}.
+     */
+    void onFloor(int n, float floor, float near, float[] out) {
+        for (int i = 0; i < BODIES; i++) {
+            if (live[i] && n-- == 0) {
+                corners(i, now, otherX, otherY, otherZ);
+                int on = 0;
+                float lowest = Float.NEGATIVE_INFINITY;
+                for (int k = 0; k < shape[i].corners(); k++) {
+                    on += Math.abs(otherY[k] - floor) <= near ? 1 : 0;
+                    lowest = Math.max(lowest, otherY[k]);
+                }
+                out[0] = on;
+                out[1] = floor - lowest;
+                return;
+            }
+        }
     }
 
     /** For checks: {@code (x, y, z)} in the {@code n}th loose piece's own frame, turned as the piece lies now. */
@@ -515,24 +572,6 @@ public final class PhysxFeature implements Feature {
         }
     }
 
-    /**
-     * The six faces by their corners, each wound the same way round as seen from outside. A corner's number
-     * holds its side along x in bit 2, along y in bit 1 and along z in bit 0 (see {@link #corners}), so the
-     * faces are the box's -x, +x, -y, +y, -z and +z sides, in that order.
-     */
-    private static final int[][] FACES = {
-        {0, 1, 3, 2}, {4, 6, 7, 5}, {0, 4, 5, 1}, {2, 3, 7, 6}, {0, 2, 6, 4}, {1, 5, 7, 3},
-    };
-    /**
-     * Each face's outward side, in the box's own numbers, in the order of {@link #FACES}. The x and z sides
-     * were once swapped here, so four faces of every piece were shown or hidden by another face's side: a
-     * tumbling piece showed faces turned away and hid faces turned to the eye, and flipped as it turned
-     * (the seam probe, 2026-12-04: 20-38% of a piece's outline drawn wrong, 0.3% once put right).
-     */
-    private static final float[][] OUT = {
-        {-1, 0, 0}, {1, 0, 0}, {0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1},
-    };
-
     @Override
     public void draw(Canvas canvas, int i) {
         if (i < 0 || i >= BODIES || !live[i]) {
@@ -545,7 +584,7 @@ public final class PhysxFeature implements Feature {
         corners(i, given, cornerX, cornerY, cornerZ);
         corners(i, behind ? now : was, otherX, otherY, otherZ);
         int at = i * 7;
-        int faces = facesShown(at, behind ? otherX : cornerX, behind ? otherY : cornerY, behind ? otherZ : cornerZ,
+        int faces = facesShown(i, behind ? otherX : cornerX, behind ? otherY : cornerY, behind ? otherZ : cornerZ,
                 behind ? cornerX : otherX, behind ? cornerY : otherY, behind ? cornerZ : otherZ);
         // between the ticks the piece moves on and turns on: its corners go round its middle, not straight
         // across from one tick's pose to the next (which bent their paths at every tick and shrank a fast
@@ -556,40 +595,43 @@ public final class PhysxFeature implements Feature {
         float vz = now[at + 2] - was[at + 2];
         int left = lasts[i] - (tick - born[i]);
         canvas.dither(left >= FADES ? 1F : Math.max(0.05F, left / (float) FADES));
+        int[][] all = shape[i].faces;
+        float[] nowX = behind ? otherX : cornerX;
+        float[] nowY = behind ? otherY : cornerY;
+        float[] nowZ = behind ? otherZ : cornerZ;
         for (int n = 0; n < faces; n++) {
-            int f = order[n];
+            int[] face = all[order[n]];
             // lit from above and from one side, as the snow's heaps are
-            turn(now, at, OUT[f][0], OUT[f][1], OUT[f][2], p);
-            float lit = Math.max(0F, Math.min(1F, 0.55F - 0.35F * p[1] + 0.25F * (p[0] * 0.6F - p[2] * 0.8F)));
+            out(face, nowX, nowY, nowZ, p);
+            float len = (float) Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]) + 1e-9F;
+            float lit = Math.max(0F, Math.min(1F, 0.55F + (-0.35F * p[1] + 0.25F * (p[0] * 0.6F - p[2] * 0.8F)) / len));
             canvas.color(canvas.fog(Rgb.times(rgb[i], 0.5F + 0.5F * lit), now[at], now[at + 1], now[at + 2]));
-            for (int k = 0; k < 4; k++) {
-                int c = FACES[f][k];
-                cx[k] = cornerX[c];
-                cy[k] = cornerY[c];
-                cz[k] = cornerZ[c];
+            for (int k = 0; k < face.length; k++) {
+                cx[k] = cornerX[face[k]];
+                cy[k] = cornerY[face[k]];
+                cz[k] = cornerZ[face[k]];
             }
             canvas.turning(cx, cy, cz, given[at], given[at + 1], given[at + 2], vx, vy, vz, spin[0], spin[1], spin[2],
-                    4);
+                    face.length);
             drawnFaces++;
         }
         canvas.dither(1F);
     }
 
     /**
-     * Which faces of the piece at {@code at} are drawn, into {@link #order}, and how many: each face turned
+     * Which faces of piece {@code i} are drawn, into {@link #order}, and how many: each face turned
      * to the eye at either end of the tick drawn (corners {@code n*} at its end, {@code w*} at its start),
      * those turned away the most drawn first. A face of a tumbling piece then neither comes nor goes at a
      * tick: while it is turned away it lies behind the faces turned to the eye, drawn over it ("PhysX debris
      * flipping each tick", the seam probe, 2026-12-04).
      */
-    private int facesShown(int at, float[] nx, float[] ny, float[] nz, float[] wx, float[] wy, float[] wz) {
+    private int facesShown(int i, float[] nx, float[] ny, float[] nz, float[] wx, float[] wy, float[] wz) {
         int faces = 0;
-        for (int f = 0; f < 6; f++) {
-            int first = FACES[f][0];
-            turn(now, at, OUT[f][0], OUT[f][1], OUT[f][2], p);
-            float end = (eyeX - nx[first]) * p[0] + (eyeY - ny[first]) * p[1] + (eyeZ - nz[first]) * p[2];
-            turn(was, at, OUT[f][0], OUT[f][1], OUT[f][2], p);
-            float start = (eyeX - wx[first]) * p[0] + (eyeY - wy[first]) * p[1] + (eyeZ - wz[first]) * p[2];
+        int[][] all = shape[i].faces;
+        for (int f = 0; f < all.length; f++) {
+            // how far the eye is in front of the face's plane, at each end
+            float end = inFront(all[f], nx, ny, nz);
+            float start = inFront(all[f], wx, wy, wz);
             if (end <= 0F && start <= 0F) {
                 continue;
             }
@@ -606,12 +648,37 @@ public final class PhysxFeature implements Feature {
         return faces;
     }
 
-    /** Piece {@code i}'s eight corners in the world, by the poses in {@code poses}. */
+    /** How far the eye is in front of face {@code face} of the corners given (behind it: below 0). */
+    private float inFront(int[] face, float[] x, float[] y, float[] z) {
+        out(face, x, y, z, p);
+        float len = (float) Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
+        int c = face[0];
+        float d = (eyeX - x[c]) * p[0] + (eyeY - y[c]) * p[1] + (eyeZ - z[c]) * p[2];
+        return len > 0F ? d / len : d;
+    }
+
+    /**
+     * Which way face {@code face} of the corners given points, out of the piece, into {@code out}: across its first
+     * three corners, as long as twice their triangle is large.
+     */
+    private static void out(int[] face, float[] x, float[] y, float[] z, float[] out) {
+        float ax = x[face[1]] - x[face[0]];
+        float ay = y[face[1]] - y[face[0]];
+        float az = z[face[1]] - z[face[0]];
+        float bx = x[face[2]] - x[face[0]];
+        float by = y[face[2]] - y[face[0]];
+        float bz = z[face[2]] - z[face[0]];
+        out[0] = ay * bz - az * by;
+        out[1] = az * bx - ax * bz;
+        out[2] = ax * by - ay * bx;
+    }
+
+    /** Piece {@code i}'s corners in the world, by the poses in {@code poses}. */
     private void corners(int i, float[] poses, float[] x, float[] y, float[] z) {
         int at = i * 7;
-        for (int k = 0; k < 8; k++) {
-            turn(poses, at, (k & 4) == 0 ? -halfX[i] : halfX[i], (k & 2) == 0 ? -halfY[i] : halfY[i],
-                    (k & 1) == 0 ? -halfZ[i] : halfZ[i], p);
+        PieceShape kind = shape[i];
+        for (int k = 0; k < kind.corners(); k++) {
+            turn(poses, at, kind.x[k] * halfX[i], kind.y[k] * halfY[i], kind.z[k] * halfZ[i], p);
             x[k] = poses[at] + p[0];
             y[k] = poses[at + 1] + p[1];
             z[k] = poses[at + 2] + p[2];
