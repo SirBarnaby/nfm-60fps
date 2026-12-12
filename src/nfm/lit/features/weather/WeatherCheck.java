@@ -132,6 +132,7 @@ public final class WeatherCheck {
             c.theGrid();
             c.cellsWithoutGarbage();
             c.trenchesCutAnywhere();
+            c.trenchWallsBetweenTicks();
             c.wipers();
             c.wipersFromTheHelmet();
             c.snowTrailsAndHeaps();
@@ -2898,6 +2899,112 @@ public final class WeatherCheck {
                         + " of the " + SnowPress.MOST_TILES + " tiles taken after " + full + " ticks, and 40 ticks"
                         + " on the player's own rut 600 behind it still " + n(mine) + " up in a bed " + n(myBed)
                         + " up, filling in with the snowfall (it is in sight)");
+    }
+
+    /**
+     * The frames between ticks see a trench kept at a tick from where the camera has moved to since (the card's
+     * played frames, 2026-12-12: sky through a trench's own walls and floor): every face of the pressed snow turned
+     * to the eye of such a frame was drawn at the tick, the camera moved as a fast car's does in a tick, ahead,
+     * aside, up and down.
+     */
+    private void trenchWallsBetweenTicks() {
+        backCars = "check";
+        lowCars = true;
+        start(Weather.SNOW);
+        backCars = null;
+        lowCars = false;
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        v.x[0] = 61000F;
+        v.z[0] = -47000F;
+        for (int t = 0; t < 30; t++) {
+            drive(40F, t < 15 ? 0F : 14F, true);
+        }
+        float ex = v.x[0] + 30F;
+        float ez = v.z[0] - 800F;
+        float[][] moves = {{0F, 0F, 220F}, {200F, 0F, 100F}, {-200F, 0F, 100F}, {0F, -80F, 200F}, {0F, 60F, 200F},
+                {150F, -60F, -150F}};
+        Set<String> atTick = new HashSet<>();
+        for (float[] c : pressFaces(snow, ex, 120F, ez)) {
+            atTick.add(faceKey(c));
+        }
+        int facing = 0;
+        int missing = 0;
+        for (float[] m : moves) {
+            float mx = ex + m[0];
+            float my = 120F + m[1];
+            float mz = ez + m[2];
+            for (float[] c : pressFaces(snow, mx, my, mz)) {
+                if (c.length != 9 || !turnedTo(c, mx, my, mz) || !nearBoth(c, ex, ez, mx, mz)) {
+                    continue;
+                }
+                facing++;
+                missing += atTick.contains(faceKey(c)) ? 0 : 1;
+            }
+        }
+        canvas.keeping = false;
+        check(F, "a trench kept at a tick shows whole from where the camera moves to before the next", facing > 2000
+                && missing == 0, missing + " of " + facing + " faces of pressed snow turned to the eye of a frame"
+                + " between ticks were left out at the tick (the eye moved up to 250 ahead, aside, up and down; "
+                + atTick.size() + " faces drawn at the tick)");
+    }
+
+    /** The faces of the pressed snow drawn from the eye at {@code (x, y, z)} looking along z: their corners. */
+    private java.util.List<float[]> pressFaces(Snow snow, float x, float y, float z) {
+        DrawQueue queue = new DrawQueue();
+        queue.begin(x, y, z, v.tick);
+        queue.view(0, 0F, 0F, 16F / 9F);
+        Ahead eye = new Ahead();
+        eye.from(queue);
+        snow.field.clearHoles();
+        snow.press.holes(eye);
+        canvas.reset();
+        canvas.keeping = true;
+        snow.press.draw(canvas, eye);
+        snow.field.clearHoles();
+        return new java.util.ArrayList<>(canvas.kept);
+    }
+
+    /** Face {@code c}'s three corners, whatever their order, to a unit. */
+    private static String faceKey(float[] c) {
+        String[] k = new String[3];
+        for (int i = 0; i < 3; i++) {
+            k[i] = Math.round(c[i * 3]) + "," + Math.round(c[i * 3 + 1]) + "," + Math.round(c[i * 3 + 2]);
+        }
+        java.util.Arrays.sort(k);
+        return String.join(";", k);
+    }
+
+    /** Whether the eye at {@code (x, y, z)} sees face {@code c}'s top (up is towards lesser y). */
+    private static boolean turnedTo(float[] c, float x, float y, float z) {
+        float ux = c[3] - c[0];
+        float uy = c[4] - c[1];
+        float uz = c[5] - c[2];
+        float wx = c[6] - c[0];
+        float wy = c[7] - c[1];
+        float wz = c[8] - c[2];
+        float nx = uy * wz - uz * wy;
+        float ny = uz * wx - ux * wz;
+        float nz = ux * wy - uy * wx;
+        float sign = ny > 0F ? -1F : 1F;
+        return sign * ((x - c[0]) * nx + (y - c[1]) * ny + (z - c[2]) * nz) > 0F;
+    }
+
+    /**
+     * Whether face {@code c} lies well inside what both eyes draw alike: ahead of each by more than the cut at the
+     * eye, and near enough that its tile is drawn in the finest cells from both ({@link SnowPress#FINE}).
+     */
+    private static boolean nearBoth(float[] c, float ax, float az, float bx, float bz) {
+        for (int i = 0; i < 3; i++) {
+            float x = c[i * 3];
+            float z = c[i * 3 + 2];
+            if (z - az < Ahead.NEAR + 20F || z - bz < Ahead.NEAR + 20F
+                    || Math.hypot(x - ax, z - az) > SnowPress.FINE - 100F
+                    || Math.hypot(x - bx, z - bz) > SnowPress.FINE - 100F) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Car 1 drives on {@code speed} a tick with every wheel on the ground, the rear wheels wider apart ({@link #tread}). */

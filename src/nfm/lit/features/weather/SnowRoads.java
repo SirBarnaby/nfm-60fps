@@ -676,9 +676,9 @@ final class SnowRoads {
         pz[k] = z;
     }
 
-    /** The end of a bank: its cross-section from point {@code at}, facing {@code (wx, wz)}; drawn if turned to the eye. */
+    /** The end of a bank: its cross-section from point {@code at}, facing {@code (wx, wz)}; drawn unless turned from the eye ({@link Ahead#turnedFrom}). */
     private void end(Canvas canvas, int at, float wx, float wz, int lit, int shade) {
-        if ((eye.eyeX - px[at]) * wx + (eye.eyeZ - pz[at]) * wz <= 0F) {
+        if (eye.turnedFrom(px[at], py[at], pz[at], wx, 0F, wz)) {
             drawnBack++;
             return;
         }
@@ -693,7 +693,7 @@ final class SnowRoads {
         }
     }
 
-    /** A face of a bank through points {@code a, b, c}, lit by its true slope as heaped snow; none if turned from the eye. */
+    /** A face of a bank through points {@code a, b, c}, lit by its true slope as heaped snow; none if turned from the eye ({@link Ahead#turnedFrom}). */
     private void face(Canvas canvas, int a, int b, int c, int lit, int shade) {
         float ux = px[b] - px[a];
         float uy = py[b] - py[a];
@@ -709,7 +709,7 @@ final class SnowRoads {
             ny = -ny;
             nz = -nz;
         }
-        if ((eye.eyeX - px[a]) * nx + (eye.eyeY - py[a]) * ny + (eye.eyeZ - pz[a]) * nz <= 0F) {
+        if (eye.turnedFrom(px[a], py[a], pz[a], nx, ny, nz)) {
             drawnBack++;
             return;
         }

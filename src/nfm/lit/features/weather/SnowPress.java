@@ -957,7 +957,6 @@ final class SnowPress {
     /* ------------------------------------------------------------ drawing */
 
     private float eyeX;
-    private float eyeY;
     private float eyeZ;
 
     /**
@@ -972,7 +971,6 @@ final class SnowPress {
         turnedAway = 0;
         drawnMarks = 0;
         eyeX = eye.eyeX;
-        eyeY = eye.eyeY;
         eyeZ = eye.eyeZ;
         if (tiles.isEmpty()) {
             return;
@@ -1293,7 +1291,8 @@ final class SnowPress {
             cz[n] = z0 + (at / (CELLS + 1)) * cell;
             cy[n] = GROUND - tops[at];
         }
-        // a face turned from the eye is hidden by those in front of it (the snow is one surface seen from above)
+        // a face turned from the eye is hidden by those in front of it (the snow is one surface seen from above),
+        // and stays hidden from where the camera moves to before the next tick
         float ux = cx[1] - cx[0];
         float uy = cy[1] - cy[0];
         float uz = cz[1] - cz[0];
@@ -1308,7 +1307,7 @@ final class SnowPress {
             ny = -ny;
             nz = -nz; // turned up (y grows downwards)
         }
-        if ((eyeX - cx[0]) * nx + (eyeY - cy[0]) * ny + (eyeZ - cz[0]) * nz < 0F) {
+        if (eye.turnedFrom(cx[0], cy[0], cz[0], nx, ny, nz)) {
             turnedAway++;
             return;
         }
