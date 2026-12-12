@@ -1,0 +1,92 @@
+== card run m2-depth-physx-day
+options: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.features=looks -Dnfm.physx=on -Dnfm.physx.show=true -Dnfm.weather=off -Dnfm.night=off -Dnfm.depthshots=30
+exit code: 0
+killed after 420 s: False
+wall time: 156 s
+power at start: Offline, 34%, 0, plan unknown plan; at end: Offline, 31%, Low, plan unknown plan
+pictures: 438
+longest frame the card held: 312 ms (1 held)
+== stdout
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+[36;1m[+1.1s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+1.1s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+1.6s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+1.6s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+2.7s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 997 ms)[0m
+[36;1m[+2.8s] [Info] [nfm.lit.GameSparker] Loaded in 1561 ms: the loading screen's first frame after 1544 ms (the graphics card started with it), then 1 more, the longest gap 16.7 ms[0m
+[36;1m[+2.8s] [Info] [nfm.lit.Utility] Timer ended at 1628 ms[0m
+[autotest] screenshots -> %USERPROFILE%\AppData\Local\Temp\nfm-1212-m\m2-depth-physx-day
+[autotest] phase null -> LOADING at 23:46:01.660830
+[36;1m[+3.0s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 23:46:01.763439900
+[36;1m[+3.6s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 312 ms in awaitloaddismissal[0m
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 23:46:05.625566100
+[36;1m[+7.0s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 23 a second over 3.8 s, half within 39.9 ms, 99% within 324.4 ms, longest 324 ms, 1 late, card 1.1 ms, the card held 1 up (longest 313 ms), 2 screenshot frames left out, picture 100%[0m
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 23:46:06.975021
+[autotest] back from the settings
+[36;1m[+14.6s] [Info] [nfm.lit.FrameLog] Frames in settings: 24 a second over 6.2 s, half within 39.7 ms, 99% within 131.0 ms, longest 221 ms, 6 late, card 2.6 ms, 10 screenshot frames left out, picture 100%[0m
+[autotest] phase SETTINGS -> MAINMENU at 23:46:13.398061300
+[autotest] phase MAINMENU -> INSTRUCTIONS at 23:46:14.550792800
+[36;1m[+21.3s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 5.6 s, half within 40.1 ms, 99% within 47.5 ms, longest 49 ms, card 2.3 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 23:46:20.185527300
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 23:46:20.388095700
+[36;1m[+22.7s] [Info] [nfm.lit.GameSparker] Race seed -6964183484687891041[0m
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 23:46:21.516196
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 23:46:21.617195300
+[autotest] phase STAGESELECT -> PREGAME at 23:46:22.533256900
+[36;1m[+24.6s] [Info] [nfm.lit.GameSparker] Warmed up for the race: 96 ticks played ahead and put back in 629 ms[0m
+[36;1m[+24.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: 2000tornados is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+24.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: leadoxide is fitted with wipers on its windscreen, its model's own pipes[0m
+[36;1m[+24.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: canyenaro is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+24.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: maxrevenge is fitted with wipers on its windscreen, 2 side pipes along the sills[0m
+[36;1m[+24.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: nimi is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+24.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: formula7 is fitted with no windscreen to carry wipers, 1 pipe out of the tail[0m
+[36;1m[+24.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: drifter is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+24.9s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: 2000tornados, eyes at 0, -47, -55; 50 of 115 polygons drawn from them, the nearest 55 ahead[0m
+[36;1m[+25.0s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: maxrevenge's part is 8 polygons, 22.0 wide, from 48.0 to 80.0 along the car and -45.0 to -26.0 down it[0m
+[36;1m[+25.0s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: 4 of 7 cars have one[0m
+[autotest] phase PREGAME -> INGAME at 23:46:23.756811100
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[36;1m[+25.1s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 7 cars and 51 of the stage's 134 pieces stand in its scene[0m
+[36;1m[+27.1s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 1: 178 of 2073600 pixels differ (0.0086%), within x 392-1282, y 367-642[0m
+[36;1m[+29.1s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 2: 1074 of 2073600 pixels differ (0.0518%), within x 1016-1915, y 313-1079[0m
+[36;1m[+30.9s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 3: 3168 of 2073600 pixels differ (0.1528%), within x 262-1730, y 599-1079[0m
+[36;1m[+33.6s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 4: 22008 of 2073600 pixels differ (1.0613%), within x 231-1227, y 328-1079[0m
+[36;1m[+34.3s] [Info] [nfm.lit.FrameLog] Frames in countdown: 41 a second over 9.2 s, half within 17.1 ms, 99% within 68.0 ms, longest 70 ms, 46 late, card 12.7 ms, 26 screenshot frames left out, motion: 99% within 1571.8 ms of even, 78 frames off by over 4 ms (worst 1576.2 ms, longest 351 ms in a row), recorded scene 6%, kept scene 94%, ticks: handed over 48.6 ms after due (worst 205 ms, 104 of 104 over 15 ms; longest tick 44.4 ms, tick ahead 0.0 ms, kept scene 37.6 ms, for the card 53.8 ms)[0m
+[36;1m[+35.8s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 5: 40472 of 2073600 pixels differ (1.9518%), within x 0-1263, y 332-1079[0m
+[autotest] no frame for 22-ingame-1900ms.png
+[36;1m[+39.3s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 6: 2613 of 2073600 pixels differ (0.1260%), within x 118-1919, y 284-717[0m
+[36;1m[+40.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 7: 46391 of 2073600 pixels differ (2.2372%), within x 60-1322, y 379-1079[0m
+[36;1m[+42.9s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 8: 87796 of 2073600 pixels differ (4.2340%), within x 0-1034, y 421-988[0m
+[36;1m[+44.4s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 9: 2642 of 2073600 pixels differ (0.1274%), within x 311-1408, y 166-1008[0m
+[36;1m[+45.8s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 10: 3797 of 2073600 pixels differ (0.1831%), within x 671-1919, y 278-971[0m
+[36;1m[+47.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 11: 4434 of 2073600 pixels differ (0.2138%), within x 581-1128, y 229-1075[0m
+[36;1m[+48.7s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 12: 24942 of 2073600 pixels differ (1.2028%), within x 895-1215, y 585-989[0m
+[36;1m[+50.1s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 13: 1785 of 2073600 pixels differ (0.0861%), within x 882-1163, y 588-782[0m
+[36;1m[+51.4s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 14: 4808 of 2073600 pixels differ (0.2319%), within x 880-1775, y 580-1023[0m
+[36;1m[+53.0s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 15: 10057 of 2073600 pixels differ (0.4850%), within x 228-1037, y 390-718[0m
+[36;1m[+54.3s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 16: 532001 of 2073600 pixels differ (25.6559%), within x 0-1795, y 420-1079[0m
+[36;1m[+55.8s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 17: 515 of 2073600 pixels differ (0.0248%), within x 877-1037, y 378-835[0m
+[36;1m[+57.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 18: 148182 of 2073600 pixels differ (7.1461%), within x 855-1919, y 430-1079[0m
+[36;1m[+58.6s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 19: 15096 of 2073600 pixels differ (0.7280%), within x 563-1919, y 437-943[0m
+[36;1m[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 20: 108 of 2073600 pixels differ (0.0052%), within x 710-1830, y 350-714[0m
+[36;1m[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 21: 4126 of 2073600 pixels differ (0.1990%), within x 290-1891, y 270-885[0m
+[36;1m[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 22: 79 of 2073600 pixels differ (0.0038%), within x 894-1019, y 592-674[0m
+[36;1m[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 23: 433626 of 2073600 pixels differ (20.9117%), within x 0-1504, y 566-1079[0m
+[36;1m[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 24: 4131 of 2073600 pixels differ (0.1992%), within x 0-1501, y 566-1079[0m
+[36;1m[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 25: 2110 of 2073600 pixels differ (0.1018%), within x 674-1508, y 592-1074[0m
+[36;1m[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 26: 98 of 2073600 pixels differ (0.0047%), within x 899-996, y 527-633[0m
+[36;1m[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 27: 2007 of 2073600 pixels differ (0.0968%), within x 888-1141, y 548-720[0m
+[36;1m[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 28: 2790 of 2073600 pixels differ (0.1345%), within x 868-1304, y 529-760[0m
+[36;1m[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 29: 2744 of 2073600 pixels differ (0.1323%), within x 870-1248, y 588-732[0m
+[36;1m[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 30: 9221 of 2073600 pixels differ (0.4447%), within x 208-1559, y 588-1079[0m
+[autotest] requesting pause
+[autotest] phase INGAME -> PAUSETRIGGER at 23:48:26.179163
+[36;1m[+2.4min] [Info] [nfm.lit.FrameLog] Frames in race: 54 a second over 113.2 s, half within 15.9 ms, 99% within 38.6 ms, longest 63 ms, 683 late, card 9.7 ms, 268 screenshot frames left out, motion: 99% within 30.0 ms of even, 961 frames off by over 4 ms (worst 251.7 ms, longest 252 ms in a row), kept scene 97%, recorded scene 3%, ticks: handed over 41.5 ms after due (worst 340 ms, 1465 of 1515 over 15 ms; longest tick 20.7 ms, tick ahead 19.4 ms, kept scene 42.3 ms, for the card 58.1 ms)[0m
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 23:48:26.381316300
+[autotest] opening the settings from the pause menu
+[autotest] phase PAUSEMENU -> SETTINGS at 23:48:27.462706500
+[autotest] finishing
+== stderr

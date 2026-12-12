@@ -1,0 +1,6 @@
+2026-12-12T23:38:09 before the build: Offline, 45%, 0, plan unknown plan; built-in display brightness 60%, kept awake with SetThreadExecutionState; 1598 MB free
+2026-12-12T23:43:19 before m1-depth-nightrain: Offline, 38%, 0, plan unknown plan; 1755 MB free
+2026-12-12T23:45:57 before m2-depth-physx-day: Offline, 34%, 0, plan unknown plan; 1672 MB free
+2026-12-12T23:48:34 before m3-depth-stage10: Offline, 31%, Low, plan unknown plan; 1621 MB free
+2026-12-12T23:51:03 before m4-depth-around: Online, 32%, Low, Charging, plan unknown plan; 1549 MB free
+2026-12-12T23:53:38 at the end: Online, 37%, Charging, plan unknown plan; 1474 MB free

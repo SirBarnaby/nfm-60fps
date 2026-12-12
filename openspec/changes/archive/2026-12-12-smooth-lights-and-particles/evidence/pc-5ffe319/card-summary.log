@@ -1,0 +1,6 @@
+card runs of 5ffe319, started 2026-12-12T23:43:18, power Offline, 38%, 0, plan unknown plan
+m1-depth-nightrain: exit 0 killed=False 157s pictures=432 cardHolds=0 longestHeld=0ms power=Offline, 38%, 0, plan unknown plan -> Offline, 34%, 0, plan unknown plan
+m2-depth-physx-day: exit 0 killed=False 156s pictures=438 cardHolds=1 longestHeld=312ms power=Offline, 34%, 0, plan unknown plan -> Offline, 31%, Low, plan unknown plan
+m3-depth-stage10: exit 0 killed=False 148s pictures=437 cardHolds=0 longestHeld=0ms power=Offline, 31%, Low, plan unknown plan -> Online, 32%, Low, Charging, plan unknown plan
+m4-depth-around: exit 0 killed=False 155s pictures=422 cardHolds=0 longestHeld=0ms power=Online, 32%, Low, Charging, plan unknown plan -> Online, 37%, Charging, plan unknown plan
+card done 2026-12-12T23:53:38, power Online, 37%, Charging, plan unknown plan
