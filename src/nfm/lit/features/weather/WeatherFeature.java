@@ -56,7 +56,6 @@ public final class WeatherFeature implements Feature {
     static final int HELMET_WIPER_ITEM = 1300;
     static final int SNOW_CAR_ITEMS = 1400;
     static final int SNOW_HEAP_ITEMS = 1600;
-    static final int SNOW_DRIFT_ITEMS = 1800;
     static final int SNOW_NOSE_ITEMS = 2000;
     static final int SNOW_BANK_ITEMS = 2600;
     static final int SNOW_PUFF_ITEMS = 3000;
@@ -426,7 +425,7 @@ public final class WeatherFeature implements Feature {
             storm.queue(queue, BOLT_ITEM, WASH_ITEM, FeatureSettings.on("flash"));
         } else {
             snow.queue(queue, SNOW_FIELD_ITEM, SNOW_ROAD_ITEM, SNOW_HEAP_ITEMS, SNOW_CAR_ITEMS, SNOW_PUFF_ITEMS,
-                    SNOW_BED_ITEM, SNOW_DRIFT_ITEMS, SNOW_NOSE_ITEMS, SNOW_BANK_ITEMS);
+                    SNOW_BED_ITEM, SNOW_NOSE_ITEMS, SNOW_BANK_ITEMS);
         }
         if (lens[p].count > 0) {
             if (helmet) {
@@ -473,8 +472,6 @@ public final class WeatherFeature implements Feature {
             snow.roads.drawBank(canvas, item - SNOW_BANK_ITEMS);
         } else if (item >= SNOW_NOSE_ITEMS) {
             snow.bed.drawAbout(canvas, item - SNOW_NOSE_ITEMS);
-        } else if (item >= SNOW_DRIFT_ITEMS) {
-            snow.bed.drawDrift(canvas, item - SNOW_DRIFT_ITEMS);
         } else if (item >= SNOW_HEAP_ITEMS) {
             snow.drawHeap(canvas, item - SNOW_HEAP_ITEMS);
         } else if (item >= SNOW_CAR_ITEMS) {

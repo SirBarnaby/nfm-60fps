@@ -54,6 +54,8 @@ public final class CheckCanvas implements Canvas {
      * in a tick ({@link Canvas#turning}); null for any other polygon.
      */
     public final java.util.List<float[]> keptTurn = new java.util.ArrayList<>();
+    /** For each kept polygon drawn moving as one ({@link #moving(float[], float[], float[], float, float, float, int)}), its move a tick (x, y, z); else null. */
+    public final java.util.List<float[]> keptMove = new java.util.ArrayList<>();
     private float glowNow;
 
     public void reset() {
@@ -64,6 +66,7 @@ public final class CheckCanvas implements Canvas {
         keptMoving.clear();
         keptMark.clear();
         keptTurn.clear();
+        keptMove.clear();
         marks = 0;
         glowNow = 0F;
         polygons = 0;
@@ -131,6 +134,9 @@ public final class CheckCanvas implements Canvas {
     @Override
     public void moving(float[] x, float[] y, float[] z, float vx, float vy, float vz, int n) {
         count(x, y, z, n, true);
+        if (keeping) {
+            keptMove.set(keptMove.size() - 1, new float[] {vx, vy, vz});
+        }
         moving++;
     }
 
@@ -247,6 +253,7 @@ public final class CheckCanvas implements Canvas {
             keptMoving.add(moves);
             keptMark.add(marking);
             keptTurn.add(null);
+            keptMove.add(null);
         }
         colors.merge(lastColor, 1, Integer::sum);
         float widest = 0F;

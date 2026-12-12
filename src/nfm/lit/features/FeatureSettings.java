@@ -180,6 +180,11 @@ public final class FeatureSettings {
                         + " gets deeper, and its sound with the 3D sound. Only the look and the sound: the road"
                         + " grips as in the dry. The sky changes with the next race." + LOOK_1_0,
                 "xtraweather", Kind.LOOK, 0, "Off", "Rain", "Rain and fog", "Snow"),
+        new Switch("snowdeform", "weather", "Snow deformation quality",
+                "How finely the cars press the snow, as their wheels and bodies cut it, and how far out the marks"
+                        + " are kept and drawn: Low for a slower computer, Ultra for the finest ruts and moulds."
+                        + " Only in snow; only the look.",
+                "xtradeform", Kind.LOOK, 2, "Low", "Medium", "High", "Ultra"),
         new Switch("physx", "PhysX debris",
                 "NVIDIA PhysX moves loose pieces through the race: panels a hard hit knocks off a car, chunks a"
                         + " wasted car and an explosion throw, and in snow the lumps the cars break out of it. They"

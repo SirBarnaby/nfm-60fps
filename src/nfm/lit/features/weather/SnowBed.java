@@ -15,9 +15,9 @@ import nfm.lit.features.Weather;
  * whole map"): it lies everywhere, a few units deep at the start and
  * deeper as the race goes on, and the cars change it. Looks only.
  * <ul>
- * <li>Drifts: low ridges the wind has blown up, all over the map, on the
- * road and far off it, higher as the bed deepens. A car through one
- * flattens it; the snowfall builds it up again.
+ * <li>Drifts: the bed's own ({@link SnowField#top}). A car that runs into a
+ * crest breaks it: a burst of powder and lumps, a thump if it hit it hard,
+ * and the snow it pressed fills in with the snowfall ({@link SnowPress}).
  * <li>The snow at a car's nose: a car whose floor is lower than the bed is
  * deep pushes a wave of snow ahead of it.
  * <li>Spindrift: streamers of loose snow the wind drives low over the
@@ -47,37 +47,38 @@ final class SnowBed {
 
     /* ------------------------------------------------------------ drifts */
 
-    /** One drift, or none, in every square of this size all over the map. */
-    static final float CELL = 900F;
-    /** Farther than this from the eye a drift is not drawn; at most this many in a frame. */
-    static final float DRIFTS_SEEN = 4300F;
-    static final int DRIFTS = 96;
-    /** A drift's height at the snow's cap, units, and the ticks of snowfall that build a flattened one up again. */
-    static final float DRIFT_HIGH = 18F;
+    /**
+     * A car runs into a drift where it comes within {@link #CREST_ZONE} of the drift's way across of its crest
+     * and the crest stands at least {@link #HITS} over the car's floor; a crest is broken in pieces
+     * {@link #DRIFT_PIECE} long, each heard once until the snowfall has built it up again ({@link #REGROWS}).
+     */
+    static final float CREST_ZONE = 0.12F;
+    static final float HITS = 6F;
+    static final float DRIFT_PIECE = 300F;
     static final int REGROWS = 19 * 45;
-    /** Drifts flattened kept, the latest: every car flattens them, so enough for seven cars' 45 seconds. */
+    /** Drifts broken kept, the latest: every car breaks them, so enough for seven cars' 45 seconds. */
     private static final int FLAT = 512;
 
-    private final CellMap<Boolean> blocked = new CellMap<>(256);
     private final long[] flatKey = new long[FLAT];
     private final int[] flatTick = new int[FLAT];
     private int flats;
-    /** Drifts cars have flattened since the race started. */
+    /** Drifts cars have broken since the race started. */
     int flattened;
-
-    /* the drifts of the frame being drawn */
-    private final float[] dX = new float[DRIFTS];
-    private final float[] dZ = new float[DRIFTS];
-    private final float[] dAX = new float[DRIFTS];
-    private final float[] dAZ = new float[DRIFTS];
-    private final float[] dLong = new float[DRIFTS];
-    private final float[] dWide = new float[DRIFTS];
-    private final float[] dHigh = new float[DRIFTS];
-    private int queuedDrifts;
 
     /* --------------------------------------------------------- spindrift */
 
     private static final int STREAMERS = 150;
+    /** A streamer's shards: this many, and this many more in a full gust; each leaves the crest this many ticks after the one before. */
+    static final int SHARDS_LEAST = 2;
+    static final int SHARDS_MORE = 5;
+    static final float SHARD_GAP = 3F;
+    /** They fly this far to either side of the streamer's line, hop this high off the crest, the hop dying over this far. */
+    static final float SHARD_SPREAD = 26F;
+    static final float SHARD_HOP = 10F;
+    static final float SHARD_HOP_LONG = 140F;
+    /** A shard is about this big (half to one and a half times), a small speck as concept B's, none nearer the eye than {@link #SHARD_NEAR}. */
+    static final float SHARD_SIZE = 4F;
+    static final float SHARD_NEAR = 160F;
     private static final float STREAM_SIDE = 4200F;
     private static final float STREAM_MIDDLE = 1300F;
     private static final float STREAM_FAR = 3000F;
@@ -125,14 +126,19 @@ final class SnowBed {
     private final float[] py = new float[16];
     private final float[] pz = new float[16];
 
-    int drawnDrifts;
     int drawnFaces;
     int drawnNoses;
     int drawnStreamers;
+    /** Shards drawn in the last frame. */
+    int drawnShards;
     /** For the checks: how much snow the streamers drawn in the last frame show blown off the bed (each one's share seen, added up). */
     float blownOff;
-    /* a streamer's way, as the wind blew when it rose */
+    /* a streamer's way, as the wind blew when it rose, and the drift it rose from ({@link SnowField#ridgeAt}) */
     private final float[] streamWay = new float[2];
+    private final float[] ridge = new float[4];
+    /* a shard's place now and a tick on */
+    private final float[] at = new float[3];
+    private final float[] next = new float[3];
 
     SnowBed(Snow snow) {
         this.snow = snow;
@@ -148,7 +154,6 @@ final class SnowBed {
         cars = r.cars;
         flats = 0;
         flattened = 0;
-        queuedDrifts = 0;
         if (carX.length < cars) {
             lastAir = new int[cars];
             carX = new float[cars];
@@ -172,13 +177,11 @@ final class SnowBed {
             noseZ[c] = sized ? s.maxZ : 80F;
             tailZ[c] = sized ? s.minZ : -80F;
         }
-        block(r);
         place(r);
     }
 
     void stop() {
         cars = 0;
-        queuedDrifts = 0;
     }
 
     /* -------------------------------------------------------------- tick */
@@ -239,7 +242,7 @@ final class SnowBed {
                 touching += r.contact[at] && !r.onRamp[at] && !r.wasted[c] ? 1 : 0;
             }
             // the snow pushed ahead of the nose, the more where the snow stands above the car's floor
-            float cut = deep - snow.clearance(c);
+            float cut = snow.field.height(r.x[c], r.z[c]) - snow.clearance(c);
             float speed = r.groundSpeed(c);
             plough[c] = touching >= 2 && cut > 1F && speed > 4F ? cut * Math.min(1F, speed / 20F) : 0F;
         }
@@ -251,47 +254,7 @@ final class SnowBed {
         return CellMap.key(ix, iz);
     }
 
-    /** The drift in square {@code (ix, iz)} into {@code out}: its middle x and z, half its length and width, its share of the full height, its turn from the wind; false if the square has none. */
-    static boolean drift(int ix, int iz, float[] out) {
-        if (Fall.hash(ix, iz, 21) > 0.72F) {
-            return false;
-        }
-        out[0] = (ix + 0.2F + 0.6F * Fall.hash(ix, iz, 22)) * CELL;
-        out[1] = (iz + 0.2F + 0.6F * Fall.hash(ix, iz, 23)) * CELL;
-        out[2] = 120F + 130F * Fall.hash(ix, iz, 24);
-        out[3] = 62F + 50F * Fall.hash(ix, iz, 25);
-        out[4] = 0.55F + 0.45F * Fall.hash(ix, iz, 26);
-        out[5] = (Fall.hash(ix, iz, 27) - 0.5F) * 0.7F;
-        return true;
-    }
-
-    private final float[] d = new float[6];
-
-    /** The squares whose drift would lie in or against one of the stage's pieces: no drift there. */
-    private void block(RaceView r) {
-        blocked.clear();
-        float room = 340F;
-        for (int i = 0; i < r.pieces; i++) {
-            if (r.pieceXY[i] == 0 && r.pieceZY[i] == 0 && r.pieceY[i] == GROUND) {
-                continue; // level with the ground: the bed lies over it
-            }
-            float x0 = r.pieceX[i] - r.pieceRadX[i] - room;
-            float x1 = r.pieceX[i] + r.pieceRadX[i] + room;
-            float z0 = r.pieceZ[i] - r.pieceRadZ[i] - room;
-            float z1 = r.pieceZ[i] + r.pieceRadZ[i] + room;
-            int ix1 = (int) Math.floor(x1 / CELL);
-            int iz1 = (int) Math.floor(z1 / CELL);
-            for (int ix = (int) Math.floor(x0 / CELL); ix <= ix1; ix++) {
-                for (int iz = (int) Math.floor(z0 / CELL); iz <= iz1; iz++) {
-                    if (drift(ix, iz, d) && d[0] > x0 && d[0] < x1 && d[1] > z0 && d[1] < z1) {
-                        blocked.put(key(ix, iz), Boolean.TRUE);
-                    }
-                }
-            }
-        }
-    }
-
-    /** How much of its height the drift in square {@code key} has now: 0 just flattened, back to 1 as the snow builds it up. */
+    /** How much of its height the drift piece {@code key} has now: 0 just broken, back to 1 as the snow builds it up. */
     private float grown(long key) {
         for (int n = flats - 1; n >= Math.max(0, flats - FLAT); n--) {
             if (flatKey[n % FLAT] == key) {
@@ -301,29 +264,19 @@ final class SnowBed {
         return 1F;
     }
 
-    /** How high a drift of {@code share} of the full height stands in a bed {@code deepNow} units deep. */
-    static float driftHigh(float share, float deepNow) {
-        return DRIFT_HIGH * share * (0.3F + 0.7F * (deepNow - THIN) / DEEPENS);
-    }
-
-    /** Car {@code c} drives on: the drift in its square, if it is on it, is flattened (bursting, if {@code seen}). */
+    /** Car {@code c} drives on: the crest of the drift it runs into, if it stands over its floor, is broken (bursting, if {@code seen}). */
     private void through(RaceView r, int c, Dice dice, boolean seen) {
-        int ix = (int) Math.floor(r.x[c] / CELL);
-        int iz = (int) Math.floor(r.z[c] / CELL);
-        long key = key(ix, iz);
-        if (!drift(ix, iz, d) || blocked.contains(key)) {
+        float x = r.x[c];
+        float z = r.z[c];
+        SnowField.ridgeAt(x, z, ridge);
+        if (Math.abs(ridge[0] - ridge[2]) > CREST_ZONE || snow.field.road(x, z) || snow.field.overBump(x, z)) {
+            return; // not at a crest, or on the road's packed snow, or over a hump of the road
+        }
+        float high = snow.field.bed(x, z) - snow.clearance(c);
+        if (high < HITS) {
             return;
         }
-        float turn = lying(d);
-        float ax = (float) Math.cos(turn);
-        float az = (float) Math.sin(turn);
-        float dx = r.x[c] - d[0];
-        float dz = r.z[c] - d[1];
-        float along = dx * ax + dz * az;
-        float across = -dx * az + dz * ax;
-        if (Math.abs(along) > d[2] + 70F || Math.abs(across) > d[3] + halfWide[c] + 30F) {
-            return;
-        }
+        long key = key((int) ridge[1], (int) Math.floor(ridge[3] / DRIFT_PIECE));
         float had = grown(key);
         if (had < 0.25F) {
             return;
@@ -336,98 +289,50 @@ final class SnowBed {
             return;
         }
         // it bursts: powder, and lumps thrown the way the car goes
-        float high = driftHigh(d[4], deep) * had;
+        high = Math.min(high, 30F) * had;
         float y = Snow.groundUnder(r, c);
         for (int k = 0; k < 6; k++) {
-            float at = dice.between(-0.7F, 0.7F) * d[2];
-            float x = d[0] + ax * at;
-            float z = d[1] + az * at;
-            snow.powder(x, y - high * 0.5F, z, r.vx[c] * 0.4F + dice.between(-4F, 4F), -dice.between(2F, 6F),
+            float at = dice.between(-1F, 1F) * halfWide[c];
+            float px = x + headZ[c] * at;
+            float pz = z - headX[c] * at;
+            snow.powder(px, y - high * 0.5F, pz, r.vx[c] * 0.4F + dice.between(-4F, 4F), -dice.between(2F, 6F),
                     r.vz[c] * 0.4F + dice.between(-4F, 4F), 14F, 50F + high, 0.3F);
             if (k < 4 && high > 5F) {
-                Weather.lump(r.x[c] + dice.between(-40F, 40F), y - high * 0.6F, r.z[c] + dice.between(-40F, 40F),
+                Weather.lump(x + dice.between(-40F, 40F), y - high * 0.6F, z + dice.between(-40F, 40F),
                         r.vx[c] * 0.6F + dice.between(-6F, 6F), -dice.between(4F, 10F),
                         r.vz[c] * 0.6F + dice.between(-6F, 6F), dice.between(8F, 15F));
             }
         }
         // a soft thump only when it is hit hard (the owner, 2026-12-02): a fast car squarely through a full drift
-        if (high > 5F) {
-            snow.thump(r, c, into(r.vx[c], r.vz[c], d), 0.2F + 0.012F * high);
-        }
+        snow.thump(r, c, into(r.vx[c], r.vz[c]), 0.2F + 0.012F * high);
     }
 
-    /** Which way drift {@code d} (as {@link #drift} gives it) lies along its length, radians from the x axis. */
-    float lying(float[] d) {
-        return (float) Math.atan2(windZ, windX) + d[5];
-    }
-
-    /** How fast a car moving {@code vx, vz} runs into drift {@code d}: across its length. */
-    float into(float vx, float vz, float[] d) {
-        float turn = lying(d);
-        return Math.abs(-vx * (float) Math.sin(turn) + vz * (float) Math.cos(turn));
+    /** How fast a car moving {@code vx, vz} runs into the drifts: across their crests, with the wind. */
+    static float into(float vx, float vz) {
+        return Math.abs(vx * SnowField.downwindX() + vz * SnowField.downwindZ());
     }
 
     /* ------------------------------------------------------------ drawing */
 
     /**
      * Queues the bed: the spindrift as one ground item ({@code groundItem}),
-     * the drifts by distance (from {@code driftBase}), and the wave at the
-     * nose of each car near the eye that ploughs ({@code wheelBase} and the
-     * car), among the car's own polygons.
+     * and the wave at the nose of each car near the eye that ploughs
+     * ({@code wheelBase} and the car), among the car's own polygons.
      */
-    void queue(DrawQueue queue, int groundItem, int driftBase, int wheelBase) {
+    void queue(DrawQueue queue, int groundItem, int wheelBase) {
         eyeX = queue.eyeX();
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
         queue.look(look);
-        drawnDrifts = 0;
         drawnFaces = 0;
         drawnNoses = 0;
         drawnStreamers = 0;
+        drawnShards = 0;
         blownOff = 0F;
-        queuedDrifts = 0;
         if (cars == 0) {
             return;
         }
         queue.ground(groundItem);
-        float windTurn = (float) Math.atan2(windZ, windX);
-        float slope = 0.72F * queue.aspect() * 1.25F;
-        int ix1 = (int) Math.floor((eyeX + DRIFTS_SEEN) / CELL);
-        int iz1 = (int) Math.floor((eyeZ + DRIFTS_SEEN) / CELL);
-        for (int ix = (int) Math.floor((eyeX - DRIFTS_SEEN) / CELL); ix <= ix1 && queuedDrifts < DRIFTS; ix++) {
-            for (int iz = (int) Math.floor((eyeZ - DRIFTS_SEEN) / CELL); iz <= iz1 && queuedDrifts < DRIFTS; iz++) {
-                if (!drift(ix, iz, d)) {
-                    continue;
-                }
-                float rx = d[0] - eyeX;
-                float rz = d[1] - eyeZ;
-                float far = rx * rx + rz * rz;
-                float ahead = rx * look[0] + rz * look[2];
-                if (far > DRIFTS_SEEN * DRIFTS_SEEN || ahead < -d[2]
-                        || Math.abs(rx * look[3] + rz * look[5]) > Math.max(0F, ahead) * slope + d[2] + 100F) {
-                    continue;
-                }
-                long key = key(ix, iz);
-                if (blocked.contains(key) || Craters.SEEN.near(d[0], d[1], d[2]) || snow.field.overBump(d[0], d[1])) {
-                    continue; // a stage's piece in the way, a crater blown where it lay, or the snow over a hump
-                }
-                float high = driftHigh(d[4], deep) * grown(key);
-                if (high < 2.5F) {
-                    continue;
-                }
-                int i = queuedDrifts++;
-                dX[i] = d[0];
-                dZ[i] = d[1];
-                dAX[i] = (float) Math.cos(windTurn + d[5]);
-                dAZ[i] = (float) Math.sin(windTurn + d[5]);
-                dLong[i] = d[2];
-                dWide[i] = d[3];
-                dHigh[i] = high;
-                // pulled a little towards the eye, so the road under it is drawn first
-                queue.at(eyeX + rx * 0.97F, eyeY + (GROUND - SnowField.level(deep) - eyeY) * 0.97F, eyeZ + rz * 0.97F,
-                        driftBase + i);
-            }
-        }
         for (int c = 0; c < cars; c++) {
             float rx = carX[c] - eyeX;
             float rz = carZ[c] - eyeZ;
@@ -458,11 +363,13 @@ final class SnowBed {
 
 
     /**
-     * Streamers of loose snow driven low over the bed with the wind: each
-     * a thin winding strip that runs a few seconds and fades, where and
-     * when from the tick alone; in a lull few, in a gust many, each running
-     * the way the wind blew when it rose ({@link Gusts}: what is heard is
-     * what is seen).
+     * Shards of snow the wind tears off the drifts' crests and drives low over the bed, as concept B's (the owner,
+     * 2026-12-12: "the snow particles perhaps could be enhanced that are occurring due to the wind"; picked concept
+     * B): each streamer, where and when from the tick alone, is a flight of {@link #SHARDS_LEAST} to
+     * {@link #SHARDS_LEAST} + {@link #SHARDS_MORE} small triangles that leave the crest upwind of it one after
+     * another and run downwind, hopping a little over the lee, for a few seconds; in a lull few streamers and
+     * small flights, in a gust many and big ones, each running the way the wind blew when it rose ({@link Gusts}:
+     * what is heard is what is seen).
      */
     private void spindrift(Canvas canvas) {
         if (eyeY >= GROUND - 4F || gusts == null) {
@@ -473,7 +380,7 @@ final class SnowBed {
         float midX = eyeX + look[0] * STREAM_MIDDLE;
         float midZ = eyeZ + look[2] * STREAM_MIDDLE;
         float slope = 0.72F * 16F / 9F * 1.6F;
-        float y = GROUND - SnowField.level(deep) - 0.8F;
+        int flight = SHARDS_LEAST + Math.round(SHARDS_MORE * gust);
         for (int s = 0; s < STREAMERS; s++) {
             int period = 50 + s % 37;
             int since = tick + s * 13;
@@ -483,8 +390,13 @@ final class SnowBed {
             gusts.way(tick - age, windX, windZ, streamWay);
             float wayX = streamWay[0];
             float wayZ = streamWay[1];
-            float x = midX + wrap(Fall.hash(s, round, 31) * STREAM_SIDE + wayX * pace * age - mod(midX), STREAM_SIDE);
-            float z = midZ + wrap(Fall.hash(s, round, 32) * STREAM_SIDE + wayZ * pace * age - mod(midZ), STREAM_SIDE);
+            // where it rose: on the crest upwind of the place it was dealt
+            float x = midX + wrap(Fall.hash(s, round, 31) * STREAM_SIDE - mod(midX), STREAM_SIDE);
+            float z = midZ + wrap(Fall.hash(s, round, 32) * STREAM_SIDE - mod(midZ), STREAM_SIDE);
+            SnowField.ridgeAt(x, z, ridge);
+            float back = (ridge[0] >= ridge[2] ? ridge[0] - ridge[2] : ridge[0] + 1F - ridge[2]) * SnowField.DRIFT_GAP;
+            x -= SnowField.downwindX() * back;
+            z -= SnowField.downwindZ() * back;
             float rx = x - eyeX;
             float rz = z - eyeZ;
             float far = rx * look[0] + (GROUND - eyeY) * look[1] + rz * look[2];
@@ -495,34 +407,58 @@ final class SnowBed {
             if (shows < 0.08F) {
                 continue;
             }
-            float length = 150F + 260F * Fall.hash(s, round, 34);
-            float wide = (3.5F + 5F * Fall.hash(s, round, 35)) * (1F + far / 700F);
-            canvas.color(snow.field.show(canvas, Snow.LIT, x, y, z));
-            canvas.dither(0.3F * shows);
-            // three stretches, winding a little from side to side
-            float phase = s * 1.7F + tick * 0.21F;
-            for (int k = 0; k < 3; k++) {
-                float a0 = length * (k / 3F - 0.5F);
-                float a1 = length * ((k + 1) / 3F - 0.5F);
-                float s0 = (float) Math.sin(phase + k * 1.3F) * 16F;
-                float s1 = (float) Math.sin(phase + (k + 1) * 1.3F) * 16F;
-                float w0 = wide * (k == 0 ? 0.3F : 1F);
-                float w1 = wide * (k == 2 ? 0.3F : 1F);
-                streamer(0, x, z, wayX, wayZ, a0, s0 - w0, y);
-                streamer(1, x, z, wayX, wayZ, a0, s0 + w0, y);
-                streamer(2, x, z, wayX, wayZ, a1, s1 + w1, y);
-                streamer(3, x, z, wayX, wayZ, a1, s1 - w1, y);
-                canvas.moving(mx, my, mz, wayX * pace, 0F, wayZ * pace, 4);
+            float crest = snow.field.bed(x, z);
+            canvas.color(snow.field.show(canvas, Snow.LIT, x, GROUND - crest, z));
+            canvas.dither(Math.min(1F, 0.55F * shows + 0.2F));
+            int drawn = 0;
+            for (int k = 0; k < flight; k++) {
+                // each leaves the crest a little after the one before, off to one side of it
+                float flown = pace * (age - k * SHARD_GAP);
+                if (flown < 0F) {
+                    continue;
+                }
+                float side = (Fall.hash(s, round * 16 + k, 36) - 0.5F) * 2F * SHARD_SPREAD;
+                shard(x, z, crest, wayX, wayZ, side, flown, at);
+                float ahead = (at[0] - eyeX) * look[0] + (at[1] - eyeY) * look[1] + (at[2] - eyeZ) * look[2];
+                if (ahead < SHARD_NEAR || ahead > STREAM_FAR
+                        || Math.abs((at[0] - eyeX) * look[3] + (at[2] - eyeZ) * look[5]) > ahead * slope) {
+                    continue; // flown out of the picture
+                }
+                shard(x, z, crest, wayX, wayZ, side, flown + pace, next);
+                float size = SHARD_SIZE * (0.5F + Fall.hash(s, round * 16 + k, 37));
+                float spin = 6.2831855F * Fall.hash(s, round * 16 + k, 38);
+                float tilt = Fall.hash(s, round * 16 + k, 39);
+                for (int c = 0; c < 3; c++) {
+                    double turn = spin + c * 2.0943951F;
+                    float u = size * (float) Math.cos(turn);
+                    float w = size * (float) Math.sin(turn);
+                    mx[c] = at[0] + u * wayX - w * (1F - tilt) * wayZ;
+                    my[c] = at[1] - w * tilt;
+                    mz[c] = at[2] + u * wayZ + w * (1F - tilt) * wayX;
+                }
+                canvas.moving(mx, my, mz, next[0] - at[0], next[1] - at[1], next[2] - at[2], 3);
+                drawn++;
             }
-            drawnStreamers++;
-            blownOff += shows;
+            drawnShards += drawn;
+            drawnStreamers += drawn > 0 ? 1 : 0;
+            blownOff += drawn > 0 ? shows : 0F;
         }
     }
 
-    private void streamer(int k, float x, float z, float wayX, float wayZ, float along, float across, float y) {
-        mx[k] = x + wayX * along - wayZ * across;
-        my[k] = y;
-        mz[k] = z + wayZ * along + wayX * across;
+    /**
+     * Where a shard that left the crest at {@code (x, z)}, {@code crest} high, flying {@code (wayX, wayZ)}, {@code
+     * side} to one side of its streamer, is when it has flown {@code flown}: into {@code out} (x, y, z). A hop over
+     * the lee, up off the crest and dying away, then low over the bed it flies over.
+     */
+    private void shard(float x, float z, float crest, float wayX, float wayZ, float side, float flown, float[] out) {
+        float sx = x + wayX * flown - wayZ * side;
+        float sz = z + wayZ * flown + wayX * side;
+        float hop = SHARD_HOP * (float) Math.exp(-flown / SHARD_HOP_LONG);
+        float under = snow.field.bed(sx, sz);
+        float floor = Math.max(under, crest - flown * 0.25F);
+        out[0] = sx;
+        out[1] = GROUND - floor - 3F - hop;
+        out[2] = sz;
     }
 
     private static float mod(float v) {
@@ -537,15 +473,6 @@ final class SnowBed {
     }
 
     /** Draws drift {@code i} of those queued for the frame. */
-    void drawDrift(Canvas canvas, int i) {
-        if (i < 0 || i >= queuedDrifts) {
-            return;
-        }
-        // its feet and crest on the waves of the bed under them, not at one height floating over a trough
-        ridge(canvas, dX[i], Float.NaN, dZ[i], dAX[i], dAZ[i], dLong[i], dWide[i], dHigh[i], 0F, 0F);
-        drawnDrifts++;
-    }
-
     /** Draws the wave of snow at car {@code c}'s nose, if it ploughs. */
     void drawAbout(Canvas canvas, int c) {
         if (c < 0 || c >= cars) {
@@ -576,10 +503,6 @@ final class SnowBed {
             float vx, float vz) {
         float nx = -az;
         float nz = ax;
-        if (Float.isNaN(y)) {
-            bedMiddle = snow.field.height(x, z);
-            waveMiddle = SnowField.top(x, z, deep);
-        }
         point(0, x, y, z, ax, az, nx, nz, -l, 0F, 0F);
         point(1, x, y, z, ax, az, nx, nz, l, 0F, 0F);
         // four stations along it: to each side its foot, between them its crest, highest off the middle
@@ -604,17 +527,13 @@ final class SnowBed {
     private static final float[] WIDE = {0.8F, 1F, 1F, 0.76F};
     private static final float[] HIGH = {0.55F, 1F, 0.92F, 0.5F};
 
-    /* a ridge standing on the bed (its y NaN): the bed's top drawn at its middle, and the waves' there */
-    private float bedMiddle;
-    private float waveMiddle;
 
     private void point(int k, float x, float y, float z, float ax, float az, float nx, float nz, float along,
             float across, float up) {
         px[k] = x + ax * along + nx * across;
         pz[k] = z + az * along + nz * across;
         // on the bed: as the bed is drawn at its middle, and the waves' rise and fall from there to each point
-        float ground = Float.isNaN(y) ? GROUND - bedMiddle - (SnowField.top(px[k], pz[k], deep) - waveMiddle) : y;
-        py[k] = ground - up;
+        py[k] = y - up;
     }
 
     /** One face of a shape that bulges nowhere inwards, if it is turned to the eye: its corners {@code a, b, c} and {@code e} (-1 for three). */

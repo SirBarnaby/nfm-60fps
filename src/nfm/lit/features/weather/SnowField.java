@@ -10,38 +10,40 @@ import nfm.lit.features.RaceView;
 
 /**
  * The snow's bed as a faceted blanket round the eye (the owner, 2026-12-02,
- * picked "A: a deep faceted bed with ruts and berms"; 2026-12-03, "Deep like
- * the picture"; 2026-12-05, "give the snow actual depth. See the first image
- * you made. Try to make it 1:1"; 2026-12-06, "snow must have depth across
- * all the map"): long flat-shaded facets in the picture's white and blues
- * over the whole map, out to where the stage is drawn to; past
- * {@link #SEEN} in bands of bigger facets, joined with no crack. Near the
- * eye the wind has cut the bed into drifts along the way it blows:
- * ridges {@link #DRIFT_GAP} apart, each a long gentle slope up from the
- * wind and a short steep one down from its crest, rising and dying away
- * along its length, and the low sun comes from across them, so the long
- * slopes lie white and the short ones blue, as in the picture. The facets
- * lie along the drifts. Far off they give way to a plain of big facets in
- * patches of white and blue, as the picture's far snow lies ({@link
- * #PLAIN_NEAR}). On the roads the traffic has packed it nearly
- * level ({@link #ROAD_RELIEF}), with no seam where the road meets the bed.
- * Its top is {@link #top}, where the trails cut into it ({@link Snow});
- * the roads' ruts lie at its {@link #level} ({@link SnowRoads}). Where the
- * stage's road is raised (a hump beside it, a bump on it), the snow lies
- * over that too ({@link #OVER_BUMP}), so the bed drawn after the road, as
- * the game draws everything after its flat road pieces, covers it only where
- * it lies on it. Looks only.
+ * picked "A: a deep faceted bed with ruts and berms"; 2026-12-06, "snow must
+ * have depth across all the map"; 2026-12-12 picked concept B, sculpted
+ * drifts: "Attempt to mimic this snow in as much similarity as possible"):
+ * chunky flat-shaded facets in white and blues over the whole map, out to
+ * where the stage is drawn to; past {@link #SEEN} in bands of bigger
+ * facets, joined with no crack. The wind has cut the bed into tall drifts
+ * across its way: ridges {@link #DRIFT_GAP} apart, each a long gentle slope
+ * up from the wind to a sharp crest and a steep lee beyond, rising and dying
+ * away along its length, over broad swells ({@link #top}); downwind of each
+ * road a taller drift lies in its lee ({@link #lee}). The low sun comes from
+ * up the wind, so the long slopes lie white and the lees blue. Far off they
+ * give way to a plain of big facets in patches of white and blue
+ * ({@link #PLAIN_NEAR}). On the roads the traffic has packed it down to
+ * {@link #ROAD_SNOW}, so the road lies low between the snow beside it, and
+ * {@link SnowRoads} heaps its windrows along the edges. Where the trails cut
+ * into it is {@link SnowPress}'s. Where the stage's road is raised (a hump
+ * beside it, a bump on it), the snow lies over that too ({@link #OVER_BUMP}),
+ * so the bed drawn after the road, as the game draws everything after its
+ * flat road pieces, covers it only where it lies on it. Looks only.
  * <p>
- * The relief is only as deep as the bed; its shading is worked out as if it
- * were {@link #SHOWS} times steeper, as snow in a low sun shows its facets
- * more than its height alone would.
+ * Its shading is worked out as if the facets were {@link #SHOWS} times
+ * steeper, as snow in a low sun shows its facets more than its height alone
+ * would.
  */
 final class SnowField {
 
-    /** A facet is this long along the drifts and this wide across them; each corner lies up to this share of one off its place. */
-    static final float ALONG = 150F;
-    static final float ACROSS = 75F;
-    static final float JITTER = 0.15F;
+    /**
+     * A facet is this long along the drifts and this wide across them; each corner lies up to this share of one off
+     * its place: chunky, uneven triangles of about 60 to 140 units near the car, as concept B's are some way out (the
+     * owner, 2026-12-12, picked it: "It is chunky"; its nearest are about half that).
+     */
+    static final float ALONG = 90F;
+    static final float ACROSS = 60F;
+    static final float JITTER = 0.3F;
     private static final float DIAGONAL = (float) Math.sqrt(ALONG * ALONG + ACROSS * ACROSS);
     /**
      * The facets are {@link #ALONG} by {@link #ACROSS} out to this far. Past
@@ -50,7 +52,7 @@ final class SnowField {
      * are bigger on the screen, as the picture's far facets are, and the
      * whole map takes a few hundred facets more.
      */
-    static final float SEEN = 3800F;
+    static final float SEEN = 3000F;
     static final float REACH_GROWS = 1.4142135F;
     static final int BANDS = 7;
     /** How far out each band's facets are drawn ({@link #SEEN} for band 0's). */
@@ -75,11 +77,13 @@ final class SnowField {
     /**
      * Past this far from the eye the drifts give way, by {@link #PLAIN_FAR},
      * to the far plain: each corner of a far facet as high as it falls,
-     * between the bed's lowest and its top, so the far facets lie in
-     * patches of white and blue, as the picture's do, not in rows.
+     * between {@link #PLAIN_LOW} and {@link #PLAIN_LOW} + {@link #PLAIN_MORE} of the bed's depth, so the far facets
+     * lie in patches of white and blue, as the picture's do, not in rows.
      */
     static final float PLAIN_NEAR = 0.8F * SEEN;
     static final float PLAIN_FAR = 2F * SEEN;
+    static final float PLAIN_LOW = 0.7F;
+    static final float PLAIN_MORE = 0.9F;
     /** A far facet is shaded as if this share as steep as one of band 0's of its tilt (it is that many times bigger). */
     static final float FAR_SHOWS = 0.5F;
     /**
@@ -93,22 +97,30 @@ final class SnowField {
     /** Where the fog starts as drawn, units, while no stage has said: stage 1's in snow. */
     private static final float FOG_FROM = 3000F;
     /** The facets' shading is worked out as if they were this many times steeper. */
-    static final float SHOWS = 3.8F;
-    /** A corner lies this share of the bed's depth up, or more, to all of it on a drift's crest. */
-    static final float LOWEST = 0.55F;
-    /** The bed's top on the whole lies this share of its depth up (where the roads' ruts lie and the trails are cut from). */
-    static final float LEVEL_UP = 0.9F;
+    static final float SHOWS = 2.2F;
+    /** The bed's top on the whole lies this share of its depth up (the drifts' mean: where the heaps stand and the checks look). */
+    static final float LEVEL_UP = 1.1F;
     /**
-     * The drifts' ridges lie this far apart (six facets across each), their crests this share of the way across
-     * (give or take {@link #CREST_MORE}): a long gentle slope up from the wind, the steep lee side beyond, as
-     * wind-blown snow lies (the owner, 2026-12-10: "if wind carries snow, then it can be a little bit mimicking
-     * the waves").
+     * Concept B's drifts, in shares of the bed's depth {@code d} (24 units at the snow's cap): between them the bed
+     * lies {@link #BASE} d up, give or take {@link #SWELL} d over broad swells {@link #SWELLS} across; the wind has
+     * cut ridges across its way {@link #DRIFT_GAP} apart, each rising over {@link #RISE} of the gap as {@code
+     * (t / RISE)^RISE_POWER} to a sharp crest and falling to the next trough as {@code 1 - u^FALL_POWER}: a long
+     * gentle slope up from the wind, a steep lee beyond, as wind-cut snow lies (the owner, 2026-12-10: "it can be a
+     * little bit mimicking the waves"; 2026-12-12 picked concept B: "Attempt to mimic this snow in as much
+     * similarity as possible"). A crest stands up to {@link #DRIFT_UP} d over the bed, as high as its ridge has
+     * risen along its length ({@link #CREST_LEAST} to all of it, over about {@link #DRIFT_LONG}): crests of 55 to 64
+     * units at the cap, troughs of 14 to 24.
      */
-    static final float DRIFT_GAP = 6F * ACROSS;
-    static final float CREST = 0.74F;
-    static final float CREST_MORE = 0.05F;
-    /** A ridge's crest stands at least this share of its full height along its length, rising and dying away above it. */
-    static final float RIDGE_LOWEST = 0.6F;
+    static final float BASE = 0.78F;
+    static final float SWELL = 0.2F;
+    static final float SWELLS = 2700F;
+    static final float DRIFT_GAP = 11F * ACROSS;
+    static final float RISE = 0.8F;
+    static final float RISE_MORE = 0.04F;
+    static final float RISE_POWER = 1.6F;
+    static final float FALL_POWER = 0.7F;
+    static final float DRIFT_UP = 1.7F;
+    static final float CREST_LEAST = 0.2F;
     /** A ridge rises and dies away along itself over about this far; it bends this far to either side over {@link #BENDS}. */
     static final float DRIFT_LONG = 1100F;
     static final float BEND = 150F;
@@ -117,9 +129,29 @@ final class SnowField {
     static final float WIGGLE = 90F;
     static final float WIGGLES = 520F;
     /** Each corner's height is off its drift's by up to this share of the bed's depth, so no two facets are alike. */
-    static final float ROUGH = 0.04F;
-    /** On a road the drifts are packed down to this share of their relief about the bed's level. */
-    static final float ROAD_RELIEF = 0.3F;
+    static final float ROUGH = 0.05F;
+    /** No snow stands higher than this share of the bed's depth (78 units, 1.3 m, at the cap). */
+    static final float HIGHEST = 3.25F;
+    /**
+     * On a road the traffic has packed the snow down to this many units over the ground, so the road lies low
+     * between the snow beside it, as concept B's does (the owner, 2026-12-12: "I also like how the road is lower
+     * than the rest of the track").
+     */
+    static final float ROAD_SNOW = 3F;
+    /**
+     * Downwind of a road the snow blown off it lies in a drift up to {@link #LEE} d higher than the bed: rising from
+     * {@link #LEE_FROM} units past the road to its highest at {@link #LEE_PEAK} and gone by {@link #LEE_GONE}, in
+     * lumps of {@link #LEE_LUMP} (concept B's drift in the lee of the road's windrow, up to about 1.2 m).
+     */
+    static final float LEE = 1.2F;
+    static final float LEE_FROM = 40F;
+    static final float LEE_PEAK = 200F;
+    static final float LEE_GONE = 520F;
+    static final float LEE_LUMP = 260F;
+    /** The lee is worked out once a race in cells this big (more, on a stage too big for {@link #LEE_CELLS} of them), looking upwind every {@link #LEE_STEP}. */
+    static final float LEE_CELL = 40F;
+    static final int LEE_CELLS = 1 << 21;
+    static final float LEE_STEP = 30F;
     private static final float GROUND = 250F;
     /* the light: from above and from across the drifts (y grows downwards), set as a race starts */
     private static final float LIGHT_Y = -0.8F;
@@ -270,6 +302,7 @@ final class SnowField {
         for (int t = 0; t < r.bumps; t++) {
             bump(r, 3 * t);
         }
+        lee(road, downwindX(), downwindZ());
     }
 
     /** The grid corners whose facets reach the raised road's triangle whose corners start at {@code at}: how high it stands there. */
@@ -352,6 +385,7 @@ final class SnowField {
     void stop() {
         roads.clear();
         bumped.clear();
+        leeW = leeH = 0;
     }
 
     /** The bed lies {@code deepNow} units deep; the stage shows its ground in {@code rgb} (the snow's white, in its light). */
@@ -425,21 +459,169 @@ final class SnowField {
 
     /**
      * How high the bed's top stands at {@code (x, z)} in a bed
-     * {@code deepNow} deep: on the drift there, as the wind cut it.
+     * {@code deepNow} deep: on the drift there, as the wind cut it (no lee of a road: {@link #bed}).
      */
     static float top(float x, float z, float deepNow) {
         float a = along(x, z);
+        float t = acrossRidge(x, z);
+        int k = ridge;
+        float rise = RISE + RISE_MORE * (Fall.hash(k, 0, 71) - 0.5F) * 2F;
+        float s = t < rise ? (float) Math.pow(t / rise, RISE_POWER)
+                : 1F - (float) Math.pow((t - rise) / (1F - rise), FALL_POWER);
+        float swell = SWELL * (2F * SnowPress.lumps(x, z, SWELLS, 20) - 1F);
+        return deepNow * (BASE + swell + DRIFT_UP * s * crest(a, k));
+    }
+
+    /** The ridge {@link #acrossRidge} last found (static as the drifts' way is: the snow is drawn on one thread). */
+    private static int ridge;
+
+    /**
+     * How far across its drift {@code (x, z)} lies, 0 in the trough on its windward side to 1 in the next, the
+     * crest at about {@link #RISE}; the drift's ridge is left in {@link #ridge}.
+     */
+    private static float acrossRidge(float x, float z) {
+        float a = along(x, z);
         float b = across(x, z) + BEND * (smooth(a / BENDS, 74) * 2F - 1F) + WIGGLE * (smooth(a / WIGGLES, 76) * 2F - 1F);
         float p = b / DRIFT_GAP;
-        int k = (int) Math.floor(p);
-        float t = p - k;
-        float crest = CREST + CREST_MORE * (Fall.hash(k, 0, 71) - 0.5F) * 2F;
-        float s = t < crest ? t / crest : (1F - t) / (1F - crest);
-        s = s * s * (3F - 2F * s); // rounded over its crest and in its trough, as soft snow lies
-        // the ridge rises and dies away along itself
-        float high = RIDGE_LOWEST + (1F - RIDGE_LOWEST)
-                * smooth(a / (DRIFT_LONG * (0.7F + 0.6F * Fall.hash(k, 0, 72))) + 17F * Fall.hash(k, 0, 73), k);
-        return deepNow * (LOWEST + (1F - LOWEST) * s * high);
+        ridge = (int) Math.floor(p);
+        return p - ridge;
+    }
+
+    /** How high ridge {@code k}'s crest has risen at {@code a} along it, {@link #CREST_LEAST} to 1: it rises and dies away. */
+    private static float crest(float a, int k) {
+        float v = 0.65F * smooth(a / (DRIFT_LONG * (0.7F + 0.6F * Fall.hash(k, 0, 72))) + 17F * Fall.hash(k, 0, 73), k)
+                + 0.35F * smooth(a / (0.37F * DRIFT_LONG) + 11F * Fall.hash(k, 0, 77), k + 7919);
+        float c = Math.max(0F, Math.min(1F, (v - 0.27F) / 0.46F));
+        return CREST_LEAST + (1F - CREST_LEAST) * c * c * (3F - 2F * c);
+    }
+
+    /**
+     * The drift at {@code (x, z)}, into {@code out}: how far across it the place lies ({@link #acrossRidge}), its
+     * ridge, how far across it its crest lies, and how far along the ridges the place lies (for the shards, the
+     * cars running into a crest and the checks).
+     */
+    static void ridgeAt(float x, float z, float[] out) {
+        out[0] = acrossRidge(x, z);
+        out[1] = ridge;
+        out[2] = RISE + RISE_MORE * (Fall.hash(ridge, 0, 71) - 0.5F) * 2F;
+        out[3] = along(x, z);
+    }
+
+    /* ------------------------------------------------------------ the lee of the roads */
+
+    /** How much of the lee's drift lies at each cell ({@link #hump} times its lumps), row by row along x from {@link #leeX0}, {@link #leeZ0}. */
+    private float[] lee = new float[0];
+    private int leeW;
+    private int leeH;
+    private float leeX0;
+    private float leeZ0;
+    private float leeCell = LEE_CELL;
+
+    /**
+     * Works out the lee of the roads for a race, the wind blowing {@code (downX, downZ)} (a unit step): for each
+     * cell about the roads, how far upwind the nearest road lies, marched upwind every {@link #LEE_STEP} to
+     * {@link #LEE_GONE}, and the drift's share there.
+     */
+    private void lee(SnowRoads road, float downX, float downZ) {
+        leeW = leeH = 0;
+        if (road.boxes == 0) {
+            return;
+        }
+        float x0 = Float.MAX_VALUE;
+        float x1 = -Float.MAX_VALUE;
+        float z0 = Float.MAX_VALUE;
+        float z1 = -Float.MAX_VALUE;
+        for (int i = 0; i < road.boxes; i++) {
+            x0 = Math.min(x0, road.boxX0[i]);
+            x1 = Math.max(x1, road.boxX1[i]);
+            z0 = Math.min(z0, road.boxZ0[i]);
+            z1 = Math.max(z1, road.boxZ1[i]);
+        }
+        float margin = LEE_GONE + 2F * LEE_CELL;
+        x0 -= margin;
+        z0 -= margin;
+        x1 += margin;
+        z1 += margin;
+        leeCell = LEE_CELL;
+        while ((x1 - x0) / leeCell * ((z1 - z0) / leeCell) > LEE_CELLS) {
+            leeCell *= 1.25F;
+        }
+        leeX0 = x0;
+        leeZ0 = z0;
+        leeW = 2 + (int) ((x1 - x0) / leeCell);
+        leeH = 2 + (int) ((z1 - z0) / leeCell);
+        int n = leeW * leeH;
+        if (lee.length < n) {
+            lee = new float[n];
+        }
+        // the roads first, as cells: 1 on a road
+        Arrays.fill(lee, 0, n, 0F);
+        for (int i = 0; i < road.boxes; i++) {
+            int i0 = Math.max(0, (int) Math.ceil((road.boxX0[i] - leeX0) / leeCell));
+            int i1 = Math.min(leeW - 1, (int) Math.floor((road.boxX1[i] - leeX0) / leeCell));
+            int j0 = Math.max(0, (int) Math.ceil((road.boxZ0[i] - leeZ0) / leeCell));
+            int j1 = Math.min(leeH - 1, (int) Math.floor((road.boxZ1[i] - leeZ0) / leeCell));
+            for (int j = j0; j <= j1; j++) {
+                Arrays.fill(lee, j * leeW + i0, j * leeW + i1 + 1, -1F);
+            }
+        }
+        int steps = (int) (LEE_GONE / LEE_STEP);
+        for (int j = 0; j < leeH; j++) {
+            for (int i = 0; i < leeW; i++) {
+                int at = j * leeW + i;
+                if (lee[at] < 0F) {
+                    continue; // on a road
+                }
+                float x = leeX0 + i * leeCell;
+                float z = leeZ0 + j * leeCell;
+                for (int s = 1; s <= steps; s++) {
+                    float d = s * LEE_STEP;
+                    int ui = Math.round((x - downX * d - leeX0) / leeCell);
+                    int uj = Math.round((z - downZ * d - leeZ0) / leeCell);
+                    if (ui >= 0 && uj >= 0 && ui < leeW && uj < leeH && lee[uj * leeW + ui] < 0F) {
+                        lee[at] = hump(d) * (0.55F + 0.45F * SnowPress.lumps(x, z, LEE_LUMP, 21));
+                        break;
+                    }
+                }
+            }
+        }
+        for (int at = 0; at < n; at++) {
+            lee[at] = Math.max(0F, lee[at]);
+        }
+    }
+
+    /** The lee's drift {@code d} units downwind of a road, 0 to 1: rising from {@link #LEE_FROM} to its highest at {@link #LEE_PEAK}, gone by {@link #LEE_GONE}. */
+    static float hump(float d) {
+        if (d <= LEE_FROM || d >= LEE_GONE) {
+            return 0F;
+        }
+        float u = d < LEE_PEAK ? (d - LEE_FROM) / (LEE_PEAK - LEE_FROM) : 1F - (d - LEE_PEAK) / (LEE_GONE - LEE_PEAK);
+        return u * u * (3F - 2F * u);
+    }
+
+    /** The share of the lee's drift at {@code (x, z)}, 0 to 1, between the cells about it. */
+    float leeAt(float x, float z) {
+        if (leeW == 0) {
+            return 0F;
+        }
+        float u = (x - leeX0) / leeCell;
+        float v = (z - leeZ0) / leeCell;
+        int i = (int) Math.floor(u);
+        int j = (int) Math.floor(v);
+        if (i < 0 || j < 0 || i + 1 >= leeW || j + 1 >= leeH) {
+            return 0F;
+        }
+        float fu = u - i;
+        float fv = v - j;
+        int at = j * leeW + i;
+        float top = lee[at] + (lee[at + 1] - lee[at]) * fu;
+        float bottom = lee[at + leeW] + (lee[at + leeW + 1] - lee[at + leeW]) * fu;
+        return top + (bottom - top) * fv;
+    }
+
+    /** How high the bed stands at {@code (x, z)} before a road packs it: its drift, the lee of a road, no higher than {@link #HIGHEST}. */
+    float bed(float x, float z) {
+        return Math.min(deep * HIGHEST, top(x, z, deep) + deep * LEE * leeAt(x, z));
     }
 
     /** Smooth noise along one way, 0 to 1, a new value at each whole {@code u} ({@code seed} picks which). */
@@ -458,26 +640,22 @@ final class SnowField {
      * ({@link #PLAIN_FAR}). A corner two bands share is as high in both.
      */
     private float bedTop(int ia, int ib, float x, float z) {
-        float drift = top(x, z, deep);
+        float drift = bed(x, z);
         float dx = x - farX;
         float dz = z - farZ;
         float d = dx * dx + dz * dz;
         if (nearOnly || d <= PLAIN_NEAR * PLAIN_NEAR) {
             return drift;
         }
-        float plain = deep * (LOWEST + (1F - LOWEST) * Fall.hash(ia, ib, 45));
+        float plain = deep * (PLAIN_LOW + PLAIN_MORE * Fall.hash(ia, ib, 45));
         float w = Math.min(1F, ((float) Math.sqrt(d) - PLAIN_NEAR) / (PLAIN_FAR - PLAIN_NEAR));
         return drift + (plain - drift) * w;
     }
 
-    /** The bed's top at grid corner {@code (ia, ib)}: its drift's, a little off, packed down on a road, over the raised road. */
+    /** The bed's top at grid corner {@code (ia, ib)}: its drift's, a little off, packed down low on a road, over the raised road. */
     private float corner(int ia, int ib, float x, float z, boolean packed) {
         float h = bedTop(ia, ib, x, z) + deep * ROUGH * (Fall.hash(ia, ib, 41) - 0.5F) * 2F;
-        if (packed) {
-            float lvl = level(deep);
-            h = lvl + (h - lvl) * ROAD_RELIEF;
-        }
-        h = Math.max(0F, Math.min(deep, h));
+        h = Math.max(0F, Math.min(deep * HIGHEST, packed ? Math.min(h, ROAD_SNOW) : h));
         float[] bump = bumped.isEmpty() ? null : bumped.get(key(ia, ib));
         return bump == null ? h : Math.max(h, bump[0] + deep * OVER_BUMP);
     }
@@ -527,7 +705,7 @@ final class SnowField {
                 }
             }
         }
-        return Math.max(0F, Math.min(deep, top(x, z, deep)));
+        return Math.max(0F, bed(x, z));
     }
 
     /** While set, the bed's top is its drift's wherever it lies, as near the eye ({@link #perDeep}). */
@@ -616,7 +794,7 @@ final class SnowField {
                 }
             }
         }
-        return Math.max(0F, Math.min(deep, top(x, z, deep)));
+        return Math.max(0F, bed(x, z));
     }
 
     /** The height at {@code (x, z)} on the triangle through {@link #height}'s corners {@code a, b, q}; NaN if it lies outside. */
@@ -639,9 +817,14 @@ final class SnowField {
         return hh[a] + (hh[b] - hh[a]) * s + (hh[q] - hh[a]) * t;
     }
 
-    /** The bed's top as it lies on the whole in a bed {@code deepNow} deep: where the roads' ruts lie and the trails are cut from. */
+    /** The bed's top as it lies on the whole in a bed {@code deepNow} deep (the drifts' mean). */
     static float level(float deepNow) {
         return deepNow * LEVEL_UP;
+    }
+
+    /** The highest the snow stands in a bed {@code deepNow} deep: a crest in the lee of a road. */
+    static float highest(float deepNow) {
+        return deepNow * HIGHEST;
     }
 
     /** The colours of the most lit and the most shaded snow, the snow's white being {@code white}. */

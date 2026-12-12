@@ -478,6 +478,7 @@ final class Snow {
         }
         tick = r.tick;
         depth = deep;
+        press.quality(nfm.lit.features.FeatureSettings.get(SnowPress.DEFORM)); // turned in the settings: from now on
         press.tick(tick, SnowBed.deep(deep));
         press.players(r, humans);
         java.util.Arrays.fill(atScreen, 0);
@@ -542,8 +543,11 @@ final class Snow {
                 // the snow it pushes aside, more to the way it slides
                 float sideways = r.wheelVX[at] * acrossX + r.wheelVZ[at] * acrossZ;
                 float slide = Math.min(1F, Math.abs(r.slipSide[at]) / SLIDE_FULL);
-                float pushed = SnowPress.HEAP_SHARE * Math.max(0F, bed - floor);
-                float out = pushed * (1F + SnowPress.SLIDE_MORE * slide);
+                // (no more than a heap holds, and a straight run's share of that: a wheel in deep snow presses most
+                // of it down, not aside, so the hill outside a slide still stands over what lies beside a straight run)
+                float most = SnowBed.deep(depth) * SnowPress.HEAP_MOST;
+                float pushed = Math.min(SnowPress.HEAP_SHARE * Math.max(0F, bed - floor), most * SnowPress.STRAIGHT);
+                float out = Math.min(most, pushed * (1F + SnowPress.SLIDE_MORE * slide));
                 float in = pushed * (1F - SnowPress.SLIDE_LESS * slide);
                 // pressed on to where it will be a tick on, so the rut reaches it in every frame between ticks
                 float x1 = x + r.wheelVX[at];
@@ -620,7 +624,7 @@ final class Snow {
         // the body presses the snow only where it is lower than the snow: now, and a tick on
         float bedHere = field.height(r.x[c], r.z[c]);
         boolean upright = !down;
-        if (presses && shapes[c] != null && clearanceNow(r, c) < SnowBed.deep(depth) + 1F) {
+        if (presses && shapes[c] != null && clearanceNow(r, c) < SnowField.highest(SnowBed.deep(depth)) + 1F) {
             if (upright && profileBins[c] > 1) {
                 plough(r, c);
             } else {
@@ -799,7 +803,7 @@ final class Snow {
      */
     private void body(int c) {
         CarShape s = shapes[c];
-        float under = GROUND - SnowBed.deep(depth) * (1F + SnowPress.HEAP_MOST) - 1F;
+        float under = GROUND - SnowField.highest(SnowBed.deep(depth)) - 1F;
         for (int i = 0; i < s.planes; i++) {
             if (s.wheel[i] >= 0 || s.count[i] < 3) {
                 continue;
@@ -848,7 +852,7 @@ final class Snow {
             int at = c * RaceView.WHEELS + w;
             most = Math.max(most, field.height(r.wheelX[at], r.wheelZ[at]));
         }
-        return field.road(r.x[c], r.z[c]) ? Math.max(most, SnowField.level(SnowBed.deep(depth)) + MARK_OVER) : most;
+        return field.road(r.x[c], r.z[c]) ? Math.max(most, SnowField.ROAD_SNOW + MARK_OVER) : most;
     }
 
     /** How high car {@code c}'s floor stands over the ground. */
@@ -1146,7 +1150,7 @@ final class Snow {
      * {@code carBase}), the puffs (from {@code puffBase}).
      */
     void queue(DrawQueue queue, int fieldItem, int roadItem, int heapBase, int carBase, int puffBase, int bedItem,
-            int driftBase, int wheelBase, int bankBase) {
+            int wheelBase, int bankBase) {
         eyeX = queue.eyeX();
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
@@ -1179,12 +1183,12 @@ final class Snow {
         }
         field.queue(queue, fieldItem); // the bed's top first: the trails are cut into it
         roads.queue(queue, roadItem, bankBase); // the road's snow beside it, and the banks by their distance
-        bed.queue(queue, bedItem, driftBase, wheelBase);
+        bed.queue(queue, bedItem, wheelBase);
         for (int i = 0; i < HEAPS; i++) {
             if (heapLive[i] && near(heapX[i], heapZ[i], SEEN) && !field.overBump(heapX[i], heapZ[i])) {
                 // pulled a little towards the eye, so the road under it is drawn first
                 // (beside or under a car it is drawn as a part of the car, so it does not show through it)
-                queue.near(eyeX + (heapX[i] - eyeX) * 0.97F, eyeY + (heapY[i] - lift(heapY[i]) - eyeY) * 0.97F,
+                queue.near(eyeX + (heapX[i] - eyeX) * 0.97F, eyeY + (heapY[i] - lift(heapX[i], heapY[i], heapZ[i]) - eyeY) * 0.97F,
                         eyeZ + (heapZ[i] - eyeZ) * 0.97F, heapBase + i);
             }
         }
@@ -1214,9 +1218,9 @@ final class Snow {
         press.draw(canvas, eye);
     }
 
-    /** How high the bed stands over ground at height {@code y}: its level on the flat ground, nothing in a crater or up on a piece. */
-    float lift(float y) {
-        return Math.abs(y - GROUND) < 1F ? SnowField.level(SnowBed.deep(depth)) : 0F;
+    /** How high the bed stands at {@code (x, z)} over ground at height {@code y}: as it lies on the flat ground, nothing in a crater or up on a piece. */
+    float lift(float x, float y, float z) {
+        return Math.abs(y - GROUND) < 1F ? field.height(x, z) : 0F;
     }
 
     /** Draws heap {@code i}. */
@@ -1225,7 +1229,7 @@ final class Snow {
             return;
         }
         // seen from (ex, ey, ez) in the heap's own numbers: x and z as the world's, up positive; on the bed's top
-        float foot = heapY[i] - lift(heapY[i]);
+        float foot = heapY[i] - lift(heapX[i], heapY[i], heapZ[i]);
         mound(canvas, -1, heapX[i], foot, heapZ[i], heapR[i], heapR[i], heapH[i], eyeX - heapX[i], foot - eyeY,
                 eyeZ - heapZ[i], i, 0F, 0F, 0F);
         drawnHeaps++;
@@ -1259,7 +1263,7 @@ final class Snow {
                 float hx = pose[at] + vx / v * lead;
                 float hz = pose[at + 2] + vz / v * lead;
                 float r = 24F + 34F * pushed[c];
-                float foot = GROUND - lift(GROUND);
+                float foot = GROUND - lift(hx, GROUND, hz);
                 mound(canvas, -1, hx, foot, hz, r, r, 8F + 14F * pushed[c], eyeX - hx, foot - eyeY, eyeZ - hz,
                         200 + c, vx, 0F, vz);
             }
