@@ -121,6 +121,7 @@ public final class DrawQueue {
         this.yaw = yaw;
         this.pitch = pitch;
         this.aspect = aspect;
+        sideways = Float.NaN;
     }
 
     /** The player whose frame this is. */
@@ -154,6 +155,24 @@ public final class DrawQueue {
     /** How many times as wide as it is high the picture is. */
     public float aspect() {
         return aspect;
+    }
+
+    /* how far the picture and the margin kept about it reach to either side, per unit ahead; NaN if not told */
+    private float sideways = Float.NaN;
+
+    /**
+     * After {@link #view}: the picture, with the margin kept about it for
+     * the frames between ticks, reaches {@code sideways} units to either
+     * side of the way the camera looks for each unit ahead (its half width
+     * and the margin over the game's focus).
+     */
+    public void reach(float sideways) {
+        this.sideways = sideways;
+    }
+
+    /** How far the picture reaches to either side per unit ahead ({@link #reach}); NaN if the game did not say. */
+    public float sideways() {
+        return sideways;
     }
 
     /** The feature that queues next (for the game). */

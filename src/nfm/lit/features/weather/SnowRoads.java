@@ -383,7 +383,7 @@ final class SnowRoads {
             return; // not from under the ground (a camera in a crater's bowl)
         }
         queue.ground(layerItem);
-        float slope = SnowField.keptSideways(queue.aspect()); // as far out as the bed is kept
+        float slope = SnowField.keptSideways(queue); // as far out as the bed is kept
         int seen = 0;
         for (int i = 0; i < banks; i++) {
             float half = bankLen[i] / 2F;

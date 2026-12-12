@@ -161,6 +161,7 @@ public final class WeatherCheck {
             c.snowField();
             c.windWaves();
             c.deepAcrossTheMap();
+            c.keptAsWideAsTheFocus();
             c.snowOverRaisedRoad();
             c.trench();
             c.keepsUpAndFlattens();
@@ -363,9 +364,17 @@ public final class WeatherCheck {
 
     /** As {@link #frame(float, float, float, float, float)}, drawing only the weather's items {@code from} to before {@code to}. */
     private int frame(float x, float y, float z, float yaw, float pitch, int from, int to) {
+        return frame(x, y, z, yaw, pitch, from, to, 16F / 9F, Float.NaN);
+    }
+
+    /** As {@link #frame(float, float, float, float, float, int, int)}, in a picture of shape {@code aspect} reaching {@code reach} aside ({@link DrawQueue#reach}, unless NaN). */
+    private int frame(float x, float y, float z, float yaw, float pitch, int from, int to, float aspect, float reach) {
         DrawQueue queue = new DrawQueue();
         queue.begin(x, y, z, v.tick);
-        queue.view(0, yaw, pitch, 16F / 9F);
+        queue.view(0, yaw, pitch, aspect);
+        if (!Float.isNaN(reach)) {
+            queue.reach(reach);
+        }
         queue.owner(0);
         weather.queue(queue);
         queue.sort();
@@ -3070,6 +3079,48 @@ public final class WeatherCheck {
      * bigger far off, and leave no gap where a band of bigger facets meets
      * the nearer one: each side of a facet lies along another's.
      */
+    /**
+     * The bed is kept as far aside as the picture and the margin kept about it for the frames between ticks reach,
+     * at the camera's own focus: a split race keeps the stage select's fly-round's (the card's frames, 2026-12-12: a
+     * split pane's right third bare).
+     */
+    private void keptAsWideAsTheFocus() {
+        start(Weather.SNOW);
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        // a side-by-side pane, 640 x 720, at the widest focus the stage select's fly-round leaves (a third of 400)
+        float pane = 640F / 720F;
+        float wide = (320F + 480F) / 132F;
+        int widePane = bedAside(pane, wide, wide * 0.95F);
+        int shapeOnly = bedAside(pane, Float.NaN, wide * 0.95F);
+        // a race at 1280 x 720 at its focus of 500: as wide as before (the picture's shape)
+        float solo = 0.9F * 16F / 9F * SnowField.KEPT_WIDER;
+        int soloRace = bedAside(16F / 9F, (640F + 480F) / 500F, solo * 0.95F);
+        check(F, "the bed reaches as far aside as the kept picture does at the camera's own focus",
+                widePane == 6 && shapeOnly == 0 && soloRace == 6,
+                "a split pane 640 x 720 at a focus of 132 keeps " + n(wide) + " aside per unit ahead: the bed lies at "
+                        + widePane + " of 6 points 0.95 of that aside (" + shapeOnly + " from the pane's shape alone);"
+                        + " a race at 1280 x 720 at its focus of 500 at " + soloRace + " of 6 points " + n(solo * 0.95F)
+                        + " aside");
+    }
+
+    /**
+     * At how many of six points {@code aside} per unit ahead (800, 1200 and 1600 ahead, either side) the bed lies,
+     * in a picture of shape {@code aspect} reaching {@code reach} aside ({@link DrawQueue#reach}, unless NaN).
+     */
+    private int bedAside(float aspect, float reach, float aside) {
+        float ez = -2000F;
+        canvas.keeping = true;
+        frame(0F, 100F, ez, 0F, 0F, WeatherFeature.SNOW_FIELD_ITEM, WeatherFeature.SNOW_FIELD_ITEM + 1, aspect, reach);
+        canvas.keeping = false;
+        int lies = 0;
+        for (float ahead = 800F; ahead <= 1600F; ahead += 400F) {
+            for (int side = -1; side <= 1; side += 2) {
+                lies += Float.isNaN(surface(canvas.kept, side * aside * ahead, ez + ahead)) ? 0 : 1;
+            }
+        }
+        return lies;
+    }
+
     private void deepAcrossTheMap() {
         start(Weather.SNOW);
         Snow snow = weather.snow;

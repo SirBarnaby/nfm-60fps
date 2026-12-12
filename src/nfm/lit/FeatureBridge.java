@@ -1074,6 +1074,9 @@ final class FeatureBridge {
         queue.ahead(ahead);
         queue.view(framePlayer, Medium.xz + Precise.camXZ, Medium.zy + Precise.camZY,
                 (Medium.w - Medium.iw) / (float) Math.max(1, Medium.h - Medium.ih));
+        // as far as the picture and the margin kept about it reach, at the focus the camera has now (a split race
+        // keeps the stage select's fly-round's)
+        queue.reach(((Medium.w - Medium.iw) / 2F + Medium.cullX) / Math.max(1, Medium.focus_point));
         HelmetCam.FEATURE.drawingFor(helmetFrame); // from the helmet: its dashboard
         Features.queue(queue);
         if (queue.isEmpty() && !Features.carLooks()) { // a car look draws on the cars' own polygons, queue or not
