@@ -47,7 +47,7 @@ its end) or across it (a hit on its side).
 | Force | Along the car (an end) | Across (a side) |
 | --- | --- | --- |
 | any, while moving | | a scratch where it touched |
-| from 90 (**hard**) | radiator crushed (front-cooled, front end), the engine hurt (its own end), that end's lights take a hit (the second hard hit on that end breaks them; owner, 2026-12-12: "brake a little bit harder"), the wheel at that corner bends 3 to 9 degrees, the windscreen cracks (front end) | radiator crushed (side pods), the wheel bends |
+| from 90 (**hard**) | radiator crushed (front-cooled, front end), the engine hurt (its own end), that end's lights take a hit, one a crash however many of its corners feel it (hits on an end 5 ticks or less apart are one crash; the second crash on that end breaks them; owner, 2026-12-12: "brake a little bit harder"), the wheel at that corner bends 3 to 9 degrees, the windscreen cracks (front end) | radiator crushed (side pods), the wheel bends |
 | from 170 (**heavy**, the loud crash) | that end's lights break at once; the windscreen cracks | that side's window shatters; the windscreen cracks |
 | from 221 | the wheel at that corner goes flat | the same |
 

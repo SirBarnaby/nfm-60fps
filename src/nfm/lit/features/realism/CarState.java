@@ -62,6 +62,10 @@ final class CarState {
     boolean rearBroken;
     int frontHits;
     int rearHits;
+    /* the tick of each end's last hard hit: hits close together are one crash */
+    int frontHitTick = NO_HIT;
+    int rearHitTick = NO_HIT;
+    static final int NO_HIT = Integer.MIN_VALUE / 2;
 
     /* each wheel bent (degrees) or flat */
     final float[] bent = new float[RaceView.WHEELS];
@@ -165,6 +169,8 @@ final class CarState {
         rearBroken = false;
         frontHits = 0;
         rearHits = 0;
+        frontHitTick = NO_HIT;
+        rearHitTick = NO_HIT;
         Arrays.fill(bent, 0F);
         Arrays.fill(flat, false);
         Arrays.fill(scratches, 0);
