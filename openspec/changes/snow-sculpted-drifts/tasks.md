@@ -32,7 +32,7 @@
 
 ## 7. Finish
 
-- [ ] 7.1 Cloud gates: check.sh (races, golden, extras), looks, rollback 50, `openspec validate --specs --strict`; hidden pictures beside concept B
-- [ ] 7.2 Cleanup pass (/simplify); lessons in docs\solutions
+- [x] 7.1 Cloud gates: check.sh (races, golden, extras), looks, rollback 50, `openspec validate --specs --strict`; hidden pictures beside concept B
+- [x] 7.2 Cleanup pass (/simplify); lessons in docs\solutions
 - [ ] 7.3 PC: build.ps1, verify-races, spec-check, card pictures in snow; test\live.ps1 and test\perf.ps1 not run (speed tests paused by the owner, 2026-12-04)
 - [ ] 7.4 Blind review `-Base 1ee8c5e` once (exit 3: by hand); the other AI looks at the final pictures once if the quota allows
