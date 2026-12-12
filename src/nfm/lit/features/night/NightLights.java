@@ -256,13 +256,13 @@ final class NightLights {
             frames[c].of(r, c);
             for (int k = 0; k < CarLamps.LAMPS; k++) {
                 int at = (c * CarLamps.LAMPS + k) * 3;
-                r.toWorld(c, lampLocal[at], lampLocal[at + 1], lampLocal[at + 2], p);
+                frames[c].toWorld(lampLocal[at], lampLocal[at + 1], lampLocal[at + 2], p);
                 lamp[at] = p[0];
                 lamp[at + 1] = p[1];
                 lamp[at + 2] = p[2];
             }
-            r.toWorld(c, 0F, 0F, 0F, q);
-            r.toWorld(c, 0F, 0F, 100F, p);
+            frames[c].toWorld(0F, 0F, 0F, q);
+            frames[c].toWorld(0F, 0F, 100F, p);
             float lx = p[0] - q[0];
             float lz = p[2] - q[2];
             float level = (float) Math.sqrt(lx * lx + lz * lz);

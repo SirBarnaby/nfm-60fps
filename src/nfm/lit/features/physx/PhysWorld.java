@@ -73,7 +73,7 @@ final class PhysWorld {
     private static PxShapeFlags flags;
     private static PxFilterData filter;
     /** Each shape PhysX holds made ({@link PieceShape#index}); null where it could not be made (a box stands in). */
-    private static final PxConvexMesh[] convex = new PxConvexMesh[PieceShape.ALL.length];
+    private static final PxConvexMesh[] convex = new PxConvexMesh[PieceShape.values().length];
     /** The size a shape is made at, units a half size: big enough for PhysX's tolerances (a length of 50). */
     private static final float MADE_AT = 50F;
     /** Why a shape could not be made, or null. */
@@ -120,10 +120,10 @@ final class PhysWorld {
                 (byte) (PxShapeFlagEnum.eSCENE_QUERY_SHAPE.value | PxShapeFlagEnum.eSIMULATION_SHAPE.value));
         filter = new PxFilterData(1, 1, 0, 0);
         PxCookingParams params = new PxCookingParams(scale);
-        for (PieceShape shape : PieceShape.ALL) {
+        for (PieceShape shape : PieceShape.values()) {
             if (shape != PieceShape.BOX) {
                 try {
-                    convex[shape.index] = make(params, shape);
+                    convex[shape.ordinal()] = make(params, shape);
                 } catch (Throwable e) {
                     notMade = shape + ": " + e;
                 }
@@ -168,7 +168,7 @@ final class PhysWorld {
 
     /** True if PhysX holds {@code shape}: a piece of it collides as it is drawn (a box always). */
     static boolean made(PieceShape shape) {
-        return shape == PieceShape.BOX || convex[shape.index] != null;
+        return shape == PieceShape.BOX || convex[shape.ordinal()] != null;
     }
 
     /** Why a shape could not be made, or null if every one was. */
@@ -422,7 +422,7 @@ final class PhysWorld {
         pose.setQ(q);
         PxGeometry geometry;
         PxMeshScale sized = null;
-        PxConvexMesh mesh = convex[kind.index];
+        PxConvexMesh mesh = convex[kind.ordinal()];
         if (mesh != null) {
             v.setX(hx / MADE_AT);
             v.setY(hy / MADE_AT);

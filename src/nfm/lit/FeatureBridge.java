@@ -945,7 +945,7 @@ final class FeatureBridge {
 
     /** The height of car {@link #lookCar}'s axles, which its body on springs turns about. */
     static float bodyAxle() {
-        return HandlingFeature.FEATURE.axle(lookCar);
+        return axleOf(lookCar);
     }
 
     /** The height of car {@code car}'s axles, which its body on springs turns about (0 where the springs do not play). */

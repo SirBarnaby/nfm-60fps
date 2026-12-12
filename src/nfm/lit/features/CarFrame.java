@@ -39,26 +39,13 @@ public final class CarFrame {
         return this;
     }
 
-    /** World point {@code (wx, wy, wz)} in the car's own frame, into {@code out[at..at+2]}: undoes {@link #toWorld}. */
-    public void toCar(float wx, float wy, float wz, float[] out, int at) {
-        float dx = wx - x;
-        float dy = wy - y;
-        float dz = wz - z;
-        // the yaw undone, then the pitch, then the roll (RaceView.toWorld turns by roll, pitch, yaw)
-        float x1 = dx * cy + dz * sy;
-        float z2 = -dx * sy + dz * cy;
-        float y1 = dy * cp + z2 * sp;
-        out[at + 2] = -dy * sp + z2 * cp;
-        out[at] = x1 * cr + y1 * sr;
-        out[at + 1] = -x1 * sr + y1 * cr;
-    }
-
     /** The {@code n} world corners {@code wx, wy, wz} in the car's own frame, into {@code lx, ly, lz}. */
     public void toCar(float[] wx, float[] wy, float[] wz, int n, float[] lx, float[] ly, float[] lz) {
         for (int k = 0; k < n; k++) {
             float dx = wx[k] - x;
             float dy = wy[k] - y;
             float dz = wz[k] - z;
+            // the yaw undone, then the pitch, then the roll (toWorld turns by roll, pitch, yaw)
             float x1 = dx * cy + dz * sy;
             float z2 = -dx * sy + dz * cy;
             float y1 = dy * cp + z2 * sp;

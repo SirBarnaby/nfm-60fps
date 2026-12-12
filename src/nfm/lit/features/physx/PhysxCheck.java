@@ -308,8 +308,7 @@ public final class PhysxCheck {
         v.hits = 0;
         v.z[1] = 9000F;
         ticks(19 * 14);
-        java.util.Map<PieceShape, Integer> kinds = new java.util.TreeMap<>(
-                java.util.Comparator.comparingInt((PieceShape k) -> k.index));
+        java.util.Map<PieceShape, Integer> kinds = new java.util.EnumMap<>(PieceShape.class);
         int pieces = 0;
         int onAFace = 0;
         StringBuilder off = new StringBuilder();

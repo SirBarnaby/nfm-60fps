@@ -649,9 +649,9 @@ final class Precise {
     }
 
     /* an extra's corners on a car's body, bent on its springs for the frame drawn now */
-    private static float[] bentX = new float[16];
-    private static float[] bentY = new float[16];
-    private static float[] bentZ = new float[16];
+    private static final float[] bentX = new float[nfm.lit.features.Canvas.MAX_CORNERS];
+    private static final float[] bentY = new float[nfm.lit.features.Canvas.MAX_CORNERS];
+    private static final float[] bentZ = new float[nfm.lit.features.Canvas.MAX_CORNERS];
 
     /**
      * An extra's polygon on car {@code car}'s body (car {@code index} of the
@@ -662,11 +662,6 @@ final class Precise {
      */
     static boolean featureOnBody(ContO car, int index, float[] x, float[] y, float[] z, int n, int[] sx, int[] sy) {
         boolean springs = FeatureBridge.springs();
-        if (bentX.length < n) {
-            bentX = new float[n];
-            bentY = new float[n];
-            bentZ = new float[n];
-        }
         boolean bent = springs && FeatureBridge.bendBody(index, x, y, z, n, bentX, bentY, bentZ);
         int slot = turnWithCar(car, bent ? bentX : x, bent ? bentY : y, bent ? bentZ : z, n, 0, 0, 0);
         if (!featurePixels(n, sx, sy)) {
@@ -750,11 +745,40 @@ final class Precise {
             ys[v] += fj;
             zs[v] += fk;
         }
-        rotate(xs, ys, fi, fj, roll, n);
-        rotate(ys, zs, fj, fk, pitch, n);
-        rotate(xs, zs, fi, fk, yaw, n);
+        if (roll != turnRoll || pitch != turnPitch || yaw != turnYaw) {
+            // a car's polygons come one after another: its sines and cosines are worked out once
+            turnRoll = roll;
+            turnPitch = pitch;
+            turnYaw = yaw;
+            turnSinRoll = (float) Math.sin(roll * DEGREES);
+            turnCosRoll = (float) Math.cos(roll * DEGREES);
+            turnSinPitch = (float) Math.sin(pitch * DEGREES);
+            turnCosPitch = (float) Math.cos(pitch * DEGREES);
+            turnSinYaw = (float) Math.sin(yaw * DEGREES);
+            turnCosYaw = (float) Math.cos(yaw * DEGREES);
+        }
+        if (roll != 0F) {
+            rotate(xs, ys, fi, fj, turnSinRoll, turnCosRoll, n);
+        }
+        if (pitch != 0F) {
+            rotate(ys, zs, fj, fk, turnSinPitch, turnCosPitch, n);
+        }
+        if (yaw != 0F) {
+            rotate(xs, zs, fi, fk, turnSinYaw, turnCosYaw, n);
+        }
         return slot;
     }
+
+    /* turnWithCar's last angles, with their sines and cosines */
+    private static float turnRoll = Float.NaN;
+    private static float turnPitch = Float.NaN;
+    private static float turnYaw = Float.NaN;
+    private static float turnSinRoll;
+    private static float turnCosRoll;
+    private static float turnSinPitch;
+    private static float turnCosPitch;
+    private static float turnSinYaw;
+    private static float turnCosYaw;
 
     /**
      * How far world point {@code (x, y, z)} is from the eye, as {@code Plane}
@@ -844,8 +868,10 @@ final class Precise {
             return;
         }
         float r = degrees * DEGREES;
-        float sin = (float) Math.sin(r);
-        float cos = (float) Math.cos(r);
+        rotate(a, b, ca, cb, (float) Math.sin(r), (float) Math.cos(r), n);
+    }
+
+    private static void rotate(float[] a, float[] b, float ca, float cb, float sin, float cos, int n) {
         for (int v = 0; v < n; v++) {
             float da = a[v] - ca;
             float db = b[v] - cb;

@@ -198,32 +198,29 @@ public final class CheckCanvas implements Canvas {
 
     @Override
     public void onCar(int car, float[] x, float[] y, float[] z, int n) {
-        if (race != null && toWorld(car, x, y, z, null, n)) {
-            count(wx, wy, wz, n, true);
-        } else {
-            count(x, y, z, n);
-        }
+        countOnCar(car, x, y, z, null, n);
         onCar++;
     }
 
     @Override
     public void onBody(int car, float[] x, float[] y, float[] z, int n) {
-        if (race != null && toWorld(car, x, y, z, null, n)) {
-            count(wx, wy, wz, n, true);
-        } else {
-            count(x, y, z, n);
-        }
+        countOnCar(car, x, y, z, null, n);
         onBody++;
     }
 
     @Override
     public void onGround(int car, float[] x, float[] y, float[] z, float[] groundY, int n) {
+        countOnCar(car, x, y, z, groundY, n);
+        onGround++;
+    }
+
+    /** Counts corners given in car {@code car}'s frame: in the world where {@link #race} is given, else as they are. */
+    private void countOnCar(int car, float[] x, float[] y, float[] z, float[] groundY, int n) {
         if (race != null && toWorld(car, x, y, z, groundY, n)) {
             count(wx, wy, wz, n, true);
         } else {
-            count(x, groundY, z, n);
+            count(x, groundY != null ? groundY : y, z, n);
         }
-        onGround++;
     }
 
     /** The corners of car {@code car}'s own frame in the world, at the heights {@code groundY} if given; false if no such car. */

@@ -738,7 +738,7 @@ public final class Particles {
             // a clod is a shard (most of them triangles), a puff round
             boolean clod = lift[i] < 0F;
             int n = clod ? Shards.corners(piece[i]) : PUFF;
-            facing(i, s, otherSize, ahead ? turn[i] : -turn[i], n, clod);
+            facing(i, px, py, pz, s, otherSize, n, clod);
             canvas.moving(cx, cy, cz, mx, my, mz, n);
         }
     }
@@ -769,17 +769,16 @@ public final class Particles {
     }
 
     /**
-     * A polygon of {@code n} corners, radius {@code s}, facing the eye and
-     * turned by the particle's spin; each corner's move across the frames
-     * drawn ({@link #move}) also grows or shrinks it from or to radius
-     * {@code other} and turns it by {@code otherTurn}, its size and turn at
-     * the frames' other end, so the shape grows and turns smoothly.
+     * A polygon of {@code n} corners about {@code (px, py, pz)}, radius
+     * {@code s}, facing the eye and turned by the particle's spin; each
+     * corner's move across the frames drawn ({@link #move}) also grows or
+     * shrinks it from or to radius {@code other} and turns it by a tick's
+     * turn, its size and turn at the frames' other end, so the shape grows
+     * and turns smoothly.
      */
-    private void facing(int i, float s, float other, float otherTurn, int n, boolean shard) {
-        float px = x[i] + ox[i];
-        float py = y[i] + oy[i];
-        float pz = z[i] + oz[i];
+    private void facing(int i, float px, float py, float pz, float s, float other, int n, boolean shard) {
         float sign = ahead ? 1F : -1F;
+        float otherTurn = sign * turn[i];
         // faced to the eye now, and at the other end to the eye there from where it is there
         basis(px - eyeX, py - eyeY, pz - eyeZ);
         float ax = basis[0];

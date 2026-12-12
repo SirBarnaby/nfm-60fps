@@ -13,52 +13,46 @@ package nfm.lit.features.physx;
  * PhysX collides with the same corners ({@link PhysWorld}), so a piece
  * tumbles and comes to rest on the faces it is drawn with.
  */
-final class PieceShape {
+enum PieceShape {
 
     /** The box: its corner's side along x in bit 2, along y in bit 1 and along z in bit 0. */
-    static final PieceShape BOX = new PieceShape("box", 0, new float[][] {
+    BOX(new float[][] {
         {-1, -1, -1}, {-1, -1, 1}, {-1, 1, -1}, {-1, 1, 1}, {1, -1, -1}, {1, -1, 1}, {1, 1, -1}, {1, 1, 1},
     }, new int[][] {
         {0, 1, 3, 2}, {4, 6, 7, 5}, {0, 4, 5, 1}, {2, 3, 7, 6}, {0, 2, 6, 4}, {1, 5, 7, 3},
-    });
+    }),
 
     /** A chunk: a lopsided triangle across x and y, as long as it is along z. */
-    static final PieceShape WEDGE = new PieceShape("wedge", 1, new float[][] {
+    WEDGE(new float[][] {
         {-1, 1, -1}, {1, 1, -1}, {-0.3F, -1, -1}, {-1, 1, 1}, {1, 1, 1}, {-0.3F, -1, 1},
     }, new int[][] {
         {0, 1, 2}, {3, 5, 4}, {0, 3, 4, 1}, {1, 4, 5, 2}, {2, 5, 3, 0},
-    });
+    }),
 
     /** A splinter: four uneven triangles. */
-    static final PieceShape SHARD = new PieceShape("shard", 2, new float[][] {
+    SHARD(new float[][] {
         {-1, 1, -1}, {1, 0.8F, -0.6F}, {-0.2F, 1, 1}, {0.3F, -1, 0.1F},
     }, new int[][] {
         {0, 1, 2}, {0, 1, 3}, {1, 2, 3}, {2, 0, 3},
-    });
+    }),
 
     /** A panel: a thin lopsided triangle, thin along y. */
-    static final PieceShape PLATE = new PieceShape("plate", 3, new float[][] {
+    PLATE(new float[][] {
         {-1, -1, -1}, {1, -1, -0.5F}, {-0.2F, -1, 1}, {-1, 1, -1}, {1, 1, -0.5F}, {-0.2F, 1, 1},
     }, new int[][] {
         {0, 1, 2}, {3, 5, 4}, {0, 3, 4, 1}, {1, 4, 5, 2}, {2, 5, 3, 0},
     });
 
-    /** Every shape, in the order PhysX makes them ({@link #index}). */
-    static final PieceShape[] ALL = {BOX, WEDGE, SHARD, PLATE};
     /** The most corners and faces a shape has. */
     static final int MOST_CORNERS = 8;
     static final int MOST_FACES = 6;
 
-    final String name;
-    final int index;
     final float[] x;
     final float[] y;
     final float[] z;
     final int[][] faces;
 
-    private PieceShape(String name, int index, float[][] corners, int[][] faces) {
-        this.name = name;
-        this.index = index;
+    PieceShape(float[][] corners, int[][] faces) {
         int n = corners.length;
         x = new float[n];
         y = new float[n];
@@ -75,17 +69,10 @@ final class PieceShape {
             mz += z[k] / n;
         }
         // each face wound to point out of the shape, away from its middle
+        float[] out = new float[3];
         for (int[] f : faces) {
-            float ax = x[f[1]] - x[f[0]];
-            float ay = y[f[1]] - y[f[0]];
-            float az = z[f[1]] - z[f[0]];
-            float bx = x[f[2]] - x[f[0]];
-            float by = y[f[2]] - y[f[0]];
-            float bz = z[f[2]] - z[f[0]];
-            float nx = ay * bz - az * by;
-            float ny = az * bx - ax * bz;
-            float nz = ax * by - ay * bx;
-            if (nx * (x[f[0]] - mx) + ny * (y[f[0]] - my) + nz * (z[f[0]] - mz) < 0F) {
+            out(f, x, y, z, out);
+            if (out[0] * (x[f[0]] - mx) + out[1] * (y[f[0]] - my) + out[2] * (z[f[0]] - mz) < 0F) {
                 for (int a = 0, b = f.length - 1; a < b; a++, b--) {
                     int t = f[a];
                     f[a] = f[b];
@@ -101,8 +88,24 @@ final class PieceShape {
         return x.length;
     }
 
+    /**
+     * Which way face {@code face} of the corners given points, out of the piece, into {@code out}: across its first
+     * three corners, as long as twice their triangle is large.
+     */
+    static void out(int[] face, float[] x, float[] y, float[] z, float[] out) {
+        float ax = x[face[1]] - x[face[0]];
+        float ay = y[face[1]] - y[face[0]];
+        float az = z[face[1]] - z[face[0]];
+        float bx = x[face[2]] - x[face[0]];
+        float by = y[face[2]] - y[face[0]];
+        float bz = z[face[2]] - z[face[0]];
+        out[0] = ay * bz - az * by;
+        out[1] = az * bx - ax * bz;
+        out[2] = ax * by - ay * bx;
+    }
+
     @Override
     public String toString() {
-        return name;
+        return name().toLowerCase(java.util.Locale.ROOT);
     }
 }

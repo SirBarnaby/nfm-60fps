@@ -5172,12 +5172,12 @@ public class GameSparker extends Panel implements Runnable {
         SoundManager.setDiscarding(true);
         hudG = blind;
         try {
-            if (warmUp == AHEAD_AS_PLAYED) {
-                // the controls the last tick read: a verify run's recorded keys, which no live key stands for
-            } else if (warmUp < 0) {
+            // AHEAD_AS_PLAYED keeps the controls the last tick read: a verify run's recorded keys, which no live
+            // key stands for
+            if (warmUp == -1) {
                 applyHeldKeys();
                 view = live[0].view;
-            } else {
+            } else if (warmUp >= 0) {
                 ui.starcnt = 0; // the race proper: the physics, the AI and the collisions run
                 Control player = u[0];
                 player.up = true;

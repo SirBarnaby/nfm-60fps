@@ -308,8 +308,8 @@ final class RainLight {
             heads[c] = lamps.work(c, false);
             tails[c] = lamps.work(c, true);
             frames[c].of(r, c);
-            r.toWorld(c, 0F, 0F, 0F, q);
-            r.toWorld(c, 0F, 0F, 100F, p);
+            frames[c].toWorld(0F, 0F, 0F, q);
+            frames[c].toWorld(0F, 0F, 100F, p);
             nose[c * 3] = (p[0] - q[0]) / 100F;
             nose[c * 3 + 1] = (p[1] - q[1]) / 100F;
             nose[c * 3 + 2] = (p[2] - q[2]) / 100F;
@@ -318,14 +318,14 @@ final class RainLight {
             across[c * 2 + 1] = level > 1e-4F ? -nose[c * 3] / level : 0F;
             for (int k = 0; k < LAMPS; k++) {
                 int at = (c * LAMPS + k) * 3;
-                r.toWorld(c, lampLocal[at], lampLocal[at + 1], lampLocal[at + 2], p);
+                frames[c].toWorld(lampLocal[at], lampLocal[at + 1], lampLocal[at + 2], p);
                 lamp[at] = p[0];
                 lamp[at + 1] = p[1];
                 lamp[at + 2] = p[2];
             }
             for (int k = 0; k < SITES; k++) {
                 int at = (c * SITES + k) * 3;
-                r.toWorld(c, siteLocal[at], siteLocal[at + 1], siteLocal[at + 2], p);
+                frames[c].toWorld(siteLocal[at], siteLocal[at + 1], siteLocal[at + 2], p);
                 site[at] = p[0];
                 site[at + 1] = p[1];
                 site[at + 2] = p[2];

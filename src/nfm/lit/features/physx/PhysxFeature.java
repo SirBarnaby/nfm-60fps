@@ -110,6 +110,8 @@ public final class PhysxFeature implements Feature {
     /* the faces of the piece being drawn, in the order they are drawn, and how far each is turned to the eye */
     private final int[] order = new int[PieceShape.MOST_FACES];
     private final float[] facing = new float[PieceShape.MOST_FACES];
+    /* which way each face points at the end of the tick drawn, as facesShown found it */
+    private final float[] facesOut = new float[PieceShape.MOST_FACES * 3];
 
     private PhysxFeature() {
     }
@@ -457,28 +459,33 @@ public final class PhysxFeature implements Feature {
 
     /** Loose piece {@code n} of those live (in no order): its place into {@code out[0..2]}, true if it rests; null past the last. */
     Boolean pieceAt(int n, float[] out) {
+        int i = nth(n);
+        if (i < 0) {
+            return null;
+        }
+        out[0] = now[i * 7];
+        out[1] = now[i * 7 + 1];
+        out[2] = now[i * 7 + 2];
+        out[3] = Math.max(halfX[i], Math.max(halfY[i], halfZ[i]));
+        out[4] = Math.min(halfX[i], Math.min(halfY[i], halfZ[i]));
+        out[5] = Math.abs(now[i * 7 + 6]);
+        return world != null && world.resting(i);
+    }
+
+    /** The slot of the {@code n}th loose piece of those live (in no order), or -1 past the last. */
+    private int nth(int n) {
         for (int i = 0; i < BODIES; i++) {
             if (live[i] && n-- == 0) {
-                out[0] = now[i * 7];
-                out[1] = now[i * 7 + 1];
-                out[2] = now[i * 7 + 2];
-                out[3] = Math.max(halfX[i], Math.max(halfY[i], halfZ[i]));
-                out[4] = Math.min(halfX[i], Math.min(halfY[i], halfZ[i]));
-                out[5] = Math.abs(now[i * 7 + 6]);
-                return world != null && world.resting(i);
+                return i;
             }
         }
-        return null;
+        return -1;
     }
 
     /** For checks: the {@code n}th loose piece's shape, or null past the last. */
     PieceShape shapeAt(int n) {
-        for (int i = 0; i < BODIES; i++) {
-            if (live[i] && n-- == 0) {
-                return shape[i];
-            }
-        }
-        return null;
+        int i = nth(n);
+        return i < 0 ? null : shape[i];
     }
 
     /**
@@ -487,29 +494,26 @@ public final class PhysxFeature implements Feature {
      * (below it: less than 0) into {@code out[1]}.
      */
     void onFloor(int n, float floor, float near, float[] out) {
-        for (int i = 0; i < BODIES; i++) {
-            if (live[i] && n-- == 0) {
-                corners(i, now, otherX, otherY, otherZ);
-                int on = 0;
-                float lowest = Float.NEGATIVE_INFINITY;
-                for (int k = 0; k < shape[i].corners(); k++) {
-                    on += Math.abs(otherY[k] - floor) <= near ? 1 : 0;
-                    lowest = Math.max(lowest, otherY[k]);
-                }
-                out[0] = on;
-                out[1] = floor - lowest;
-                return;
-            }
+        int i = nth(n);
+        if (i < 0) {
+            return;
         }
+        corners(i, now, otherX, otherY, otherZ);
+        int on = 0;
+        float lowest = Float.NEGATIVE_INFINITY;
+        for (int k = 0; k < shape[i].corners(); k++) {
+            on += Math.abs(otherY[k] - floor) <= near ? 1 : 0;
+            lowest = Math.max(lowest, otherY[k]);
+        }
+        out[0] = on;
+        out[1] = floor - lowest;
     }
 
     /** For checks: {@code (x, y, z)} in the {@code n}th loose piece's own frame, turned as the piece lies now. */
     void turned(int n, float x, float y, float z, float[] out) {
-        for (int i = 0; i < BODIES; i++) {
-            if (live[i] && n-- == 0) {
-                turn(now, i * 7, x, y, z, out);
-                return;
-            }
+        int i = nth(n);
+        if (i >= 0) {
+            turn(now, i * 7, x, y, z, out);
         }
     }
 
@@ -519,14 +523,12 @@ public final class PhysxFeature implements Feature {
      */
     void placed(int n, boolean before, float x, float y, float z, float[] out) {
         float[] poses = before ? was : now;
-        for (int i = 0; i < BODIES; i++) {
-            if (live[i] && n-- == 0) {
-                turn(poses, i * 7, x, y, z, out);
-                out[0] += poses[i * 7];
-                out[1] += poses[i * 7 + 1];
-                out[2] += poses[i * 7 + 2];
-                return;
-            }
+        int i = nth(n);
+        if (i >= 0) {
+            turn(poses, i * 7, x, y, z, out);
+            out[0] += poses[i * 7];
+            out[1] += poses[i * 7 + 1];
+            out[2] += poses[i * 7 + 2];
         }
     }
 
@@ -584,8 +586,11 @@ public final class PhysxFeature implements Feature {
         corners(i, given, cornerX, cornerY, cornerZ);
         corners(i, behind ? now : was, otherX, otherY, otherZ);
         int at = i * 7;
-        int faces = facesShown(i, behind ? otherX : cornerX, behind ? otherY : cornerY, behind ? otherZ : cornerZ,
-                behind ? cornerX : otherX, behind ? cornerY : otherY, behind ? cornerZ : otherZ);
+        float[] nowX = behind ? otherX : cornerX;
+        float[] nowY = behind ? otherY : cornerY;
+        float[] nowZ = behind ? otherZ : cornerZ;
+        int faces = facesShown(i, nowX, nowY, nowZ, behind ? cornerX : otherX, behind ? cornerY : otherY,
+                behind ? cornerZ : otherZ);
         // between the ticks the piece moves on and turns on: its corners go round its middle, not straight
         // across from one tick's pose to the next (which bent their paths at every tick and shrank a fast
         // tumbling piece halfway through a tick: the seam probe, 2026-12-04)
@@ -596,15 +601,15 @@ public final class PhysxFeature implements Feature {
         int left = lasts[i] - (tick - born[i]);
         canvas.dither(left >= FADES ? 1F : Math.max(0.05F, left / (float) FADES));
         int[][] all = shape[i].faces;
-        float[] nowX = behind ? otherX : cornerX;
-        float[] nowY = behind ? otherY : cornerY;
-        float[] nowZ = behind ? otherZ : cornerZ;
         for (int n = 0; n < faces; n++) {
             int[] face = all[order[n]];
-            // lit from above and from one side, as the snow's heaps are
-            out(face, nowX, nowY, nowZ, p);
-            float len = (float) Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]) + 1e-9F;
-            float lit = Math.max(0F, Math.min(1F, 0.55F + (-0.35F * p[1] + 0.25F * (p[0] * 0.6F - p[2] * 0.8F)) / len));
+            // lit from above and from one side, as the snow's heaps are, by the way the face points now
+            int o = order[n] * 3;
+            float ox = facesOut[o];
+            float oy = facesOut[o + 1];
+            float oz = facesOut[o + 2];
+            float len = (float) Math.sqrt(ox * ox + oy * oy + oz * oz) + 1e-9F;
+            float lit = Math.max(0F, Math.min(1F, 0.55F + (-0.35F * oy + 0.25F * (ox * 0.6F - oz * 0.8F)) / len));
             canvas.color(canvas.fog(Rgb.times(rgb[i], 0.5F + 0.5F * lit), now[at], now[at + 1], now[at + 2]));
             for (int k = 0; k < face.length; k++) {
                 cx[k] = cornerX[face[k]];
@@ -631,6 +636,9 @@ public final class PhysxFeature implements Feature {
         for (int f = 0; f < all.length; f++) {
             // how far the eye is in front of the face's plane, at each end
             float end = inFront(all[f], nx, ny, nz);
+            facesOut[f * 3] = p[0];
+            facesOut[f * 3 + 1] = p[1];
+            facesOut[f * 3 + 2] = p[2];
             float start = inFront(all[f], wx, wy, wz);
             if (end <= 0F && start <= 0F) {
                 continue;
@@ -650,27 +658,11 @@ public final class PhysxFeature implements Feature {
 
     /** How far the eye is in front of face {@code face} of the corners given (behind it: below 0). */
     private float inFront(int[] face, float[] x, float[] y, float[] z) {
-        out(face, x, y, z, p);
+        PieceShape.out(face, x, y, z, p);
         float len = (float) Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
         int c = face[0];
         float d = (eyeX - x[c]) * p[0] + (eyeY - y[c]) * p[1] + (eyeZ - z[c]) * p[2];
         return len > 0F ? d / len : d;
-    }
-
-    /**
-     * Which way face {@code face} of the corners given points, out of the piece, into {@code out}: across its first
-     * three corners, as long as twice their triangle is large.
-     */
-    private static void out(int[] face, float[] x, float[] y, float[] z, float[] out) {
-        float ax = x[face[1]] - x[face[0]];
-        float ay = y[face[1]] - y[face[0]];
-        float az = z[face[1]] - z[face[0]];
-        float bx = x[face[2]] - x[face[0]];
-        float by = y[face[2]] - y[face[0]];
-        float bz = z[face[2]] - z[face[0]];
-        out[0] = ay * bz - az * by;
-        out[1] = az * bx - ax * bz;
-        out[2] = ax * by - ay * bx;
     }
 
     /** Piece {@code i}'s corners in the world, by the poses in {@code poses}. */
