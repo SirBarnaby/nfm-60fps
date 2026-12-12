@@ -247,8 +247,20 @@ final class SnowField {
     private float lookZ;
     private float rightX;
     private float rightZ;
-    /** How far to either side of the way the eye looks a facet may be seen, per unit ahead (a little more than the picture's widest). */
+    /** How far to either side of the way the eye looks a facet may be seen, per unit ahead ({@link #keptSideways}). */
     private float sideways = 3F;
+
+    /**
+     * How far to either side of the way the eye looks the snow is kept, per unit ahead, in a picture of shape
+     * {@code aspect}: the picture is 0.9 times its shape as wide as the eye looks ahead (the game's own focus), and
+     * the scene kept for the frames between ticks holds 480 pixels more each side of its 640 (so a camera turning
+     * between ticks finds the snow there, not the sky: the card's frames in a fast turn, 2026-12-12), and a little.
+     */
+    static float keptSideways(float aspect) {
+        return 0.9F * aspect * KEPT_WIDER;
+    }
+
+    static final float KEPT_WIDER = 1.85F;
 
     /** Facets drawn in the last frame. */
     int drawnFacets;
@@ -878,8 +890,7 @@ final class SnowField {
 
     void queue(DrawQueue queue, int item) {
         drawnFacets = 0; // none if it is not queued
-        // the picture is 0.9 times its shape as wide as the eye looks ahead (the game's own focus), 1.3 with the widest view
-        sideways = 0.9F * queue.aspect() * 1.4F;
+        sideways = keptSideways(queue.aspect());
         farX = queue.eyeX();
         farZ = queue.eyeZ();
         if (queue.eyeY() < GROUND - 4F) {
