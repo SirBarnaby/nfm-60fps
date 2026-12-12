@@ -784,41 +784,58 @@ public final class Strewn {
         float uz = turnSin[i];
         float h = high[i];
         // the footprint's corners, along the block's length (u) and across it, the top h over its floor: four,
-        // or three of a lopsided triangle
+        // or three of a lopsided triangle whose top is narrower than its foot (a chunk, not a little box)
         int n = sides[i] == PRISM ? 3 : 4;
+        float top = n == 3 ? PRISM_TOP : 1F;
         for (int k = 0; k < n; k++) {
             float along = n == 3 ? PRISM_ALONG[k] * len : k < 2 ? len : -len;
             float across = n == 3 ? PRISM_ACROSS[k] * wide : k == 0 || k == 3 ? wide : -wide;
             ox[k] = along * ux - across * uz;
             oz[k] = along * uz + across * ux;
-            cx[k] = x[i] + ox[k];
-            cz[k] = z[i] + oz[k];
-            cy[k] = y[i] + ox[k] * tiltX[i] + oz[k] * tiltZ[i] - h;
+            bx[k] = x[i] + ox[k];
+            bz[k] = z[i] + oz[k];
+            by[k] = y[i] + ox[k] * tiltX[i] + oz[k] * tiltZ[i];
+            cx[k] = x[i] + ox[k] * top;
+            cz[k] = z[i] + oz[k] * top;
+            cy[k] = y[i] + (ox[k] * tiltX[i] + oz[k] * tiltZ[i]) * top - h;
         }
         canvas.dither(1F);
         if (near && h > 0F) {
             for (int k = 0; k < n; k++) {
                 int k2 = (k + 1) % n;
-                // the side's outward way: from the middle to the edge's middle
-                float mx = (ox[k] + ox[k2]) / 2F;
-                float mz = (oz[k] + oz[k2]) / 2F;
-                if (mx * (x[i] + mx - eyeX) + mz * (z[i] + mz - eyeZ) >= 0F) {
+                // the side's outward way, square to its foot's edge and leaning in with the top, away from the
+                // middle
+                float ex = bx[k2] - bx[k];
+                float ey = by[k2] - by[k];
+                float ez = bz[k2] - bz[k];
+                float ux2 = cx[k] - bx[k];
+                float uy2 = cy[k] - by[k];
+                float uz2 = cz[k] - bz[k];
+                float nx = ey * uz2 - ez * uy2;
+                float ny = ez * ux2 - ex * uz2;
+                float nz = ex * uy2 - ey * ux2;
+                if (nx * (ox[k] + ox[k2]) + nz * (oz[k] + oz[k2]) < 0F) {
+                    nx = -nx;
+                    ny = -ny;
+                    nz = -nz;
+                }
+                if (nx * (eyeX - bx[k]) + ny * (eyeY - by[k]) + nz * (eyeZ - bz[k]) <= 0F) {
                     continue; // turned away
                 }
-                float ml = (float) Math.sqrt(mx * mx + mz * mz) + 1e-4F;
-                canvas.color(canvas.fog(Rgb.litOut(rgb[i], mx / ml, 0F, mz / ml), x[i], y[i], z[i]));
+                float nl = (float) Math.sqrt(nx * nx + ny * ny + nz * nz) + 1e-4F;
+                canvas.color(canvas.fog(Rgb.litOut(rgb[i], nx / nl, ny / nl, nz / nl), x[i], y[i], z[i]));
                 qx[0] = cx[k];
                 qy[0] = cy[k];
                 qz[0] = cz[k];
                 qx[1] = cx[k2];
                 qy[1] = cy[k2];
                 qz[1] = cz[k2];
-                qx[2] = cx[k2];
-                qy[2] = cy[k2] + h;
-                qz[2] = cz[k2];
-                qx[3] = cx[k];
-                qy[3] = cy[k] + h;
-                qz[3] = cz[k];
+                qx[2] = bx[k2];
+                qy[2] = by[k2];
+                qz[2] = bz[k2];
+                qx[3] = bx[k];
+                qy[3] = by[k];
+                qz[3] = bz[k];
                 canvas.world(qx, qy, qz, 4);
             }
         }
@@ -829,6 +846,12 @@ public final class Strewn {
     /* a block on three corners: its corners along its length and across it, as shares, wound as a box's are */
     private static final float[] PRISM_ALONG = {1F, -0.6F, -0.3F};
     private static final float[] PRISM_ACROSS = {0.1F, -1F, 1F};
+    /* a block on three corners is this much narrower at its top than at its foot */
+    private static final float PRISM_TOP = 0.55F;
+    /* a block's foot corners */
+    private final float[] bx = new float[4];
+    private final float[] by = new float[4];
+    private final float[] bz = new float[4];
 
     private final float[] ox = new float[4];
     private final float[] oz = new float[4];

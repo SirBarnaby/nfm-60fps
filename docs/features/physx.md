@@ -45,12 +45,15 @@ one of three shapes (`PieceShape`), each a convex mesh PhysX cooks once when
 it starts (`PhysWorld.load`) and scales to the piece's size, so it lands,
 rolls and comes to rest by its own faces: a thin piece (its least size under
 0.35 of its most: the panels a hit knocks off) is a **plate**, a flat
-triangular slab; any other is in turn a **wedge** (a box cut along a
-diagonal, five faces) or a **shard** (a tetrahedron, four triangles). A
+triangular slab; any other is in turn a **wedge** (a lopsided triangle
+narrowing to just over half of it at its other end, five faces: a straight
+prism's three equal long sides read as a little box from the side) or a
+**shard** (a tetrahedron, four triangles). A
 shape PhysX could not cook falls back to a box, and the log says which.
 Pieces sleep only when nearly still (`SLEEPS` 0.005), so a wedge does not
 stop balanced on an edge. A piece kept for the rest of the race lies as a
-three-cornered block (`Strewn.dropPrism`) where it was not a box. Pieces
+three-cornered block (`Strewn.dropPrism`, its top 0.55 of its foot, so its
+sides lean in) where it was not a box. Pieces
 within 7000 units of the eye are drawn by the faces of their shape, lit from
 above, showing each face turned to the eye (judged by the face's own side,
 from its outward normal) at either end of the tick drawn. Between the ticks a piece moves on and turns on about its middle
