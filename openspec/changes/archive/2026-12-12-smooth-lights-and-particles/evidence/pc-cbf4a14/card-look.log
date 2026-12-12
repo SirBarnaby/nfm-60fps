@@ -1,0 +1,48 @@
+card-look: pictures of two hidden card runs of cbf4a14, looked at by Claude on the PC, 2026-12-13 00:57 to 01:02
+Both at 1920x1080, 30 depth shots a run, 60 in all. depth-NNN-on.png is the frame as the player sees it, -off the same
+moment without the depth test, -changes where they differ. Boxes are x0,y0,x1,y1. Pictures are in %TEMP%\nfm-1212-n\<run>.
+POWER: on the charger the whole time (97 to 98%), display kept awake. Max Payne 3 was running on the PC as well.
+NOT RUN: n1-depth-nightrain. Drive C: had 1.7 GB free, under the 4 GB the brief asks for, so only n2 and n3 were done (see
+disk.log). Night rain on stage 1, where m1 010 showed the fault, is therefore untested on the card at this commit.
+
+1) GROUND OVER THE ROAD IS GONE: 0 of 60 (6 of 120 at 5ffe319)
+   A script listed every solid patch under the middle of the picture that the depth test changed, at two sensitivities; on
+   the 5ffe319 pictures the same script finds m2 004, 005, 007 and m3 003, 005. Here it finds no ground over road or paint.
+   Looked at enlarged: the start line shots n2 002, 003 and n3 002, 003 (0,560,1920,1080), and n2 004 to 008, n3 004 to 008.
+   Road, shoulders and painted lines are whole down to the bottom edge.
+
+2) DOES ANYTHING SHOW THROUGH THE GROUND: none seen in 60
+   Comparing -on with -off cannot show this (without the depth test nothing is hidden), so whole pictures were looked at: walls,
+   ramps, gates, dirt hills and wheels end at the ground, and nothing from below is drawn over it.
+   NOT COVERED: no crater and no snow trench came into these pictures, so things in holes were not tested.
+
+3) FAR MOUNTAINS STILL HIDE NOTHING: 0 of 60
+   Mountains or clouds are on screen in all 60 (n2 30, n3 30). No car, hoop or gate in front of them is cut or missing.
+   Whole, as examples: cars in the air n2 013 (900,125,1060,380), n3 008 (870,250,1050,475); hoop and gate n3 003
+   (1365,250,1440,325 and 1566,275,1806,390); gate n2 021 (515,0,1405,500).
+
+4) STILL WRONG WITH THE DEPTH TEST ON
+   a. SHADOWS, SKID MARKS AND DUST LOST ON SLOPES, 4 of 60 shots:
+      n2 011 and 012: skid marks on the jump ramp (012: 826,408,870,470) and the green car's shadow (1004,437,1065,453);
+      n2 013: the player's whole shadow on the ramp (886,782,1035,981) and skid marks (578,972,637,1080);
+      n3 009: the shadow (767,811,897,903), all dust on the ramp (230,370,565,930) and a skid mark (0,469,188,744).
+      Old fault: e58125b's h1 010 loses the same shadow on the same ramp (873,769,1034,1080), m2 012 a shadow on a dirt hill.
+      Also found now in the 5ffe319 pictures, and missing from that report: m2 011 loses five car pieces that lie on a dirt
+      hill (882,825,1128,1080).
+   b. SKID MARKS AND A SHADOW PARTLY LOST ON FLAT ROAD, 3 of 60 shots:
+      n2 019: both fresh skid marks behind the car are gone (820,820,1101,1080), dust with them;
+      n2 022: a skid mark has a gap in the middle (90,570,267,655);
+      n2 015: another car's shadow loses its lower half (885,800,918,815).
+      The same script finds no such case on flat road at 5ffe319 or e58125b, but the cars drove differently there, so this
+      does not prove it is new.
+   Cause of a. and b. not looked for.
+   c. Small: n3 012 (420,809,568,943) a ground-coloured shape changes by 1 to 5 colour steps, hardly visible.
+   Better with the test on: headlight rain no longer shows through the hill in front of the car (n3 030: 812,400,1245,600).
+   The stage wall hiding the car (m4 at 5ffe319) was not tested: no run used the view from around the car.
+
+5) NUMBERS
+   run                  exit  killed  time   changed pixels min / median / max   frames held               stalls
+   n2-depth-physx-day   0     no      155 s  0.01% / 0.04% / 1.35% (shot 13)     1 (126 ms, in countdown)  none
+   n3-depth-stage10     0     no      156 s  0.04% / 0.12% / 1.61% (shot 9)      1 (112 ms, in countdown)  none
+   At 5ffe319 the same two runs had 0.19% median, 25.66% max (m2) and 1.10% median, 16.40% max (m3): ground patches swapping
+   order made up most of that, and they no longer do.
