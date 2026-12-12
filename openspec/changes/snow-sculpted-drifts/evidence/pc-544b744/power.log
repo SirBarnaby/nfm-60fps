@@ -1,0 +1,4 @@
+start 2026-12-12T22:30:48.1641937+02:00: line=Online battery=100% status=2 (2 = on AC) charge=High
+Battery saver: Disabled
+keep-awake: SetThreadExecutionState(0x80000003) every 30 s, process 16288, and in the scripts that run the checks
+head: 544b744 Merge remote-tracking branch 'origin/staging' into staging
