@@ -99,6 +99,24 @@ public interface Canvas {
     void onCar(int car, float[] x, float[] y, float[] z, int n);
 
     /**
+     * A polygon on car {@code car}'s body, in the car's own frame (a drop on
+     * its roof, the glare on a lamp): as {@link #onCar}, and where the
+     * suspension plays it also rides the body on its springs, as the body's
+     * own polygons do, so it stays on the face it lies on.
+     */
+    void onBody(int car, float[] x, float[] y, float[] z, int n);
+
+    /**
+     * A mark on the ground that goes with car {@code car} (its lights'
+     * patch on the road): its corners in the car's own frame after the last
+     * real tick ({@code x, y, z}, as {@link CarFrame#toCar} gives them), and
+     * the height of the ground under each in the world ({@code groundY}).
+     * Each frame turns it and carries it over the ground with the car, its
+     * heights left as they are, as the car's own shadow is.
+     */
+    void onGround(int car, float[] x, float[] y, float[] z, float[] groundY, int n);
+
+    /**
      * A polygon on one of car {@code car}'s wheels, in the car's own frame:
      * it moves with the car, spins with the wheels about the hub
      * {@code (hubY, hubZ)} and, on a front wheel ({@code steerX} not 0, as

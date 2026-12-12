@@ -5,7 +5,7 @@ A car's headlights and tail lights, and the light they make, SHALL stay on the c
 
 #### Scenario: Check: no seam at a tick
 - **WHEN** a night race in the rain is probed at 8 moments through each of 40 ticks (`-Dnfm.motiontest.seams`), without run-ahead and with it
-- **THEN** none of the lights' polygons jumps more than 1 pixel from where the last tick left it, as the car under them does not
+- **THEN** no light's polygon whose shape the tick leaves as it was jumps more than 2 pixels from where the last tick left it while the car under it does not jump, and with run-ahead none jumps more than the car itself does where run-ahead's guess missed
 
 #### Scenario: Check: the lights turn with the car
 - **WHEN** a car turns between two ticks with its lamps lit

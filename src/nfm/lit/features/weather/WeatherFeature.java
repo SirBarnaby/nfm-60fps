@@ -54,14 +54,14 @@ public final class WeatherFeature implements Feature {
     static final int SPRAY_ITEMS = 200;
     static final int WIPER_ITEMS = 1200;
     static final int HELMET_WIPER_ITEM = 1300;
-    /** The rain's crowns on each car, drawn over it. */
-    static final int RAIN_CAR_ITEMS = 1310;
     static final int SNOW_CAR_ITEMS = 1400;
     static final int SNOW_HEAP_ITEMS = 1600;
     static final int SNOW_DRIFT_ITEMS = 1800;
     static final int SNOW_NOSE_ITEMS = 2000;
     static final int SNOW_BANK_ITEMS = 2600;
     static final int SNOW_PUFF_ITEMS = 3000;
+    /** The rain's crowns on the cars, each site of each car its own item (RainLight.CROWN_CARS cars, SITES each). */
+    static final int RAIN_CROWN_ITEMS = 5000;
 
     private static final float[] HELMET_SCREEN = new float[5];
     private static final float[] HELMET_X = new float[4];
@@ -412,7 +412,7 @@ public final class WeatherFeature implements Feature {
         boolean helmet = HelmetCam.FEATURE.framing() == p;
         inside[p] = helmet && HelmetCam.FEATURE.closed(p);
         // first: the fall asks it where the lights catch what falls (and in the rain, crowns bounce off the cars)
-        rainLight.queue(queue, RAIN_CAR_ITEMS, kind != Weather.SNOW);
+        rainLight.queue(queue, RAIN_CROWN_ITEMS, kind != Weather.SNOW);
         rainLight.queueHaze(queue, HAZE_ITEMS);
         fall.queue(queue, tick, camVX[p], camVY[p], camVZ[p], FALL_ITEMS);
         // on the ground, in this order: the dry spots, the rain's splashes over them
@@ -464,6 +464,9 @@ public final class WeatherFeature implements Feature {
             storm.drawBolt(canvas);
         } else if (item == WASH_ITEM) {
             storm.drawWash(canvas);
+        } else if (item >= RAIN_CROWN_ITEMS) {
+            int crown = item - RAIN_CROWN_ITEMS;
+            rainLight.drawCrown(canvas, crown / RainLight.SITES, crown % RainLight.SITES, skyRgb);
         } else if (item >= SNOW_PUFF_ITEMS) {
             snow.drawPuff(canvas, item - SNOW_PUFF_ITEMS);
         } else if (item >= SNOW_BANK_ITEMS) {
@@ -476,8 +479,6 @@ public final class WeatherFeature implements Feature {
             snow.drawHeap(canvas, item - SNOW_HEAP_ITEMS);
         } else if (item >= SNOW_CAR_ITEMS) {
             snow.drawCar(canvas, item - SNOW_CAR_ITEMS);
-        } else if (item >= RAIN_CAR_ITEMS && item < SNOW_CAR_ITEMS) {
-            rainLight.drawCar(canvas, item - RAIN_CAR_ITEMS, skyRgb);
         } else if (item >= HELMET_WIPER_ITEM && item < HELMET_WIPER_ITEM + PLAYERS) {
             wiping.drawHelmet(canvas, item - HELMET_WIPER_ITEM, share);
         } else if (item >= WIPER_ITEMS && item < HELMET_WIPER_ITEM) {

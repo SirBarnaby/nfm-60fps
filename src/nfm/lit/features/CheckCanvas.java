@@ -18,6 +18,19 @@ public final class CheckCanvas implements Canvas {
     /** Polygons drawn following a car upright (atCar). */
     public int atCar;
     public int onWheel;
+    /** Polygons drawn on a car's body (onBody) and on the ground going with a car (onGround). */
+    public int onBody;
+    public int onGround;
+    /**
+     * The race the cars are in, or null: while set, what is drawn in a car's
+     * own frame ({@link #onCar}, {@link #onBody}, {@link #onGround}) is kept
+     * and measured in the world, where the car is after the tick.
+     */
+    public RaceView race;
+    private final float[] wx = new float[MAX_CORNERS];
+    private final float[] wy = new float[MAX_CORNERS];
+    private final float[] wz = new float[MAX_CORNERS];
+    private final float[] out = new float[3];
     /** Polygons drawn in each colour since the last reset. */
     public final java.util.Map<Integer, Integer> colors = new java.util.HashMap<>();
     /** The widest polygon drawn in each colour since the last reset: the farthest two of its corners apart. */
@@ -60,6 +73,8 @@ public final class CheckCanvas implements Canvas {
         onCar = 0;
         atCar = 0;
         onWheel = 0;
+        onBody = 0;
+        onGround = 0;
         onScreen = 0;
         screenArea = 0F;
         maxGlow = 0F;
@@ -162,8 +177,46 @@ public final class CheckCanvas implements Canvas {
 
     @Override
     public void onCar(int car, float[] x, float[] y, float[] z, int n) {
-        count(x, y, z, n);
+        if (race != null && toWorld(car, x, y, z, null, n)) {
+            count(wx, wy, wz, n, true);
+        } else {
+            count(x, y, z, n);
+        }
         onCar++;
+    }
+
+    @Override
+    public void onBody(int car, float[] x, float[] y, float[] z, int n) {
+        if (race != null && toWorld(car, x, y, z, null, n)) {
+            count(wx, wy, wz, n, true);
+        } else {
+            count(x, y, z, n);
+        }
+        onBody++;
+    }
+
+    @Override
+    public void onGround(int car, float[] x, float[] y, float[] z, float[] groundY, int n) {
+        if (race != null && toWorld(car, x, y, z, groundY, n)) {
+            count(wx, wy, wz, n, true);
+        } else {
+            count(x, groundY, z, n);
+        }
+        onGround++;
+    }
+
+    /** The corners of car {@code car}'s own frame in the world, at the heights {@code groundY} if given; false if no such car. */
+    private boolean toWorld(int car, float[] x, float[] y, float[] z, float[] groundY, int n) {
+        if (car < 0 || car >= race.cars || n > MAX_CORNERS) {
+            return false;
+        }
+        for (int k = 0; k < n; k++) {
+            race.toWorld(car, x[k], y[k], z[k], out);
+            wx[k] = out[0];
+            wy[k] = groundY != null ? groundY[k] : out[1];
+            wz[k] = out[2];
+        }
+        return true;
     }
 
     @Override

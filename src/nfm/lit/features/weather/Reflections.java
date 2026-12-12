@@ -1,6 +1,7 @@
 package nfm.lit.features.weather;
 
 import nfm.lit.features.Canvas;
+import nfm.lit.features.CarFrame;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.DrawQueue;
 import nfm.lit.features.RaceView;
@@ -13,7 +14,8 @@ import nfm.lit.features.RaceView;
  * road's tarmac, not on dirt, grass or ramps. The car's own body is not
  * mirrored (the owner, 2026-12-01: "slight reflection of head and
  * taillights on tarmac only"). On the ground, so the cars and everything
- * that stands cover it. Only a look.
+ * that stands cover it, and goes with its car in every frame between the
+ * ticks, turning as the car turns ({@link Canvas#onGround}). Only a look.
  */
 final class Reflections {
 
@@ -28,8 +30,7 @@ final class Reflections {
     private float[] z = new float[0];
     private float[] headX = new float[0];
     private float[] headZ = new float[0];
-    private float[] vx = new float[0];
-    private float[] vz = new float[0];
+    private CarFrame[] frames = new CarFrame[0];
     private float[] halfWide = new float[0];
     private float[] front = new float[0];
     private float[] back = new float[0];
@@ -41,6 +42,9 @@ final class Reflections {
     private final float[] cx = new float[4];
     private final float[] cy = new float[4];
     private final float[] cz = new float[4];
+    private final float[] lx = new float[4];
+    private final float[] ly = new float[4];
+    private final float[] lz = new float[4];
 
     /** Drawn in the last frame: cars whose lights shine on the road, and streaks of light. */
     int drawnCars;
@@ -57,8 +61,10 @@ final class Reflections {
             z = new float[cars];
             headX = new float[cars];
             headZ = new float[cars];
-            vx = new float[cars];
-            vz = new float[cars];
+            frames = new CarFrame[cars];
+            for (int c = 0; c < cars; c++) {
+                frames[c] = new CarFrame();
+            }
             halfWide = new float[cars];
             front = new float[cars];
             back = new float[cars];
@@ -100,8 +106,7 @@ final class Reflections {
             z[c] = r.z[c];
             headX[c] = (float) -Math.sin(yaw);
             headZ[c] = (float) Math.cos(yaw);
-            vx[c] = r.vx[c];
-            vz[c] = r.vz[c];
+            frames[c].of(r, c);
             braking[c] = (r.down[c] || r.handbrake[c]) && r.groundSpeed(c) > 3F;
         }
     }
@@ -189,7 +194,8 @@ final class Reflections {
         corner(1, c, ex, ez, ax, az, near, across + nearWide, yy);
         corner(2, c, ex, ez, ax, az, far, across + farWide, yy);
         corner(3, c, ex, ez, ax, az, far, across - farWide, yy);
-        canvas.moving(cx, cy, cz, vx[c], 0F, vz[c], 4);
+        frames[c].toCar(cx, cy, cz, 4, lx, ly, lz);
+        canvas.onGround(c, lx, ly, lz, cy, 4);
     }
 
     private void corner(int k, int c, float ex, float ez, float ax, float az, float along, float across, float yy) {

@@ -1,6 +1,7 @@
 package nfm.lit.features.night;
 
 import nfm.lit.features.Canvas;
+import nfm.lit.features.CarFrame;
 import nfm.lit.features.CarLamps;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.Craters;
@@ -28,8 +29,11 @@ import nfm.lit.features.realism.RealismFeature;
  * on its middle ray, so the shadow's edge is the silhouette's. A car that
  * stands in another's beam has the faces turned to the lamps brightened
  * ({@link #shade}). All of it is worked out once a tick from the race's
- * copy and drawn as marks (laid on the ground, never hiding anything) that
- * move with their car between ticks. Only a look.
+ * copy and drawn in the car's own frame ({@link CarFrame}): the fans and
+ * glows as marks laid on the ground (never hiding anything) that turn and
+ * go with their car in every frame between the ticks, the glares on the
+ * lamps themselves, so none of it lags behind the car (the owner,
+ * 2026-12-12: the headlights and tail lights "lag behind"). Only a look.
  */
 final class NightLights {
 
@@ -97,12 +101,10 @@ final class NightLights {
     /* each lamp's fan (car c's are FANS * c and FANS * c + 1): its origin on the ground */
     float[] originX = new float[0];
     float[] originZ = new float[0];
-    /* each car: its nose (level, unit), and how fast it moves */
+    /* each car: its nose (level, unit), and its place and turn after the tick */
     private float[] noseX = new float[0];
     private float[] noseZ = new float[0];
-    private float[] moveX = new float[0];
-    private float[] moveY = new float[0];
-    private float[] moveZ = new float[0];
+    private CarFrame[] frames = new CarFrame[0];
     /* blockers: each car as a circle on the ground */
     private float[] carX = new float[0];
     private float[] carZ = new float[0];
@@ -117,20 +119,26 @@ final class NightLights {
     private float[] wallMinZ = new float[0];
     private float[] wallMaxZ = new float[0];
     private float[] wallTop = new float[0];
-    /* each fan as kept for drawing: its quads' corners and coverage */
+    /* each fan as kept for drawing: its quads' corners (in the world, and in the car's frame) and coverage */
     int[] quads = new int[0];
     float[][] qx = new float[0][];
     float[][] qy = new float[0][];
     float[][] qz = new float[0][];
+    private float[][] localX = new float[0][];
+    private float[][] localY = new float[0][];
+    private float[][] localZ = new float[0][];
     float[][] qCover = new float[0][];
     /** For the checks: how far each sector of each fan is lit (to its end or a blocker), and its middle angle. */
     float[][] sectorLit = new float[0][];
     float[][] sectorAngle = new float[0][];
     int[] sectors = new int[0];
-    /* each car's red glow */
+    /* each car's red glow, in the world and in the car's frame */
     float[][] rx = new float[0][];
     float[][] ry = new float[0][];
     float[][] rz = new float[0][];
+    private float[][] rearX = new float[0][];
+    private float[][] rearY = new float[0][];
+    private float[][] rearZ = new float[0][];
     float[] rearCover = new float[0];
     boolean[] rear = new boolean[0];
     /* a car in a beam: how brightly lit */
@@ -149,6 +157,9 @@ final class NightLights {
     private final float[] dx3 = new float[4];
     private final float[] dy3 = new float[4];
     private final float[] dz3 = new float[4];
+    private final float[] lx3 = new float[4];
+    private final float[] ly3 = new float[4];
+    private final float[] lz3 = new float[4];
 
     /** Whether car {@code car}'s headlights, or with {@code rear} its tail lights, still light (realism's, broken by hard hits). */
     interface Lamps {
@@ -171,9 +182,7 @@ final class NightLights {
         originZ = new float[fans];
         noseX = new float[cars];
         noseZ = new float[cars];
-        moveX = new float[cars];
-        moveY = new float[cars];
-        moveZ = new float[cars];
+        frames = new CarFrame[cars];
         carX = new float[cars];
         carZ = new float[cars];
         carR = new float[cars];
@@ -182,6 +191,9 @@ final class NightLights {
         qx = new float[fans][corners];
         qy = new float[fans][corners];
         qz = new float[fans][corners];
+        localX = new float[fans][corners];
+        localY = new float[fans][corners];
+        localZ = new float[fans][corners];
         qCover = new float[fans][MOST_SECTORS * (BAND.length - 1)];
         sectorLit = new float[fans][MOST_SECTORS];
         sectorAngle = new float[fans][MOST_SECTORS];
@@ -189,11 +201,15 @@ final class NightLights {
         rx = new float[cars][REAR_STEPS + 2];
         ry = new float[cars][REAR_STEPS + 2];
         rz = new float[cars][REAR_STEPS + 2];
+        rearX = new float[cars][REAR_STEPS + 2];
+        rearY = new float[cars][REAR_STEPS + 2];
+        rearZ = new float[cars][REAR_STEPS + 2];
         rearCover = new float[cars];
         rear = new boolean[cars];
         litLevel = new float[cars];
         faceLight = new float[cars][];
         for (int c = 0; c < cars; c++) {
+            frames[c] = new CarFrame();
             CarLamps.find(r.shape[c], r.radius[c], lampLocal, c * CarLamps.LAMPS * 3);
             CarShape s = r.shape[c];
             faceLight[c] = new float[s == null ? 0 : s.planes];
@@ -237,6 +253,7 @@ final class NightLights {
             heads[c] = lampsOn && alive && lamps.work(c, false);
             tails[c] = lampsOn && alive && lamps.work(c, true);
             braking[c] = tails[c] && (RealismFeature.FEATURE.brakeLampsLit(c) || r.braking(c));
+            frames[c].of(r, c);
             for (int k = 0; k < CarLamps.LAMPS; k++) {
                 int at = (c * CarLamps.LAMPS + k) * 3;
                 r.toWorld(c, lampLocal[at], lampLocal[at + 1], lampLocal[at + 2], p);
@@ -254,9 +271,6 @@ final class NightLights {
             carX[c] = r.x[c];
             carZ[c] = r.z[c];
             carR[c] = Math.max(20F, r.radius[c] * 0.5F);
-            moveX[c] = r.vx[c];
-            moveY[c] = r.vy[c];
-            moveZ[c] = r.vz[c];
             onGround[c] = alive && standsOnGround(r, c);
         }
         for (int c = 0; c < cars; c++) {
@@ -368,6 +382,7 @@ final class NightLights {
         }
         quads[f] = qn;
         sectors[f] = sn;
+        frames[c].toCar(xs, ys, zs, qn * 4, localX[f], localY[f], localZ[f]);
     }
 
     /** Car {@code c}'s red glow behind it: a half disc round its tail lights, on the ground. */
@@ -385,6 +400,7 @@ final class NightLights {
             float wz = noseZ[c] * REAR_COS[k] + noseX[c] * REAR_SIN[k];
             corner(xs, ys, zs, k + 1, ox + wx * REAR, oz + wz * REAR);
         }
+        frames[c].toCar(xs, ys, zs, REAR_STEPS + 2, rearX[c], rearY[c], rearZ[c]);
         rearCover[c] = braking[c] ? BRAKE_COVER : REAR_COVER;
         rear[c] = true;
     }
@@ -646,37 +662,41 @@ final class NightLights {
         }
     }
 
-    /** Fan {@code f} (car {@code f / FANS}'s), as marks on the ground moving with the car. */
+    /** Fan {@code f} (car {@code f / FANS}'s), as marks on the ground going with the car. */
     void drawFan(Canvas canvas, int f) {
         int c = f / FANS;
-        float[] xs = qx[f];
         float[] ys = qy[f];
-        float[] zs = qz[f];
         canvas.mark(true);
-        for (int k = 0; k < quads[c]; k++) {
+        for (int k = 0; k < quads[f]; k++) {
             int at = k * 4;
             for (int i = 0; i < 4; i++) {
-                cx[i] = xs[at + i];
-                cy[i] = ys[at + i];
-                cz[i] = zs[at + i];
+                cx[i] = localX[f][at + i];
+                cy[i] = localY[f][at + i];
+                cz[i] = localZ[f][at + i];
+                gy[i] = ys[at + i];
             }
-            canvas.color(canvas.shown(HEAD_RGB, cx[1], cy[1], cz[1]));
+            canvas.color(canvas.shown(HEAD_RGB, qx[f][at + 1], ys[at + 1], qz[f][at + 1]));
             canvas.dither(qCover[f][k]);
-            canvas.moving(cx, cy, cz, moveX[c], moveY[c], moveZ[c], 4);
+            canvas.onGround(c, cx, cy, cz, gy, 4);
         }
         canvas.mark(false);
     }
+
+    private final float[] gy = new float[4];
 
     /** Car {@code c}'s red glow behind it. */
     void drawRear(Canvas canvas, int c) {
         canvas.mark(true);
         canvas.color(canvas.shown(TAIL_RGB, rx[c][0], ry[c][0], rz[c][0]));
         canvas.dither(rearCover[c]);
-        canvas.moving(rx[c], ry[c], rz[c], moveX[c], moveY[c], moveZ[c], REAR_STEPS + 2);
+        canvas.onGround(c, rearX[c], rearY[c], rearZ[c], ry[c], REAR_STEPS + 2);
         canvas.mark(false);
     }
 
-    /** A small glare on each of car {@code c}'s lit lamps turned to the eye, white at the front and red behind. */
+    /**
+     * A small glare on each of car {@code c}'s lit lamps turned to the eye, white at the front and red behind:
+     * on the car's body, so it stays on its lamp.
+     */
     void drawGlare(Canvas canvas, int c) {
         for (int k = 0; k < CarLamps.LAMPS; k++) {
             boolean head = k < 2;
@@ -731,7 +751,8 @@ final class NightLights {
             canvas.color(head ? HEAD_RGB : braking[c] ? 0xff5030 : TAIL_RGB);
             canvas.glow(head ? 0.9F : 0.6F);
             canvas.dither(head ? 0.9F : 0.75F);
-            canvas.moving(dx3, dy3, dz3, moveX[c], moveY[c], moveZ[c], 4);
+            frames[c].toCar(dx3, dy3, dz3, 4, lx3, ly3, lz3);
+            canvas.onBody(c, lx3, ly3, lz3, 4);
             canvas.glow(0F);
         }
     }

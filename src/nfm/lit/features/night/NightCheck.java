@@ -40,6 +40,7 @@ public final class NightCheck {
         try {
             dayStageAtNight();
             sevenCars();
+            lightsGoWithTheCar();
             carInBeam();
             wallInBeam();
             twoBeams();
@@ -251,6 +252,74 @@ public final class NightCheck {
         return l.quads[c * NightLights.FANS] + l.quads[c * NightLights.FANS + 1];
     }
 
+    /**
+     * A car's lights go with it between the ticks (night, "Car lights move with their car in every frame"): its
+     * fans, glow and glares are drawn in its own frame, first exactly where the tick put them, then, the car
+     * turned 15 degrees and moved on as a frame between the ticks shows it, turned and moved with it.
+     */
+    private static void lightsGoWithTheCar() {
+        RaceView v = night(1);
+        v.xz[0] = 30;
+        NightLights l = new NightLights();
+        l.lamps = (car, rear) -> true;
+        l.tick(v);
+        float[] nose = {(float) -Math.sin(Math.toRadians(30D)), (float) Math.cos(Math.toRadians(30D))};
+        DrawQueue queue = new DrawQueue();
+        queue.begin(nose[0] * 700F, CAR_Y - 60F, nose[1] * 700F, 1);
+        queue.owner(0);
+        l.queue(queue, 0, 1000, 2000);
+        CheckCanvas canvas = new CheckCanvas();
+        canvas.race = v;
+        List<float[]> before = drawn(l, canvas);
+        int onGround = canvas.onGround;
+        int onBody = canvas.onBody;
+        // where the tick put them: the fans' corners as worked out in the world
+        float placed = 0F;
+        for (int k = 0; k < l.quads[0]; k++) {
+            float[] c = before.get(k);
+            for (int i = 0; i < 4; i++) {
+                placed = Math.max(placed, Math.abs(c[i * 3] - l.qx[0][k * 4 + i]) + Math.abs(c[i * 3 + 1]
+                        - l.qy[0][k * 4 + i]) + Math.abs(c[i * 3 + 2] - l.qz[0][k * 4 + i]));
+            }
+        }
+        // the car turned and moved on, as a frame between the ticks shows it: every corner turned and moved with it
+        v.xz[0] = 45;
+        v.x[0] = 60F;
+        v.z[0] = 90F;
+        List<float[]> after = drawn(l, canvas);
+        double turn = Math.toRadians(15D);
+        float sin = (float) Math.sin(turn);
+        float cos = (float) Math.cos(turn);
+        float off = after.size() == before.size() ? 0F : Float.MAX_VALUE;
+        for (int j = 0; j < before.size() && j < after.size(); j++) {
+            float[] b = before.get(j);
+            float[] a = after.get(j);
+            for (int i = 0; i + 2 < b.length; i += 3) {
+                // turned about the car's middle (0, 0) as RaceView turns by the yaw, then moved
+                float x = b[i] * cos - b[i + 2] * sin + 60F;
+                float z = b[i] * sin + b[i + 2] * cos + 90F;
+                off = Math.max(off, Math.abs(a[i] - x) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - z));
+            }
+        }
+        check(F, "a car's lights go with it: its patches of light, glow and glares drawn in its own frame",
+                onGround == l.quads[0] + l.quads[1] + 1 && onBody >= 2 && placed < 0.05F && off < 0.05F,
+                onGround + " on the ground with the car (" + (l.quads[0] + l.quads[1] + 1) + " fan quads and glow), "
+                        + onBody + " glares on its body; drawn " + n(placed) + " from where the tick put them; turned"
+                        + " 15 degrees and moved on, " + n(off) + " from turned and moved with the car");
+    }
+
+    /** Car 0's fans, glow and glares as {@code canvas} keeps them in the world, the fans first. */
+    private static List<float[]> drawn(NightLights l, CheckCanvas canvas) {
+        canvas.reset();
+        canvas.keeping = true;
+        l.drawFan(canvas, 0);
+        l.drawFan(canvas, 1);
+        l.drawRear(canvas, 0);
+        l.drawGlare(canvas, 0);
+        canvas.keeping = false;
+        return new java.util.ArrayList<>(canvas.kept);
+    }
+
     /** Seven cars side by side at night: each lights the ground ahead and glows red behind; broken, wasted and by day nothing. */
     private static void sevenCars() {
         RaceView v = night(7);
@@ -290,7 +359,7 @@ public final class NightCheck {
         l.drawFan(canvas, 0);
         l.drawFan(canvas, 1);
         l.drawRear(canvas, 0);
-        boolean marks = canvas.marks == canvas.polygons && canvas.moving == canvas.polygons && canvas.polygons > 0;
+        boolean marks = canvas.marks == canvas.polygons && canvas.onGround == canvas.polygons && canvas.polygons > 0;
         v.lightsOn = false;
         l.tick(v);
         int byDay = 0;
@@ -305,7 +374,8 @@ public final class NightCheck {
                         + n(most) + ", its nearest band " + n(l.qCover[0][0]) + " covered, its last "
                         + n(lastBand) + "; braking " + n(l.rearCover[3]) + " against " + n(l.rearCover[0])
                         + "; broken and wasted " + (dark ? "dark" : "LIT") + "; " + canvas.polygons
-                        + " polygons drawn for car 0, " + canvas.marks + " marks, " + canvas.moving + " moving; by day "
+                        + " polygons drawn for car 0, " + canvas.marks + " marks, " + canvas.onGround
+                        + " going with the car; by day "
                         + byDay + " lit");
         ExtrasCheck.waiting(F, "the owner signs off every racer's lights", "the owner races at night among the other"
                 + " cars and says whether every racer's lights work");

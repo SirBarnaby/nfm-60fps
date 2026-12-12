@@ -1,16 +1,16 @@
 ## 1. Probe
 
-- [ ] 1.1 `test/seams.py` reads the MARK command; `-Dnfm.motiontest.seams.ahead=true` probes run-ahead frames
-- [ ] 1.2 Baseline: probe night stage 10 in the rain, PhysX shown, both modes (numbers into the design)
+- [x] 1.1 `test/seams.py` reads the MARK command; `-Dnfm.motiontest.seams.ahead=true` probes run-ahead frames
+- [x] 1.2 Baseline: probe night stage 10 in the rain, PhysX shown, both modes (numbers into the design)
 
 ## 2. Lights and the rain on the cars
 
-- [ ] 2.1 `RaceView.toCar`; `CheckCanvas` turns polygons on a car into the world for checks given the race
-- [ ] 2.2 `NightLights`: fans, glow and glare on the car (`onCar`)
-- [ ] 2.3 `RainLight`: haze sheets, halos and crowns on the car; crowns queued within the car after their face, one item a site
-- [ ] 2.4 `Reflections`: the lamps' reflections on the car
-- [ ] 2.5 Checks: `NightCheck`/`WeatherCheck` pass; new "on the car": every light and crown polygon is drawn on its car
-- [ ] 2.6 Probe after, both modes; pictures (night stage 10 rain, a turn; crowns from behind)
+- [x] 2.1 `CarFrame` (world to the car's frame and back); `Canvas.onBody` and `Canvas.onGround`; `CheckCanvas` turns polygons on a car into the world for checks given the race
+- [x] 2.2 `NightLights`: fans and glow on the ground going with the car (`onGround`), glares on the body (`onBody`)
+- [x] 2.3 `RainLight`: haze sheets, halos and crowns on the car; crowns queued within the car after their face, one item a site
+- [x] 2.4 `Reflections`: the lamps' reflections on the ground going with the car
+- [x] 2.5 Checks: `NightCheck`/`WeatherCheck` pass; new "on the car": every light and crown polygon is drawn on its car
+- [x] 2.6 Probe after, both modes; pictures (night stage 10 rain, a turn; crowns from behind)
 
 ## 3. Particles and flying debris
 

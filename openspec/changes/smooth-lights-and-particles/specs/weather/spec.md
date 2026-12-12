@@ -5,7 +5,7 @@ The rain splashing on a car SHALL stay on the car in every frame, turning and mo
 
 #### Scenario: Check: on the car between ticks
 - **WHEN** a race in the rain is probed at 8 moments through each of 40 ticks, without run-ahead and with it
-- **THEN** no crown on a car moves off its place on the car between the ticks, and none jumps more than 1 pixel at a tick
+- **THEN** no crown on a car moves off its place on the car between the ticks (each is drawn in the car's own frame), and none jumps more than 1 pixel at a tick
 
 #### Scenario: Check: behind the car's nearer parts
 - **WHEN** a car with crowns on its bonnet and boot is drawn from behind and from ahead
