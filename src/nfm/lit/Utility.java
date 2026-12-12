@@ -1,12 +1,8 @@
 package nfm.lit;
 import fallk.logmaster.HLogger;
 
-import javax.imageio.ImageIO;
-
 import java.awt.Image;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.net.URL;
 
 /**
  * Contains often used functions, and some new ones
@@ -149,11 +145,6 @@ public class Utility {
             }
         }
         return part;
-    }
-
-    public static BufferedImage webGet(String url) throws IOException {
-        HLogger.info("Loaded " + url);
-        return ImageIO.read(new URL(url));
     }
 
     public static int spy(int x, int z) {

@@ -53,11 +53,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
     private final int[] credColors = {
             25, 50, 100
     };
-    /**
-     * test image for the network load feature
-     */
-    private Image aimLogo;
-
     private Graphics2D rd;
     private ImageObserver ob;
     private final GameSparker app;
@@ -70,7 +65,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
     private boolean shaded;
     public int flipo;
     private boolean nextc;
-    private int gatey;
     public int looped;
     public final int[] sc;
     public boolean setnumber;
@@ -244,7 +238,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
     private final Image hello;
     private final Image sign;
     private final Image loadbar;
-    private int kbload;
     /** How much is loaded, for the loading bar; images, sounds and models load on threads of their own. */
     public volatile int dnload;
     private float shload;
@@ -364,14 +357,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
     private int instructions_back_button_x = stage_select_back_button_x;
     private int instructions_continue_button_x; // see fitScreen
 
-    private final int[] pgatx = {
-            146, 175, 215, 267, 334, 401, 452, 493, 521
-    };
-    private final int[] pgaty = {
-            168, 188, 201, 212, 219, 214, 203, 189, 171
-    };
-    private final int[] pgady;
-    private final boolean[] pgas;
     private int lxm;
     private int lym;
     private int pwait;
@@ -1988,23 +1973,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         return createImage(new MemoryImageSource(width, height, pixels, 0, width));
     }
 
-    public void stoploading() {
-        // Thread.stop() throws on Java 20+, so end the loader loop cooperatively
-        Thread loader = runner;
-        runtyp = 0;
-        runner = null;
-        if (loader != null) {
-            loader.interrupt();
-            try {
-                loader.join();
-            } catch (InterruptedException ignored) {
-                Thread.currentThread().interrupt();
-            }
-        }
-        loading();
-        app.repaint();
-    }
-
     public void nofocus() {
         rd.setColor(new Color(255, 255, 255));
         rd.fillRect(0, 0, GameFacts.screenWidth, 20);
@@ -2177,9 +2145,10 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
     }
 
     /**
-     * Loads images from images.radq
-     *
-     * @author Omar Wally
+     * Reads the images from images.radq (Omar Wally). All of them are handed to the image decoders before
+     * any is waited for, so they decode side by side (each waited for in
+     * turn took most of the loading time); those made from others are made
+     * once all are in.
      */
     private void loadimages() {
         Toolkit toolkit = Toolkit.getDefaultToolkit();
@@ -2205,7 +2174,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 }
                 if ("paused.gif".equals(name)) {
                     paused = loadimage(data, tracker, toolkit);
-                    pausebox_y = pauseBoxY();
                 }
                 if ("select.gif".equals(name)) {
                     select = loadimage(data, tracker, toolkit);
@@ -2218,7 +2186,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 }
                 if ("d1.gif".equals(name)) {
                     dude[0] = loadimage(data, tracker, toolkit);
-                    placeInsano();
                 }
                 if ("d2.gif".equals(name)) {
                     dude[1] = loadimage(data, tracker, toolkit);
@@ -2249,15 +2216,12 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 }
                 if ("back.gif".equals(name)) {
                     back[0] = loadimage(data, tracker, toolkit);
-                    back[1] = bressed(back[0]);
                 }
                 if ("continue2.gif".equals(name)) {
                     contin[0] = loadimage(data, tracker, toolkit);
-                    contin[1] = bressed(contin[0]);
                 }
                 if ("next.gif".equals(name)) {
                     next[0] = loadimage(data, tracker, toolkit);
-                    next[1] = bressed(next[0]);
                 }
                 if ("pgate.gif".equals(name)) {
                     pgate = loadimage(data, tracker, toolkit);
@@ -2270,11 +2234,9 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 }
                 if ("track1.jpg".equals(name)) {
                     trackbg[0][0] = loadimage(data, tracker, toolkit);
-                    trackbg[1][0] = dodgen(trackbg[0][0]);
                 }
                 if ("track2.jpg".equals(name)) {
                     trackbg[0][1] = loadimage(data, tracker, toolkit);
-                    trackbg[1][1] = dodgen(trackbg[0][1]);
                 }
                 if ("youlost.gif".equals(name)) {
                     oyoulost = loadimage(data, tracker, toolkit);
@@ -2302,7 +2264,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 }
                 if ("start2.gif".equals(name)) {
                     ostar[1] = loadimage(data, tracker, toolkit);
-                    star[2] = pressed(ostar[1]);
                 }
                 if ("congrad.gif".equals(name)) {
                     congrd = loadimage(data, tracker, toolkit);
@@ -2395,35 +2356,30 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                     nfmcom = loadimage(data, tracker, toolkit);
                 }
                 howManyImages++;
+            }
+            tracker.checkAll(true); // every one decoding
+            for (int id = 0; id < trackedImages; id++) {
+                try {
+                    tracker.waitForID(id);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
                 addLoaded(3);
             }
+            back[1] = bressed(back[0]);
+            contin[1] = bressed(contin[0]);
+            next[1] = bressed(next[0]);
+            trackbg[1][0] = dodgen(trackbg[0][0]);
+            trackbg[1][1] = dodgen(trackbg[0][1]);
+            star[2] = pressed(ostar[1]);
+            placeInsano();
+            pausebox_y = pauseBoxY();
             HLogger.info("Images loaded: " + howManyImages);
         } catch (IOException e) {
             HLogger.error("Error Reading Images: " + e);
             e.printStackTrace();
         }
-        System.gc();
-    }
-
-    /**
-     * Loads images from the web
-     *
-     * @author Kaffeinated
-     */
-    public void loadnetworkimages() {
-        Utility.startTimer();
-        addLoaded(12);
-        try {
-            aimLogo = Utility.webGet("http://i59.servimg.com/u/f59/14/03/33/42/logo10.png"); /// aim games logo
-
-            /// URL goes here
-            //
-            addLoaded(3);
-        } catch (Exception ex) {
-            HLogger.error("Error Loading Network Images: " + ex);
-        }
-        System.gc();
-        Utility.stopTimer();
     }
 
     public void pausedgame(int stage, Control control, Record record) {
@@ -4565,7 +4521,17 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         return createImage(new MemoryImageSource(width, height, pixels, 0, width));
     }
 
-    private void loading() {
+    /**
+     * The loading screen, {@code sinceNanos} after it was last drawn (0 the
+     * first time), its bar full once {@code done}. The bar eases towards what
+     * has loaded by the time gone, as it did a quarter of the way each 20 ms
+     * when a thread of its own drew it, so it fills smoothly at any frame
+     * rate.
+     */
+    void drawLoading(long sinceNanos, boolean done) {
+        float gone = sinceNanos / 20_000_000F;
+        float all = LOADED_AT_THE_END;
+        shload = done ? all : Math.min(all, shload + (dnload - shload) * (1F - (float) Math.pow(0.75D, gone)));
         rd.setColor(new Color(0, 0, 0));
         rd.fillRect(0, 0, GameFacts.screenWidth, GameFacts.screenHeight);
         rd.drawImage(sign, Utility.centeredImageX(sign), 10, this);
@@ -4578,19 +4544,10 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         rd.setFont(new Font("SansSerif", 1, 11));
         FontHandler.fMetrics = rd.getFontMetrics();
         drawcs(333, "Loading game, please wait.", 0, 0, 0, 3);
-        // the bar follows what has loaded (it eased a hundredth of the way a frame, so it stood near a third
-        // when the game was ready: "it loads smoothly up to 30%, then stops", owner, 2026-12-01)
-        shload += (dnload - shload) / 4F;
-        if (shload > kbload) {
-            shload = kbload;
-        }
-        if (dnload == kbload) {
-            shload = kbload;
-        }
-        drawcs(385, "" + (int) (((26F + (shload / kbload) * 200F) / 226F) * 100F) + " % loaded    |    "
-                + (kbload - (int) shload) + " KB remaining", 32, 64, 128, 3);
+        drawcs(385, "" + (int) (((26F + (shload / all) * 200F) / 226F) * 100F) + " % loaded    |    "
+                + (LOADED_AT_THE_END - (int) shload) + " KB remaining", 32, 64, 128, 3);
         rd.setColor(new Color(32, 64, 128));
-        rd.fillRect(Utility.centeredImageX(loadbar) + 5, 346, 26 + (int) ((shload / kbload) * 200F), 10);
+        rd.fillRect(Utility.centeredImageX(loadbar) + 5, 346, 26 + (int) ((shload / all) * 200F), 10);
     }
 
     /**
@@ -4619,7 +4576,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         shaded = false;
         flipo = 0;
         nextc = false;
-        gatey = 0;
         looped = 1;
         sc = new int[51];
         holdit = false;
@@ -4679,7 +4635,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         asay = "";
         auscnt = 45;
         aflk = false;
-        kbload = 0;
         dnload = 0;
         shload = 0.0F;
         radpx = 147;
@@ -4693,8 +4648,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         insano_mainmenu_y = 2 + main_menu_height_origin;
         insano_mainmenu_target_x = 0;
         insano_mainmenu_target_y = 0;
-        pgady = new int[9];
-        pgas = new boolean[9];
         lxm = -10;
         lym = -10;
         pwait = 7;
@@ -5131,82 +5084,42 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         }
     }
 
-    public void loaddata() {
-        kbload = 950;
+    /** How much {@link #dnload} counts once the game's own files are loaded (mods may make it more or less). */
+    private static final int LOADED_AT_THE_END = 602;
+
+    /** The threads loading the images and the sounds. */
+    private Thread imagesLoader;
+    private Thread soundsLoader;
+
+    /**
+     * Starts loading the images and the sounds, each on a thread of its own,
+     * so the game thread is free to show the loading screen meanwhile (the
+     * models load on a third, GameSparker.run).
+     */
+    void startLoading() {
         String osName = System.getProperty("os.name");
         if (!osName.startsWith("Win")) {
             macn = true;
         }
-        runtyp = 176;
+        imagesLoader = startLoader("images", this::loadimages);
+        soundsLoader = startLoader("sounds", this::loadsounds);
+    }
 
-        runner = new Thread(this);
-        runner.start();
-
-        // the sounds decode on a thread of their own while the images load here
-        Throwable[] soundsFailed = new Throwable[1];
-        Thread sounds = new Thread(() -> {
+    private static Thread startLoader(String what, Runnable load) {
+        Thread loader = new Thread(() -> {
             try {
-                loadsounds();
+                load.run();
             } catch (Throwable ex) {
-                soundsFailed[0] = ex;
+                HLogger.error("Loading the " + what + " failed: " + ex);
             }
-        }, "nfm-load-sounds");
-        sounds.start();
+        }, "nfm-load-" + what);
+        loader.start();
+        return loader;
+    }
 
-        loadimages();
-        // loadnetworkimages();
-
-        // cars = new RadicalMusic("music/cars.radq", 200, 7900, 125, macn);
-        // dnload += 27;
-
-        // cars = new RadicalMusic("music/cars.mp3");
-        // dnload += 3718;
-
-        /*
-         * int j = 0;
-         * do {
-         * int k = 0;
-         * do {
-         * engs[k][j] = getSound("sounds/" + s + "" + k + "" + j + ".au");
-         * dnload += 3;
-         * } while (++k < 5);
-         * pengs[j] = false;
-         * } while (++j < 5);
-         */
-        // stages = new RadicalMusic("music/stages.radq", 135, 7800, 125, macn);
-        // dnload += 91;
-
-        /*
-         * j = 0;
-         * do {
-         * air[j] = getSound("sounds/" + s + "air" + j + ".au");
-         * dnload += 2;
-         * } while (++j < 6);
-         * j = 0;
-         * do {
-         * crash[j] = getSound("sounds/" + s + "crash" + (j + 1) + "." + s1);
-         * if (i == 2) {
-         * dnload += 10;
-         * } else {
-         * dnload += 7;
-         * }
-         * } while (++j < 3);
-         * j = 0;
-         * do {
-         * lowcrash[j] = getSound("sounds/" + s + "lowcrash" + (j + 1) + "." + s1);
-         * if (i == 2) {
-         * dnload += 10;
-         * } else {
-         * dnload += 3;
-         */
-        try {
-            sounds.join();
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-        }
-        if (soundsFailed[0] != null) {
-            HLogger.error("Loading the sounds failed: " + soundsFailed[0]);
-        }
+    /** True once the images and the sounds are loaded (or failed to). */
+    boolean loadingDone() {
+        return !imagesLoader.isAlive() && !soundsLoader.isAlive();
     }
 
     /** Counts {@code n} more of the game loaded, from any loader thread. */
@@ -5319,111 +5232,20 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
 
                 addLoaded(5);
             }
-
-            /*
-             * } while (++j < 3);
-             * tires = getSound("sounds/" + s + "tires." + s1);
-             * if (i == 2) {
-             * dnload += 24;
-             * } else {
-             * dnload += 4;
-             * }
-             * checkpoint = getSound("sounds/" + s + "checkpoint." + s1);
-             * if (i == 2) {
-             * dnload += 24;
-             * } else {
-             * dnload += 6;
-             * }
-             * carfixed = getSound("sounds/" + s + "carfixed." + s1);
-             * if (i == 2) {
-             * dnload += 24;
-             * } else {
-             * dnload += 10;
-             * }
-             * powerup = getSound("sounds/" + s + "powerup." + s1);
-             * if (i == 2) {
-             * dnload += 42;
-             * } else {
-             * dnload += 8;
-             * }
-             * three = getSound("sounds/" + s + "three." + s1);
-             * if (i == 2) {
-             * dnload += 24;
-             * } else {
-             * dnload += 4;
-             * }
-             * two = getSound("sounds/" + s + "two." + s1);
-             * if (i == 2) {
-             * dnload += 24;
-             * } else {
-             * dnload += 2;
-             * }
-             * one = getSound("sounds/" + s + "one." + s1);
-             * if (i == 2) {
-             * dnload += 24;
-             * } else {
-             * dnload += 4;
-             * }
-             * go = getSound("sounds/" + s + "go." + s1);
-             * if (i == 2) {
-             * dnload += 24;
-             * } else {
-             * dnload += 4;
-             * }
-             * wastd = getSound("sounds/" + s + "wasted." + s1);
-             * if (i == 2) {
-             * dnload += 24;
-             * } else {
-             * dnload += 4;
-             * }
-             * firewasted = getSound("sounds/" + s + "firewasted." + s1);
-             * if (i == 2) {
-             * dnload += 24;
-             * } else {
-             * dnload += 10;
-             */
-
         } catch (Exception ex) {
             HLogger.error("Error Loading Sounds: " + ex);
-
         }
-
-        /*
-         * j = 0;
-         * do {
-         * skid[j] = getSound("sounds/" + s + "skid" + (j + 1) + "." + s1);
-         * if (i == 2) {
-         * dnload += 22;
-         * } else {
-         * dnload += 6;
-         * }
-         * } while (++j < 3);
-         * 
-         * 
-         * }
-         * j = 0;
-         * do {
-         * dustskid[j] = getSound("sounds/" + s + "dustskid" + (j + 1) + "." + s1);
-         * if (i == 2) {
-         * dnload += 22;
-         * } else {
-         * dnload += 7;
-         * }
-         * } while (++j < 3);
-         */
-
-        System.gc();
     }
 
+    /** An image made from {@code data}, handed to {@code tracker} to be waited for (loadimages). */
     private Image loadimage(byte data[], MediaTracker tracker, Toolkit toolkit) {
         Image image = toolkit.createImage(data);
-        tracker.addImage(image, 0);
-        try {
-            tracker.waitForID(0);
-        } catch (Exception ignored) {
-        }
+        tracker.addImage(image, trackedImages++);
         return image;
     }
+
+    /** How many images loadimages has handed to its tracker. */
+    private int trackedImages;
 
     public void rad(int frame) {
         if (frame == 0) {
@@ -5689,13 +5511,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
 
     /** As {@link #drawSelectCar(Graphics2D, ContO)}, the car being car {@code car}: with what the extras fit it with (wipers, an exhaust pipe). */
     static void drawSelectCar(Graphics2D g, ContO model, int car) {
-        Medium.crs = true;
-        Medium.x = -GameFacts.GAME_WIDTH / 2;
-        Medium.y = -(int) (GameFacts.GAME_HEIGHT * 0.83);
-        Medium.z = 200;
-        Medium.xz = 0;
-        Medium.zy = 10;
-        Medium.ground = 570;
+        selectCamera();
         try (var _ = Medium.menuView()) {
             FeatureBridge.showroom(g, model, car, false);
             model.d(g);
@@ -5703,15 +5519,31 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         }
     }
 
-    /** True while the car select stands still: no car sliding in or out, the screen in (see SelectFrames). */
-    boolean selectSteady() {
-        return flipo == 0 && flatrstart == 6;
+    /** The car select's camera, in the statics: where {@link #drawSelectCar} looks from. */
+    private static void selectCamera() {
+        Medium.crs = true;
+        Medium.x = -GameFacts.GAME_WIDTH / 2;
+        Medium.y = -(int) (GameFacts.GAME_HEIGHT * 0.83);
+        Medium.z = 200;
+        Medium.xz = 0;
+        Medium.zy = 10;
+        Medium.ground = 570;
+    }
+
+    /** The box the car select draws {@code model} within, as it stands now, in the menus' picture. */
+    static java.awt.Rectangle selectCarReach(ContO model) {
+        selectCamera();
+        try (var _ = Medium.menuView()) {
+            return model.reach();
+        }
     }
 
     public void carselect(Control control, ContO models[], Madness car) {
         /* this is a mess... */
 
-        if (flatrstart == 6) {
+        // the tick the screen comes in on flashes over the last picture, the car where it last stood
+        boolean cameIn = flatrstart != 6;
+        if (!cameIn) {
             rd.drawImage(carsBackdrop(), 0, 0, null);
         } else {
             rd.setColor(new Color(255, 255, 255, 50));
@@ -5721,7 +5553,7 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         }
         intertrack.play();
         rd.drawImage(selectcar, Utility.centeredImageX(selectcar), 12, null);
-        SelectFrames.beforeCar(models[sc[0]], sc[0]);
+        SelectFrames.beforeCar(models[sc[0]], sc[0], cameIn);
         drawSelectCar(rd, models[sc[0]], sc[0]);
         Graphics2D overCar = SelectFrames.afterCar();
         if (overCar != null) {
@@ -5764,37 +5596,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                 rd.drawImage(next[pnext], car_select_next_button_x, car_select_next_back_button_y, null);
             }
             if ((sc[0] - 7) * 2 >= unlocked) {
-                // if (gatey == 300) {
-                // int i = 0;
-                // do {
-                // pgas[i] = false;
-                // pgady[i] = 0;
-                // } while (++i < 9);
-                // pgas[0] = true;
-                // }
-                // int j = 0;
-                // do {
-                // rd.drawImage(pgate, pgatx[j], (pgaty[j] + pgady[j]) - gatey, null);
-                // if (flatrstart == 6) {
-                // if (pgas[j]) {
-                // pgady[j] -= ((80 + 100 / (j + 1)) - Math.abs(pgady[j])) / 3;
-                // if (pgady[j] < -(70 + 100 / (j + 1))) {
-                // pgas[j] = false;
-                // if (j != 8) {
-                // pgas[j + 1] = true;
-                // }
-                // }
-                // } else {
-                // pgady[j] += ((80 + 100 / (j + 1)) - Math.abs(pgady[j])) / 3;
-                // if (pgady[j] > 0) {
-                // pgady[j] = 0;
-                // }
-                // }
-                // }
-                // } while (++j < 9);
-                // if (gatey != 0) {
-                // gatey -= 100;
-                // }
                 models[sc[0]].blackout = true;
                 if (flatrstart == 6) {
                     drawcs((int) (GameFacts.screenHeight * 0.91), "[ Car Locked ]", 210, 210, 210, 3);
@@ -5872,7 +5673,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         } else {
             pback = 0;
             pnext = 0;
-            gatey = 300;
             car_select_delay--;
             if (flipo > 10) {
                 models[sc[0]].y -= 100;
@@ -5898,7 +5698,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
                     models[sc[0]].zy = 0;
                 }
                 models[sc[0]].y += 100;
-                System.out.println(flipo + ", " + models[sc[0]].y);
             }
             flipo--;
         }
@@ -6153,9 +5952,6 @@ public class GameUi extends Panel implements Runnable, RaceEvents {
         while (runtyp != 0) {
             if (runtyp >= 1 && runtyp <= 17) {
                 hipnoload(runtyp, false);
-            }
-            if (runtyp == 176) {
-                loading();
             }
             app.repaint();
             try {

@@ -4,7 +4,12 @@ package nfm.lit.features;
  * A fixed pool of particles the extras share the code of: smoke, dust, clods
  * of earth, sparks, vapour. Each moves on its own once a tick (drag,
  * gravity or lift, the wind, the ground) and is drawn smoothly between the
- * ticks ({@link Canvas#moving}). A puff of smoke, dust or vapour is a
+ * ticks ({@link Canvas#moving}), with no step where one tick's frames meet
+ * the next's (the owner, 2026-12-12: the particles "are stuttery across
+ * different frames"): drawn between the last two ticks, a particle goes
+ * from where the tick before left it to where it is now; drawn ahead
+ * (run-ahead), from where it is now to where the next tick takes it, the
+ * eddies' part of that worked out a tick early ({@link #drift}). A puff of smoke, dust or vapour is a
  * dithered hexagon facing the camera that turns slowly as it grows; a clod
  * is a small tumbling square; a fast spark is a short glowing streak along
  * its path. Each corner is given its own move to the next tick, so growing
@@ -52,6 +57,20 @@ public final class Particles {
     private final boolean[] alive;
     private final float[] spin;
     private final float[] turn;
+    /* where each was drawn at the tick before (its middle, its speed and its age then) */
+    private final float[] lastX;
+    private final float[] lastY;
+    private final float[] lastZ;
+    private final float[] lastVX;
+    private final float[] lastVY;
+    private final float[] lastVZ;
+    private final float[] lastAge;
+    /* how far the eddies, its heat and its plume carry each swirling puff at the next tick, worked out now */
+    private final float[] driftX;
+    private final float[] driftY;
+    private final float[] driftZ;
+    /** Whether the frames being drawn are run-ahead's (from the last tick to the next) or between the last two. */
+    private boolean ahead;
     /** The height a particle lands at (the flat ground unless told otherwise). */
     private final float[] floor;
     /** Stays as debris where it lands ({@link CarLooks#debris}), if something keeps debris. */
@@ -96,13 +115,27 @@ public final class Particles {
     private float eyeX;
     private float eyeY;
     private float eyeZ;
+    /*
+     * Each player's eye at the last tick queued and at the one before: a shape facing the eye faces the eye of
+     * the tick at each end of the frames drawn (ahead, the next tick's as the eye goes on), so it does not turn
+     * a step where one tick's frames meet the next's.
+     */
+    private final float[][] eyeAt = new float[2][3];
+    private final float[][] eyeBefore = new float[2][3];
+    private final int[] eyeTick = {Integer.MIN_VALUE, Integer.MIN_VALUE};
+    private float otherEyeX;
+    private float otherEyeY;
+    private float otherEyeZ;
+    private final float[] basis = new float[5];
 
-    private final float[] cx = new float[PUFF];
-    private final float[] cy = new float[PUFF];
-    private final float[] cz = new float[PUFF];
-    private final float[] mx = new float[PUFF];
-    private final float[] my = new float[PUFF];
-    private final float[] mz = new float[PUFF];
+    /* a shape's corners and each one's move across the frames; room for a streak at both ends of them */
+    private static final int CORNERS = 8;
+    private final float[] cx = new float[CORNERS];
+    private final float[] cy = new float[CORNERS];
+    private final float[] cz = new float[CORNERS];
+    private final float[] mx = new float[CORNERS];
+    private final float[] my = new float[CORNERS];
+    private final float[] mz = new float[CORNERS];
 
     public Particles(int capacity) {
         this.capacity = capacity;
@@ -135,6 +168,16 @@ public final class Particles {
         oy = new float[capacity];
         oz = new float[capacity];
         plumeOf = new int[capacity];
+        lastX = new float[capacity];
+        lastY = new float[capacity];
+        lastZ = new float[capacity];
+        lastVX = new float[capacity];
+        lastVY = new float[capacity];
+        lastVZ = new float[capacity];
+        lastAge = new float[capacity];
+        driftX = new float[capacity];
+        driftY = new float[capacity];
+        driftZ = new float[capacity];
     }
 
     /** Forgets every particle. */
@@ -245,6 +288,17 @@ public final class Particles {
         oy[i] = 0F;
         oz[i] = 0F;
         plumeOf[i] = -1;
+        // as if it came from a tick back at the speed it was given, so its first frames move as the rest
+        lastX[i] = px - dx;
+        lastY[i] = py - dy;
+        lastZ[i] = pz - dz;
+        lastVX[i] = dx;
+        lastVY[i] = dy;
+        lastVZ[i] = dz;
+        lastAge[i] = 0F;
+        driftX[i] = 0F;
+        driftY[i] = 0F;
+        driftZ[i] = 0F;
         return i;
     }
 
@@ -418,27 +472,28 @@ public final class Particles {
         }
     }
 
-    /** One tick: every particle moves, ages, and those whose time is up go; {@code windX/Z} pushes the light ones. */
+    /**
+     * One tick: every particle moves, ages, and those whose time is up go; {@code windX/Z} pushes the light ones.
+     * Then the eddies and the plumes go a tick on, and each swirling puff's move by them at the next tick is
+     * worked out ({@link #stir}), so a frame drawn ahead of that tick knows it.
+     */
     public void tick(float windX, float windZ) {
         if (count == 0) {
             return;
         }
         boolean rain = Weather.raining();
-        flowTime++;
-        for (int p = 0; p < Math.min(plumes, PLUMES); p++) {
-            plumeY[p] -= plumeRise[p];
-            plumeR[p] += plumeRise[p] * 0.35F;
-            plumeRise[p] *= PLUME_KEEPS;
-            plumeTurn[p] *= PLUME_KEEPS;
-        }
         for (int i = 0; i < capacity; i++) {
             if (!alive[i]) {
                 continue;
             }
-            if (swirl[i] > 0F) {
-                stir(i, rain);
-            }
-            boolean beaten = rain && !streak[i] && lift[i] >= 0F && !isWater[i];
+            lastX[i] = x[i] + ox[i];
+            lastY[i] = y[i] + oy[i];
+            lastZ[i] = z[i] + oz[i];
+            lastVX[i] = vx[i];
+            lastVY[i] = vy[i];
+            lastVZ[i] = vz[i];
+            lastAge[i] = age[i];
+            boolean beaten = beaten(i, rain);
             if (beaten) {
                 age[i] += RAIN_AGES;
             }
@@ -447,34 +502,118 @@ public final class Particles {
                 count--;
                 continue;
             }
-            x[i] += vx[i];
-            y[i] += vy[i];
-            z[i] += vz[i];
-            spin[i] += turn[i];
-            float keep = 1F - drag[i];
-            vx[i] = vx[i] * keep + (streak[i] ? 0F : windX * drag[i]);
-            vz[i] = vz[i] * keep + (streak[i] ? 0F : windZ * drag[i]);
-            vy[i] = beaten ? vy[i] * keep - lift[i] * RAIN_LIFT + RAIN_SINKS : vy[i] * keep - lift[i];
-            float under = floor[i] == GROUND ? Craters.SEEN.ground(x[i], z[i]) : floor[i]; // in a crater, its bowl or lip
-            if (y[i] > under && vy[i] > 0F) {
-                Strewn debris = stays[i] ? CarLooks.debris() : null;
+            boolean lands = step(i, beaten, windX, windZ);
+            if (lands && stays[i]) {
+                Strewn debris = CarLooks.debris();
                 if (debris != null) {
                     // it stays where it fell
-                    debris.drop(x[i], under, z[i], size0[i] * 2F, rgb[i], lift[i] < 0F ? CLOD : 3, spin[i]);
+                    debris.drop(stepX, stepY, stepZ, size0[i] * 2F, rgb[i], lift[i] < 0F ? CLOD : 3, spin[i] + turn[i]);
                     alive[i] = false;
                     count--;
                     continue;
                 }
-                // on the ground: a falling clod or spark bounces a little and skids
-                y[i] = under;
-                vy[i] = -vy[i] * 0.3F;
-                vx[i] *= 0.6F;
-                vz[i] *= 0.6F;
+            }
+            x[i] = stepX;
+            y[i] = stepY;
+            z[i] = stepZ;
+            ox[i] = stepOX;
+            oy[i] = stepOY;
+            oz[i] = stepOZ;
+            vx[i] = stepVX;
+            vy[i] = stepVY;
+            vz[i] = stepVZ;
+            spin[i] += turn[i];
+        }
+        flowTime++;
+        for (int p = 0; p < Math.min(plumes, PLUMES); p++) {
+            plumeY[p] -= plumeRise[p];
+            plumeR[p] += plumeRise[p] * 0.35F;
+            plumeRise[p] *= PLUME_KEEPS;
+            plumeTurn[p] *= PLUME_KEEPS;
+        }
+        for (int i = 0; i < capacity; i++) {
+            if (alive[i] && swirl[i] > 0F) {
+                stir(i, rain);
             }
         }
     }
 
-    /** Puff {@code i} is carried by the eddies, its heat and its plume this tick. */
+    /** The height particle {@code i} lands at, at {@code (px, pz)}: its floor, or the ground with its craters. */
+    private float under(int i, float px, float pz) {
+        return floor[i] == GROUND ? Craters.SEEN.ground(px, pz) : floor[i];
+    }
+
+    /** True if the rain beats particle {@code i} down (a puff of dust or smoke, not water nor a clod nor a spark). */
+    private boolean beaten(int i, boolean rain) {
+        return rain && !streak[i] && lift[i] >= 0F && !isWater[i];
+    }
+
+    /* particle i's place, its wander and its speed after the next tick, as step works them out */
+    private float stepX;
+    private float stepY;
+    private float stepZ;
+    private float stepOX;
+    private float stepOY;
+    private float stepOZ;
+    private float stepVX;
+    private float stepVY;
+    private float stepVZ;
+
+    /**
+     * Where particle {@code i} is after a tick, into the step fields, without changing it: the eddies carry a
+     * swirling puff as {@link #stir} worked out (a wandering one about its place), never below its floor; it
+     * moves at its speed; its speed slows by its drag, the wind ({@code windX/Z}) pushes all but a spark, and it
+     * rises or falls, beaten down if {@code beaten}. True if it lands: it is put on the ground and bounces a
+     * little and skids. The tick moves it so, and a frame drawn ahead of the tick draws it going there.
+     */
+    private boolean step(int i, boolean beaten, float windX, float windZ) {
+        stepX = x[i];
+        stepY = y[i];
+        stepZ = z[i];
+        stepOX = ox[i];
+        stepOY = oy[i];
+        stepOZ = oz[i];
+        if (swirl[i] > 0F) {
+            if (wanders[i]) {
+                stepOX += driftX[i];
+                stepOY += driftY[i];
+                stepOZ += driftZ[i];
+            } else {
+                stepX += driftX[i];
+                stepY += driftY[i];
+                stepZ += driftZ[i];
+            }
+            float under = under(i, stepX, stepZ);
+            if (stepY + stepOY > under) {
+                stepOY = Math.min(stepOY, under - stepY);
+                if (stepY > under) {
+                    stepY = under;
+                }
+            }
+        }
+        stepX += vx[i];
+        stepY += vy[i];
+        stepZ += vz[i];
+        float keep = 1F - drag[i];
+        stepVX = vx[i] * keep + (streak[i] ? 0F : windX * drag[i]);
+        stepVZ = vz[i] * keep + (streak[i] ? 0F : windZ * drag[i]);
+        stepVY = beaten ? vy[i] * keep - lift[i] * RAIN_LIFT + RAIN_SINKS : vy[i] * keep - lift[i];
+        float under = under(i, stepX, stepZ); // in a crater, its bowl or lip
+        if (stepY > under && stepVY > 0F) {
+            // on the ground: a falling clod or spark bounces a little and skids
+            stepY = under;
+            stepVY = -stepVY * 0.3F;
+            stepVX *= 0.6F;
+            stepVZ *= 0.6F;
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Puff {@code i}'s move at the next tick by the eddies, its heat and its plume, from where it is now, into
+     * {@link #driftX}, {@link #driftY}, {@link #driftZ}; its heat cools.
+     */
     private void stir(int i, boolean rain) {
         float px = x[i] + ox[i];
         float py = y[i] + oy[i];
@@ -497,22 +636,14 @@ public final class Particles {
         my -= heat[i] * (rain ? RAIN_LIFT : 1F);
         heat[i] *= COOLS;
         if (wanders[i]) {
-            ox[i] += mx - ox[i] * WANDER_BACK;
-            oy[i] += my - oy[i] * WANDER_BACK;
-            oz[i] += mz - oz[i] * WANDER_BACK;
-        } else {
-            x[i] += mx;
-            y[i] += my;
-            z[i] += mz;
+            // drawn back towards its place as it wanders
+            mx -= ox[i] * WANDER_BACK;
+            my -= oy[i] * WANDER_BACK;
+            mz -= oz[i] * WANDER_BACK;
         }
-        // never below its floor
-        float under = floor[i] == GROUND ? Craters.SEEN.ground(x[i], z[i]) : floor[i];
-        if (y[i] + oy[i] > under) {
-            oy[i] = Math.min(oy[i], under - y[i]);
-            if (y[i] > under) {
-                y[i] = under;
-            }
-        }
+        driftX[i] = mx;
+        driftY[i] = my;
+        driftZ[i] = mz;
     }
 
     /**
@@ -535,6 +666,24 @@ public final class Particles {
         eyeX = queue.eyeX();
         eyeY = queue.eyeY();
         eyeZ = queue.eyeZ();
+        ahead = queue.ahead();
+        int p = Math.max(0, Math.min(1, queue.player()));
+        float[] at = eyeAt[p];
+        float[] before = eyeBefore[p];
+        if (queue.tick() != eyeTick[p]) {
+            boolean next = queue.tick() == eyeTick[p] + 1;
+            before[0] = next ? at[0] : eyeX;
+            before[1] = next ? at[1] : eyeY;
+            before[2] = next ? at[2] : eyeZ;
+            eyeTick[p] = queue.tick();
+        }
+        at[0] = eyeX;
+        at[1] = eyeY;
+        at[2] = eyeZ;
+        // the eye at the frames' other end: the tick before's, or ahead the next's, gone on as it went
+        otherEyeX = ahead ? 2F * eyeX - before[0] : before[0];
+        otherEyeY = ahead ? 2F * eyeY - before[1] : before[1];
+        otherEyeZ = ahead ? 2F * eyeZ - before[2] : before[2];
         if (count == 0) {
             return;
         }
@@ -571,31 +720,92 @@ public final class Particles {
         canvas.color(inLight ? canvas.shown(rgb[i], px, py, pz) : canvas.fog(rgb[i], px, py, pz));
         canvas.dither(coverage);
         float s = size0[i] + (size1[i] - size0[i]) * grown(i, t);
+        move(i, px, py, pz);
+        // its size at the other end of the frames drawn: the next tick's ahead, else the last's
+        float other = ahead ? Math.min(1F, (age[i] + 1F) / life[i]) : lastAge[i] / life[i];
+        float otherSize = size0[i] + (size1[i] - size0[i]) * grown(i, other);
         if (streak[i]) {
             canvas.glow(1F);
-            streak(i, s);
-            canvas.moving(cx, cy, cz, vx[i], vy[i], vz[i], 4);
+            streak(i, px, py, pz, s, otherSize);
+            canvas.moving(cx, cy, cz, mx, my, mz, 4);
         } else {
-            float next = size0[i] + (size1[i] - size0[i]) * grown(i, Math.min(1F, (age[i] + 1F) / life[i]));
             int n = lift[i] < 0F ? CLOD : PUFF;
-            facing(i, s, next, n);
+            facing(i, s, otherSize, ahead ? turn[i] : -turn[i], n);
             canvas.moving(cx, cy, cz, mx, my, mz, n);
         }
     }
 
+    /* how far particle i's middle goes across the frames drawn, for the call above */
+    private float moveX;
+    private float moveY;
+    private float moveZ;
+
+    /**
+     * How far particle {@code i}, drawn now at {@code (px, py, pz)}, goes
+     * across the frames drawn, into {@link #moveX}, {@link #moveY},
+     * {@link #moveZ}: from where the tick before left it to here, or, drawn
+     * ahead, on to where the next tick takes it ({@link #step}: the wind
+     * changes only its speed after, so it is left out).
+     */
+    private void move(int i, float px, float py, float pz) {
+        if (!ahead) {
+            moveX = px - lastX[i];
+            moveY = py - lastY[i];
+            moveZ = pz - lastZ[i];
+            return;
+        }
+        step(i, beaten(i, Weather.raining()), 0F, 0F);
+        moveX = stepX + stepOX - px;
+        moveY = stepY + stepOY - py;
+        moveZ = stepZ + stepOZ - pz;
+    }
+
     /**
      * A polygon of {@code n} corners, radius {@code s}, facing the eye and
-     * turned by the particle's spin; each corner's move takes it to where it
-     * is at the next tick (radius {@code next}, turned a tick on, the
-     * particle moved on), so the shape grows and turns smoothly.
+     * turned by the particle's spin; each corner's move across the frames
+     * drawn ({@link #move}) also grows or shrinks it from or to radius
+     * {@code other} and turns it by {@code otherTurn}, its size and turn at
+     * the frames' other end, so the shape grows and turns smoothly.
      */
-    private void facing(int i, float s, float next, int n) {
+    private void facing(int i, float s, float other, float otherTurn, int n) {
         float px = x[i] + ox[i];
         float py = y[i] + oy[i];
         float pz = z[i] + oz[i];
-        float dx = px - eyeX;
-        float dy = py - eyeY;
-        float dz = pz - eyeZ;
+        float sign = ahead ? 1F : -1F;
+        // faced to the eye now, and at the other end to the eye there from where it is there
+        basis(px - eyeX, py - eyeY, pz - eyeZ);
+        float ax = basis[0];
+        float az = basis[1];
+        float ux = basis[2];
+        float uy = basis[3];
+        float uz = basis[4];
+        basis(px + sign * moveX - otherEyeX, py + sign * moveY - otherEyeY, pz + sign * moveZ - otherEyeZ);
+        float step = (float) (2D * Math.PI / n);
+        for (int k = 0; k < n; k++) {
+            float a = spin[i] + k * step;
+            float across = (float) Math.cos(a) * s;
+            float up = (float) Math.sin(a) * s;
+            float b = a + otherTurn;
+            float acrossOther = (float) Math.cos(b) * other;
+            float upOther = (float) Math.sin(b) * other;
+            float nx = ax * across + ux * up;
+            float ny = uy * up;
+            float nz = az * across + uz * up;
+            cx[k] = px + nx;
+            cy[k] = py + ny;
+            cz[k] = pz + nz;
+            // how this corner's place on the shape changes across the frames: towards the other end, or from it
+            mx[k] = moveX + sign * (basis[0] * acrossOther + basis[2] * upOther - nx);
+            my[k] = moveY + sign * (basis[3] * upOther - ny);
+            mz[k] = moveZ + sign * (basis[1] * acrossOther + basis[4] * upOther - nz);
+        }
+    }
+
+    /**
+     * The ways a shape facing the eye from {@code (dx, dy, dz)} off lies along, into {@link #basis}: across
+     * (level and square to the view: x, z) then up (square to both: x, y, z).
+     */
+    private void basis(float dx, float dy, float dz) {
         float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (len < 1F) {
             len = 1F;
@@ -603,7 +813,6 @@ public final class Particles {
         dx /= len;
         dy /= len;
         dz /= len;
-        // across: level and square to the view; up: square to both
         float ax = dz;
         float az = -dx;
         float al = (float) Math.sqrt(ax * ax + az * az);
@@ -614,48 +823,50 @@ public final class Particles {
         }
         ax /= al;
         az /= al;
-        float ux = dy * az;
-        float uy = dz * ax - dx * az;
-        float uz = -dy * ax;
-        float step = (float) (2D * Math.PI / n);
-        for (int k = 0; k < n; k++) {
-            float a = spin[i] + k * step;
-            float across = (float) Math.cos(a) * s;
-            float up = (float) Math.sin(a) * s;
-            float b = a + turn[i];
-            float acrossNext = (float) Math.cos(b) * next;
-            float upNext = (float) Math.sin(b) * next;
-            cx[k] = px + ax * across + ux * up;
-            cy[k] = py + uy * up;
-            cz[k] = pz + az * across + uz * up;
-            mx[k] = vx[i] + ax * (acrossNext - across) + ux * (upNext - up);
-            my[k] = vy[i] + uy * (upNext - up);
-            mz[k] = vz[i] + az * (acrossNext - across) + uz * (upNext - up);
+        basis[0] = ax;
+        basis[1] = az;
+        basis[2] = dy * az;
+        basis[3] = dz * ax - dx * az;
+        basis[4] = -dy * ax;
+    }
+
+    /**
+     * A streak from particle {@code i}, drawn at {@code (px, py, pz)}, back along its path, {@code w} wide; each
+     * corner's move across the frames drawn takes it to the streak at the frames' other end ({@code other} wide,
+     * at the speed the particle has there), so the streak does not change shape a step where they meet.
+     */
+    private void streak(int i, float px, float py, float pz, float w, float other) {
+        streakAt(px, py, pz, vx[i], vy[i], vz[i], w, 0);
+        float sign = ahead ? 1F : -1F;
+        streakAt(px + sign * moveX, py + sign * moveY, pz + sign * moveZ, ahead ? stepVX : lastVX[i],
+                ahead ? stepVY : lastVY[i], ahead ? stepVZ : lastVZ[i], other, 4);
+        for (int k = 0; k < 4; k++) {
+            mx[k] = sign * (cx[4 + k] - cx[k]);
+            my[k] = sign * (cy[4 + k] - cy[k]);
+            mz[k] = sign * (cz[4 + k] - cz[k]);
         }
     }
 
-    /** A streak from the particle back along its path, {@code w} wide. */
-    private void streak(int i, float w) {
-        float bx = x[i] - vx[i] * 0.7F;
-        float by = y[i] - vy[i] * 0.7F;
-        float bz = z[i] - vz[i] * 0.7F;
+    /** The four corners of a streak, {@code w} wide, from {@code (hx, hy, hz)} back along the speed given, into the corners from {@code at}. */
+    private void streakAt(float hx, float hy, float hz, float svx, float svy, float svz, float w, int at) {
+        float bx = hx - svx * 0.7F;
+        float by = hy - svy * 0.7F;
+        float bz = hz - svz * 0.7F;
         // across the streak, level
-        float dx = x[i] - bx;
-        float dz = z[i] - bz;
-        float len = (float) Math.sqrt(dx * dx + dz * dz);
-        float ax = len < 1e-3F ? w : -dz / len * w;
-        float az = len < 1e-3F ? 0F : dx / len * w;
-        cx[0] = bx - ax;
-        cy[0] = by - w;
-        cz[0] = bz - az;
-        cx[1] = x[i] - ax;
-        cy[1] = y[i] - w;
-        cz[1] = z[i] - az;
-        cx[2] = x[i] + ax;
-        cy[2] = y[i] + w;
-        cz[2] = z[i] + az;
-        cx[3] = bx + ax;
-        cy[3] = by + w;
-        cz[3] = bz + az;
+        float len = (float) Math.sqrt(svx * svx + svz * svz);
+        float ax = len < 1e-3F ? w : -svz / len * w;
+        float az = len < 1e-3F ? 0F : svx / len * w;
+        cx[at] = bx - ax;
+        cy[at] = by - w;
+        cz[at] = bz - az;
+        cx[at + 1] = hx - ax;
+        cy[at + 1] = hy - w;
+        cz[at + 1] = hz - az;
+        cx[at + 2] = hx + ax;
+        cy[at + 2] = hy + w;
+        cz[at + 2] = hz + az;
+        cx[at + 3] = bx + ax;
+        cy[at + 3] = by + w;
+        cz[at + 3] = bz + az;
     }
 }
