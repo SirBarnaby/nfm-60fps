@@ -1473,14 +1473,10 @@ public final class WeatherCheck {
     }
 
     /**
-     * A dry spot shows where each car stood when the race started in rain,
-     * for a while after it drove off; in snow the grid is as white as the
-     * rest (the owner, 2026-12-02).
-     */
-    /**
      * The snow's cells are looked up without a boxed key (the snow's stutter, 2026-12-12: a {@code Long} for every
      * cell it looked up, about 200 MB a minute for the collector): {@link CellMap} keeps what a map keeps, through
-     * puts, removals and growing, and its lookups make no garbage.
+     * puts, removals and growing, and its lookups make no garbage (measured where the runtime has
+     * {@code jdk.management}: the JDK's, as in the cloud; the game's own jlinked runtime leaves it out).
      */
     private void cellsWithoutGarbage() {
         java.util.Random r = new java.util.Random(3);
@@ -1502,20 +1498,34 @@ public final class WeatherCheck {
             }
             agrees &= cells.size() == same.size();
         }
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        long tid = Thread.currentThread().threadId();
-        long before = bean.getThreadAllocatedBytes(tid);
+        boolean measured = ModuleLayer.boot().findModule("jdk.management").isPresent();
+        long before = measured ? Allocated.now() : 0L;
         int found = 0;
         for (int a = -300; a < 300; a++) {
             for (int b = -300; b < 300; b++) {
                 found += cells.contains(CellMap.key(a, b)) ? 1 : 0;
             }
         }
-        long made = bean.getThreadAllocatedBytes(tid) - before;
+        long made = measured ? Allocated.now() - before : 0L;
         check(F, "the snow looks its cells up without making garbage", agrees && found == same.size() && made < 4096,
                 (agrees ? "agrees with a HashMap" : "DIFFERS from a HashMap") + " over 200000 puts, removals and lookups; "
-                        + "360000 lookups made " + made + " bytes");
+                        + (measured ? "360000 lookups made " + made + " bytes"
+                                : "360000 lookups, their garbage not measured: this runtime has no jdk.management"));
     }
+
+    /** What this thread has allocated so far, bytes: only where the runtime has {@code jdk.management} (its own class, so the check loads without it). */
+    private static final class Allocated {
+        static long now() {
+            var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+            return bean.getThreadAllocatedBytes(Thread.currentThread().threadId());
+        }
+    }
+
+    /**
+     * A dry spot shows where each car stood when the race started in rain,
+     * for a while after it drove off; in snow the grid is as white as the
+     * rest (the owner, 2026-12-02).
+     */
 
     private void theGrid() {
         for (int kind = Weather.RAIN; kind <= Weather.SNOW; kind += 2) {
