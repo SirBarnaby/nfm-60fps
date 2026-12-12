@@ -1,0 +1,70 @@
+codex picture look, 2026-12-12, once; quota before it: 5-hour 1%, weekly 9% used (blind-review.ps1 -Quota, exit 0)
+command: codex exec --ignore-user-config --sandbox read-only --skip-git-repo-check -m gpt-6-luna "<question>" -i <five pictures>
+question: These are screenshots from a racing game: cars at night in rain with headlights, tail lights and rain splashing on the cars; loose debris pieces thrown by PhysX; grit and rubber crumbs thrown from the tyres. Do the lights, the rain on the cars, the debris pieces and the tyre grit look right and realistic? For each picture say what looks real and what looks wrong (lights detached from a car, splashes floating or showing through a car, debris that looks like cubes or squares, particles drawn in front of what should hide them, colours that do not fit), most important first, and rate each from 1 to 10.
+picture 1: %TEMP%/nfm-1212-smooth/a-nightrain/16-ingame-0400ms-gpuscene.png
+picture 2: %TEMP%/nfm-1212-smooth/f-night10/16-ingame-0400ms-gpuscene.png
+picture 3: %TEMP%/nfm-1212-smooth/b2-physx-day/26-ingame-1500ms-gpuscene.png
+picture 4: %TEMP%/nfm-1212-smooth/c2-grit-dry/22-ingame-1100ms-gpuscene.png
+picture 5: %TEMP%/nfm-1212-smooth/g1-split-gpu/13-race1-00500ms-gpuscene.png
+pictures 3 and 4 are from the two dry daylight runs added on the PC (the asked-for runs have snow, where no grit is thrown)
+
+answer:
+These have a deliberately low-poly, dithered style, so I’m judging whether the effects feel attached to the cars and grounded in the scene—not whether they look photorealistic. The main recurring problems are rain and spray that read as a layer over the whole image, and bright light that sometimes looks detached from its source.
+
+### Image 1 — 4/10
+
+**Most noticeable issues**
+
+1. The headlights and spray form long, bright horizontal streaks across the road. They look more like glowing strips than beams and wet-road reflections, and some seem to continue between cars without a clear source.
+2. Rain streaks and bright particles appear over the cars and in front of the road, with little sense of being blocked by the vehicles. That makes them feel like a screen-space overlay rather than rain in the scene.
+3. Red spray and glow behind several cars are very vivid and speckled. They suggest tail lights, but spread too widely to read as light reflecting on wet asphalt.
+4. The rain streaks themselves do suggest heavy rain, and the dark, wet nighttime palette is cohesive. The cars’ dark outlines also remain clear through the rain.
+
+### Image 2 — 5/10
+
+**Most noticeable issues**
+
+1. Headlights and road spray are still too broad and streaky, especially the bright white bands under and between the cars. Their edges look patterned, and the light does not fall off naturally with distance.
+2. Rain is visible across the whole scene, including in front of cars and against the bright sky. It looks like a uniform overlay; the cars don’t show convincing water or splashes on their surfaces.
+3. The red tail-light spray is recognizable, but the glowing red patches are large and detached-looking. Some red streaks rise above the cars without an obvious source.
+4. The scene’s horizon, clouds, and track give the rain a useful sense of setting, and the vehicles are more legible than in Image 1. The wet-road sheen is plausible in concept, though overly bright and noisy.
+
+### Image 3 — 3/10
+
+**Most noticeable issues**
+
+1. The car is tipped almost vertically against the wall, but the loose fragments and blue particles don’t convincingly explain the crash. Some pieces look like flat triangles or shards, and several seem suspended around the wall or car.
+2. Particles appear in front of the wall and vehicle where those surfaces should hide them. The scattered debris lacks clear depth and contact with the ground.
+3. The yellow arrow and HUD are crisp and readable, but the scene gives little visual impression of rain or wet conditions. There are a few small fragments and dust-like marks, but they don’t read as substantial tyre grit or rain splashing on the car.
+4. The car’s impact position and the broken fragments near the wall do suggest a crash. The low-poly geometry fits the game’s style, even though the debris rendering weakens the effect.
+
+### Image 4 — 5/10
+
+**Most noticeable issues**
+
+1. The dust or grit behind the car forms pale, repeated polygonal puffs. They look like large flat blobs rather than fine tyre spray and rubber crumbs.
+2. Some dust appears to overlap the car and wall, and the fragments have little visible shadow or ground contact. That makes the plume feel pasted onto the scene.
+3. The long tyre marks are convincing as evidence of a skid, and the car’s angle against the wall clearly suggests it has lost control.
+4. The dry scene’s muted sand colors fit the setting. The pale dust is plausible in color, but too bright and chunky compared with the scale of the car.
+
+### Image 5 — 4/10
+
+**Most noticeable issues**
+
+1. The rain and spray form dense white clusters behind the cars and thin streaks across the scene. The clusters look more like bursts of sparks or static than water being thrown from tyres.
+2. Red tail-light glow spreads into broad, saturated patches under the cars. It looks detached from the lamps and more like red ground effects than wet-road reflection.
+3. Rain streaks cross cars and the track without much depth separation. Some particles appear in front of objects that ought to occlude them.
+4. The night palette, visible tail lamps, and bright tyre spray establish a rainy race atmosphere quickly. The cars remain easy to distinguish, and the split-screen views make the effects consistent between players.
+
+**Overall:** The effects communicate “night race in rain” clearly, and the wet-road lighting idea is strongest in Images 1, 2, and 5. The main realism gains would come from keeping light and spray tied more tightly to each car, varying particle size and density with distance, and having cars and walls visibly occlude particles. For Images 3 and 4, smaller debris and dust with clearer ground contact would help most.
+exit 0
+
+scores: 4, 5, 3, 5, 4 of 10 (mean 4.2); 34,342 tokens
+checked against the pictures by Claude on the PC:
+ - picture 3, "particles appear in front of the wall and vehicle where those surfaces should hide them": not so. The pieces
+   fly between the camera and the wall, the car hides the ones behind it, and the software picture of the same moment
+   shows the same order (760,480,1760,1080 in both files). "Flat triangles or shards" is the shape that was asked for.
+ - picture 3 and 4 are dry daylight on purpose, so missing rain there is no fault.
+ - pictures 1, 2 and 5, lights: each beam and halo starts at its lamp (card-look.log, 1). What it calls detached is the red
+   ground patch, which has a gap to the car and a straight front edge. That, the streaks of lit rain that read as sparks,
+   and puffs that read as flat blobs are fair points about the look.

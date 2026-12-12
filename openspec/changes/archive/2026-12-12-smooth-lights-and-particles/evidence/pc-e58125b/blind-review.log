@@ -1,0 +1,12 @@
+Blind review of this change: run once, by the PC session nfm-lit-master-44, not by this one (the plan allows one run).
+Command: test\blind-review.ps1 -Base 1ee8c5e, at e58125b (the same code as the tree tested here, b83c522f). Codex, gpt-6-luna.
+Verdict: needs-attention, 1 finding.
+
+1. medium, src/nfm/lit/features/realism/DamageEffects.java 328-330: hard hits on an end are counted once per wheel contact,
+   so one head-on crash felt by both front wheels breaks the headlights at once, against "Lights take more to break".
+   Reproduced here (lamp-probe.log). Fixed on staging in 7d14774; the same probe passes on the fix, also for a car pushed
+   hard for 12 ticks, and a second crash a second later still breaks the lamps.
+
+Coverage: Codex was given 92 of the 98 changed files and the diff of 64; it was to read the 28 biggest itself, and session 44
+saw its three local git diff commands refused and most of the big files come back cut short. So "no other findings" does not
+mean every changed line was read.

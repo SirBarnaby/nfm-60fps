@@ -1,0 +1,69 @@
+processor time of other programs during the card runs, cores used, sampled over 10 s every 20 s
+8:32:30 PM AvastSvc=0.00 claude=0.26 java=1.86 MaxPayne3=0.40 SocialClubHelper=0.60 vmmem=0.00
+8:32:51 PM AvastSvc=0.00 claude=0.21 java=2.51 MaxPayne3=0.44 SocialClubHelper=0.57 vmmem=0.00
+8:33:12 PM AvastSvc=0.00 claude=0.24 java=2.33 MaxPayne3=0.42 SocialClubHelper=0.54 vmmem=0.00
+8:33:32 PM AvastSvc=0.00 claude=0.10 java=1.91 MaxPayne3=0.46 SocialClubHelper=0.53 vmmem=0.00
+8:33:53 PM AvastSvc=0.00 claude=0.12 java=1.64 MaxPayne3=0.48 SocialClubHelper=0.59 vmmem=0.00
+8:34:14 PM AvastSvc=0.00 claude=0.18 java=3.10 MaxPayne3=0.44 SocialClubHelper=0.54 vmmem=0.00
+8:34:34 PM AvastSvc=0.00 claude=0.05 java=2.61 MaxPayne3=0.43 SocialClubHelper=0.52 vmmem=0.00
+8:34:55 PM AvastSvc=0.00 claude=0.03 java=1.96 MaxPayne3=0.46 SocialClubHelper=0.55 vmmem=0.00
+8:35:15 PM AvastSvc=0.00 claude=0.20 java=1.89 MaxPayne3=0.43 SocialClubHelper=0.54 vmmem=0.00
+8:35:35 PM AvastSvc=0.00 claude=0.05 java=1.99 MaxPayne3=0.45 SocialClubHelper=0.52 vmmem=0.00
+8:35:55 PM AvastSvc=0.00 claude=0.06 java=2.02 MaxPayne3=0.50 SocialClubHelper=0.52 vmmem=0.00
+8:36:16 PM AvastSvc=0.00 claude=0.07 MaxPayne3=0.46 SocialClubHelper=0.51 vmmem=0.00
+8:36:36 PM AvastSvc=0.00 claude=0.18 java=1.63 MaxPayne3=0.50 SocialClubHelper=0.53 vmmem=0.00
+8:36:57 PM AvastSvc=0.00 claude=0.07 java=4.47 MaxPayne3=0.32 SocialClubHelper=0.54 vmmem=0.00
+8:37:18 PM AvastSvc=0.00 claude=0.03 java=1.78 MaxPayne3=0.42 SocialClubHelper=0.61 vmmem=0.00
+8:37:39 PM AvastSvc=0.00 claude=0.03 java=1.68 MaxPayne3=0.49 SocialClubHelper=0.57 vmmem=0.00
+8:37:59 PM AvastSvc=0.00 claude=0.06 java=1.43 MaxPayne3=0.47 SocialClubHelper=0.57 vmmem=0.00
+8:38:20 PM AvastSvc=0.00 claude=0.08 java=1.80 MaxPayne3=0.43 SocialClubHelper=0.51 vmmem=0.00
+8:38:40 PM AvastSvc=0.00 claude=0.03 java=2.36 MaxPayne3=0.52 SocialClubHelper=0.52 vmmem=0.00
+8:39:01 PM AvastSvc=0.00 claude=0.20 MaxPayne3=0.45 SocialClubHelper=0.43 vmmem=0.00
+8:39:21 PM AvastSvc=0.00 claude=0.07 java=3.07 MaxPayne3=0.35 SocialClubHelper=0.48 vmmem=0.00
+8:39:43 PM AvastSvc=0.00 claude=0.91 java=3.21 MaxPayne3=0.34 SocialClubHelper=0.57 vmmem=0.00
+8:40:03 PM AvastSvc=0.00 claude=0.63 java=2.66 MaxPayne3=0.41 SocialClubHelper=0.53 vmmem=0.00
+8:40:23 PM AvastSvc=0.00 claude=0.12 java=2.02 MaxPayne3=0.46 SocialClubHelper=0.47 vmmem=0.00
+8:40:43 PM AvastSvc=0.00 claude=0.31 java=2.10 MaxPayne3=0.49 SocialClubHelper=0.57 vmmem=0.00
+8:41:04 PM AvastSvc=0.00 claude=0.25 java=1.69 MaxPayne3=0.49 SocialClubHelper=0.56 vmmem=0.00
+8:41:24 PM AvastSvc=0.00 claude=0.19 java=0.40 javac=3.72 SocialClubHelper=0.27 vmmem=0.00
+8:41:45 PM AvastSvc=0.00 claude=0.28 java=2.68 vmmem=0.00
+8:42:05 PM AvastSvc=0.00 claude=0.07 java=3.12 vmmem=0.00
+8:42:25 PM AvastSvc=0.00 claude=0.06 java=3.75 vmmem=0.00
+8:42:46 PM AvastSvc=0.00 claude=0.10 java=2.09 vmmem=0.00
+8:43:06 PM AvastSvc=0.00 claude=0.13 java=4.05 vmmem=0.00
+8:43:29 PM AvastSvc=0.00 claude=0.07 java=5.96 SocialClubHelper=0.65 vmmem=0.00
+8:43:51 PM AvastSvc=0.00 claude=0.09 java=4.26 SocialClubHelper=0.62 vmmem=0.00
+8:44:12 PM AvastSvc=0.00 claude=0.06 java=3.43 MaxPayne3=0.53 SocialClubHelper=0.53 vmmem=0.00
+8:44:32 PM AvastSvc=0.00 claude=0.17 java=1.33 MaxPayne3=1.53 SocialClubHelper=0.60 vmmem=0.00
+8:44:52 PM AvastSvc=0.00 claude=0.19 java=0.98 MaxPayne3=1.50 SocialClubHelper=0.68 vmmem=0.00
+8:45:12 PM AvastSvc=0.00 claude=0.09 java=0.90 MaxPayne3=0.95 SocialClubHelper=0.46 vmmem=0.00
+8:45:33 PM AvastSvc=0.00 claude=0.08 java=0.89 MaxPayne3=0.92 SocialClubHelper=0.48 vmmem=0.00
+8:45:53 PM AvastSvc=0.00 claude=0.12 java=0.91 MaxPayne3=0.94 SocialClubHelper=0.49 vmmem=0.00
+8:46:14 PM AvastSvc=0.00 claude=0.45 java=1.18 MaxPayne3=0.83 SocialClubHelper=0.54 vmmem=0.00
+8:46:36 PM AvastSvc=0.00 claude=0.10 java=5.78 MaxPayne3=0.37 SocialClubHelper=0.59 vmmem=0.00
+8:46:58 PM AvastSvc=0.00 claude=0.15 java=5.28 MaxPayne3=0.30 SocialClubHelper=0.53 vmmem=0.00
+8:47:18 PM AvastSvc=0.00 claude=0.11 java=3.53 MaxPayne3=0.58 SocialClubHelper=0.62 vmmem=0.00
+8:47:39 PM AvastSvc=0.00 claude=0.25 java=3.29 MaxPayne3=0.73 SocialClubHelper=0.57 vmmem=0.00
+8:48:00 PM AvastSvc=0.00 claude=0.20 java=3.32 MaxPayne3=0.81 SocialClubHelper=0.53 vmmem=0.00
+8:48:20 PM AvastSvc=0.00 claude=0.19 java=3.43 MaxPayne3=0.59 SocialClubHelper=0.61 vmmem=0.00
+8:48:41 PM AvastSvc=0.00 claude=0.22 java=0.97 MaxPayne3=1.86 SocialClubHelper=0.54 vmmem=0.00
+8:49:01 PM AvastSvc=0.00 claude=0.19 java=0.99 MaxPayne3=1.44 SocialClubHelper=0.54 vmmem=0.00
+8:49:21 PM AvastSvc=0.00 claude=1.26 java=0.99 MaxPayne3=1.43 SocialClubHelper=0.55 vmmem=0.00
+8:49:42 PM AvastSvc=0.00 claude=0.25 MaxPayne3=1.49 SocialClubHelper=0.57 vmmem=0.00
+8:50:02 PM AvastSvc=0.00 claude=0.44 vmmem=0.00
+8:50:22 PM AvastSvc=0.00 claude=0.17 java=2.45 vmmem=0.00
+8:50:44 PM AvastSvc=0.00 claude=0.20 java=3.06 vmmem=0.00
+8:51:04 PM AvastSvc=0.00 claude=0.20 java=2.99 vmmem=0.00
+8:51:25 PM AvastSvc=0.00 claude=0.15 java=2.78 SocialClubHelper=0.56 vmmem=0.00
+8:51:46 PM AvastSvc=0.00 claude=0.30 java=2.53 MaxPayne3=0.55 SocialClubHelper=0.51 vmmem=0.00
+8:52:07 PM AvastSvc=0.00 claude=0.23 java=2.40 MaxPayne3=0.40 SocialClubHelper=0.55 vmmem=0.00
+8:52:27 PM AvastSvc=0.00 claude=0.36 java=2.48 MaxPayne3=0.35 SocialClubHelper=0.54 vmmem=0.00
+8:52:47 PM AvastSvc=0.00 claude=0.57 java=2.34 MaxPayne3=0.77 SocialClubHelper=0.65 vmmem=0.00
+8:53:08 PM AvastSvc=0.00 claude=0.52 MaxPayne3=1.40 SocialClubHelper=0.66 vmmem=0.00
+8:53:29 PM AvastSvc=0.00 claude=0.63 java=2.93 MaxPayne3=0.36 SocialClubHelper=0.55 vmmem=0.00
+8:53:49 PM AvastSvc=0.00 claude=0.52 java=1.85 MaxPayne3=0.62 SocialClubHelper=0.52 vmmem=0.00
+8:54:09 PM AvastSvc=0.00 claude=0.58 java=1.79 MaxPayne3=0.87 SocialClubHelper=0.46 vmmem=0.00
+8:54:30 PM AvastSvc=0.00 claude=0.41 java=2.00 MaxPayne3=0.57 SocialClubHelper=0.54 vmmem=0.00
+8:54:50 PM AvastSvc=0.00 claude=0.40 java=1.52 MaxPayne3=0.83 SocialClubHelper=0.49 vmmem=0.00
+8:55:11 PM AvastSvc=0.00 claude=0.23 java=1.32 MaxPayne3=0.93 SocialClubHelper=0.43 vmmem=0.00
+8:55:31 PM AvastSvc=0.00 claude=0.33 MaxPayne3=0.78 SocialClubHelper=0.53 vmmem=0.00

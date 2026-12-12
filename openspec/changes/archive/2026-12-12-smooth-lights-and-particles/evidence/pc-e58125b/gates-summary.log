@@ -1,0 +1,10 @@
+gates of 863ef17, started 2026-12-12T19:28:07, power Online, 35%, Charging, plan unknown plan
+build: exit 0, 176 s: AOT cache: madness.aot, 41 MB. | Done. Start the game with madness64.exe.
+verify-races: exit 0, 122 s: [verify] car select car-12-1280x960 as at 1280x720: same | [verify] golden frames: 95 same, 0 changed, 0 saved
+verify-races-rollback50: exit 0, 228 s: [verify] car select car-12-1280x960 as at 1280x720: same | [verify] golden frames: 95 same, 0 changed, 0 saved
+verify-races-looks: exit 0, 1,313 s: [verify]     1893 track values left by the stages loaded before differed from the recording and were restored (boundary-wall surfaces, and wall slots the AI still remembers from the last race) | [verify] 20 matched, 0 differed, 0 could not be run
+gates of 863ef17, started 2026-12-12T20:55:42, power Online, 98%, High, Charging, plan unknown plan
+spec-check: exit 0, 9 s: Totals: 22 passed, 0 failed (22 items) | spec check: 22 areas, 231 requirements, every one checked
+geometry-check: exit 0, 530 s:   wrong samples by distance to the outline: under 0.0001 px 0 (ties), under 0.01 0, under 0.1 0, under 0.5 0, more 0: pass | Band check: passed
+extras-check: exit 1, 21 s: Caused by: java.lang.ClassNotFoundException: java.lang.management.ManagementFactory | 	... 3 more
+gates done 2026-12-12T21:05:03, power Online, 99%, High, Charging, plan unknown plan

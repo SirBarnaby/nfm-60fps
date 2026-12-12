@@ -1,0 +1,60 @@
+== card run g2-split-soft
+options: -Dnfm.window=1920x1080 -Dnfm.features=looks -Dnfm.weather=rain -Dnfm.night=night -Dnfm.autotest.split=auto,3
+exit code: 0
+killed after 420 s: False
+wall time: 132 s
+power at start: Online, 97%, High, Charging, plan unknown plan; at end: Online, 98%, High, Charging, plan unknown plan
+pictures: 124
+longest frame the card held: 0 ms (0 held)
+== stdout
+[36;1m[+0.1s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+[36;1m[+3.1s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+3.1s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+4.4s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+5.0s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+5.1s] [Info] [nfm.lit.GameSparker] Loaded in 1742 ms: the loading screen's first frame after 434 ms (drawn in software), then 73 more, the longest gap 60.1 ms[0m
+[36;1m[+5.1s] [Info] [nfm.lit.Utility] Timer ended at 1930 ms[0m
+[autotest] split screen (auto,3) -> %USERPROFILE%\AppData\Local\Temp\nfm-1212-smooth\g2-split-soft
+[autotest] phase null -> AWAITLOADDISMISSAL at 20:53:14.017596100
+[36;1m[+5.4s] [Info] [nfm.lit.FrameLog] Frames in loading: 56 a second over 2.1 s, half within 17.1 ms, 99% within 60.1 ms, longest 60 ms, 4 late, software 100%[0m
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 20:53:17.964725900
+[36;1m[+9.3s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 3.9 s, half within 39.9 ms, 99% within 76.9 ms, longest 77 ms, 1 late, 2 screenshot frames left out, software 100%[0m
+[autotest] split screen from the main menu
+[autotest] phase MAINMENU -> SPLITCARSELECT at 20:53:19.423167100
+[autotest] phase SPLITCARSELECT -> SETTINGS at 20:53:21.200784300
+[autotest] phase SETTINGS -> SPLITCARSELECT at 20:53:23.470738300
+[36;1m[+14.9s] [Info] [nfm.lit.FrameLog] Frames in settings: 22 a second over 2.3 s, half within 40.3 ms, 99% within 190.9 ms, longest 191 ms, 1 late, 4 screenshot frames left out, software 100%[0m
+[36;1m[+16.9s] [Info] [nfm.lit.GameSparker] Race seed -2936410856710444991[0m
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 20:53:25.729924800
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 20:53:25.933934800
+[36;1m[+17.8s] [Info] [nfm.lit.GameSparker] Pictures now: menus and race 2560x1440, scaled to fit[0m
+[autotest] phase STAGESELECT -> PREGAME at 20:53:29.036051400
+[36;1m[+21.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: 2000tornados is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+21.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: formula7 is fitted with no windscreen to carry wipers, 1 pipe out of the tail[0m
+[36;1m[+21.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: nimi is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+21.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: lescrab is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+21.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: leadoxide is fitted with wipers on its windscreen, its model's own pipes[0m
+[autotest] phase PREGAME -> INGAME at 20:53:30.684316500
+[36;1m[+21.9s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: 2000tornados, eyes at 0, -47, -55; 50 of 115 polygons drawn from them, the nearest 55 ahead[0m
+[36;1m[+21.9s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: formula7, eyes at 0, -77, 15; 75 of 170 polygons drawn from them, the nearest 5 ahead[0m
+[36;1m[+22.0s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: 2 of 5 cars have one[0m
+[36;1m[+22.3s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 5 cars and 51 of the stage's 134 pieces stand in its scene[0m
+[36;1m[+22.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 1[0m
+[36;1m[+22.4s] [Info] [nfm.lit.FrameLog] Frames in pregame: 25 a second over 2.2 s, half within 40.0 ms, 99% within 55.5 ms, longest 56 ms, 2 screenshot frames left out, software 100%[0m
+[36;1m[+48.0s] [Info] [nfm.lit.FrameLog] Frames in split countdown: 2 a second over 25.6 s, half within 519.5 ms, 99% within 631.1 ms, longest 631 ms, 26 screenshot frames left out, motion: 99% within 270.1 ms of even, 5 frames off by over 4 ms (worst 270.1 ms, longest 466 ms in a row), software 100%[0m
+[autotest] phase INGAME -> PAUSETRIGGER at 20:54:33.545755900
+[autotest] phase PAUSETRIGGER -> PAUSEMENU at 20:54:33.646816700
+[36;1m[+1.4min] [Info] [nfm.lit.FrameLog] Frames in split race: 3 a second over 36.9 s, half within 333.0 ms, 99% within 463.2 ms, longest 463 ms, 34 screenshot frames left out, motion: 99% within 332.6 ms of even, 36 frames off by over 4 ms (worst 332.6 ms, longest 853 ms in a row), software 100%[0m
+[autotest] phase PAUSEMENU -> INGAME at 20:54:34.885157200
+[autotest] ending the race
+[autotest] ending the race
+[autotest] ending the race
+[autotest] phase INGAME -> SPLITRESULTS at 20:55:15.689201800
+[36;1m[+2.1min] [Info] [nfm.lit.features.skidmarks.SkidmarksFeature] [extras] skidmarks: 6429 pieces of mark in 1211 ticks, 4096 kept; 1251 bits of litter, 1251 lying[0m
+[36;1m[+2.1min] [Info] [nfm.lit.GameSparker] Pictures now: menus and race 1280x720, scaled to fit[0m
+[36;1m[+2.1min] [Info] [nfm.lit.FrameLog] Frames in split race: 4 a second over 41.1 s, half within 264.4 ms, 99% within 424.8 ms, longest 434 ms, 3 late, 41 screenshot frames left out, motion: 99% within 257.7 ms of even, 58 frames off by over 4 ms (worst 319.4 ms, longest 999 ms in a row), software 100%[0m
+[36;1m[+2.1min] [Info] [nfm.lit.FrameLog] Frames in splitresults: 26 a second over 2.4 s, half within 39.9 ms, 99% within 51.2 ms, longest 51 ms, 2 screenshot frames left out, software 100%[0m
+[autotest] phase SPLITRESULTS -> MAINMENU at 20:55:18.384979100
+[autotest] split test done
+== stderr

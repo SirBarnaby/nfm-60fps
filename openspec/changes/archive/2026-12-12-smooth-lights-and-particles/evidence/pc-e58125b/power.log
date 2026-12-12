@@ -1,0 +1,13 @@
+2026-12-12T19:18:45 start: Online, 17%, Low, Charging, plan unknown plan; slept from 17:16 (critical battery) to 19:13, then plugged in
+
+power before and after each card run (nothing ran on battery; the display was kept awake by my script all along):
+a-nightrain: Online, 89%, High, Charging -> Online, 89%, High, Charging
+b-physx: Online, 89%, High, Charging -> Online, 91%, High, Charging
+b2-physx-day: Online, 91%, High, Charging -> Online, 92%, High, Charging
+c-grit: Online, 92%, High, Charging -> Online, 93%, High, Charging
+c2-grit-dry: Online, 93%, High, Charging -> Online, 94%, High, Charging
+d-projection: Online, 94%, High, Charging -> Online, 95%, High, Charging
+e-depth: Online, 95%, High, Charging -> Online, 95%, High, Charging
+f-night10: Online, 96%, High, Charging -> Online, 96%, High, Charging
+g1-split-gpu: Online, 97%, High, Charging -> Online, 97%, High, Charging
+g2-split-soft: Online, 97%, High, Charging -> Online, 98%, High, Charging
