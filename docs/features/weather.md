@@ -485,6 +485,56 @@ minutes of race.
 
 ## The snow bed (`SnowBed`, `Snow`, `SnowField`, `SnowRoads`)
 
+### Concept B: sculpted faceted drifts (12 Dec 2026)
+
+The owner asked for three example pictures of a better snow and picked B
+("Approach B looks great. It is chunky, and it simultaneously solves all
+issues I had with the snow."); the pictures are in the project files under
+`nfm-lit/round-1212/concepts/`, made in Blender from the game's own car and
+colours. What changed from the bed described below:
+
+- **Drifts** (`SnowField.top`): along the wind each drift rises as
+  `(t / 0.8)^1.6` over 80% of its 660-unit gap (11 m, as the concept's) and
+  falls as `1 - ((t - 0.8) / 0.2)^0.7`, a sharp crest and a steep lee. Its
+  top is `deep * (BASE + swell + DRIFT_UP * shape * crest)`: troughs 15 to
+  22 units up at the cap, crests up to about 62, each crest rising and dying
+  along its ridge (`crest`, 0.2 to 1 of its height over about 1100 units),
+  the ridges bent and wiggled so none runs straight. `SnowField.highest`
+  (78, 1.3 m) caps all of it.
+- **The road lies low** (`SnowField.ROAD_SNOW`, 3 units): its snow packed
+  near the ground; `SnowRoads.drawBank` stands a chunky windrow on each edge,
+  `BANK_HIGH` 1.8 times the bed's depth over the road's snow, lumpy along
+  the road (`BANK_LUMPS` 0.4) and in chunks of 40 units near the eye.
+- **The lee of the roads** (`SnowField.lee`): at the start a grid of 40-unit
+  cells is marched upwind from each road box; downwind of a road the snow is
+  heaped by `hump(d)` (rising from 40 out, highest 200 out, gone at 520),
+  lumpy along it, up to 1.2 times the bed's depth more.
+- **The whole car moulds the snow** (`SnowPress.plough`): where the body's
+  underside is lower than the snow, the body's profile across it is swept
+  along its way, a wall from its side up to the snow over `SnowPress.wall`
+  (2.5 units up a unit across, at least 2.5 cells, so it runs smooth across
+  the cells and never in steps), berms of half what it pressed out past the
+  wall, and a bow before the nose. A straight run's wheel heaps hold at most
+  `STRAIGHT` (0.6) of what a heap holds, so a slide's hill stands higher.
+- **Snow deformation quality** (`snowdeform`, `SnowPress.quality`): Low,
+  Medium, High (the default, and hidden runs) and Ultra press in cells of
+  12, 9, 6 and 4 units, keep tiles within 900, 1200, 1600 and 2200 units and
+  draw far marks within 2500 to 5500; changing it clears what was pressed.
+- **Shards** (`SnowBed.spindrift`): each streamer is now a flight of 2 to 7
+  small triangles (about 4 units) that leave a crest upwind of it one after
+  another, hop over the lee and run low over the field, each placed for the
+  next tick so it moves smoothly; many in a gust, hardly any in a lull. The
+  falling flakes are triangles too (`Fall.streak`), as much of the view as
+  the old four-cornered flake.
+- **Breaking a crest** (`SnowBed.through`): a car into a crest higher than
+  its floor throws powder and lumps, its trench is cut, and the snowfall
+  builds the crest again in 45 seconds; the old separate drift pieces are
+  gone (the crests are the bed's own).
+
+What is not yet as the concept: near the eye the concept's facets are about
+40 units apart, the game's 60 by 90 (smaller ones would take 1.5 to 4 times
+the facets each frame).
+
 "Snow is a bed over the whole map" (Owner, 2026-11-27), and since 3 Dec
 2026 a deep one, as in the picture the owner asked to have "1:1 in the
 game" ("Snow lies about forty centimetres deep at most, and cars plough
