@@ -1,0 +1,8 @@
+﻿test\extras-check.ps1 powerups, 1ee8c5e (BASE) and 5408fe3 (NEW) by turns: is the frame time with 100,000 pieces lying slower than before this round?
+
+BASE 1 (cpu before 74%, charger Online, MaxPayne3 True): a frame among them 0.646 ms against 0.0152 ms among none (0.630 more, at most 0.6 | [extras] checks: 41 passed, 1 failed, 6 waiting for the owner
+NEW 1 (cpu before 68%, charger Online, MaxPayne3 True): a frame among them 0.260 ms against 0.0133 ms among none (0.246 more, at most 0.6 | [extras] checks: 42 passed, 0 failed, 6 waiting for the owner
+BASE 2 (cpu before 57%, charger Online, MaxPayne3 True): a frame among them 0.678 ms against 0.0177 ms among none (0.661 more, at most 0.6 | [extras] checks: 41 passed, 1 failed, 6 waiting for the owner
+NEW 2 (cpu before 77%, charger Online, MaxPayne3 True): a frame among them 0.742 ms against 0.0208 ms among none (0.721 more, at most 0.6 | [extras] checks: 41 passed, 1 failed, 6 waiting for the owner
+BASE 3 (cpu before 87%, charger Online, MaxPayne3 True): a frame among them 0.634 ms against 0.0198 ms among none (0.614 more, at most 0.6 | [extras] checks: 41 passed, 1 failed, 6 waiting for the owner
+NEW 3 (cpu before 42%, charger Online, MaxPayne3 True): a frame among them 0.445 ms against 0.0148 ms among none (0.430 more, at most 0.6 | [extras] checks: 42 passed, 0 failed, 6 waiting for the owner
