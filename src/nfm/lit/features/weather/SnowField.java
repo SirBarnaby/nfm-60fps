@@ -2,10 +2,6 @@ package nfm.lit.features.weather;
 
 import nfm.lit.features.Rgb;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 
 import nfm.lit.features.Canvas;
 import nfm.lit.features.Craters;
@@ -170,14 +166,14 @@ final class SnowField {
      * facet beside the road slopes from the packed snow up to the bed's
      * with no seam between them.
      */
-    private final Set<Long> roads = new HashSet<>();
+    private final CellMap<Boolean> roads = new CellMap<>(4096);
     /**
      * The grid corners about the stage's raised road (RaceView.bumps), by
      * their place in the grid: how high above the ground the highest of it
      * stands within the facets that meet there, so the snow laid over it
      * from those corners covers it everywhere.
      */
-    private final Map<Long, Float> bumped = new HashMap<>();
+    private final CellMap<float[]> bumped = new CellMap<>(256);
     private SnowRoads road;
     private float deep = SnowBed.THIN;
     private float light = 1F;
@@ -259,14 +255,14 @@ final class SnowField {
                     float z = ma * alongZ + mb * alongX;
                     if (x >= road.boxX0[i] && x <= road.boxX1[i] && z >= road.boxZ0[i] && z <= road.boxZ1[i]) {
                         for (int k = 0; k < 4; k++) {
-                            roads.add(key(ia + (k & 1), ib + (k >> 1)));
+                            roads.put(key(ia + (k & 1), ib + (k >> 1)), Boolean.TRUE);
                         }
                     }
                     // and every corner that lies on the road itself (a road narrower than a facet is long)
                     float px = cornerX(ia, ib);
                     float pz = cornerZ(ia, ib);
                     if (px >= road.boxX0[i] && px <= road.boxX1[i] && pz >= road.boxZ0[i] && pz <= road.boxZ1[i]) {
-                        roads.add(key(ia, ib));
+                        roads.put(key(ia, ib), Boolean.TRUE);
                     }
                 }
             }
@@ -306,7 +302,12 @@ final class SnowField {
                     }
                 }
                 if (high > 0F) {
-                    bumped.merge(key(ia, ib), high, Math::max);
+                    float[] was = bumped.get(key(ia, ib));
+                    if (was == null) {
+                        bumped.put(key(ia, ib), new float[] {high});
+                    } else {
+                        was[0] = Math.max(was[0], high);
+                    }
                 }
             }
         }
@@ -341,7 +342,7 @@ final class SnowField {
         int ia = (int) Math.floor(along(x, z) / ALONG);
         int ib = (int) Math.floor(across(x, z) / ACROSS);
         for (int k = 0; k < 4; k++) {
-            if (bumped.containsKey(key(ia + (k & 1), ib + (k >> 1)))) {
+            if (bumped.contains(key(ia + (k & 1), ib + (k >> 1)))) {
                 return true;
             }
         }
@@ -477,8 +478,8 @@ final class SnowField {
             h = lvl + (h - lvl) * ROAD_RELIEF;
         }
         h = Math.max(0F, Math.min(deep, h));
-        Float bump = bumped.isEmpty() ? null : bumped.get(key(ia, ib));
-        return bump == null ? h : Math.max(h, bump + deep * OVER_BUMP);
+        float[] bump = bumped.isEmpty() ? null : bumped.get(key(ia, ib));
+        return bump == null ? h : Math.max(h, bump[0] + deep * OVER_BUMP);
     }
 
     /* a facet's corners for {@link #height}: x, z and height of 00, 10, 01, 11 */
@@ -794,9 +795,9 @@ final class SnowField {
             }
         }
         // no holes past band 0 or over the stage's raised road: the bed lies over it there, and no channel is cut on it
-        mayHole = band == 0 && holes > 0 && (bumped.isEmpty() || !bumped.containsKey(key(ia, ib))
-                && !bumped.containsKey(key(ia + 1, ib)) && !bumped.containsKey(key(ia, ib + 1))
-                && !bumped.containsKey(key(ia + 1, ib + 1)));
+        mayHole = band == 0 && holes > 0 && (bumped.isEmpty() || !bumped.contains(key(ia, ib))
+                && !bumped.contains(key(ia + 1, ib)) && !bumped.contains(key(ia, ib + 1))
+                && !bumped.contains(key(ia + 1, ib + 1)));
         shows = band == 0 ? SHOWS : SHOWS * FAR_SHOWS * step;
         soft = soft(far);
         if (splits(band, ia, ib)) {
@@ -1363,6 +1364,6 @@ final class SnowField {
     }
 
     private static long key(int ia, int ib) {
-        return (long) ia << 32 ^ ib & 0xffffffffL;
+        return CellMap.key(ia, ib);
     }
 }

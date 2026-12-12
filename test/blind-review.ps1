@@ -136,8 +136,8 @@ foreach ($file in $template, $schema, $appServer) {
 
 # How full Codex's usage limits are, from Codex's own app-server through the plugin's client
 # (account/rateLimits/read, which uses no model tokens): text to print, the fullest limit's percentage (max),
-# whether Codex says no more may be used now (full: a limit or the workspace's spend cap reached), and ok, false
-# when they could not be read (text then says why).
+# whether Codex says no more may be used now (full: a limit reached, or the spend cap with the plan's own use
+# not allowed), and ok, false when they could not be read (text then says why).
 function Get-CodexLimits {
     $js = @'
 import { pathToFileURL } from 'node:url';
@@ -179,9 +179,14 @@ try {
         }
         $parts += "$name limit $used% used$resets"
     }
-    $full = [bool]$limits.rateLimitReachedType -or [bool]$limits.spendControlReached -or ($answer.ordinaryUsageAllowed -eq $false)
+    # The workspace's spend cap stops paid use beyond the plan; while Codex still allows the plan's included use
+    # (ordinaryUsageAllowed), a review runs on that, as Codex's own status line reads it
+    $capped = $limits.spendControlReached -eq $true
+    $full = [bool]$limits.rateLimitReachedType -or ($answer.ordinaryUsageAllowed -eq $false) -or
+        ($capped -and $answer.ordinaryUsageAllowed -ne $true)
     $text = 'Codex''s limits: ' + $(if ($parts.Count -gt 0) { $parts -join ', ' } else { 'none given' }) +
-        $(if ($full) { '; Codex says no more may be used now' })
+        $(if ($full) { '; Codex says no more may be used now' }
+          elseif ($capped) { '; the workspace''s spend cap is reached, but the plan''s included use is still allowed' })
     [pscustomobject]@{ ok = $true; text = $text; max = $max; full = $full }
 }
 
@@ -190,11 +195,15 @@ try {
 function Test-Room($limits) { -not $limits.full -and $limits.max -lt $MaxUsed }
 
 # The review in docs\reviews\ that ended at $baseSha (its first line, "# Blind review of <from>..<to>"), the newest
-# if there are several; nothing when -Base is not where an earlier review ended
+# if there are several, when it left findings to follow up; nothing when -Base is not where an earlier review
+# ended, or that review approved (a new round may start there)
 function Find-EarlierReview([string]$baseSha) {
     foreach ($file in @(Get-ChildItem (Join-Path $root $reviews) -Filter '*.md' -ErrorAction SilentlyContinue | Sort-Object Name -Descending)) {
         $first = [string](Get-Content $file.FullName -TotalCount 1)
-        if ($first -match '^# Blind review of \S+\.\.([0-9a-f]{7,40})\s*$' -and $baseSha.StartsWith($Matches[1])) { return $file }
+        if ($first -match '^# Blind review of \S+\.\.([0-9a-f]{7,40})\s*$' -and $baseSha.StartsWith($Matches[1])) {
+            if ([IO.File]::ReadAllText($file.FullName) -notmatch '\*\*Verdict: approve\*\*') { return $file }
+            return
+        }
     }
 }
 

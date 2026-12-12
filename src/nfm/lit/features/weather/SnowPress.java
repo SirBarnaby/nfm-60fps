@@ -1,7 +1,6 @@
 package nfm.lit.features.weather;
 
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import nfm.lit.features.Canvas;
 import nfm.lit.features.Craters;
 import nfm.lit.features.RaceView;
@@ -139,11 +138,18 @@ final class SnowPress {
         int r1;
         int step;
         float far;
+        /** The tiles pressed before and after this one, in the order they were last pressed. */
+        Tile older;
+        Tile newer;
     }
 
     private final SnowField field;
-    /** The tiles, the one pressed longest ago first (a tile pressed is put last again). */
-    private final LinkedHashMap<Long, Tile> tiles = new LinkedHashMap<>();
+    /** The tiles by their place, and in the order they were last pressed: {@link #oldest} first, a tile pressed put last again. */
+    private final CellMap<Tile> tiles = new CellMap<>(MOST_TILES);
+    private Tile oldest;
+    private Tile newest;
+    /** Tiles let go, kept to be used again (a new tile each time a rut reaches fresh snow was garbage for the collector). */
+    private Tile spare;
     private int now;
     private float deep = 1F;
     /* this frame's tiles to draw, the farthest first, and those far off drawn as marks */
@@ -166,6 +172,7 @@ final class SnowPress {
     /** No snow pressed. */
     void clear() {
         tiles.clear();
+        oldest = newest = null;
         players = 0;
         showing = 0;
         lids = 0;
@@ -209,14 +216,47 @@ final class SnowPress {
         lids = 0;
         if (tick % 19 == 0) {
             // the tiles lie in the order they were last pressed: the filled ones come first
-            for (var it = tiles.values().iterator(); it.hasNext() && now - it.next().last > FILLS;) {
-                it.remove();
+            while (oldest != null && now - oldest.last > FILLS) {
+                drop(oldest);
             }
         }
     }
 
     private static long key(int ix, int iz) {
-        return (long) ix << 32 ^ iz & 0xffffffffL;
+        return CellMap.key(ix, iz);
+    }
+
+    /** {@code t} becomes the tile pressed last. */
+    private void last(Tile t) {
+        t.older = newest;
+        t.newer = null;
+        if (newest == null) {
+            oldest = t;
+        } else {
+            newest.newer = t;
+        }
+        newest = t;
+    }
+
+    private void unlink(Tile t) {
+        if (t.older == null) {
+            oldest = t.newer;
+        } else {
+            t.older.newer = t.newer;
+        }
+        if (t.newer == null) {
+            newest = t.older;
+        } else {
+            t.newer.older = t.older;
+        }
+        t.older = t.newer = null;
+    }
+
+    private void drop(Tile t) {
+        unlink(t);
+        tiles.remove(key(t.ix, t.iz));
+        t.newer = spare;
+        spare = t;
     }
 
     private Tile tile(int ix, int iz) {
@@ -233,16 +273,20 @@ final class SnowPress {
         if (tiles.size() >= MOST_TILES) {
             // no room: the tile pressed longest ago goes, one no player can see before one a player can (of the
             // oldest few, so a crowd round the players costs no search through them all)
-            t = tiles.firstEntry().getValue();
+            t = oldest;
             int looked = 0;
-            for (var it = tiles.values().iterator(); it.hasNext() && looked++ < LOOKS_FOR_UNSEEN;) {
-                Tile o = it.next();
+            for (Tile o = oldest; o != null && looked++ < LOOKS_FOR_UNSEEN; o = o.newer) {
                 if (!near((o.ix + 0.5F) * TILE, (o.iz + 0.5F) * TILE, MARKS_SEEN)) {
                     t = o;
                     break;
                 }
             }
-            tiles.remove(key(t.ix, t.iz));
+            drop(t);
+        }
+        if (spare != null) {
+            t = spare;
+            spare = t.newer;
+            t.newer = null;
         } else {
             t = new Tile();
         }
@@ -259,6 +303,7 @@ final class SnowPress {
                 || field.overBump(x0 + TILE, z0 + TILE) || field.overBump(x0 + TILE / 2F, z0 + TILE / 2F);
         field.perDeep(x0, z0, CELL, CELLS + 1, t.bed);
         tiles.put(k, t);
+        last(t);
         return t;
     }
 
@@ -388,7 +433,8 @@ final class SnowPress {
     private void grow(Tile t, int i, int j) {
         if (t.last != now) {
             t.last = now;
-            tiles.putLast(key(t.ix, t.iz), t); // pressed last
+            unlink(t); // pressed last
+            last(t);
         }
         t.i0 = Math.min(t.i0, i);
         t.i1 = Math.max(t.i1, i);
@@ -704,7 +750,7 @@ final class SnowPress {
 
     /** The snow within {@code r} of {@code (x, z)} is thrown out and lies fresh again (a blast). */
     void sweep(float x, float z, float r) {
-        for (Tile t : tiles.values()) {
+        for (Tile t = oldest; t != null; t = t.newer) {
             for (int j = 0; j < CELLS; j++) {
                 for (int i = 0; i < CELLS; i++) {
                     float dx = t.ix * TILE + i * CELL - x;
@@ -776,7 +822,7 @@ final class SnowPress {
         lx = ll > 1e-3F ? lx / ll : 0F;
         lz = ll > 1e-3F ? lz / ll : 0F;
         int near = 0;
-        for (Tile t : tiles.values()) {
+        for (Tile t = oldest; t != null; t = t.newer) {
             if (t.off || t.i1 < 0) {
                 continue;
             }

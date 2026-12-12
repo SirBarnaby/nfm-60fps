@@ -6,7 +6,7 @@
 
 Before trimming a review's question, look at which model it ran on.
 
-- On `gpt-6.2-astra` (the PC's Codex default) a blind review took about 3.6 million tokens and, worked out, some 20 points of the weekly limit. Every review that ran out ran on it: the workspace's spend cap ("You hit your spend cap set by the owner of your workspace") stopped four halfway, 10.4 million tokens spent with no verdict, and refused four more.
+- On `gpt-6.2-astra` (the PC's Codex default) a blind review took about 3.6 million tokens and, worked out, some 20 points of the weekly limit. Every review that ran out ran on it: a limit on the account stopped four halfway, 10.4 million tokens spent with no verdict, and refused four more.
 - On `gpt-6-luna` a review took 1.14 million tokens on average, and four of them together moved the weekly limit by less than a point. A look at six pictures took 39,500 tokens and moved it not at all.
 - Since 11 December the account refuses `gpt-6.2-astra` outright, so a review started without naming a model failed at once.
 
@@ -16,7 +16,7 @@ A review is about 16 model requests. Each one sends everything so far again (mos
 
 ## What the review does now
 
-`test\blind-review.ps1` runs `codex exec --ignore-user-config -m gpt-6-luna`, asks Codex's app-server for the limits first (`account/rateLimits/read`, no model tokens) and stops with exit 3 at 80% or the spend cap, leaves evidence logs and earlier reviews out of what it hands Codex, puts as much of the diff as 160 KB holds in the question (smallest files first), and writes the tokens, the commands Codex ran and the limits before and after into the review. One review per round; a follow-up is told which review it follows and rates only the fixes.
+`test\blind-review.ps1` runs `codex exec --ignore-user-config -m gpt-6-luna`, asks Codex's app-server for the limits first (`account/rateLimits/read`, no model tokens) and stops with exit 3 at 80% or when Codex says no more may be used, leaves evidence logs and earlier reviews out of what it hands Codex, puts as much of the diff as 160 KB holds in the question (smallest files first), and writes the tokens, the commands Codex ran and the limits before and after into the review. One review per round; a follow-up is told which review it follows and rates only the fixes.
 
 ## Gotchas
 
@@ -24,3 +24,4 @@ A review is about 16 model requests. Each one sends everything so far again (mos
 - `--ignore-user-config` skips `config.toml` only; the sign-in (`auth.json`) still comes from Codex's home folder.
 - Making pictures with Codex is dear: fifteen image edits for the weather look on 2 December took 47 points of a 5-hour window and 7 of the week.
 - A `429` in an error message can be part of a request id: match it as a word.
+- The workspace's spend cap is not the plan's quota. On 12 December Codex answered `spendControlReached: true` beside `ordinaryUsageAllowed: true` with the week at 9%: the cap stops paid use beyond the plan, not the plan's own use. Read the cap as full only when included use is not allowed (as Codex's own status line does), or every review goes by hand for nothing.
