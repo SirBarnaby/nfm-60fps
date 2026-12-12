@@ -130,6 +130,7 @@ public final class WeatherCheck {
             c.spray();
             c.puddles();
             c.theGrid();
+            c.cellsWithoutGarbage();
             c.wipers();
             c.wipersFromTheHelmet();
             c.snowTrailsAndHeaps();
@@ -1462,6 +1463,46 @@ public final class WeatherCheck {
      * for a while after it drove off; in snow the grid is as white as the
      * rest (the owner, 2026-12-02).
      */
+    /**
+     * The snow's cells are looked up without a boxed key (the snow's stutter, 2026-12-12: a {@code Long} for every
+     * cell it looked up, about 200 MB a minute for the collector): {@link CellMap} keeps what a map keeps, through
+     * puts, removals and growing, and its lookups make no garbage.
+     */
+    private void cellsWithoutGarbage() {
+        java.util.Random r = new java.util.Random(3);
+        CellMap<Integer> cells = new CellMap<>(8);
+        java.util.HashMap<Long, Integer> same = new java.util.HashMap<>();
+        boolean agrees = true;
+        for (int n = 0; n < 200_000 && agrees; n++) {
+            long k = CellMap.key(r.nextInt(160) - 80, r.nextInt(160) - 80);
+            switch (r.nextInt(3)) {
+                case 0 -> {
+                    cells.put(k, n);
+                    same.put(k, n);
+                }
+                case 1 -> {
+                    cells.remove(k);
+                    same.remove(k);
+                }
+                default -> agrees = java.util.Objects.equals(cells.get(k), same.get(k));
+            }
+            agrees &= cells.size() == same.size();
+        }
+        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        long tid = Thread.currentThread().threadId();
+        long before = bean.getThreadAllocatedBytes(tid);
+        int found = 0;
+        for (int a = -300; a < 300; a++) {
+            for (int b = -300; b < 300; b++) {
+                found += cells.contains(CellMap.key(a, b)) ? 1 : 0;
+            }
+        }
+        long made = bean.getThreadAllocatedBytes(tid) - before;
+        check(F, "the snow looks its cells up without making garbage", agrees && found == same.size() && made < 4096,
+                (agrees ? "agrees with a HashMap" : "DIFFERS from a HashMap") + " over 200000 puts, removals and lookups; "
+                        + "360000 lookups made " + made + " bytes");
+    }
+
     private void theGrid() {
         for (int kind = Weather.RAIN; kind <= Weather.SNOW; kind += 2) {
             start(kind);
