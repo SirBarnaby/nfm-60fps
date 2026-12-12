@@ -719,13 +719,15 @@ public class Medium {
                 if (Precise.on) {
                     Precise.bind(screenX, screenY, EXACT_X, EXACT_Y, 8, 10_000_000 + patch);
                 }
-                // beside a crater, a mark on the card: the flat ground hides nothing of the bowl below it
-                boolean hole = FeatureBridge.holeNear(cgpx[patch], cgpz[patch], pmx[patch]);
-                if (hole) {
+                // a mark for the depth test, on the card and in software: a patch lies flat on the ground under
+                // everything, so it can hide only what is below the ground (a crater's bowl); where it reaches
+                // past the eye its corners are placed clamped and its depth there is wrong, and as a surface it
+                // hid the road laid over it at the bottom of the picture
+                if (Precise.on) {
                     Precise.recorder.mark(true);
                 }
                 rd.fillPolygon(screenX, screenY, 8);
-                if (hole) {
+                if (Precise.on) {
                     Precise.recorder.mark(false);
                 }
             }
@@ -799,13 +801,15 @@ public class Medium {
                 if (Precise.on) {
                     Precise.bind(screenX, screenY, EXACT_X, EXACT_Y, 8, 20_000_000 + patch);
                 }
-                // beside a crater, a mark on the card: the flat ground hides nothing of the bowl below it
-                boolean hole = FeatureBridge.holeNear(cgpx[patch], cgpz[patch], pmx[patch]);
-                if (hole) {
+                // a mark for the depth test, on the card and in software: a patch lies flat on the ground under
+                // everything, so it can hide only what is below the ground (a crater's bowl); where it reaches
+                // past the eye its corners are placed clamped and its depth there is wrong, and as a surface it
+                // hid the road laid over it at the bottom of the picture
+                if (Precise.on) {
                     Precise.recorder.mark(true);
                 }
                 rd.fillPolygon(screenX, screenY, 8);
-                if (hole) {
+                if (Precise.on) {
                     Precise.recorder.mark(false);
                 }
             }
