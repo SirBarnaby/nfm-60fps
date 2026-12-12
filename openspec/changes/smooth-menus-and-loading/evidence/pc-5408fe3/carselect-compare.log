@@ -1,0 +1,82 @@
+﻿ON BATTERY and with Max Payne 3 (another lab, over 3 cores) running: the frame rates are inconclusive; runs taken by turns. card-a-carselect.log is the run on the charger, before Max Payne 3: 27 frames a second.
+
+The car select for 20 s on the card at 1920x1080, 120 fps limit; each run stopped after 60 s
+power at start: 2026-12-12 20:15:25 charger=Offline battery=87%
+
+== BASE turning, round 1 (cpu before 56%)
+[loop] sim 23.7 Hz (7.3 ms/tick) | render 21.9 fps (3.5 ms/frame, 3.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 26.2 Hz (23.0 ms/tick) | render 47.9 fps (7.1 ms/frame, 4.2 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 24.9 Hz (21.9 ms/tick) | render 58.5 fps (6.8 ms/frame, 3.9 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (23.5 ms/tick) | render 50.4 fps (7.1 ms/frame, 4.2 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (28.8 ms/tick) | render 30.4 fps (8.2 ms/frame, 5.8 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 24.9 Hz (28.3 ms/tick) | render 32.4 fps (8.1 ms/frame, 5.6 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.1 Hz (37.0 ms/tick) | render 8.4 fps (7.3 ms/frame, 6.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (25.8 ms/tick) | render 40.9 fps (7.9 ms/frame, 5.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 22.3 Hz (39.9 ms/tick) | render 11.6 fps (8.3 ms/frame, 6.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 27.9 Hz (23.5 ms/tick) | render 39.8 fps (7.7 ms/frame, 5.2 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[36;1m[+44.8s] [Info] [nfm.lit.FrameLog] Frames in carselect: 36 a second over 20.1 s, half within 21.3 ms, 99% within 253.4 ms, longest 287 ms, 99 late, card 1.1 ms, 2 screenshot frames left out, picture 100%[0m
+
+== NEW turning, round 1 (cpu before 48%)
+[loop] sim 23.4 Hz (16.9 ms/tick) | render 17.7 fps (8.7 ms/frame, 8.6 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 26.3 Hz (23.5 ms/tick) | render 43.7 fps (7.4 ms/frame, 4.9 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (24.7 ms/tick) | render 39.9 fps (8.3 ms/frame, 5.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 24.9 Hz (25.5 ms/tick) | render 40.9 fps (8.0 ms/frame, 5.6 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (19.9 ms/tick) | render 51.0 fps (8.6 ms/frame, 6.1 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.1 Hz (30.3 ms/tick) | render 27.6 fps (7.6 ms/frame, 5.0 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 24.9 Hz (26.5 ms/tick) | render 37.4 fps (8.0 ms/frame, 5.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 24.1 Hz (35.4 ms/tick) | render 16.4 fps (8.1 ms/frame, 5.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.9 Hz (29.8 ms/tick) | render 23.9 fps (8.0 ms/frame, 5.8 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 24.7 Hz (33.5 ms/tick) | render 19.7 fps (7.9 ms/frame, 5.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[36;1m[+43.4s] [Info] [nfm.lit.FrameLog] Frames in carselect: 32 a second over 20.0 s, half within 22.1 ms, 99% within 244.0 ms, longest 302 ms, 82 late, card 1.0 ms, 2 screenshot frames left out, picture 100%[0m
+
+== NEW dropping, round 1 (cpu before 71%)
+[loop] sim 24.5 Hz (26.2 ms/tick) | render 8.8 fps (34.6 ms/frame, 33.7 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.2 Hz (28.1 ms/tick) | render 29.6 fps (8.6 ms/frame, 5.8 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 24.9 Hz (28.8 ms/tick) | render 33.4 fps (7.8 ms/frame, 5.2 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 24.9 Hz (22.9 ms/tick) | render 50.3 fps (7.2 ms/frame, 4.2 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (22.2 ms/tick) | render 53.0 fps (7.5 ms/frame, 4.1 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.1 Hz (27.9 ms/tick) | render 34.5 fps (7.3 ms/frame, 4.2 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (29.3 ms/tick) | render 28.9 fps (7.6 ms/frame, 4.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 24.2 Hz (29.6 ms/tick) | render 30.8 fps (8.2 ms/frame, 4.7 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 23.3 Hz (29.2 ms/tick) | render 19.9 fps (18.5 ms/frame, 15.3 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 27.4 Hz (28.0 ms/tick) | render 8.4 fps (18.0 ms/frame, 16.1 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[36;1m[+42.4s] [Info] [nfm.lit.FrameLog] Frames in carselect: 35 a second over 20.6 s, half within 25.7 ms, 99% within 145.4 ms, longest 306 ms, 44 late, card 1.2 ms, the card held 2 up (longest 219 ms), 34 screenshot frames left out, picture 100%[0m
+
+== BASE turning, round 2 (cpu before 63%)
+[loop] sim 23.3 Hz (7.7 ms/tick) | render 21.6 fps (3.4 ms/frame, 3.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 26.5 Hz (28.0 ms/tick) | render 28.5 fps (7.7 ms/frame, 5.2 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (27.1 ms/tick) | render 41.0 fps (6.6 ms/frame, 3.9 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.2 Hz (27.1 ms/tick) | render 37.1 fps (7.5 ms/frame, 4.7 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (16.0 ms/tick) | render 89.3 fps (6.2 ms/frame, 3.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (13.9 ms/tick) | render 106.3 fps (5.8 ms/frame, 3.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (16.0 ms/tick) | render 88.0 fps (6.3 ms/frame, 3.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (14.9 ms/tick) | render 95.9 fps (6.0 ms/frame, 3.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (15.6 ms/tick) | render 95.3 fps (6.0 ms/frame, 3.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 24.9 Hz (17.8 ms/tick) | render 81.8 fps (6.3 ms/frame, 3.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[36;1m[+46.7s] [Info] [nfm.lit.FrameLog] Frames in carselect: 75 a second over 19.8 s, half within 9.4 ms, 99% within 47.0 ms, longest 177 ms, 393 late, card 0.5 ms, 2 screenshot frames left out, picture 100%[0m
+
+== NEW turning, round 2 (cpu before 100%)
+[loop] sim 23.4 Hz (37.0 ms/tick) | render 5.8 fps (14.3 ms/frame, 13.7 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 26.3 Hz (28.7 ms/tick) | render 31.8 fps (6.5 ms/frame, 4.3 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (27.4 ms/tick) | render 40.0 fps (6.7 ms/frame, 4.3 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (26.9 ms/tick) | render 42.5 fps (6.7 ms/frame, 4.0 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (26.9 ms/tick) | render 42.5 fps (6.9 ms/frame, 4.1 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (26.7 ms/tick) | render 42.2 fps (6.7 ms/frame, 4.0 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (26.7 ms/tick) | render 42.5 fps (6.7 ms/frame, 4.0 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (27.7 ms/tick) | render 38.5 fps (6.6 ms/frame, 4.1 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.1 Hz (29.0 ms/tick) | render 35.4 fps (6.8 ms/frame, 4.1 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (27.9 ms/tick) | render 37.4 fps (6.7 ms/frame, 4.2 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[36;1m[+45.7s] [Info] [nfm.lit.FrameLog] Frames in carselect: 37 a second over 19.6 s, half within 30.3 ms, 99% within 145.6 ms, longest 182 ms, 26 late, card 0.5 ms, 1 screenshot frames left out, picture 100%[0m
+
+== NEW dropping, round 2 (cpu before 100%)
+[loop] sim 19.3 Hz (46.1 ms/tick) | render 4.2 fps (19.6 ms/frame, 19.2 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 23.2 Hz (33.6 ms/tick) | render 14.1 fps (14.3 ms/frame, 11.1 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 24.9 Hz (33.8 ms/tick) | render 9.4 fps (14.6 ms/frame, 11.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.1 Hz (30.8 ms/tick) | render 26.1 fps (8.3 ms/frame, 5.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 18.7 Hz (49.0 ms/tick) | render 3.7 fps (15.8 ms/frame, 15.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.6 Hz (35.0 ms/tick) | render 9.0 fps (10.0 ms/frame, 7.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (32.3 ms/tick) | render 21.0 fps (9.1 ms/frame, 5.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 25.0 Hz (32.0 ms/tick) | render 17.3 fps (9.9 ms/frame, 6.2 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[loop] sim 22.0 Hz (38.4 ms/tick) | render 6.3 fps (23.6 ms/frame, 22.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[36;1m[+47.6s] [Info] [nfm.lit.FrameLog] Frames in carselect: 15 a second over 20.7 s, half within 36.1 ms, 99% within 304.8 ms, longest 360 ms, 72 late, card 1.6 ms, 32 screenshot frames left out, picture 100%[0m
+
