@@ -179,6 +179,11 @@ public final class DrawQueue {
         return tick;
     }
 
+    /** For the checks: items queued within the cars ({@link #within}, {@link #near}) since the frame began. */
+    public int withinQueued() {
+        return withinCount;
+    }
+
     /**
      * How far the frame is from the tick before the last real one (0) to the
      * last (1), as the cars are drawn; 1 while run-ahead's tick is drawn,

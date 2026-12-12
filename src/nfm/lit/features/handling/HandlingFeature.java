@@ -192,24 +192,46 @@ public final class HandlingFeature implements Feature, CarBody {
         if (shape != null && plane >= 0 && plane < shape.planes && shape.wheel[plane] >= 0) {
             return false; // a wheel's: it stays on the road
         }
-        // rolled, then pitched, about the axles, as the game turns a car (xy, then zy); then lowered
-        float axle = axles[car];
-        float sr = sinRoll[car];
-        float cr = cosRoll[car];
-        float sp = sinPitch[car];
-        float cp = cosPitch[car];
-        float down = low[car];
         for (int k = 0; k < n; k++) {
-            float px = x[k];
-            float py = y[k] - axle;
-            float pz = z[k];
-            float rx = px * cr - py * sr;
-            float ry = px * sr + py * cr;
-            outX[k] = Math.round(rx);
-            outY[k] = Math.round(ry * cp - pz * sp + axle + down);
-            outZ[k] = Math.round(ry * sp + pz * cp);
+            bendOne(car, x[k], y[k], z[k]);
+            outX[k] = Math.round(bent[0]);
+            outY[k] = Math.round(bent[1]);
+            outZ[k] = Math.round(bent[2]);
         }
         return true;
+    }
+
+    /**
+     * Corners an extra draws on car {@code car}'s body (Canvas.onBody), bent on the springs as this frame
+     * shows the body, as {@link #body} bends the body's own: false if it stands straight.
+     */
+    public boolean bend(int car, float[] x, float[] y, float[] z, int n, float[] outX, float[] outY, float[] outZ) {
+        if (car < 0 || car >= cars || view == null || !moved[car] && !bendStill) {
+            return false;
+        }
+        for (int k = 0; k < n; k++) {
+            bendOne(car, x[k], y[k], z[k]);
+            outX[k] = bent[0];
+            outY[k] = bent[1];
+            outZ[k] = bent[2];
+        }
+        return true;
+    }
+
+    private final float[] bent = new float[3];
+
+    /**
+     * Corner {@code (x, y, z)} of car {@code car}'s body bent into {@link #bent}: rolled, then pitched, about
+     * the axles, as the game turns a car (xy, then zy); then lowered.
+     */
+    private void bendOne(int car, float x, float y, float z) {
+        float axle = axles[car];
+        float py = y - axle;
+        float rx = x * cosRoll[car] - py * sinRoll[car];
+        float ry = x * sinRoll[car] + py * cosRoll[car];
+        bent[0] = rx;
+        bent[1] = ry * cosPitch[car] - z * sinPitch[car] + axle + low[car];
+        bent[2] = ry * sinPitch[car] + z * cosPitch[car];
     }
 
     /** Every car's body pose on its springs into {@link #now}, and its axles' height (the shapes may come after the start). */

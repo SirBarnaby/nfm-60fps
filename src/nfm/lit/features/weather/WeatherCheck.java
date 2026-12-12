@@ -130,6 +130,7 @@ public final class WeatherCheck {
             c.spray();
             c.puddles();
             c.theGrid();
+            c.cellsWithoutGarbage();
             c.wipers();
             c.wipersFromTheHelmet();
             c.snowTrailsAndHeaps();
@@ -143,6 +144,7 @@ public final class WeatherCheck {
             c.storm();
             c.wetRoad();
             c.litFall();
+            c.crownsOnTheCar();
             c.noCarFavoured();
             c.playerLitAsAlone();
             c.lampsThatLight();
@@ -1462,6 +1464,46 @@ public final class WeatherCheck {
      * for a while after it drove off; in snow the grid is as white as the
      * rest (the owner, 2026-12-02).
      */
+    /**
+     * The snow's cells are looked up without a boxed key (the snow's stutter, 2026-12-12: a {@code Long} for every
+     * cell it looked up, about 200 MB a minute for the collector): {@link CellMap} keeps what a map keeps, through
+     * puts, removals and growing, and its lookups make no garbage.
+     */
+    private void cellsWithoutGarbage() {
+        java.util.Random r = new java.util.Random(3);
+        CellMap<Integer> cells = new CellMap<>(8);
+        java.util.HashMap<Long, Integer> same = new java.util.HashMap<>();
+        boolean agrees = true;
+        for (int n = 0; n < 200_000 && agrees; n++) {
+            long k = CellMap.key(r.nextInt(160) - 80, r.nextInt(160) - 80);
+            switch (r.nextInt(3)) {
+                case 0 -> {
+                    cells.put(k, n);
+                    same.put(k, n);
+                }
+                case 1 -> {
+                    cells.remove(k);
+                    same.remove(k);
+                }
+                default -> agrees = java.util.Objects.equals(cells.get(k), same.get(k));
+            }
+            agrees &= cells.size() == same.size();
+        }
+        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        long tid = Thread.currentThread().threadId();
+        long before = bean.getThreadAllocatedBytes(tid);
+        int found = 0;
+        for (int a = -300; a < 300; a++) {
+            for (int b = -300; b < 300; b++) {
+                found += cells.contains(CellMap.key(a, b)) ? 1 : 0;
+            }
+        }
+        long made = bean.getThreadAllocatedBytes(tid) - before;
+        check(F, "the snow looks its cells up without making garbage", agrees && found == same.size() && made < 4096,
+                (agrees ? "agrees with a HashMap" : "DIFFERS from a HashMap") + " over 200000 puts, removals and lookups; "
+                        + "360000 lookups made " + made + " bytes");
+    }
+
     private void theGrid() {
         for (int kind = Weather.RAIN; kind <= Weather.SNOW; kind += 2) {
             start(kind);
@@ -1810,6 +1852,96 @@ public final class WeatherCheck {
      * 2026-12-10: the headlights effect "looks great, but if it wasnt so heavily distracting from the game").
      */
     private static final float LIT_COVER_LEAST = 0.4F;
+
+    /**
+     * The rain's crowns stay on the car and behind its nearer parts (weather, "Raindrops on a car stay on it and
+     * behind its nearer parts"): each crown is drawn on the car's body, in its own frame, and queued among the
+     * car's polygons after the face it lies on; drawn again with the car turned 20 degrees and moved on, as a
+     * frame between the ticks shows it, every crown is turned and moved with the car.
+     */
+    private void crownsOnTheCar() {
+        glassCars = true;
+        night = false;
+        start(Weather.RAIN);
+        glassCars = false;
+        canvas.race = v;
+        int crowns = 0;
+        int within = 0;
+        int onBody = 0;
+        float farthest = 0F;
+        float off = 0F;
+        for (int f = 0; f < 6; f++) {
+            drive(8F, 0F, true);
+            // only the crowns, as a frame from behind the car would draw them
+            DrawQueue queue = new DrawQueue();
+            queue.begin(v.x[0], 120F, v.z[0] - 500F, v.tick);
+            queue.view(0, 0F, 6F, 16F / 9F);
+            queue.owner(0);
+            weather.rainLight.queue(queue, WeatherFeature.RAIN_CROWN_ITEMS, true);
+            within += queue.withinQueued();
+            queue.sort();
+            java.util.List<Integer> items = new java.util.ArrayList<>();
+            DrawQueue.Drawer drawer = (o, item) -> items.add(item);
+            queue.before(Integer.MAX_VALUE, false, drawer);
+            for (int c = 0; c < v.cars; c++) {
+                queue.after(c, drawer);
+            }
+            queue.end(drawer);
+            java.util.List<float[]> before = crowns(items);
+            crowns += weather.rainLight.crowns;
+            onBody += canvas.onBody;
+            for (float[] p : before) {
+                for (int i = 0; i + 2 < p.length; i += 3) {
+                    float dx = p[i] - v.x[0];
+                    float dz = p[i + 2] - v.z[0];
+                    farthest = Math.max(farthest, (float) Math.sqrt(dx * dx + dz * dz));
+                }
+            }
+            // the car turned and moved on, as a frame between the ticks shows it
+            float x0 = v.x[0];
+            float z0 = v.z[0];
+            int yaw = v.xz[0];
+            v.xz[0] = yaw + 20;
+            v.x[0] = x0 + 30F;
+            v.z[0] = z0 + 50F;
+            java.util.List<float[]> after = crowns(items);
+            v.xz[0] = yaw;
+            v.x[0] = x0;
+            v.z[0] = z0;
+            float sin = (float) Math.sin(Math.toRadians(20D));
+            float cos = (float) Math.cos(Math.toRadians(20D));
+            off = Math.max(off, after.size() == before.size() ? 0F : Float.MAX_VALUE);
+            for (int j = 0; j < before.size() && j < after.size(); j++) {
+                float[] b = before.get(j);
+                float[] a = after.get(j);
+                for (int i = 0; i + 2 < b.length; i += 3) {
+                    float bx = b[i] - x0;
+                    float bz = b[i + 2] - z0;
+                    float x = x0 + 30F + bx * cos - bz * sin;
+                    float z = z0 + 50F + bx * sin + bz * cos;
+                    off = Math.max(off, Math.abs(a[i] - x) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - z));
+                }
+            }
+        }
+        canvas.race = null;
+        check(F, "the rain's crowns stay on the car and are drawn among its polygons after the face they lie on",
+                crowns >= 6 && within == crowns && onBody == 3 * crowns && farthest < 60F && off < 0.05F,
+                crowns + " crowns in 6 ticks, " + within + " queued among the car's polygons, " + onBody
+                        + " polygons on its body (a spike and two flecks each); the farthest corner " + n(farthest)
+                        + " from the car's middle; turned 20 degrees and moved on, " + n(off)
+                        + " from turned and moved with the car");
+    }
+
+    /** The crowns of {@code items} as the canvas keeps them in the world, where the car is now. */
+    private java.util.List<float[]> crowns(java.util.List<Integer> items) {
+        canvas.reset();
+        canvas.keeping = true;
+        for (int item : items) {
+            weather.draw(canvas, item);
+        }
+        canvas.keeping = false;
+        return new java.util.ArrayList<>(canvas.kept);
+    }
 
     /**
      * What falls shows where light catches it (the owner's picks of

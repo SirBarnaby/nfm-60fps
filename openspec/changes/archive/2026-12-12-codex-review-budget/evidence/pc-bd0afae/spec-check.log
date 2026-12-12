@@ -1,0 +1,29 @@
+> powershell -NoProfile -ExecutionPolicy Bypass -File test\spec-check.ps1
+(run from the worktree's root at bd0afae, 2026-12-12 15:59:24, 7 s)
+
+✓ spec/agent-workflow
+✓ spec/car-personality
+✓ spec/code-health
+✓ spec/controls
+✓ spec/custom-game
+✓ spec/distribution
+✓ spec/done-and-testing
+✓ spec/effects
+✓ spec/first-person
+✓ spec/handling
+✓ spec/night
+✓ spec/performance
+✓ spec/physx
+✓ spec/picture
+✓ spec/powerups
+✓ spec/race-screens
+✓ spec/realism
+✓ spec/release-1-0
+✓ spec/settings
+✓ spec/sound
+✓ spec/split-screen
+✓ spec/weather
+Totals: 22 passed, 0 failed (22 items)
+spec check: 22 areas, 225 requirements, every one checked
+
+exit code: 0

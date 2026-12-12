@@ -948,6 +948,20 @@ final class FeatureBridge {
         return HandlingFeature.FEATURE.axle(lookCar);
     }
 
+    /** The height of car {@code car}'s axles, which its body on springs turns about (0 where the springs do not play). */
+    static float axleOf(int car) {
+        return HandlingFeature.FEATURE.axle(car);
+    }
+
+    /**
+     * Corners of car {@code car}'s body that an extra draws on it, bent on the springs as this frame shows the
+     * body, into {@code outX, outY, outZ}: false if the body stands straight (the corners are as given).
+     */
+    static boolean bendBody(int car, float[] x, float[] y, float[] z, int n, float[] outX, float[] outY,
+            float[] outZ) {
+        return HandlingFeature.FEATURE.bend(car, x, y, z, n, outX, outY, outZ);
+    }
+
     /* ----------------------------------------------------- the helmet cam */
 
     /** The player whose frame is being drawn from the helmet cam, or -1: their car's polygons by the eyes are left out. */

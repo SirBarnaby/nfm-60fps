@@ -24,6 +24,11 @@ anything else is a failure to fix, never a baseline to update. These four are
 the gates `openspec\specs\done-and-testing` names; a report of done work gives
 their results.
 
+**The speed tests are paused** by the owner (2026-12-04, "Dont test speed atm.
+Just test functionality."; done-and-testing, "Speed tests are paused"): do not
+run `test\perf.ps1` or `test\live.ps1` until the owner lifts the pause, and
+say in the report that they were not run because of it.
+
 Before a release or a large change, also run:
 
 | Check | Command | Pass |
@@ -33,7 +38,7 @@ Before a release or a large change, also run:
 | Rollback | `test\verify-races.ps1 -Rollback 50` | as above |
 | Sound | `test\verify-sound.ps1` | every race `same` (the baseline is per machine) |
 | Your settings | `test\live.ps1`, then `-Split` (on the owner's PC) | no flag: race parts at 250 fps or more (`-MinFps`), races and menus drawn by the card, the race moving evenly (`motion uneven`, `motion hitch`: what the frames show, not only when they came); read `report.md`. Plays your settings with no frame limit and at 120 fps (`-Limits`, one run more) and flags a race part that stutters only with no limit. Runs at 1920x1080 fullscreen on top of the saved settings (`-AsSaved` for the saved resolution). Exit 3 is inconclusive (on battery or Battery saver, or not at 1920x1080 fullscreen): plug in, or drop `-AsSaved`, and run again |
-| Blind review (last, before reporting) | `test\blind-review.ps1 -Base <commit before the work>` | `approve`; the review is saved in `docs\reviews\` |
+| Blind review (last, before reporting; once per round, see **Specs**) | `test\blind-review.ps1 -Base <commit before the round>` | `approve`; the review is saved in `docs\reviews\`; exit 3 means Codex's quota is nearly used up: review by hand |
 
 ## Invariants
 
@@ -147,10 +152,28 @@ format, https://openspec.dev). They come only from the owner's answers
   same commit, tagged "(Owner, YYYY-MM-DD.)", and the copy in the project
   files is refreshed.
 - Before reporting work done, run `test\blind-review.ps1 -Base <commit before
-  the work>`: Codex rates the commits against the specs with no word from you.
+  the round>`: Codex rates the commits against the specs with no word from you.
   Never pass it your own explanation. Fix findings that show a requirement
-  unmet or a bug, commit, and run it once more; the report gives the last
-  verdict and every finding left, with the path of its file in `docs\reviews\`.
+  unmet or a bug, commit, and run it once more with `-Base <the commit that
+  review ended at>`: that follow-up rates only the fixes and is told which
+  review it answers. The report gives the last verdict and every finding left,
+  with the path of its file in `docs\reviews\`.
+- **Codex is the owner's own, small quota** (done-and-testing, "Codex reviews
+  spare the owner's quota"; owner, 2026-12-12). One review per round of work,
+  at its end, never one per pass over the same growing range; at most one
+  follow-up. The script runs `gpt-6-luna` without the PC's own Codex settings,
+  checks the quota first and writes the tokens it used into the review: keep
+  the defaults (the PC's default model, `gpt-6.2-astra`, took about 20 points
+  of the week a review, worked out, against under one point for four on
+  `gpt-6-luna`, and ran into the account's limit). Exit 3 means Codex is
+  nearly out (a limit at 80%, `-MaxUsed`, or Codex saying no more may be
+  used): do not retry;
+  review by hand, a reviewer with no word from you against the specs only, into
+  `docs\reviews\`. A look by the other AI at pictures (`codex exec -i`, such as
+  whether the snow looks realistic) runs once per round on the final pictures,
+  after `test\blind-review.ps1 -Quota` exits 0, as `codex exec
+  --ignore-user-config --sandbox read-only -m gpt-6-luna "<question>" -i
+  <picture> ...` (the question first: `-i` takes every file after it). A range of only evidence logs and reviews needs no review.
 
 ## How things are done here
 

@@ -598,6 +598,15 @@ public class GameSparker extends Panel implements Runnable {
      */
     private static final int[] SEAM_TICKS = seamTicks(System.getProperty("nfm.motiontest.seams"));
     /**
+     * -Dnfm.motiontest.seams.ahead=true: the seam probe looks at run-ahead's
+     * frames, from the last tick to the tick ahead, as the player's game
+     * draws them with run-ahead on: the tick ahead is played before each
+     * probed tick's frames (with the controls of the tick just played: a
+     * verify run has no live keys) and the kept scene is recorded as for a
+     * run-ahead frame. One player's race only.
+     */
+    private static final boolean SEAM_AHEAD = Boolean.getBoolean("nfm.motiontest.seams.ahead");
+    /**
      * -Dnfm.motiontest.order=<first>-<last> with -Dnfm.motiontest: after each
      * race tick in the range, the scene kept for the tick, placed halfway
      * through it as the card places it, with every corner's depth from the
@@ -2582,8 +2591,13 @@ public class GameSparker extends Panel implements Runnable {
      * two panes kept for the tick.
      */
     private void writeKeptMotion(int steps, SplitRace split, String name) throws java.io.IOException {
+        writeKeptMotion(steps, split, name, false);
+    }
+
+    /** As {@link #writeKeptMotion(int, SplitRace, String)}; with {@code ahead}, run-ahead's frames (one player's race). */
+    private void writeKeptMotion(int steps, SplitRace split, String name, boolean ahead) throws java.io.IOException {
         java.io.File file = new java.io.File(MOTION_TEST, name + raceTicks + ".bin");
-        boolean recorded = recordRetained(split, false);
+        boolean recorded = recordRetained(split, ahead);
         retainedValid = false; // the frames record their own
         if (!recorded) {
             HLogger.warn("[motiontest] the kept scene could not be recorded");
@@ -2597,7 +2611,7 @@ public class GameSparker extends Panel implements Runnable {
                     keptPanes.place(t, framePose, framePose2);
                     writeList(out, keptPanes.joined.list());
                 } else {
-                    framePose(t, false, framePose);
+                    framePose(t, ahead, framePose);
                     retainedScene.realize(framePose, retainedRecorder.list().data());
                     writeList(out, retainedRecorder.list());
                 }
@@ -2625,16 +2639,27 @@ public class GameSparker extends Panel implements Runnable {
             writeTagNames(false);
             gpuSceneFrame = true;
             SceneRecorder.tagging = true;
+            boolean ahead = SEAM_AHEAD && split == null;
+            if (ahead) {
+                synchronized (inputLock) {
+                    playAndPutBack(AHEAD_AS_PLAYED);
+                    aheadTick = raceTicks;
+                    aheadKeys = heldKeys();
+                    aheadValid = true;
+                }
+            }
             for (int k = 0; k <= SEAM_STEPS; k++) {
                 if (split != null) {
                     renderSplitScene(split, k / (float) SEAM_STEPS);
+                } else if (ahead) {
+                    renderAheadScene(k / (float) SEAM_STEPS);
                 } else {
                     renderIngameScene(k / (float) SEAM_STEPS);
                 }
                 writeList(out, sceneRecorder.list());
             }
             if (RETAINED) {
-                writeKeptMotion(SEAM_STEPS, split, "seamkept-");
+                writeKeptMotion(SEAM_STEPS, split, "seamkept-", ahead);
             }
         } catch (java.io.IOException ex) {
             HLogger.warn("[motiontest] " + ex);
@@ -5121,9 +5146,12 @@ public class GameSparker extends Panel implements Runnable {
         }
     }
 
+    /** {@link #playAndPutBack}'s run-ahead tick played with the controls as they are, not the keys held (the seam probe's). */
+    private static final int AHEAD_AS_PLAYED = -2;
+
     /**
      * Plays one race tick and puts the whole race back as it was, unheard
-     * and undrawn: the run-ahead tick (with {@code warmUp} -1), which keeps
+     * and undrawn: the run-ahead tick (with {@code warmUp} -1, or {@link #AHEAD_AS_PLAYED}), which keeps
      * where it leaves the cars and the camera, or warm-up tick number
      * {@code warmUp} (see {@link #warmUpWhileLoading}), which plays the race's first
      * tick from where the cars stand, with the throttle held and the
@@ -5144,7 +5172,9 @@ public class GameSparker extends Panel implements Runnable {
         SoundManager.setDiscarding(true);
         hudG = blind;
         try {
-            if (warmUp < 0) {
+            if (warmUp == AHEAD_AS_PLAYED) {
+                // the controls the last tick read: a verify run's recorded keys, which no live key stands for
+            } else if (warmUp < 0) {
                 applyHeldKeys();
                 view = live[0].view;
             } else {

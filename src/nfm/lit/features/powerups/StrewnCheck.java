@@ -370,6 +370,14 @@ final class StrewnCheck {
         }
 
         @Override
+        public void onBody(int car, float[] x, float[] y, float[] z, int n) {
+        }
+
+        @Override
+        public void onGround(int car, float[] x, float[] y, float[] z, float[] groundY, int n) {
+        }
+
+        @Override
         public void onWheel(int car, float[] x, float[] y, float[] z, int n, int steerX, int hubY, int hubZ) {
         }
     }

@@ -2,6 +2,7 @@ package nfm.lit.features.weather;
 
 import nfm.lit.features.Rgb;
 import nfm.lit.features.Canvas;
+import nfm.lit.features.CarFrame;
 import nfm.lit.features.CarLamps;
 import nfm.lit.features.CarShape;
 import nfm.lit.features.DrawQueue;
@@ -31,9 +32,15 @@ import nfm.lit.features.realism.RealismFeature;
  * fewer of what falls there are lit ({@link #glitterShare}) and each less
  * brightly, with no edge where the lit streaks stop;
  * <li>tiny splash crowns bouncing off each car's roof, bonnet and boot in
- * the rain, the faces of its body that look up ({@link #drawCar}).
+ * the rain, the faces of its body that look up ({@link #drawCrown}).
  * </ul>
- * Only a look: it reads the race's copy and draws.
+ * What it draws with a car, the beams' haze, the tail lights' halos and the
+ * crowns, is drawn in the car's own frame ({@link CarFrame}), so it stays
+ * on the car in every frame between the ticks (the owner, 2026-12-12: the
+ * raindrops on the car "seem to be stuttery, and they have a bad render
+ * order"); each crown is drawn among the car's own polygons after the face
+ * it lies on, so the car's nearer parts cover it. Only a look: it reads the
+ * race's copy and draws.
  */
 final class RainLight {
 
@@ -94,17 +101,17 @@ final class RainLight {
     int cars;
     /* each car's lamps in its own frame (x, y, z), heads first, then tails */
     private float[] lampLocal = new float[0];
-    /* each car's splash sites in its own frame */
+    /* each car's splash sites in its own frame, and the face of its body each lies on (-1: none found) */
     private float[] siteLocal = new float[0];
+    private int[] siteFace = new int[0];
     /* after the tick: each lamp in the world, and the way the car's nose points */
     private float[] lamp = new float[0];
     private float[] nose = new float[0];
     /* the way across each car's beams, level: x and z */
     private float[] across = new float[0];
     private float[] site = new float[0];
-    private float[] carVX = new float[0];
-    private float[] carVY = new float[0];
-    private float[] carVZ = new float[0];
+    /* each car's place and turn after the tick */
+    private CarFrame[] frames = new CarFrame[0];
     private boolean[] lit = new boolean[0];
     private boolean[] braking = new boolean[0];
     /* whether each car's headlights and its tail lights still light */
@@ -166,9 +173,9 @@ final class RainLight {
     private final float[] cx = new float[3];
     private final float[] cy = new float[3];
     private final float[] cz = new float[3];
-    private final float[] mx = new float[3];
-    private final float[] my = new float[3];
-    private final float[] mz = new float[3];
+    private final float[] lx = new float[6];
+    private final float[] ly = new float[6];
+    private final float[] lz = new float[6];
 
     /** The colour {@link #glitter} found: a headlight's or a tail light's. */
     int glitterRgb;
@@ -187,13 +194,15 @@ final class RainLight {
         if (lit.length < cars) {
             lampLocal = new float[cars * LAMPS * 3];
             siteLocal = new float[cars * SITES * 3];
+            siteFace = new int[cars * SITES];
             lamp = new float[cars * LAMPS * 3];
             nose = new float[cars * 3];
             across = new float[cars * 2];
             site = new float[cars * SITES * 3];
-            carVX = new float[cars];
-            carVY = new float[cars];
-            carVZ = new float[cars];
+            frames = new CarFrame[cars];
+            for (int c = 0; c < cars; c++) {
+                frames[c] = new CarFrame();
+            }
             lit = new boolean[cars];
             braking = new boolean[cars];
             heads = new boolean[cars];
@@ -254,6 +263,7 @@ final class RainLight {
         for (int k = 0; k < SITES; k++) {
             int at = (c * SITES + k) * 3;
             if (total <= 0F) {
+                siteFace[c * SITES + k] = -1;
                 siteLocal[at] = (Fall.hash(c, k, 31) - 0.5F) * radius * 0.6F;
                 siteLocal[at + 1] = -radius * 0.25F;
                 siteLocal[at + 2] = (Fall.hash(c, k, 32) - 0.5F) * radius * 1.4F;
@@ -271,6 +281,7 @@ final class RainLight {
                 }
             }
             // somewhere inside the face: its middle pulled a random way towards one of its corners
+            siteFace[c * SITES + k] = face;
             s.middle(face, p);
             int corner = s.first[face] + (int) (Fall.hash(c, k, 34) * s.count[face]) % Math.max(1, s.count[face]);
             float toward = 0.15F + 0.6F * Fall.hash(c, k, 35);
@@ -296,9 +307,7 @@ final class RainLight {
             braking[c] = brakeLamps.lit(c);
             heads[c] = lamps.work(c, false);
             tails[c] = lamps.work(c, true);
-            carVX[c] = r.vx[c];
-            carVY[c] = r.vy[c];
-            carVZ[c] = r.vz[c];
+            frames[c].of(r, c);
             r.toWorld(c, 0F, 0F, 0F, q);
             r.toWorld(c, 0F, 0F, 100F, p);
             nose[c * 3] = (p[0] - q[0]) / 100F;
@@ -598,7 +607,8 @@ final class RainLight {
     /**
      * The frame {@code queue} is filled for: where the cars light what falls
      * in it ({@link #frame}), and in the rain ({@code crowns}) the crowns on
-     * each car near the eye, drawn over the car.
+     * each car near the eye (its car's from {@code base + car * SITES}), each
+     * drawn among the car's polygons after the face it lies on.
      */
     void queue(DrawQueue queue, int base, boolean crowns) {
         queue.look(look);
@@ -611,8 +621,14 @@ final class RainLight {
             int c = near[n];
             float ahead = (lamp[c * LAMPS * 3] - eyeX) * look[0] + (lamp[c * LAMPS * 3 + 1] - eyeY) * look[1]
                     + (lamp[c * LAMPS * 3 + 2] - eyeZ) * look[2];
-            if (close(c, SEEN) && ahead > Fall.NEAR + 60F) { // behind or at the eye a car's crowns are not seen
-                queue.after(c, base + c);
+            if (c >= CROWN_CARS || !close(c, SEEN) || ahead <= Fall.NEAR + 60F) {
+                continue; // behind or at the eye a car's crowns are not seen
+            }
+            for (int k = 0; k < SITES; k++) {
+                if (bounces(c, k)) {
+                    int at = (c * SITES + k) * 3;
+                    queue.within(c, siteFace[c * SITES + k], site[at], site[at + 1], site[at + 2], base + c * SITES + k);
+                }
             }
         }
     }
@@ -637,8 +653,9 @@ final class RainLight {
     static final float HALO = 46F;
     static final float BRAKE_HALO = 70F;
     static final float HALO_COVER = 0.24F;
-    /** The cars that have haze items. */
+    /** The cars that have haze items, and those that have crowns. */
     static final int HAZE_CARS = 90;
+    static final int CROWN_CARS = 90;
     /** How far towards white a crown on a car is by night, from the night sky. */
     static final float CROWN_NIGHT = 0.45F;
     /** For the checks: haze sheets and halos drawn in the last frame. */
@@ -726,7 +743,7 @@ final class RainLight {
         }
     }
 
-    /** A sheet from {@code (x0..)} to {@code (x1..)}, {@code (w0..)} and {@code (w1..)} to each side at its ends, moving with car {@code c}. */
+    /** A sheet from {@code (x0..)} to {@code (x1..)}, {@code (w0..)} and {@code (w1..)} to each side at its ends, on car {@code c}. */
     private void sheet(Canvas canvas, float x0, float y0, float z0, float x1, float y1, float z1, float wx0,
             float wy0, float wz0, float wx1, float wy1, float wz1, int c) {
         hx[0] = x0 - wx0;
@@ -741,12 +758,8 @@ final class RainLight {
         hx[3] = x1 - wx1;
         hy[3] = y1 - wy1;
         hz[3] = z1 - wz1;
-        for (int n = 0; n < 4; n++) {
-            hmx[n] = carVX[c];
-            hmy[n] = carVY[c];
-            hmz[n] = carVZ[c];
-        }
-        canvas.moving(hx, hy, hz, hmx, hmy, hmz, 4);
+        frames[c].toCar(hx, hy, hz, 4, lx, ly, lz);
+        canvas.onCar(c, lx, ly, lz, 4);
     }
 
     /* a halo's hexagon, its corners turned a little off square */
@@ -761,7 +774,10 @@ final class RainLight {
         }
     }
 
-    /** Tail light {@code k} of car {@code c}: a soft red halo turned to the eye, a ring of fainter light round a brighter middle. */
+    /**
+     * Tail light {@code k} of car {@code c}: a soft red halo turned to the eye, a ring of fainter light round a
+     * brighter middle, on the car's body about its lamp.
+     */
     private void halo(Canvas canvas, int c, int k, float reach, float cover) {
         int at = (c * LAMPS + k) * 3;
         float x = lamp[at];
@@ -778,11 +794,9 @@ final class RainLight {
                 hx[n] = x + look[3] * across + look[6] * up;
                 hy[n] = y + look[4] * across + look[7] * up;
                 hz[n] = z + look[5] * across + look[8] * up;
-                hmx[n] = carVX[c];
-                hmy[n] = carVY[c];
-                hmz[n] = carVZ[c];
             }
-            canvas.moving(hx, hy, hz, hmx, hmy, hmz, 6);
+            frames[c].toCar(hx, hy, hz, 6, lx, ly, lz);
+            canvas.onBody(c, lx, ly, lz, 6);
         }
         haloed++;
     }
@@ -790,17 +804,21 @@ final class RainLight {
     private final float[] hx = new float[6];
     private final float[] hy = new float[6];
     private final float[] hz = new float[6];
-    private final float[] hmx = new float[6];
-    private final float[] hmy = new float[6];
-    private final float[] hmz = new float[6];
+
+    /** Whether a drop bounces off car {@code c}'s site {@code k} this tick: each site in its own turn. */
+    private boolean bounces(int c, int k) {
+        int period = 2 + (k * 5 + c) % 4;
+        return (tick + k * 3 + c) % period == 0;
+    }
 
     /**
-     * Draws the crowns bouncing off car {@code c} this tick: at each site
-     * whose turn it is, a little spike of water standing up and falling
-     * back as it spreads, with a fleck to each side.
+     * Draws the crown bouncing off car {@code c}'s site {@code k} this tick:
+     * a little spike of water standing up off the face, with a fleck thrown
+     * to each side, on the car's body (it stays where it splashed on the car
+     * in every frame of the tick).
      */
-    void drawCar(Canvas canvas, int c, int skyRgb) {
-        if (c < 0 || c >= cars || !lit[c]) {
+    void drawCrown(Canvas canvas, int c, int k, int skyRgb) {
+        if (c < 0 || c >= cars || !lit[c] || k < 0 || k >= SITES) {
             return;
         }
         float dx = lamp[c * LAMPS * 3] - eyeX;
@@ -811,52 +829,42 @@ final class RainLight {
         // in the stage's light: by night a crown is only a faint glint, not a white spike
         canvas.color(Rgb.mix(skyRgb, 0xffffff, lampsOn ? CROWN_NIGHT : 0.88F));
         canvas.dither((lampsOn ? 0.6F : 0.9F) * (1F - 0.7F * d / SEEN));
-        for (int k = 0; k < SITES; k++) {
-            int period = 2 + (k * 5 + c) % 4;
-            if ((tick + k * 3 + c) % period != 0) {
-                continue;
-            }
-            int at = (c * SITES + k) * 3;
-            float x = site[at];
-            float y = site[at + 1];
-            float z = site[at + 2];
-            float w = 1.2F * scale;
-            float h = (3.5F + 3F * Fall.hash(k, tick, c)) * scale;
-            cx[0] = x - look[3] * w;
-            cy[0] = y;
-            cz[0] = z - look[5] * w;
-            cx[1] = x + look[3] * w;
-            cy[1] = y;
-            cz[1] = z + look[5] * w;
-            cx[2] = x;
-            cy[2] = y - h;
-            cz[2] = z;
-            mx[0] = mx[1] = mx[2] = carVX[c];
-            mz[0] = mz[1] = mz[2] = carVZ[c];
-            my[0] = my[1] = carVY[c];
-            my[2] = carVY[c] + h * 0.9F;
-            canvas.moving(cx, cy, cz, mx, my, mz, 3);
-            // a fleck thrown out to each side
-            for (int side = -1; side <= 1; side += 2) {
-                float fx = x + look[3] * side * w * 3F;
-                float fz = z + look[5] * side * w * 3F;
-                float f = 1F * scale;
-                cx[0] = fx - look[3] * f;
-                cy[0] = y - h * 0.4F;
-                cz[0] = fz - look[5] * f;
-                cx[1] = fx + look[3] * f;
-                cy[1] = y - h * 0.4F;
-                cz[1] = fz + look[5] * f;
-                cx[2] = fx;
-                cy[2] = y - h * 0.4F - f * 1.6F;
-                cz[2] = fz;
-                mx[0] = mx[1] = mx[2] = carVX[c] + look[3] * side * w * 2F;
-                mz[0] = mz[1] = mz[2] = carVZ[c] + look[5] * side * w * 2F;
-                my[0] = my[1] = my[2] = carVY[c] + h * 0.5F;
-                canvas.moving(cx, cy, cz, mx, my, mz, 3);
-            }
-            crowns++;
+        int at = (c * SITES + k) * 3;
+        float x = site[at];
+        float y = site[at + 1];
+        float z = site[at + 2];
+        float w = 1.2F * scale;
+        float h = (3.5F + 3F * Fall.hash(k, tick, c)) * scale;
+        cx[0] = x - look[3] * w;
+        cy[0] = y;
+        cz[0] = z - look[5] * w;
+        cx[1] = x + look[3] * w;
+        cy[1] = y;
+        cz[1] = z + look[5] * w;
+        cx[2] = x;
+        cy[2] = y - h;
+        cz[2] = z;
+        frames[c].toCar(cx, cy, cz, 3, lx, ly, lz);
+        canvas.onBody(c, lx, ly, lz, 3);
+        // a fleck thrown out to each side, halfway through its flight
+        for (int side = -1; side <= 1; side += 2) {
+            float fx = x + look[3] * side * w * 4F;
+            float fz = z + look[5] * side * w * 4F;
+            float f = 1F * scale;
+            float fy = y - h * 0.4F;
+            cx[0] = fx - look[3] * f;
+            cy[0] = fy;
+            cz[0] = fz - look[5] * f;
+            cx[1] = fx + look[3] * f;
+            cy[1] = fy;
+            cz[1] = fz + look[5] * f;
+            cx[2] = fx;
+            cy[2] = fy - f * 1.6F;
+            cz[2] = fz;
+            frames[c].toCar(cx, cy, cz, 3, lx, ly, lz);
+            canvas.onBody(c, lx, ly, lz, 3);
         }
+        crowns++;
         canvas.dither(1F);
     }
 }

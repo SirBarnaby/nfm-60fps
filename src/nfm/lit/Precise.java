@@ -579,11 +579,6 @@ final class Precise {
     private static final float[] turned = new float[3];
 
     /**
-     * An extra's polygon on car {@code car}, in the car's own frame at
-     * {@code x/y/z}: turned and placed as the car is in this frame, and in a
-     * kept scene kept as the car's own points, which follow it.
-     */
-    /**
      * An extra's polygon following car {@code car}'s middle, upright: its corners offsets from the car's
      * middle along the world's axes, placed where the car is in this frame; in a kept scene kept as points of
      * the car's that the car's turning leaves alone (RetainedScene.carAt).
@@ -617,6 +612,11 @@ final class Precise {
         return true;
     }
 
+    /**
+     * An extra's polygon on car {@code car}, in the car's own frame at
+     * {@code x/y/z}: turned and placed as the car is in this frame, and in a
+     * kept scene kept as the car's own points, which follow it.
+     */
     static boolean featureOnCar(ContO car, float[] x, float[] y, float[] z, int n, int[] sx, int[] sy) {
         return featureOnWheel(car, x, y, z, n, 0, 0, 0, sx, sy);
     }
@@ -630,6 +630,100 @@ final class Precise {
      */
     static boolean featureOnWheel(ContO car, float[] x, float[] y, float[] z, int n, int wx, int wy, int wz,
             int[] sx, int[] sy) {
+        int slot = turnWithCar(car, x, y, z, n, wx, wy, wz);
+        if (!featurePixels(n, sx, sy)) {
+            return false;
+        }
+        if (on) {
+            if (retained != null) {
+                for (int v = 0; v < n; v++) {
+                    int point = slot >= 0
+                            ? retained.car(slot, x[v], y[v], z[v], wx, wy, wz)
+                            : retained.camera(xs[v], ys[v], zs[v], 1, Medium.cz);
+                    outX[v] = outY[v] = RetainedScene.handle(point);
+                }
+            }
+            recorder.bind(sx, sy, outX, outY, n);
+        }
+        return true;
+    }
+
+    /* an extra's corners on a car's body, bent on its springs for the frame drawn now */
+    private static float[] bentX = new float[16];
+    private static float[] bentY = new float[16];
+    private static float[] bentZ = new float[16];
+
+    /**
+     * An extra's polygon on car {@code car}'s body (car {@code index} of the
+     * race), in the car's own frame: as {@link #featureOnCar}, and where the
+     * suspension plays bent on the springs as the body's own polygons are
+     * ({@code Plane.d}): now by this frame's body pose, and in a kept scene
+     * kept as body points that every frame bends (RetainedScene.carBody).
+     */
+    static boolean featureOnBody(ContO car, int index, float[] x, float[] y, float[] z, int n, int[] sx, int[] sy) {
+        boolean springs = FeatureBridge.springs();
+        if (bentX.length < n) {
+            bentX = new float[n];
+            bentY = new float[n];
+            bentZ = new float[n];
+        }
+        boolean bent = springs && FeatureBridge.bendBody(index, x, y, z, n, bentX, bentY, bentZ);
+        int slot = turnWithCar(car, bent ? bentX : x, bent ? bentY : y, bent ? bentZ : z, n, 0, 0, 0);
+        if (!featurePixels(n, sx, sy)) {
+            return false;
+        }
+        if (on) {
+            if (retained != null) {
+                float axle = springs ? FeatureBridge.axleOf(index) : 0F;
+                for (int v = 0; v < n; v++) {
+                    int point = slot < 0 ? retained.camera(xs[v], ys[v], zs[v], 1, Medium.cz)
+                            : springs ? retained.carBody(slot, x[v], y[v], z[v], axle)
+                            : retained.car(slot, x[v], y[v], z[v], 0, 0, 0);
+                    outX[v] = outY[v] = RetainedScene.handle(point);
+                }
+            }
+            recorder.bind(sx, sy, outX, outY, n);
+        }
+        return true;
+    }
+
+    /**
+     * An extra's mark on the ground going with car {@code car}: its corners
+     * in the car's own frame, turned and carried as the car is in this
+     * frame, at the world heights {@code groundY}; in a kept scene kept as
+     * points of the car's shadow (RetainedScene.SHADOW), which every frame
+     * turns and carries with the car and leaves at their heights.
+     */
+    static boolean featureOnGround(ContO car, float[] x, float[] y, float[] z, float[] groundY, int n, int[] sx,
+            int[] sy) {
+        int slot = turnWithCar(car, x, y, z, n, 0, 0, 0);
+        float baseY = -Medium.y - camY;
+        for (int v = 0; v < n; v++) {
+            ys[v] = groundY[v] + baseY;
+        }
+        if (!featurePixels(n, sx, sy)) {
+            return false;
+        }
+        if (on) {
+            if (retained != null) {
+                for (int v = 0; v < n; v++) {
+                    int point = slot >= 0 ? retained.shadow(slot, x[v], y[v], z[v], ys[v])
+                            : retained.camera(xs[v], ys[v], zs[v], 1, Medium.cz);
+                    outX[v] = outY[v] = RetainedScene.handle(point);
+                }
+            }
+            recorder.bind(sx, sy, outX, outY, n);
+        }
+        return true;
+    }
+
+    /**
+     * Corners {@code x, y, z} of car {@code car}'s own frame, spun and
+     * steered as a wheel's (with {@code wx, wy, wz}, all 0 on the body) and
+     * turned and placed as the car is in this frame, into {@link #xs},
+     * {@link #ys}, {@link #zs}; the car's slot in a kept scene, or -1.
+     */
+    private static int turnWithCar(ContO car, float[] x, float[] y, float[] z, int n, int wx, int wy, int wz) {
         fit(n);
         object(car);
         int slot = objectSlot;
@@ -659,21 +753,7 @@ final class Precise {
         rotate(xs, ys, fi, fj, roll, n);
         rotate(ys, zs, fj, fk, pitch, n);
         rotate(xs, zs, fi, fk, yaw, n);
-        if (!featurePixels(n, sx, sy)) {
-            return false;
-        }
-        if (on) {
-            if (retained != null) {
-                for (int v = 0; v < n; v++) {
-                    int point = slot >= 0
-                            ? retained.car(slot, x[v], y[v], z[v], wx, wy, wz)
-                            : retained.camera(xs[v], ys[v], zs[v], 1, Medium.cz);
-                    outX[v] = outY[v] = RetainedScene.handle(point);
-                }
-            }
-            recorder.bind(sx, sy, outX, outY, n);
-        }
-        return true;
+        return slot;
     }
 
     /**
