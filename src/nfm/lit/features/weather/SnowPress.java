@@ -46,6 +46,8 @@ final class SnowPress {
      * past it the one pressed longest ago that no player can see is used again.
      */
     static final int MOST_TILES = TILES_BY[HIGH];
+    /** A player's eye stands at most about this far from their car (the chase camera), for which tiles it draws whole. */
+    static final float EYE_BEHIND = 800F;
     /** With no room, the oldest this many tiles are looked through for one out of every player's sight. */
     static final int LOOKS_FOR_UNSEEN = 256;
     /** Ticks of snowfall that fill a rut in and settle a heap. */
@@ -363,17 +365,26 @@ final class SnowPress {
             return t;
         }
         if (tiles.size() >= mostTiles) {
-            // no room: the tile pressed longest ago goes, one no player can see before one a player can (of the
-            // oldest few, so a crowd round the players costs no search through them all)
+            // no room: the tile pressed longest ago goes, one no player can see before one a player sees only as a
+            // flat mark, and that before one drawn whole (of the oldest few, so a crowd round the players costs no
+            // search through them all; on Ultra every tile of a race's first half minute is in sight as a mark, and
+            // letting the nearest go left a trench's walls without it, the card's frames of fa92097: i2 034)
             t = oldest;
+            Tile marked = null;
             int looked = 0;
             for (Tile o = oldest; o != null && looked++ < LOOKS_FOR_UNSEEN; o = o.newer) {
-                if (!near((o.ix + 0.5F) * tileSide, (o.iz + 0.5F) * tileSide, marksSeen)) {
+                float ox = (o.ix + 0.5F) * tileSide;
+                float oz = (o.iz + 0.5F) * tileSide;
+                if (!near(ox, oz, marksSeen)) {
+                    marked = null;
                     t = o;
                     break;
                 }
+                if (marked == null && !near(ox, oz, seen + EYE_BEHIND)) {
+                    marked = o;
+                }
             }
-            drop(t);
+            drop(marked != null ? marked : t);
         }
         if (spare != null) {
             t = spare;

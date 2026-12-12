@@ -134,6 +134,7 @@ public final class WeatherCheck {
             c.trenchesCutAnywhere();
             c.trenchWallsBetweenTicks();
             c.trenchBesideATileLetGo();
+            c.capLetsAFarTileGo();
             c.wipers();
             c.wipersFromTheHelmet();
             c.snowTrailsAndHeaps();
@@ -3005,6 +3006,65 @@ public final class WeatherCheck {
                 "across the edge of the tile let go, " + met + " points: the bed stands at most " + n(worst)
                         + " over the pressed tile's edge (the rut inside it " + n(deepest) + " high, the bed "
                         + n(SnowBed.deep(weather.depth)) + " deep)");
+    }
+
+    /**
+     * With every tile kept, the next one pressed takes the place of the oldest a player sees only as a flat mark
+     * before the oldest drawn whole: on Ultra every tile of a race's first half minute lies within sight as a mark,
+     * and letting the nearest go took a trench away beside a player's car (the card's frames of fa92097, i2 034).
+     */
+    private void capLetsAFarTileGo() {
+        start(Weather.SNOW);
+        ticks(2);
+        SnowPress press = weather.snow.press;
+        int ultra = SnowPress.CELL_BY.length - 1;
+        press.quality(ultra);
+        press.clear();
+        lift();
+        v.x[0] = 0F;
+        v.z[0] = 0F;
+        press.players(v, 1);
+        float side = press.tileSide();
+        float drawn = SnowPress.SEEN_BY[ultra] + SnowPress.EYE_BEHIND;
+        float marks = SnowPress.MARKS_BY[ultra];
+        // the oldest round the player, then some out where the player sees them only as marks, then the rest
+        java.util.List<float[]> near = new java.util.ArrayList<>();
+        java.util.List<float[]> ring = new java.util.ArrayList<>();
+        java.util.List<float[]> rest = new java.util.ArrayList<>();
+        int reach = (int) (marks / side);
+        for (int i = -reach; i <= reach; i++) {
+            for (int j = -reach; j <= reach; j++) {
+                float x = (i + 0.5F) * side;
+                float z = (j + 0.5F) * side;
+                float d = (float) Math.hypot(x, z);
+                if (d > marks - side) {
+                    continue;
+                }
+                (d < 600F && near.size() < 100 ? near : d > drawn + side && ring.size() < 100 ? ring : rest)
+                        .add(new float[] {x, z});
+            }
+        }
+        java.util.List<float[]> order = new java.util.ArrayList<>(near);
+        order.addAll(ring);
+        order.addAll(rest);
+        int most = SnowPress.TILES_BY[ultra];
+        for (int n = 0; n <= most && n < order.size(); n++) {
+            float[] at = order.get(n);
+            press.wheel(at[0] - 1F, at[1], at[0] + 1F, at[1], 6F, 0F, 0F, 0F, 0F, 1F, 0F);
+        }
+        float bed = 24F;
+        float[] firstNear = near.get(0);
+        float[] firstRing = ring.get(0);
+        boolean nearKept = press.top(firstNear[0], firstNear[1], bed) < bed / 2F;
+        boolean ringGone = press.top(firstRing[0], firstRing[1], bed) >= bed;
+        int kept = press.tiles();
+        press.quality(SnowPress.HIGH);
+        press.clear();
+        check(F, "with every tile kept, the next pressed takes the place of one seen only as a mark, not one drawn whole",
+                order.size() > most && kept == most && nearKept && ringGone,
+                most + " tiles kept on Ultra (" + kept + "), " + near.size() + " oldest within 600 of the player, then "
+                        + ring.size() + " past " + (int) drawn + ": one more pressed, the oldest near " + (nearKept
+                        ? "kept" : "let go") + ", the oldest far " + (ringGone ? "let go" : "kept"));
     }
 
     /**
