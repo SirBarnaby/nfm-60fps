@@ -132,6 +132,11 @@ public class GameSparker extends Panel implements Runnable {
     private int ym;
     private boolean lostfcs;
     private volatile boolean exwist;
+    /**
+     * The game loop has begun. {@link #exwist} is set from the start until then too, while the game loads, and
+     * means the game is closing only after.
+     */
+    private volatile boolean loopBegun;
     private int nob;
     private int notb;
     private int view;
@@ -4608,7 +4613,8 @@ public class GameSparker extends Panel implements Runnable {
             if (!HIDDEN_RUN) {
                 WindowsScheduling.joinGamesTask(false);
             }
-            while (!exwist) {
+            // the loading screen's frames come through here too, before the game loop begins
+            while (!(loopBegun && exwist)) {
                 boolean doJob;
                 Kept frame = null;
                 synchronized (lock) {
@@ -9115,6 +9121,7 @@ public class GameSparker extends Panel implements Runnable {
         int flashLength = 0;
         boolean flashed = false;
         exwist = false;
+        loopBegun = true; // after exwist: the presenter must never see both set before the game closes
 
         /*
          * Fixed simulation cadence, at the rates the original adaptive pacer
