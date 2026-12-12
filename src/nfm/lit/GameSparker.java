@@ -8891,6 +8891,83 @@ public class GameSparker extends Panel implements Runnable {
         System.exit(0);
     }
 
+    /**
+     * Starts the thread that puts frames on screen through the graphics card
+     * (Windows), before the game loads: the loading screen is its first.
+     */
+    private void startPresenter() {
+        if (PRESENTER && IS_WINDOWS && presenter == null) {
+            presenter = new Presenter();
+            presenter.start();
+            /*
+             * Ahead of the presenter: a tick is a few milliseconds every 53 and
+             * the frames wait for its motion, while the presenter, with no frame
+             * limit, would take all the time it gets.
+             */
+            Thread.currentThread().setPriority(Thread.NORM_PRIORITY + 3);
+        }
+    }
+
+    /** The loading screen's frames come at most this often. */
+    private static final long LOADING_FRAME_NANOS = 8_333_333L;
+
+    /**
+     * The loading screen until {@code loaded}: drawn by this thread and put on
+     * screen as every other frame is, up to 120 times a second (fewer if the
+     * frame limit or the battery cap says so), while the models, images and
+     * sounds load on threads of their own. The first frame
+     * starts the graphics card, side by side with the loading, so the game no
+     * longer waits for it after. A thread of its own drew the screen before
+     * and asked Windows to paint it, which put a frame up when it got round
+     * to it, maybe half drawn, and dropped the rest: the bar went in jerks
+     * (owner, 2026-12-12), then stood full while the card started.
+     */
+    private void showLoading(GameUi gameUi, java.util.function.BooleanSupplier loaded) {
+        long began = System.nanoTime();
+        long next = began;
+        long first = 0L;
+        long last = 0L;
+        long longestGap = 0L;
+        long drawnAt = 0L;
+        int frames = 0;
+        boolean done = false;
+        while (!done) {
+            done = loaded.getAsBoolean();
+            long now = System.nanoTime();
+            FrameLog.follow("loading");
+            gameUi.drawLoading(frames == 0 ? 0L : now - drawnAt, done);
+            drawnAt = now;
+            frameMotionNanos = FrameLog.NO_MOTION;
+            frameChosenNanos = now;
+            presentFrame(false);
+            now = System.nanoTime();
+            if (frames++ == 0) {
+                first = now;
+            } else {
+                longestGap = Math.max(longestGap, now - last);
+            }
+            last = now;
+            long interval = Math.max(LOADING_FRAME_NANOS, frameIntervalNanos(now));
+            next += interval;
+            if (now - next > interval) {
+                next = now; // the card took its time starting: on from here
+            }
+            if (!done) {
+                try {
+                    frameSleep.sleepUntil(next);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+        }
+        // shorter than the frame log sums up: its own line, for the owner's log and the PC check
+        HLogger.info(String.format(java.util.Locale.ROOT,
+                "Loaded in %d ms: the loading screen's first frame after %d ms (%s), then %d more, the longest gap %.1f ms",
+                (last - began) / 1_000_000L, (first - began) / 1_000_000L,
+                gpuActive ? "the graphics card started with it" : "drawn in software", frames - 1, longestGap / 1e6D));
+    }
+
     @Override
     public void run() {
         if (!HIDDEN_RUN) {
@@ -8907,6 +8984,16 @@ public class GameSparker extends Panel implements Runnable {
         Utility.startTimer();
         loadFullscreen();
         loadRenderer();
+        // how frames are put on screen, before the loading screen's first starts the graphics card
+        loadFpsLimit();
+        loadBatteryFps();
+        loadVsync();
+        loadFullscreenResolution();
+        loadMultisample();
+        loadSupersample();
+        loadDynamicResolution();
+        loadHdr();
+        loadHdrBrightness();
         if (gpuRenderer && IS_WINDOWS) {
             // the graphics card's libraries and shaders get ready while the game loads
             Thread prepare = new Thread(nfm.lit.gpu.GpuDisplay::prepare, "nfm-gpu-prepare");
@@ -8919,8 +9006,9 @@ public class GameSparker extends Panel implements Runnable {
         ContO models[] = new ContO[carModels.length + trackModels.length + extraModels.length]; // be sure all your
                                                                                                 // arrays get in here
         /*
-         * The models load on a thread of their own while the images and sounds
-         * load here. They stay in the archive's order on that one thread: sand
+         * The models load on a thread of their own, as do the images and the
+         * sounds (GameUi.startLoading), while this thread shows the loading
+         * screen. They stay in the archive's order on that one thread: sand
          * planes draw from the shape stream as they are made, so the order
          * decides their shapes.
          */
@@ -8933,7 +9021,11 @@ public class GameSparker extends Panel implements Runnable {
             }
         }, "nfm-load-models");
         modelLoader.start();
-        gameUi.loaddata();
+        gameUi.startLoading();
+        // every session sums up how its frames went in the log, the loading screen's first; test runs keep every part
+        FrameLog.start(System.getProperty("nfm.autotest") != null);
+        startPresenter();
+        showLoading(gameUi, () -> !modelLoader.isAlive() && gameUi.loadingDone());
         Record record = new Record();
         try {
             modelLoader.join();
@@ -8989,7 +9081,6 @@ public class GameSparker extends Panel implements Runnable {
             previewFrames = 1;
         }
 
-        gameUi.stoploading();
         System.gc();
         sceneObjects = scene;
         racers = drivers;
@@ -8999,21 +9090,11 @@ public class GameSparker extends Panel implements Runnable {
         raceRecord = record;
         raceTrackers = trackers;
 
-        loadFpsLimit();
-        loadBatteryFps();
-        loadVsync();
         loadAudioEffects();
         loadKeys();
         loadSplit();
         CustomGame.load(GameSparker::readcookie, GameSparker::readcookieText);
         loadRunAhead();
-        loadFullscreenResolution();
-        loadRenderer();
-        loadMultisample();
-        loadSupersample();
-        loadDynamicResolution();
-        loadHdr();
-        loadHdrBrightness();
         loadSound();
         loadMusicSeparation();
         loadVolumes();
@@ -9023,8 +9104,6 @@ public class GameSparker extends Panel implements Runnable {
         // a smoke test with a throwaway archive reads the extras' settings back from it (TEST_COOKIES)
         nfm.lit.features.FeatureSettings.load(TEST_COOKIES != null ? GameSparker::readSaved : GameSparker::readcookie);
         loadPerfOverlay();
-        // every session sums up how its frames went in the log; test runs keep every part for their report
-        FrameLog.start(System.getProperty("nfm.autotest") != null);
         startAutoTest();
         session = RaceSession.fromCommandLine(new SessionHost());
         startGamepads();
@@ -9044,16 +9123,6 @@ public class GameSparker extends Panel implements Runnable {
          */
         final long profileWindowNanos = 2_000_000_000L;
 
-        if (PRESENTER && IS_WINDOWS && presenter == null) {
-            presenter = new Presenter();
-            presenter.start();
-            /*
-             * Ahead of the presenter: a tick is a few milliseconds every 53 and
-             * the frames wait for its motion, while the presenter, with no frame
-             * limit, would take all the time it gets.
-             */
-            Thread.currentThread().setPriority(Thread.NORM_PRIORITY + 3);
-        }
         long nextTickNanos = System.nanoTime() + tickNanosFor(gameUi.fase);
         long nextRenderNanos = System.nanoTime();
         long lastProfileFlush = nextRenderNanos;
