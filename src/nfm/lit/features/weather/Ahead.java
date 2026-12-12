@@ -16,6 +16,14 @@ final class Ahead {
     /** Nearer than this to the eye, along the way it looks, a polygon is cut off. */
     static final float NEAR = Fall.NEAR;
 
+    /**
+     * A face may be left out as turned from the eye only when the eye lies this far behind its plane: the frames
+     * between ticks see the kept scene from where the camera has moved to since, and a face left out at the tick
+     * would leave a hole once the camera crosses its plane (the card's played frames, 2026-12-12: sky through a
+     * trench's walls). A fast car's camera moves about this far a tick (250 km/h is 220 units).
+     */
+    static final float KEEP_TURNED = 300F;
+
     float eyeX;
     float eyeY;
     float eyeZ;
@@ -34,6 +42,16 @@ final class Ahead {
         eyeZ = queue.eyeZ();
         queue.look(look);
         cut = 0;
+    }
+
+    /**
+     * Whether the face through {@code (x, y, z)} with normal {@code (nx, ny, nz)} (of any length) is turned from
+     * the eye by more than the camera can move until the next tick ({@link #KEEP_TURNED}): only then may it be
+     * left out.
+     */
+    boolean turnedFrom(float x, float y, float z, float nx, float ny, float nz) {
+        float behind = (eyeX - x) * nx + (eyeY - y) * ny + (eyeZ - z) * nz;
+        return behind < 0F && behind * behind > KEEP_TURNED * KEEP_TURNED * (nx * nx + ny * ny + nz * nz);
     }
 
     /** How far ahead of the eye {@code (x, y, z)} lies, along the way it looks. */

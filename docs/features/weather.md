@@ -541,8 +541,13 @@ colours. What changed from the bed described below:
   out at any distance from the map's middle (areas are measured from a
   polygon's own corner, and repeated corners dropped), and the bed and the
   road's banks are kept as wide as the scene the frames between ticks turn
-  into (`SnowField.keptSideways`). What a race tick presses reads the drift
-  wherever the eye is (`SnowField.settled`).
+  into (`SnowField.keptSideways`), at the focus the camera has (a split race
+  keeps the stage select's). What a race tick presses reads the drift
+  wherever the eye is (`SnowField.settled`). A face turned from the eye is
+  left out only when the eye lies more than a tick's move behind it, so the
+  frames between ticks find no hole in a trench's walls, and the lid over
+  the snow a car presses a tick ahead lies on that snow as it was, only
+  where the car changes it (no plate across an older trench).
 
 What is not yet as the concept: near the eye the concept's facets are about
 40 units apart, the game's 60 by 90 (smaller ones would take 1.5 to 4 times

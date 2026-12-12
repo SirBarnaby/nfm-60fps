@@ -132,6 +132,7 @@ public final class WeatherCheck {
             c.theGrid();
             c.cellsWithoutGarbage();
             c.trenchesCutAnywhere();
+            c.trenchWallsBetweenTicks();
             c.wipers();
             c.wipersFromTheHelmet();
             c.snowTrailsAndHeaps();
@@ -160,9 +161,11 @@ public final class WeatherCheck {
             c.snowField();
             c.windWaves();
             c.deepAcrossTheMap();
+            c.keptAsWideAsTheFocus();
             c.snowOverRaisedRoad();
             c.trench();
             c.keepsUpAndFlattens();
+            c.lidOverAnOldTrench();
             c.deepFromTheStart();
             c.carInTheSnow();
             c.onTheSnow();
@@ -361,9 +364,17 @@ public final class WeatherCheck {
 
     /** As {@link #frame(float, float, float, float, float)}, drawing only the weather's items {@code from} to before {@code to}. */
     private int frame(float x, float y, float z, float yaw, float pitch, int from, int to) {
+        return frame(x, y, z, yaw, pitch, from, to, 16F / 9F, Float.NaN);
+    }
+
+    /** As {@link #frame(float, float, float, float, float, int, int)}, in a picture of shape {@code aspect} reaching {@code reach} aside ({@link DrawQueue#reach}, unless NaN). */
+    private int frame(float x, float y, float z, float yaw, float pitch, int from, int to, float aspect, float reach) {
         DrawQueue queue = new DrawQueue();
         queue.begin(x, y, z, v.tick);
-        queue.view(0, yaw, pitch, 16F / 9F);
+        queue.view(0, yaw, pitch, aspect);
+        if (!Float.isNaN(reach)) {
+            queue.reach(reach);
+        }
         queue.owner(0);
         weather.queue(queue);
         queue.sort();
@@ -2900,6 +2911,112 @@ public final class WeatherCheck {
                         + " up, filling in with the snowfall (it is in sight)");
     }
 
+    /**
+     * The frames between ticks see a trench kept at a tick from where the camera has moved to since (the card's
+     * played frames, 2026-12-12: sky through a trench's own walls and floor): every face of the pressed snow turned
+     * to the eye of such a frame was drawn at the tick, the camera moved as a fast car's does in a tick, ahead,
+     * aside, up and down.
+     */
+    private void trenchWallsBetweenTicks() {
+        backCars = "check";
+        lowCars = true;
+        start(Weather.SNOW);
+        backCars = null;
+        lowCars = false;
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        v.x[0] = 61000F;
+        v.z[0] = -47000F;
+        for (int t = 0; t < 30; t++) {
+            drive(40F, t < 15 ? 0F : 14F, true);
+        }
+        float ex = v.x[0] + 30F;
+        float ez = v.z[0] - 800F;
+        float[][] moves = {{0F, 0F, 220F}, {200F, 0F, 100F}, {-200F, 0F, 100F}, {0F, -80F, 200F}, {0F, 60F, 200F},
+                {150F, -60F, -150F}};
+        Set<String> atTick = new HashSet<>();
+        for (float[] c : pressFaces(snow, ex, 120F, ez)) {
+            atTick.add(faceKey(c));
+        }
+        int facing = 0;
+        int missing = 0;
+        for (float[] m : moves) {
+            float mx = ex + m[0];
+            float my = 120F + m[1];
+            float mz = ez + m[2];
+            for (float[] c : pressFaces(snow, mx, my, mz)) {
+                if (c.length != 9 || !turnedTo(c, mx, my, mz) || !nearBoth(c, ex, ez, mx, mz)) {
+                    continue;
+                }
+                facing++;
+                missing += atTick.contains(faceKey(c)) ? 0 : 1;
+            }
+        }
+        canvas.keeping = false;
+        check(F, "a trench kept at a tick shows whole from where the camera moves to before the next", facing > 2000
+                && missing == 0, missing + " of " + facing + " faces of pressed snow turned to the eye of a frame"
+                + " between ticks were left out at the tick (the eye moved up to 250 ahead, aside, up and down; "
+                + atTick.size() + " faces drawn at the tick)");
+    }
+
+    /** The faces of the pressed snow drawn from the eye at {@code (x, y, z)} looking along z: their corners. */
+    private java.util.List<float[]> pressFaces(Snow snow, float x, float y, float z) {
+        DrawQueue queue = new DrawQueue();
+        queue.begin(x, y, z, v.tick);
+        queue.view(0, 0F, 0F, 16F / 9F);
+        Ahead eye = new Ahead();
+        eye.from(queue);
+        snow.field.clearHoles();
+        snow.press.holes(eye);
+        canvas.reset();
+        canvas.keeping = true;
+        snow.press.draw(canvas, eye);
+        snow.field.clearHoles();
+        return new java.util.ArrayList<>(canvas.kept);
+    }
+
+    /** Face {@code c}'s three corners, whatever their order, to a unit. */
+    private static String faceKey(float[] c) {
+        String[] k = new String[3];
+        for (int i = 0; i < 3; i++) {
+            k[i] = Math.round(c[i * 3]) + "," + Math.round(c[i * 3 + 1]) + "," + Math.round(c[i * 3 + 2]);
+        }
+        java.util.Arrays.sort(k);
+        return String.join(";", k);
+    }
+
+    /** Whether the eye at {@code (x, y, z)} sees face {@code c}'s top (up is towards lesser y). */
+    private static boolean turnedTo(float[] c, float x, float y, float z) {
+        float ux = c[3] - c[0];
+        float uy = c[4] - c[1];
+        float uz = c[5] - c[2];
+        float wx = c[6] - c[0];
+        float wy = c[7] - c[1];
+        float wz = c[8] - c[2];
+        float nx = uy * wz - uz * wy;
+        float ny = uz * wx - ux * wz;
+        float nz = ux * wy - uy * wx;
+        float sign = ny > 0F ? -1F : 1F;
+        return sign * ((x - c[0]) * nx + (y - c[1]) * ny + (z - c[2]) * nz) > 0F;
+    }
+
+    /**
+     * Whether face {@code c} lies well inside what both eyes draw alike: ahead of each by more than the cut at the
+     * eye, and near enough that its tile is drawn in the finest cells from both ({@link SnowPress#FINE}).
+     */
+    private static boolean nearBoth(float[] c, float ax, float az, float bx, float bz) {
+        for (int i = 0; i < 3; i++) {
+            float x = c[i * 3];
+            float z = c[i * 3 + 2];
+            if (z - az < Ahead.NEAR + 20F || z - bz < Ahead.NEAR + 20F
+                    || Math.hypot(x - ax, z - az) > SnowPress.FINE - 100F
+                    || Math.hypot(x - bx, z - bz) > SnowPress.FINE - 100F) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Car 1 drives on {@code speed} a tick with every wheel on the ground, the rear wheels wider apart ({@link #tread}). */
     private void driveFar(float speed) {
         v.vz[1] = speed;
@@ -2962,6 +3079,48 @@ public final class WeatherCheck {
      * bigger far off, and leave no gap where a band of bigger facets meets
      * the nearer one: each side of a facet lies along another's.
      */
+    /**
+     * The bed is kept as far aside as the picture and the margin kept about it for the frames between ticks reach,
+     * at the camera's own focus: a split race keeps the stage select's fly-round's (the card's frames, 2026-12-12: a
+     * split pane's right third bare).
+     */
+    private void keptAsWideAsTheFocus() {
+        start(Weather.SNOW);
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        // a side-by-side pane, 640 x 720, at the widest focus the stage select's fly-round leaves (a third of 400)
+        float pane = 640F / 720F;
+        float wide = (320F + 480F) / 132F;
+        int widePane = bedAside(pane, wide, wide * 0.95F);
+        int shapeOnly = bedAside(pane, Float.NaN, wide * 0.95F);
+        // a race at 1280 x 720 at its focus of 500: as wide as before (the picture's shape)
+        float solo = 0.9F * 16F / 9F * SnowField.KEPT_WIDER;
+        int soloRace = bedAside(16F / 9F, (640F + 480F) / 500F, solo * 0.95F);
+        check(F, "the bed reaches as far aside as the kept picture does at the camera's own focus",
+                widePane == 6 && shapeOnly == 0 && soloRace == 6,
+                "a split pane 640 x 720 at a focus of 132 keeps " + n(wide) + " aside per unit ahead: the bed lies at "
+                        + widePane + " of 6 points 0.95 of that aside (" + shapeOnly + " from the pane's shape alone);"
+                        + " a race at 1280 x 720 at its focus of 500 at " + soloRace + " of 6 points " + n(solo * 0.95F)
+                        + " aside");
+    }
+
+    /**
+     * At how many of six points {@code aside} per unit ahead (800, 1200 and 1600 ahead, either side) the bed lies,
+     * in a picture of shape {@code aspect} reaching {@code reach} aside ({@link DrawQueue#reach}, unless NaN).
+     */
+    private int bedAside(float aspect, float reach, float aside) {
+        float ez = -2000F;
+        canvas.keeping = true;
+        frame(0F, 100F, ez, 0F, 0F, WeatherFeature.SNOW_FIELD_ITEM, WeatherFeature.SNOW_FIELD_ITEM + 1, aspect, reach);
+        canvas.keeping = false;
+        int lies = 0;
+        for (float ahead = 800F; ahead <= 1600F; ahead += 400F) {
+            for (int side = -1; side <= 1; side += 2) {
+                lies += Float.isNaN(surface(canvas.kept, side * aside * ahead, ez + ahead)) ? 0 : 1;
+            }
+        }
+        return lies;
+    }
+
     private void deepAcrossTheMap() {
         start(Weather.SNOW);
         Snow snow = weather.snow;
@@ -3502,8 +3661,71 @@ public final class WeatherCheck {
         check(F, "a car's newest rut reaches its wheels between ticks, and the snow it drives through lies flat",
                 ahead <= bed * 0.3F && moving >= 1 && heapBefore >= 1F && heapAfter < 0F,
                 "half a tick ahead of a wheel the snow is pressed already to " + n(ahead) + " in a bed " + n(bed)
-                        + ", under " + moving + " lid moving on with the car; the snow pushed beside a rut stands "
+                        + ", under " + moving + " pieces of lid moving on with the car; the snow pushed beside a rut stands "
                         + n(heapBefore) + " high, " + n(heapAfter) + " once a wheel has run through it");
+    }
+
+    /**
+     * The lid over the snow a car presses ahead of itself lies on the snow as it was (the card's played frames,
+     * 2026-12-12: a flat light plate across the trench behind a car, one quad at the bed's height): over a trench a
+     * car left earlier it lies in the trench, or leaves it as it is where the car changes nothing.
+     */
+    private void lidOverAnOldTrench() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        float z0 = v.z[0];
+        for (int w = 0; w < RaceView.WHEELS; w++) {
+            v.wheelVZ[w] = 40F;
+        }
+        for (int t = 0; t < 30; t++) {
+            drive(40F, 0F, true);
+        }
+        // in fresh snow the lid over the left wheels' rut pressed ahead lies on the bed
+        float rx = v.x[0] - 40F;
+        float freshZ = v.z[0] + 80F + 20F;
+        float freshBed = snow.field.height(rx, freshZ);
+        float fresh = lidAt(rx, freshZ);
+        int freshPieces = lidPieces;
+        // back to where it began and along its own ruts again: its lid lies over the left wheels' old rut
+        v.z[0] = z0 + 300F;
+        float rz = v.z[0] + 40F + 80F + 20F;
+        float was = topAt(snow, rx, rz);
+        float bed = snow.field.height(rx, rz);
+        drive(40F, 0F, true);
+        float old = lidAt(rx, rz);
+        for (int w = 0; w < RaceView.WHEELS; w++) {
+            v.wheelVZ[w] = 0F;
+        }
+        check(F, "the lid over the snow a car presses ahead lies on the snow as it was, in an older trench",
+                Math.abs(fresh - freshBed) < 2F && was < bed * 0.5F && (Float.isNaN(old) || Math.abs(old - was) < 2F),
+                "in fresh snow over the left wheels' rut pressed ahead " + n(fresh) + " high on a bed " + n(freshBed)
+                        + " (" + freshPieces + " pieces); over that rut of 30 ticks before the snow's top was " + n(was)
+                        + " in a bed " + n(bed) + ", the lid (" + lidPieces + " pieces) lies "
+                        + (Float.isNaN(old) ? "nowhere" : n(old) + " high") + " there");
+    }
+
+    /* pieces of lid in the last frame {@link #lidAt} looked at */
+    private int lidPieces;
+
+    /** How high the lid over the snow a car presses ahead lies at {@code (x, z)}, seen from behind the car; NaN if none. */
+    private float lidAt(float x, float z) {
+        canvas.keeping = true;
+        frame(v.x[0], 100F, v.z[0] - 500F, 0F, 0F, WeatherFeature.SNOW_FIELD_ITEM, WeatherFeature.SNOW_FIELD_ITEM + 1);
+        canvas.keeping = false;
+        float at = Float.NaN;
+        lidPieces = 0;
+        for (int j = 0; j < canvas.kept.size(); j++) {
+            float[] c = canvas.kept.get(j);
+            if (!canvas.keptMoving.get(j) || c.length != 12) {
+                continue;
+            }
+            lidPieces++;
+            float h = inTriangle(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], x, z);
+            h = Float.isNaN(h) ? inTriangle(c[0], c[1], c[2], c[6], c[7], c[8], c[9], c[10], c[11], x, z) : h;
+            at = Float.isNaN(h) ? at : Fall.GROUND - h;
+        }
+        return at;
     }
 
     /**

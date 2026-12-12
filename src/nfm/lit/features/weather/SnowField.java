@@ -251,16 +251,22 @@ final class SnowField {
     private float sideways = 3F;
 
     /**
-     * How far to either side of the way the eye looks the snow is kept, per unit ahead, in a picture of shape
-     * {@code aspect}: the picture is 0.9 times its shape as wide as the eye looks ahead (the game's own focus), and
-     * the scene kept for the frames between ticks holds 480 pixels more each side of its 640 (so a camera turning
-     * between ticks finds the snow there, not the sky: the card's frames in a fast turn, 2026-12-12), and a little.
+     * How far to either side of the way the eye looks the snow is kept, per unit ahead: as far as the picture and
+     * the margin kept about it for the frames between ticks reach ({@link DrawQueue#reach}: 480 pixels each side
+     * over the game's focus, so a camera turning between ticks finds the snow there, not the sky), and a little
+     * ({@link #KEPT_MORE}). The focus is the camera's own: a split race keeps the stage select's fly-round's, as
+     * much as two and a half times as wide (the card's frames, 2026-12-12: a pane's right third bare). Never less
+     * than the picture's shape {@code aspect} gives ({@link #KEPT_WIDER}: the card's frames in a fast turn,
+     * 2026-12-12, showed the sky at the side with less).
      */
-    static float keptSideways(float aspect) {
-        return 0.9F * aspect * KEPT_WIDER;
+    static float keptSideways(DrawQueue queue) {
+        float shape = 0.9F * queue.aspect() * KEPT_WIDER;
+        float reach = queue.sideways();
+        return Float.isNaN(reach) ? shape : Math.max(shape, reach * KEPT_MORE);
     }
 
     static final float KEPT_WIDER = 1.85F;
+    static final float KEPT_MORE = 1.06F;
 
     /** Facets drawn in the last frame. */
     int drawnFacets;
@@ -890,7 +896,7 @@ final class SnowField {
 
     void queue(DrawQueue queue, int item) {
         drawnFacets = 0; // none if it is not queued
-        sideways = keptSideways(queue.aspect());
+        sideways = keptSideways(queue);
         farX = queue.eyeX();
         farZ = queue.eyeZ();
         if (queue.eyeY() < GROUND - 4F) {

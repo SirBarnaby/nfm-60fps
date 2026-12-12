@@ -1,0 +1,64 @@
+Played frames of snow-sculpted-drifts at 544b744 on the card, looked at by eye and measured.
+Only depth-NNN-on.png (what the player sees) counts; depth-NNN-off.png is the same frame without the depth test.
+Solo pictures are 1920x1080, split screen 2560x1440 (player 1 is y 0-719, player 2 is y 720-1439).
+Boxes are x0-x1 x y0-y1 in the full picture. "Last time" is pc-e58125b.
+
+A. UNCUT SNOW BED OVER THE TRENCHES: GONE.
+   Same measure as last time (share of the picture under its upper 45% where the depth test puts lighter snow in
+   solid pieces over darker snow, stage wall and dust left out, 0.25% or more counts):
+     run                      now           mean / worst       last time
+     a2 clear day             3 of 60       0.03% / 0.50%      10 of 37
+     h2 off the road          0 of 60       0.00% / 0.02%      43 of 52
+     i2 ultra, off the road   0 of 56       0.01% / 0.07%      25 of 57
+     b2 slide, seed 7         1 of 46       0.02% / 0.42%      5 of 50
+     e2 night stage 10        by eye: none in 42               most shots off the road
+     g2 split screen          by eye: none in 58 (both halves) seen in player 1 at 028 and 050
+   (g2 put through the same measure: 3 of 58, worst 0.37%, but the 45% line fits one picture, not two halves.)
+   The four counted solo shots were looked at enlarged and none is a loose piece of bed:
+     a2 022 (0.50%), 038 (0.42%), 037 (0.32%): the trench's own near edge, rightly hiding the lower trench behind it.
+     b2 019 (0.42%): one flat four-sided plate across the trench's end, about 1100-1430 x 950-1005. It is there with
+     the depth test off too. It looks like the lid SnowPress draws over a trench's leading end (not proven): see D4.
+
+B. GREY FLAT PATCHES WITH STRAIGHT EDGES OVER THE ROAD SNOW: none like last time's (a-snow depth-013, 28.7%).
+     a2 007: a large flat grey plate, about 300-1620 x 794-1080, is the top of the jump ramp, which has no snow on it.
+     The same with and without the depth test. Counted 1.47% (the measure takes in only part of it).
+     h2 008 (0.74%), h2 002 (0.35%), i2 002 (0.33%), a2 001 (0.28%) counted a little: looked at, only far stage parts.
+     b2: 0.00%. e2 and g2: by eye, none.
+
+C. SKY AT THE SIDE WHERE SNOW SHOULD BE: NOT GONE, and worse in split screen this time.
+   Measure: share of the picture (of each half in split screen) under its middle that shows the sky's own colour in a
+   solid area, 1% or more counts; every hit looked at. The runs do not repeat the same moments, so the rounds compare
+   only roughly.
+     split screen: 16 of 116 halves, worst 33.89%. Last time 6 of 100, worst 5.33%.
+       042 P1 33.89%, 011 P2 20.02%, 043 P1 16.55%, 047 P2 13.73%, 046 P2 13.03%, 013 P1 8.31%, 014 P1 6.61%,
+       004 P1 6.10%, 041 P1 5.78%, 002 P1 and P2 5.07%, 001 P1 and P2 3.86%, 042 P2 2.40%, 054 P1 1.52%, 057 P2 1.39%.
+       001 and 002 are the camera's round before the start, 041-047 the instant replay, the others are the race.
+       Worst in play: 011 P2, the right third is bare, about 1900-2560 x 1060-1440.
+       In 011 P2, 046 P2 and 057 P2 the stage wall is cut off at about the same line, so the whole kept scene ends
+       there, not only the snow.
+     solo: 2 pictures.
+       e2 014: purple at the right, about 1130-1920 x 430-835 (4.61%).
+       b2 002: pale sky at the right, about 1650-1920 x 380-860 (1.69%), in the camera's round before the start.
+       a2, h2 and i2: none in 176 pictures.
+       b2 017 and 021 and e2 021 were counted too, but that is the game's pale dust, not sky.
+     Last time had it in solo as well: e2-night10-play 026, at the left, about 0-660 x 430-630. That was missed then.
+
+D. ANYTHING ELSE
+   D1. Holes in the trenches' own walls and floor, with and without the depth test. The sky shows through them.
+       e2 024: bright purple, 987-1043 x 821-956, 2,954 pixels (last time's most was 91).
+       e2 026-033: one thin purple slit, 752-779 x 999-1079 (261 pixels in 030).
+       g2 057 P2: a pale four-sided hole in the trench floor, about 1134-1202 x 1350-1423.
+       Pale greenish slits by day: a2 029, a2 031, b2 007, b2 018, b2 019, i2 009.
+       They may only be easier to see now that no loose bed covers them (not proven).
+   D2. Thin pale crack lines along the seams between trench tiles: a2 029 (600-900 x 930-1080), a2 031 (880-1085 x 737-739).
+   D3. The trench's heaped edge hides a rear wheel or bumper corner: h2 019 and 027 (973-1047 x 687-727), i2 018, 020, 037.
+       It really is nearer, so this is not fault A. In e2 017 and 024 a wheel is partly sunk in the snow.
+       a2 031: at the end of the trench the snow hides the wheels, a few dots of the car show through (1002-1042 x 691-706).
+   D4. A flat light plate across the trench right behind the car, hard edges, no relief: g2 032 P1 (about 1220-1360 x 445-495),
+       g2 058 P2 (about 1200-1330 x 1165-1235), g2 036 P2 (about 1220-1340 x 1140-1200), b2 007, b2 019.
+   D5. Rope-like teeth along trench edges: i2 010-034, b2 025-033; a stepped edge in i2 009 (500-970 x 744-1080).
+   D6. The stage wall hides part of the car: a2 013, 014, 029; g2 012 P1.
+   D7. The game's own dotted dust is grey over the car in a2 017 (910-1010 x 625-720) and a purple eight-sided patch at
+       night in e2 021 (952-1168 x 931-1080) and 022.
+
+Not run: test\live.ps1 and test\perf.ps1. The owner has paused the speed tests.
