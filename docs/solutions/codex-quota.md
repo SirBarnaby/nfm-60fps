@@ -24,3 +24,4 @@ A review is about 16 model requests. Each one sends everything so far again (mos
 - `--ignore-user-config` skips `config.toml` only; the sign-in (`auth.json`) still comes from Codex's home folder.
 - Making pictures with Codex is dear: fifteen image edits for the weather look on 2 December took 47 points of a 5-hour window and 7 of the week.
 - A `429` in an error message can be part of a request id: match it as a word.
+- The workspace's spend cap is not the plan's quota. On 12 December Codex answered `spendControlReached: true` beside `ordinaryUsageAllowed: true` with the week at 9%: the cap stops paid use beyond the plan, not the plan's own use. Read the cap as full only when included use is not allowed (as Codex's own status line does), or every review goes by hand for nothing.
