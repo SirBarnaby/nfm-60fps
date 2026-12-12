@@ -1,0 +1,363 @@
+# hidden run at 2f643db: -Dnfm.window=1920x1080 -Dnfm.profile=true -Dnfm.fps=120 -Dnfm.autotest.carhold=6000 -Dnfm.autotest.carswitch=1000 (software renderer, xvfb); stopped by timeout 60 s in the instant replay after the race
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=40271 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT
+64BIT LINUX
+os.name: linux
+os.arch: amd64
+loadWithLibLoader
+Opening for reading: /libLibLoader64.so
+Re-Opening for reading: /libLibLoader64.so
+Re-Re-Opening for reading: /libLibLoader64.so
+NOT_FOUND=/usr/java/packages/lib / libLibLoader64.so
+NOT_FOUND=/usr/lib/x86_64-linux-gnu/jni / libLibLoader64.so
+NOT_FOUND=/lib/x86_64-linux-gnu / libLibLoader64.so
+NOT_FOUND=/usr/lib/x86_64-linux-gnu / libLibLoader64.so
+NOT_FOUND=/usr/lib/jni / libLibLoader64.so
+NOT_FOUND=/lib / libLibLoader64.so
+NOT_FOUND=/usr/lib / libLibLoader64.so
+LOADED=libLibLoader64.so | FROM=lib/dlls/linux64
+Opening for reading: /libbass.so
+Re-Opening for reading: /libbass.so
+Re-Re-Opening for reading: /libbass.so
+NOT_FOUND: /usr/java/packages/lib / libbass.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu/jni / libbass.so
+NOT_FOUND: /lib/x86_64-linux-gnu / libbass.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu / libbass.so
+NOT_FOUND: /usr/lib/jni / libbass.so
+NOT_FOUND: /lib / libbass.so
+NOT_FOUND: /usr/lib / libbass.so
+libbass.so loaded from lib/dlls/linux64 [handle=0x7fa1744f8400]
+bass successfully loaded
+loadWithSystem
+Opening for reading: /libNativeBass64.so
+Re-Opening for reading: /libNativeBass64.so
+Re-Re-Opening for reading: /libNativeBass64.so
+NOT_FOUND=/usr/java/packages/lib / libNativeBass64.so
+NOT_FOUND=/usr/lib/x86_64-linux-gnu/jni / libNativeBass64.so
+NOT_FOUND=/lib/x86_64-linux-gnu / libNativeBass64.so
+NOT_FOUND=/usr/lib/x86_64-linux-gnu / libNativeBass64.so
+NOT_FOUND=/usr/lib/jni / libNativeBass64.so
+NOT_FOUND=/lib / libNativeBass64.so
+NOT_FOUND=/usr/lib / libNativeBass64.so
+LOADED=libNativeBass64.so | FROM=lib/dlls/linux64
+NativeBass successfully loaded
+loadWithLibLoader
+Opening for reading: /libbass_aac.so
+Re-Opening for reading: /libbass_aac.so
+Re-Re-Opening for reading: /libbass_aac.so
+NOT_FOUND: /usr/java/packages/lib / libbass_aac.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu/jni / libbass_aac.so
+NOT_FOUND: /lib/x86_64-linux-gnu / libbass_aac.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu / libbass_aac.so
+NOT_FOUND: /usr/lib/jni / libbass_aac.so
+NOT_FOUND: /lib / libbass_aac.so
+NOT_FOUND: /usr/lib / libbass_aac.so
+libbass_aac.so loaded from lib/dlls/linux64 [handle=0x7fa17450cb50]
+bass_aac successfully loaded
+loadWithLibLoader
+Opening for reading: /libbass_ac3.so
+Re-Opening for reading: /libbass_ac3.so
+Re-Re-Opening for reading: /libbass_ac3.so
+NOT_FOUND: /usr/java/packages/lib / libbass_ac3.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu/jni / libbass_ac3.so
+NOT_FOUND: /lib/x86_64-linux-gnu / libbass_ac3.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu / libbass_ac3.so
+NOT_FOUND: /usr/lib/jni / libbass_ac3.so
+NOT_FOUND: /lib / libbass_ac3.so
+NOT_FOUND: /usr/lib / libbass_ac3.so
+libbass_ac3.so loaded from lib/dlls/linux64 [handle=0x7fa17450d3e0]
+bass_ac3 successfully loaded
+loadWithLibLoader
+Opening for reading: /libbass_alac.so
+Re-Opening for reading: /libbass_alac.so
+Re-Re-Opening for reading: /libbass_alac.so
+NOT_FOUND: /usr/java/packages/lib / libbass_alac.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu/jni / libbass_alac.so
+NOT_FOUND: /lib/x86_64-linux-gnu / libbass_alac.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu / libbass_alac.so
+NOT_FOUND: /usr/lib/jni / libbass_alac.so
+NOT_FOUND: /lib / libbass_alac.so
+NOT_FOUND: /usr/lib / libbass_alac.so
+libbass_alac.so loaded from lib/dlls/linux64 [handle=0x7fa17450c190]
+bass_alac successfully loaded
+loadWithLibLoader
+Opening for reading: /libbass_fx.so
+Re-Opening for reading: /libbass_fx.so
+Re-Re-Opening for reading: /libbass_fx.so
+NOT_FOUND: /usr/java/packages/lib / libbass_fx.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu/jni / libbass_fx.so
+NOT_FOUND: /lib/x86_64-linux-gnu / libbass_fx.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu / libbass_fx.so
+NOT_FOUND: /usr/lib/jni / libbass_fx.so
+NOT_FOUND: /lib / libbass_fx.so
+NOT_FOUND: /usr/lib / libbass_fx.so
+libbass_fx.so loaded from lib/dlls/linux64 [handle=0x7fa174509bf0]
+bass_fx successfully loaded
+loadWithLibLoader
+Opening for reading: /libbass_mpc.so
+Re-Opening for reading: /libbass_mpc.so
+Re-Re-Opening for reading: /libbass_mpc.so
+NOT_FOUND: /usr/java/packages/lib / libbass_mpc.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu/jni / libbass_mpc.so
+NOT_FOUND: /lib/x86_64-linux-gnu / libbass_mpc.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu / libbass_mpc.so
+NOT_FOUND: /usr/lib/jni / libbass_mpc.so
+NOT_FOUND: /lib / libbass_mpc.so
+NOT_FOUND: /usr/lib / libbass_mpc.so
+libbass_mpc.so loaded from lib/dlls/linux64 [handle=0x7fa17450a110]
+bass_mpc successfully loaded
+loadWithLibLoader
+Opening for reading: /libbass_spx.so
+Re-Opening for reading: /libbass_spx.so
+Re-Re-Opening for reading: /libbass_spx.so
+NOT_FOUND: /usr/java/packages/lib / libbass_spx.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu/jni / libbass_spx.so
+NOT_FOUND: /lib/x86_64-linux-gnu / libbass_spx.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu / libbass_spx.so
+NOT_FOUND: /usr/lib/jni / libbass_spx.so
+NOT_FOUND: /lib / libbass_spx.so
+NOT_FOUND: /usr/lib / libbass_spx.so
+libbass_spx.so loaded from lib/dlls/linux64 [handle=0x7fa1744f9b70]
+bass_spx successfully loaded
+loadWithLibLoader
+Opening for reading: /libbassenc.so
+Re-Opening for reading: /libbassenc.so
+Re-Re-Opening for reading: /libbassenc.so
+NOT_FOUND: /usr/java/packages/lib / libbassenc.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu/jni / libbassenc.so
+NOT_FOUND: /lib/x86_64-linux-gnu / libbassenc.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu / libbassenc.so
+NOT_FOUND: /usr/lib/jni / libbassenc.so
+NOT_FOUND: /lib / libbassenc.so
+NOT_FOUND: /usr/lib / libbassenc.so
+libbassenc.so loaded from lib/dlls/linux64 [handle=0x7fa1744fa090]
+bassenc successfully loaded
+loadWithLibLoader
+Opening for reading: /libbassflac.so
+Re-Opening for reading: /libbassflac.so
+Re-Re-Opening for reading: /libbassflac.so
+NOT_FOUND: /usr/java/packages/lib / libbassflac.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu/jni / libbassflac.so
+NOT_FOUND: /lib/x86_64-linux-gnu / libbassflac.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu / libbassflac.so
+NOT_FOUND: /usr/lib/jni / libbassflac.so
+NOT_FOUND: /lib / libbassflac.so
+NOT_FOUND: /usr/lib / libbassflac.so
+libbassflac.so loaded from lib/dlls/linux64 [handle=0x7fa17450a6f0]
+bassflac successfully loaded
+loadWithLibLoader
+Opening for reading: /libbassmidi.so
+Re-Opening for reading: /libbassmidi.so
+Re-Re-Opening for reading: /libbassmidi.so
+NOT_FOUND: /usr/java/packages/lib / libbassmidi.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu/jni / libbassmidi.so
+NOT_FOUND: /lib/x86_64-linux-gnu / libbassmidi.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu / libbassmidi.so
+NOT_FOUND: /usr/lib/jni / libbassmidi.so
+NOT_FOUND: /lib / libbassmidi.so
+NOT_FOUND: /usr/lib / libbassmidi.so
+libbassmidi.so loaded from lib/dlls/linux64 [handle=0x7fa17450ac10]
+bassmidi successfully loaded
+loadWithLibLoader
+Opening for reading: /libbassmix.so
+Re-Opening for reading: /libbassmix.so
+Re-Re-Opening for reading: /libbassmix.so
+NOT_FOUND: /usr/java/packages/lib / libbassmix.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu/jni / libbassmix.so
+NOT_FOUND: /lib/x86_64-linux-gnu / libbassmix.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu / libbassmix.so
+NOT_FOUND: /usr/lib/jni / libbassmix.so
+NOT_FOUND: /lib / libbassmix.so
+NOT_FOUND: /usr/lib / libbassmix.so
+libbassmix.so loaded from lib/dlls/linux64 [handle=0x7fa17450b3b0]
+bassmix successfully loaded
+loadWithLibLoader
+Opening for reading: /libbasswv.so
+Re-Opening for reading: /libbasswv.so
+Re-Re-Opening for reading: /libbasswv.so
+NOT_FOUND: /usr/java/packages/lib / libbasswv.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu/jni / libbasswv.so
+NOT_FOUND: /lib/x86_64-linux-gnu / libbasswv.so
+NOT_FOUND: /usr/lib/x86_64-linux-gnu / libbasswv.so
+NOT_FOUND: /usr/lib/jni / libbasswv.so
+NOT_FOUND: /lib / libbasswv.so
+NOT_FOUND: /usr/lib / libbasswv.so
+libbasswv.so loaded from lib/dlls/linux64 [handle=0x7fa17450b8d0]
+basswv successfully loaded
+[+0.3s] [Info] [nfm.lit.FontHandler] Done loading fonts!
+[+0.3s] [Info] [nfm.lit.Utility] Timer started!
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 8000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.4s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 22050.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 22050.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 22050.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 22050.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 22050.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 22050.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+[+0.5s] [Info] [nfm.lit.audio.SoundClipUnthreaded] Loading Clip error: java.lang.IllegalArgumentException: No line matching interface Clip supporting format PCM_SIGNED 11025.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.lwjgl.system.MemoryBackendUnsafeLegacy (file:/home/user/nfm-60fps/lib/lwjgl-3.4.3.jar)
+WARNING: Please consider reporting this to the maintainers of class org.lwjgl.system.MemoryBackendUnsafeLegacy
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[+0.5s] [Info] [nfm.lit.GameSparker] Contos loaded: 86
+[+0.6s] [Info] [nfm.lit.GameUi] Images loaded: 74
+[+0.6s] [Info] [nfm.lit.GameSparker] Loaded in 270 ms: the loading screen's first frame after 207 ms (drawn in software), then 4 more, the longest gap 20.0 ms
+[+0.6s] [Info] [nfm.lit.Utility] Timer ended at 381 ms
+[autotest] screenshots -> /tmp/fcs
+[autotest] phase null -> AWAITLOADDISMISSAL at 19:14:16.736553483
+[loop] sim 25.0 Hz (2.8 ms/tick) | render 24.5 fps (6.3 ms/frame, 6.2 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | AWAITLOADDISMISSAL
+[pace] frame gaps: median 39.9 ms, 99% 46.8 ms, longest 46.8 ms; 0 of 48 frames came late
+[loop] sim 25.0 Hz (1.4 ms/tick) | render 25.0 fps (5.8 ms/frame, 5.8 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | AWAITLOADDISMISSAL
+[pace] frame gaps: median 40.1 ms, 99% 41.1 ms, longest 41.1 ms; 0 of 50 frames came late
+[+4.7s] [Info] [nfm.lit.GameUi] Developer Console triggered
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 19:14:20.693207534
+[+4.9s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.2 s, half within 39.9 ms, 99% within 46.2 ms, longest 46 ms, 2 screenshot frames left out, software 100%
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 19:14:21.423801496
+[loop] sim 24.9 Hz (17.2 ms/tick) | render 18.5 fps (9.1 ms/frame, 7.9 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | SETTINGS
+[pace] frame gaps: median 39.1 ms, 99% 354.3 ms, longest 354.3 ms; 3 of 37 frames came late
+[autotest] back from the settings
+[+8s] [Info] [nfm.lit.FrameLog] Frames in settings: 25 a second over 2.8 s, half within 39.7 ms, 99% within 60.3 ms, longest 60 ms, 10 screenshot frames left out, software 100%
+[autotest] phase SETTINGS -> MAINMENU at 19:14:24.601692831
+[loop] sim 25.0 Hz (6.6 ms/tick) | render 25.0 fps (6.9 ms/frame, 6.3 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | MAINMENU
+[pace] frame gaps: median 40.0 ms, 99% 60.2 ms, longest 60.2 ms; 0 of 51 frames came late
+[autotest] phase MAINMENU -> INSTRUCTIONS at 19:14:25.188939971
+[loop] sim 25.0 Hz (1.5 ms/tick) | render 25.0 fps (6.4 ms/frame, 6.0 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INSTRUCTIONS
+[pace] frame gaps: median 39.9 ms, 99% 49.5 ms, longest 49.5 ms; 0 of 51 frames came late
+[loop] sim 25.0 Hz (1.2 ms/tick) | render 25.0 fps (6.0 ms/frame, 6.0 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INSTRUCTIONS
+[pace] frame gaps: median 40.0 ms, 99% 42.3 ms, longest 42.3 ms; 0 of 51 frames came late
+[+14.7s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 5.6 s, half within 39.9 ms, 99% within 43.2 ms, longest 45 ms, 2 screenshot frames left out, software 100%
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 19:14:30.792487324
+[loop] sim 25.0 Hz (1.1 ms/tick) | render 25.0 fps (5.6 ms/frame, 5.6 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECTTRIGGER
+[pace] frame gaps: median 39.9 ms, 99% 43.2 ms, longest 43.2 ms; 0 of 51 frames came late
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 19:14:30.892805960
+[autotest] the next car
+[loop] sim 24.9 Hz (5.0 ms/tick) | render 116.3 fps (5.9 ms/frame, 4.5 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[pace] frame gaps: median 8.2 ms, 99% 27.7 ms, longest 71.1 ms; 7 of 234 frames came late
+[autotest] the next car
+[autotest] the next car
+[loop] sim 25.0 Hz (3.9 ms/tick) | render 121.0 fps (4.9 ms/frame, 3.9 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[pace] frame gaps: median 8.3 ms, 99% 19.2 ms, longest 31.3 ms; 5 of 242 frames came late
+[autotest] the next car
+[autotest] the next car
+[loop] sim 25.0 Hz (3.9 ms/tick) | render 120.8 fps (5.0 ms/frame, 4.0 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[pace] frame gaps: median 8.3 ms, 99% 17.0 ms, longest 31.2 ms; 4 of 242 frames came late
+[+21.0s] [Info] [nfm.lit.FrameLog] Frames in carselect: 121 a second over 6.1 s, half within 8.3 ms, 99% within 18.2 ms, longest 31 ms, 12 late, 12 screenshot frames left out, software 100%
+[+21.1s] [Info] [nfm.lit.GameSparker] Race seed 8040293255336377146
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 19:14:37.067234703
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 19:14:37.167523315
+[autotest] phase STAGESELECT -> PREGAME at 19:14:37.773976739
+[+22.0s] [Info] [nfm.lit.GameSparker] Warmed up for the race: 96 ticks played ahead and put back in 218 ms
+[autotest] phase PREGAME -> INGAME at 19:14:38.481976062
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[loop] sim 23.5 Hz (11.7 ms/tick) | render 25.4 fps (16.5 ms/frame, 5.6 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 3 times (16.8 ms each); placed on this thread for 3 frames (2.51 ms each)
+[pace] frame gaps: median 34.1 ms, 99% 307.9 ms, longest 307.9 ms; 5 of 53 frames came late
+[loop] sim 18.9 Hz (2.5 ms/tick) | render 33.8 fps (26.0 ms/frame, 5.9 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 29 times (3.6 ms each); placed on this thread for 68 frames (0.43 ms each)
+[pace] frame gaps: median 18.8 ms, 99% 165.0 ms, longest 165.0 ms; 8 of 68 frames came late
+[loop] sim 19.0 Hz (2.1 ms/tick) | render 48.9 fps (19.7 ms/frame, 5.7 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 38 times (3.4 ms each); placed on this thread for 98 frames (0.41 ms each)
+[pace] frame gaps: median 18.9 ms, 99% 43.5 ms, longest 43.5 ms; 6 of 98 frames came late
+[loop] sim 18.8 Hz (2.0 ms/tick) | render 57.4 fps (16.7 ms/frame, 5.2 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 38 times (2.4 ms each); placed on this thread for 116 frames (0.42 ms each)
+[pace] frame gaps: median 16.9 ms, 99% 25.7 ms, longest 27.3 ms; 0 of 116 frames came late
+[+29.3s] [Info] [nfm.lit.FrameLog] Frames in countdown: 49 a second over 6.8 s, half within 18.0 ms, 99% within 92.9 ms, longest 165 ms, 18 late, 14 screenshot frames left out, motion: 99% within 60.3 ms of even, 38 frames off by over 4 ms (worst 73.3 ms, longest 520 ms in a row), software 100%
+[loop] sim 18.8 Hz (3.4 ms/tick) | render 42.1 fps (22.3 ms/frame, 6.0 to show on software) | run-ahead on (34, 4.5 ms each; 31 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 39 times (4.2 ms each); placed on this thread for 85 frames (0.47 ms each)
+[pace] frame gaps: median 20.8 ms, 99% 51.6 ms, longest 51.6 ms; 13 of 85 frames came late
+[loop] sim 19.0 Hz (2.5 ms/tick) | render 55.0 fps (17.2 ms/frame, 5.2 to show on software) | run-ahead on (38, 3.2 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 38 times (2.6 ms each); placed on this thread for 110 frames (0.31 ms each)
+[pace] frame gaps: median 15.9 ms, 99% 31.3 ms, longest 35.9 ms; 10 of 110 frames came late
+[loop] sim 18.9 Hz (1.9 ms/tick) | render 67.1 fps (14.4 ms/frame, 5.0 to show on software) | run-ahead on (39, 2.4 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 39 times (0.9 ms each); placed on this thread for 135 frames (0.14 ms each)
+[pace] frame gaps: median 13.7 ms, 99% 21.1 ms, longest 21.6 ms; 0 of 135 frames came late
+[loop] sim 19.0 Hz (1.7 ms/tick) | render 76.9 fps (12.6 ms/frame, 4.4 to show on software) | run-ahead on (39, 2.1 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 39 times (0.7 ms each); placed on this thread for 154 frames (0.10 ms each)
+[pace] frame gaps: median 11.9 ms, 99% 20.6 ms, longest 26.9 ms; 2 of 154 frames came late
+[loop] sim 18.9 Hz (1.8 ms/tick) | render 71.8 fps (13.5 ms/frame, 4.7 to show on software) | run-ahead on (39, 2.3 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 39 times (0.6 ms each); placed on this thread for 144 frames (0.10 ms each)
+[pace] frame gaps: median 12.6 ms, 99% 24.1 ms, longest 24.6 ms; 3 of 144 frames came late
+[loop] sim 18.4 Hz (1.7 ms/tick) | render 72.2 fps (13.4 ms/frame, 4.7 to show on software) | run-ahead on (39, 2.3 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 39 times (0.6 ms each); placed on this thread for 145 frames (0.10 ms each)
+[pace] frame gaps: median 12.5 ms, 99% 23.6 ms, longest 26.6 ms; 2 of 145 frames came late
+[loop] sim 19.0 Hz (1.8 ms/tick) | render 71.9 fps (13.4 ms/frame, 4.8 to show on software) | run-ahead on (40, 2.3 ms each; 38 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 40 times (0.6 ms each); placed on this thread for 144 frames (0.10 ms each)
+[pace] frame gaps: median 12.6 ms, 99% 23.1 ms, longest 25.8 ms; 3 of 144 frames came late
+[loop] sim 19.0 Hz (1.8 ms/tick) | render 68.8 fps (14.0 ms/frame, 5.0 to show on software) | run-ahead on (40, 2.4 ms each; 38 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 40 times (0.9 ms each); placed on this thread for 138 frames (0.11 ms each)
+[pace] frame gaps: median 13.1 ms, 99% 24.0 ms, longest 24.2 ms; 2 of 138 frames came late
+[loop] sim 18.9 Hz (3.4 ms/tick) | render 50.8 fps (18.4 ms/frame, 5.6 to show on software) | run-ahead on (38, 4.2 ms each; 38 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 38 times (3.6 ms each); placed on this thread for 102 frames (0.24 ms each)
+[pace] frame gaps: median 16.1 ms, 99% 38.8 ms, longest 39.5 ms; 16 of 102 frames came late
+[loop] sim 19.0 Hz (1.9 ms/tick) | render 64.5 fps (15.0 ms/frame, 5.6 to show on software) | run-ahead on (40, 2.4 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 40 times (1.1 ms each); placed on this thread for 129 frames (0.16 ms each)
+[pace] frame gaps: median 14.1 ms, 99% 25.1 ms, longest 26.1 ms; 3 of 129 frames came late
+[loop] sim 18.9 Hz (2.0 ms/tick) | render 63.8 fps (15.1 ms/frame, 5.4 to show on software) | run-ahead on (38, 2.5 ms each; 38 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 38 times (1.4 ms each); placed on this thread for 128 frames (0.20 ms each)
+[pace] frame gaps: median 14.1 ms, 99% 26.5 ms, longest 33.2 ms; 3 of 128 frames came late
+[autotest] requesting pause
+[+51.3s] [Info] [nfm.lit.FrameLog] Frames in race: 65 a second over 22.0 s, half within 13.7 ms, 99% within 36.3 ms, longest 52 ms, 87 late, 40 screenshot frames left out, motion: 99% within 13.8 ms of even, 154 frames off by over 4 ms (worst 20.4 ms, longest 119 ms in a row), software 100%
+[autotest] phase INGAME -> PAUSEMENU at 19:15:07.296956164
+[autotest] opening the settings from the pause menu
+[autotest] phase PAUSEMENU -> SETTINGS at 19:15:08.012013262
+[loop] sim 20.9 Hz (5.7 ms/tick) | render 42.9 fps (13.9 ms/frame, 5.6 to show on software) | run-ahead on (4, 2.5 ms each; 4 checked, 0 missed) | limit 120 fps | SETTINGS
+[kept] scene recorded 24 times (1.4 ms each); placed on this thread for 67 frames (0.21 ms each)
+[pace] frame gaps: median 20.1 ms, 99% 62.4 ms, longest 62.4 ms; 20 of 86 frames came late
+[autotest] back from the settings
+[+54.3s] [Info] [nfm.lit.FrameLog] Frames in settings: 54 a second over 2.4 s, half within 14.9 ms, 99% within 43.0 ms, longest 62 ms, 14 late, 8 screenshot frames left out, motion: 99% within 3.6 ms of even, 0 frames off by over 4 ms (worst 4.0 ms, longest 0 ms in a row), software 100%
+[autotest] phase SETTINGS -> PAUSEMENU at 19:15:10.389371874
+[autotest] requesting instant replay
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 19:15:10.489624773
+[loop] sim 19.0 Hz (5.8 ms/tick) | render 56.0 fps (15.1 ms/frame, 5.0 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INSTANTREPLAY
+[kept] scene recorded 36 times (1.7 ms each); placed on this thread for 110 frames (0.24 ms each)
+[pace] frame gaps: median 14.7 ms, 99% 44.1 ms, longest 51.7 ms; 15 of 112 frames came late
+[loop] sim 19.0 Hz (1.5 ms/tick) | render 66.0 fps (14.7 ms/frame, 5.1 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INSTANTREPLAY
+[kept] scene recorded 38 times (1.6 ms each); placed on this thread for 132 frames (0.25 ms each)
+[pace] frame gaps: median 14.3 ms, 99% 21.8 ms, longest 31.0 ms; 1 of 132 frames came late
+[loop] sim 19.0 Hz (1.1 ms/tick) | render 71.8 fps (13.6 ms/frame, 4.8 to show on software) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INSTANTREPLAY
+[kept] scene recorded 38 times (1.0 ms each); placed on this thread for 144 frames (0.15 ms each)
+[pace] frame gaps: median 13.3 ms, 99% 20.3 ms, longest 24.1 ms; 1 of 144 frames came late

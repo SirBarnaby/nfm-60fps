@@ -1,0 +1,39 @@
+One crash and the headlights, at e58125b (tree b83c522f): a throwaway probe on RealismCheck's own car, hit at the front as the game reports hits (one entry per wheel).
+Spec, realism "Lights take more to break": one hard hit on an end no longer breaks its lamps; a second one, or one heavy hit (force 170), does.
+
+force 95, one front wheel: headlights work before true, after the crash true
+force 95, both front wheels, same tick: headlights work before true, after the crash false
+force 95, both front wheels, one tick apart: headlights work before true, after the crash false
+force 120, one front wheel: headlights work before true, after the crash true
+force 120, both front wheels, same tick: headlights work before true, after the crash false
+force 120, both front wheels, one tick apart: headlights work before true, after the crash false
+force 160, one front wheel: headlights work before true, after the crash true
+force 160, both front wheels, same tick: headlights work before true, after the crash false
+force 160, both front wheels, one tick apart: headlights work before true, after the crash false
+
+So one head-on crash felt by both front wheels counts as two hard hits (DamageEffects.java 328-330, ++s.frontHits per wheel) and breaks the headlights at once. RealismCheck "lights work and break" hits one wheel only and so passes.
+
+The same probe against the fix 7d14774 (its realism package over e58125b's jar), with two more cases, 2026-12-12 21:00:
+force 95, one front wheel: headlights work before true, after the crash true
+force 95, both front wheels, same tick: headlights work before true, after the crash true
+force 95, both front wheels, one tick apart: headlights work before true, after the crash true
+force 95, two crashes 24 ticks apart: headlights work before true, after the crash false
+force 95, a hard hit every tick for 12 ticks: headlights work before true, after the crash true
+force 120, one front wheel: headlights work before true, after the crash true
+force 120, both front wheels, same tick: headlights work before true, after the crash true
+force 120, both front wheels, one tick apart: headlights work before true, after the crash true
+force 120, two crashes 24 ticks apart: headlights work before true, after the crash false
+force 120, a hard hit every tick for 12 ticks: headlights work before true, after the crash true
+force 160, one front wheel: headlights work before true, after the crash true
+force 160, both front wheels, same tick: headlights work before true, after the crash true
+force 160, both front wheels, one tick apart: headlights work before true, after the crash true
+force 160, two crashes 24 ticks apart: headlights work before true, after the crash false
+force 160, a hard hit every tick for 12 ticks: headlights work before true, after the crash true
+
+The two new cases at e58125b, without the fix:
+force 95, two crashes 24 ticks apart: headlights work before true, after the crash false
+force 95, a hard hit every tick for 12 ticks: headlights work before true, after the crash false
+force 120, two crashes 24 ticks apart: headlights work before true, after the crash false
+force 120, a hard hit every tick for 12 ticks: headlights work before true, after the crash false
+force 160, two crashes 24 ticks apart: headlights work before true, after the crash false
+force 160, a hard hit every tick for 12 ticks: headlights work before true, after the crash false

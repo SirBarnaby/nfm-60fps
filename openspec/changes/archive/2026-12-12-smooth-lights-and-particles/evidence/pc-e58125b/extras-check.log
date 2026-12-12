@@ -1,0 +1,253 @@
+[extras] skidmarks: one wheel locks: ok (locked wheel 8 pieces, last at tick 13, rolls cleanly from tick 14; the other wheels 0 pieces)
+[extras] skidmarks: hard braking: ok (wheel 0: onset 0.170 to 0.850, last at 14; wheel 1: onset 0.170 to 0.850, last at 14; wheel 2: onset 0.170 to 0.850, last at 14; wheel 3: onset 0.170 to 0.850, last at 14; rolls cleanly from tick 15, still braking)
+[extras] skidmarks: understeer: ok (front left 40 pieces at 0.145, front right (outside) 40 at 0.308; rear 0 pieces)
+[extras] skidmarks: power slide: the rear's arc wider: ok (rear outside 1.57e+03, front outside 1.51e+03 from the turn's centre)
+[extras] skidmarks: power slide: the loaded outside wheel stronger: ok (rear outside cover 0.818, inside 0.621)
+[extras] skidmarks: power slide: countersteering turns the front traces alone: ok (front traces turned 23.0 degrees, rear 0.00)
+[extras] skidmarks: handbrake 180: ok (rear marks 1.95e+03 long, front 0.00 (0.00%))
+[extras] skidmarks: stationary burnout: ok (standing: 1 spot darkened to 1.00; moving: streaks 102 and 102 long; fronts 0 pieces)
+[extras] skidmarks: T-boned: ok (impact at tick 11: wheel 0 from 11, 79.4 long; wheel 1 from 11, 79.4 long; wheel 2 from 11, 79.4 long; wheel 3 from 11, 79.4 long; )
+[extras] skidmarks: landing: the first wheel down marks first: ok (landed at tick 7; first marks at 7, 8, 8, 8)
+[extras] skidmarks: landing: a bounce leaves a gap: ok (front left off at ticks 9 and 10: marks then false, false, again at 11: true)
+[extras] skidmarks: landing backwards, tyres spinning: ok (rear marks to cover 0.850 and 0.850, kind 4, 5 particles of smoke)
+[extras] skidmarks: two wheels: only the loaded side marks: ok (right 20 and 20 pieces, left 0 and 0)
+[extras] skidmarks: two wheels: rolled further, a metal scrape beside: ok (8 scrape pieces from tick 13 (rolled at 13), 9.68 from the rubber, sparks true)
+[extras] skidmarks: mud onto tarmac: ok (first tarmac mark 28 levels from rubber, 30 m on at most 1)
+[extras] skidmarks: a bent wheel's marks are wavy: ok (bent wheel's mark swings 8.22 across, the true wheel's 0.00)
+[extras] skidmarks: particles: ok (5 particles; one moved 8.00 in a tick with no car near)
+[extras] skidmarks: grit from the tyres: ok (a burnout on dirt: 126 grains thrown, 126 back from the tyres, 126 rising, 126 in the ground's colours; a second later 0 in the air, 133 lying with the clods the slide threw, 129 of them behind the rear wheels; a burnout on the road: 0 crumbs; a slide on the road: 47 crumbs, 47 dark; spinning in the air: 0; a burnout in the snow's bed: 0)
+[extras] skidmarks: litter: bits lie where the cars drifted and are still there laps later: ok (92 crumbs of rubber after one lap of a drift, 260 after three; every one of the first lap's still lies there, the farthest 24.4 from where it fell and 116 from the cars' line; 182 drawn from above the corner; 0 from a car rolling cleanly; on loose ground 143 stones of the ground's colour in a lap)
+[extras] skidmarks: litter: a car driving past stirs the bits: ok (a car passing 60 to the side at 40 a tick: 4.00 bits in its wind at once, the nearest crumb rocks (its side lifts 0.487 of the way) and shifts 8.76 (6.78 along with the car, 5.55 out of its way), drawn on its way in 24.0 frames, and lies still afterwards; at 5 a tick it shifts 0.00, from 400 to the side 0.00)
+[extras] skidmarks: drawn: ok (simple 381 polygons, full 701)
+[extras] skidmarks: a sliding wheel's mark keeps up with the tyre between ticks: ok (1 live piece(s), from the newest piece's end, moving with the wheel)
+[extras] skidmarks: skid zones: second race shows them: ok (15 squares slid in, file kept true, 6 shown, 6 drawn)
+[extras] skidmarks: skid zones: the toggle: ok (off: shown false; on: shown true)
+[extras] skidmarks: skid zones: test runs keep no file: ok (slid in 4 squares, files left false)
+[extras] wing trail: steering in the air: ok (steering in the air 12 points; on the ground 0; in the air not steering 0; another car 0; before 0.15 s 0)
+[extras] wing trail: its look: thin white streams from both tips: ok (newest points 0.00 from the tips, 223 apart; half width 0.900 at the tip, 7.00 a second on; colour f4f6fa; 6 stretches drawn)
+[extras] wing trail: its look: spreading and fading within a second: ok (cover 0.800 new, 0.319 at half a second, 0.00 at a second; points left a second after 0)
+[extras] wing trail: its look: no steps: ok (2 stretches reach the tip as drawn, moving 40.0 a tick with the car)
+[extras] wing trail: fades: letting go, landing: ok (full 1.00, a tick after letting go 0.800, gone in 6 ticks; landing, gone in 2)
+[extras] damage and heat: cosmetic only: ok (the race view is the same after a tick with a heavy hit; in the game, test\verify-races.ps1 -Features realism plays every recorded race with it on)
+[extras] damage and heat: brake discs glow: ok (after four hard stops: fronts 0.923, rears 0.497 (shows from 0.450), a front disc glows in 12 openings of its wheel, glow 0.788; gone in 2.68 s at speed, 6.32 s standing)
+[extras] damage and heat: discs heat only from the brakes, on the road: ok (three seconds of brake and handbrake in the air: 0.00; a drift with no key (rear tyres sliding 12 a tick): 0.00; the handbrake held on the road: the rears show after 1.32 s, the fronts 0.00)
+[extras] damage and heat: the brake disc sits inside the wheel: ok (16 cars, 64 wheels, each disc seen in 6 openings (384); the farthest any opening or disc reaches out of its wheel's face -0.120 (0 is on the face, less is inside), past its rim -1.81, out of its own triangle of the face 0.00; 16 wheels whose hub stood out (by up to 39.0) drawn flat with the point on the hub, 96 of their 96 triangles)
+[extras] damage and heat: a crushed radiator steams: ok (front-left hit: left leaks true; driving, the steam is 129 behind the corner on the left (x -11.4); stopped, it rises 6.43 and drifts 0.141; puffs 33 then 21 as the coolant falls to 0.260)
+[extras] damage and heat: side pods steam on a side hit: ok (after a front hit crush 0.00, after a right side hit 0.650, from z -5.10)
+[extras] damage and heat: light damage does not smoke: ok (0 puffs of smoke at 35% damage after two hard rams on the engine's end (the engine hurt 0.350, smoke from 0.500))
+[extras] damage and heat: a damaged engine smokes: ok (wisps 6, blue-grey on throttle 22, dark puffs 27 (each alone at its level); 0.218 from a front engine; a mid engine's at z -20.6)
+[extras] damage and heat: the exhaust shows the engine's state: ok (lift-off flames true (4 polygons), gone after true; nitrous flame 4 blue polygons 15.4 long, two at once 4 red 21.6 long; idle shimmer 2 puffs at z -56.7)
+[extras] damage and heat: exhaust pops are heard and seen: ok (a car that pops, six lift-offs: 16 pops heard, 16 flashes, 16 in the same tick with a flame (the flash 2 polygons), a bang with every first flame true, none once the flames are out true; a car that does not: 0 pops, 0 flashes)
+[extras] damage and heat: hot metal ticks: ok (exhaust 1.00 after 30 s flat out; ticks per 5 s stopped [19, 17, 13, 4, 0, 0, 0, 0])
+[extras] damage and heat: no bonnets or bumpers: ok (after heavy hits on both ends: 0 flapping panels, 0 bonnet or bumper polygons drawn, 0 sparks at the ends, the bonnet's colour as it was)
+[extras] damage and heat: repair hoops fix all damage: ok (before the hoop: radiator engine cracks window lights wheels scratches electrics oil exhaust suspension; after it: nothing, 0 puffs of smoke or steam in the next 3 s; the lamps the weather sees out before it true, whole after it true)
+[extras] damage and heat: Sword of Justice sparks when it rams: ok (three rams by a car with spikes: 3 bursts of sparks where they touched, 3 glints heard; by a car without: 0 and 0)
+[extras] damage and heat: glass cracks and shatters: ok (1 crack star, 12 polygons; left window shattered true, right false; 13 bits, 13 lying on the road)
+[extras] damage and heat: a bent wheel wobbles: ok (front-right bent 5.00 degrees, tilted as drawn true, the others true true, shared with the skidmarks true (their wavy marks are checked with them); rear-right flat true, 12 rim sparks)
+[extras] damage and heat: dirt builds up: ok (after 16 s on soft ground dirt 1.00: the lower side a6937a (clean d0d0d0, ground 8a6a40), the roof d0d0d0, a tyre 765c3b; after 32 s on tarmac 0.712)
+[extras] damage and heat: rain washes the dust off, and wet dirt leaves a different stain: ok (dust 1.00 (the lower side a6937a); in the rain it is gone in 20 s (side d0d0d0); rolling over wet soft ground mud 0.00 and dust 0.00, sliding over it mud 1.00: the side 675640, darker than the dust's)
+[extras] damage and heat: scrapes leave scratches: ok (1 scratches on the left, 0 on the right; seen from the left 4 polygons, from the right 0)
+[extras] damage and heat: bottoming out sparks: ok (11 sparks; heard [xtra-thud, xtra-scrape])
+[extras] damage and heat: debris stays: ok (16 pieces after a crash, 16 a lap later; after 100000 more, 100016 lie and the first is still where it fell)
+[extras] damage and heat: lights work and break: ok (braking: lit true e63026; not braking 802020; after a heavy rear hit dark true 2d0b0b; headlights whole after one hard front hit true, dark after a second true; a car with no rear lights of its own gets 2 drawn lamps; the weather sees them whole true, the rear ones out true, the headlights out true, the brake lamps as drawn true and none with the extra off true)
+[extras] damage and heat: heat haze: ok (engine 1.00, exhaust 1.00; shimmer over the engine 2, behind 7)
+[extras] damage and heat: loose parts rattle: ok (damaged, 10 s over bumps: 27 rattles slow, 83 fast; undamaged 0)
+[extras] damage and heat: every car has wipers and an exhaust pipe: ok (of the game's 16 car models 15 have wipers (none: [formula7], which has no windscreen to carry them) and 16 an exhaust pipe (3 their model's own); made-up cars, pipes fitted/wiper polygons seen from ahead: tail 2/4, single 1/4, truck 2/4, sider 2/4, own 0/4, the car select's car has 2 pipes and shows 4 wiper polygons; a model with no windscreen has wipers: false)
+[extras] damage and heat: electrical damage sets the wipers off: ok (at 40% damage 20 hits by the windscreen: electrics hold true; at 65% hit at the tail: hold true; hit by the windscreen: they go after 2 hits, 113 wet wipes each with a spray (113), 11 drops of washer water in the air; the last wet wipe after 143 s, then 45 dry wipes at 0.150 against 0.340 and 0 drops; the blades sweep 0.00 to 1.00)
+[extras] damage and heat: an oil leak: ok (at 50% damage 20 hits underneath: no leak true; at 75% it leaks after 2 hits: 20 spots in the first 10 s, 381 in 200 s, the last 381 kept, 381 of them on the ground where it drove, 381 seen behind the car; the engine runs harsh after 160 s (0.600))
+[extras] damage and heat: a broken exhaust: ok (at 50% damage hit at the tail: whole true; at 75% hit at the nose: whole true, at the tail: blats at 0.700; side pipes hit along: whole true, from the side: 0.700; stacks hit at the tail: whole true, on its roof: 0.980 (a loud engine's louder); the sixteen cars' pitches 0.849 to 1.41, the two nearest (formula7 and radicalone) 0.020 apart)
+[extras] damage and heat: a damaged suspension squeaks: ok (a whole car at 75% damage turning 5 s: 0 squeaks; a hard hit at 50%: suspension whole true, at 75%: hurt true; then 5 s straight 0, 5 s turning 10 at 0.175 at most (a crash's thud is 0.9), turning on the spot 0)
+[extras] damage and heat: each car has a short sheet: ok (16 sheets in src\nfm\lit\features\realism\car-sheets.txt, every car has one)
+[extras] damage and heat: the owner has looked the sheets over: WAITING FOR THE OWNER (suggested from each car's look; src\nfm\lit\features\realism\car-sheets.txt says "Looked over by the owner: no" until the owner has put them right (docs\features\car-sheets.md lists them))
+[extras] damage and heat: car parts found: ok (bonnet from z 16.0 to 50.0, windscreen polygon 1, engine at z 33.0)
+[36;1m[+0.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[extras] helmet cam: hard braking: the view moves forward, settles back with a little overshoot: ok (at speed 0.00; braking 0.9 g 9.64 forward; back past the middle 1.48 (15%); a second on -1.94e-06)
+[36;1m[+0.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[extras] helmet cam: accelerating: the view moves back: ok (0.5 g ahead: 5.35 back)
+[36;1m[+0.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[extras] helmet cam: a corner: the view moves to its outside and looks into it: ok (a left corner at 0.6 g: 4.36 to the right, looking 8.00 degrees left)
+[36;1m[+0.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[extras] helmet cam: a corner the other way: to its outside, looking into it: ok (a right corner: 4.36 to the left, looking 8.00 degrees right)
+[36;1m[+0.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[extras] helmet cam: a landing jolts the view down; in the air it floats up a little: ok (in the air 7.16 up; the landing 6.63 down; two seconds on 0.000227)
+[36;1m[+0.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[36;1m[+0.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[36;1m[+0.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[extras] helmet cam: g-forces darken the edges of the view: ok (at a steady speed 0.00; in the air 0.00; braking 0.4 g 0.0477; braking 1.2 g 0.409 (at most 0.550))
+[36;1m[+0.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[extras] helmet cam: the eyes, and what of the car they see: ok (eyes at 0.00, -19.5, -5.68 (glass from y -22 to -12, z -28 to 15); bonnet drawn; glass, roof, sides, back left out; front wheels drawn, rear left out; 3 of 13 drawn)
+[36;1m[+0.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[extras] helmet cam: the camera looks from the eyes along the car: ok (the eyes 4.26e-14 from the camera's eye; a far point ahead at 640, 339 (the middle 640, 339 looking 3.00 degrees down); looking back, one behind at 640)
+[36;1m[+0.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[extras] helmet cam: the inside of the car: a dashboard, instruments, a steering wheel, doors; a roof only over glass: ok (138 parts in 25 colours, the nearest 86.0 ahead of the eyes (the game draws from 50, the head comes 16 forward); 26 parts of pillars and roof with glass, 0 in an open car (112 parts))
+[36;1m[+0.1s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[extras] helmet cam: below the dashboard's top the picture is covered, by many parts, however the head is thrown: ok (0 of 358380 points open (16:9 and 21:9; the head at rest and at the ends of its travel, turned up to 10.0 degrees); at rest the largest part is 10% of the picture's lower half, which shows 57 parts)
+[36;1m[+6.3s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[extras] helmet cam: the inside never clips: a part the game leaves out is always outside the picture: ok (0 of 13224 parts left out were in the picture, over 2970 views (16:9 and 21:9; the head at the ends of its travel, turned up to 10.0 degrees, the car pitched 12 up to 18 down against the view); a corner in view is drawn at most 0% out of place)
+[36;1m[+6.8s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: box, eyes at 0, -20, -6; 3 of 13 polygons drawn from them, the nearest 22 ahead[0m
+[extras] helmet cam: the steering wheel turns with the steering, the needles with the speed and the power: ok (the mark on the rim -20.9, 0.00, 20.9 to the side at full left, straight, full right; the speed's needle points left at rest and right at top speed; right held a second turns the wheel 100% of its lock, and a tick of left brings it to 40%)
+[extras] helmet cam: a lap in first person: WAITING FOR THE OWNER (the owner drives a lap with hard braking, a fast corner, a jump and a landing in the helmet cam (Extras tab, then the view key) and signs it off)
+[extras] recordings: every clip is in the game: ok (49 clips in the credits, 0 not found)
+[extras] recordings: sampled down to the game's rates: ok (0 at a rate the game does not use, 0 clipped (the game's: 8000, 8272, 11025 and 22050 Hz))
+[extras] recordings: the loops are level and seamless: ok (21 loops, level 0.140 to 0.140 of full scale (8 of single sounds, held at its peak instead), 0 with a step at the seam)
+[extras] recordings: every recording is credited: ok (49 credits, 0 without a maker, a page, a license or its changes; 3 ask to be named (CC BY), the rest are CC0)
+[extras] recordings: the sounds, heard: WAITING FOR THE OWNER (the owner listens to each of the 49 sounds in a race and says which sound wrong or fake)
+[extras] engine sound: the recording cut into its cycles: ok (a cycle of 64.2 samples (made 64.3), 7 whole cycles)
+[extras] engine sound: the firing rate follows the revs: ok (at 1.25 times the revs a firing every 103 samples (103 expected))
+[extras] engine sound: each cycle keeps its sound: ok (the spectrum's centre at 1.57e+03 Hz as recorded, 1.65e+03 Hz at 1.25 times the revs (played faster it would be 1.97e+03))
+[extras] engine sound: the level holds: ok (the loop's level 0.290, played one cycle at a time 0.279)
+[extras] engine sound: the front brighter than the back: ok (the spectrum's centre at the front 1.36e+03 Hz, at the back 775 Hz)
+[extras] engine sound: the front at the nose, the back at the tail: ok (front at z 105, back at z -120 and 18.0 lower, the third wheel's tread at y 15.0)
+[extras] engine sound: one wheel skids, alone: ok (skids 0.00, 0.00, 1.00, 0.00 (the third wheel locked at 80 a tick))
+[extras] engine sound: no skid after the race: ok (the third wheel's skid 0.00)
+[extras] engine sound: a turbo spools up and blows off: ok (its whistle 0.0112 after 0.1 s of throttle, 0.124 after 2 s (at most 0.200 of the engine, a delicate extra) and bent from 0.870 to 1.35; the throttle lifted: a blow-off of 0.874, the whistle down to 0.00138)
+[extras] engine sound: a supercharger follows the revs: ok (its whine 0.0200 low in the revs, 0.0995 0.3 s after they rose (0.101 settled), bent from 0.820 to 1.42; off the throttle 0.0212, and no blow-off)
+[extras] engine sound: no charger, no whistle: ok (a car with neither: 0.00)
+[extras] engine sound: reverse whines, and a truck beeps: ok (backing at 50: the whine 0.550, bent 0.925 at 15 and 1.45 at 50; the beeper 0.00 on a car, 0.500 on a truck; forwards all silent true)
+[extras] engine sound: the tyres roll on the road or on loose ground: ok (on the road 0.0876 at 30 and 0.367 at 180 (loose 0.00); on loose ground 0.368 (road 0.00); two wheels on each, half each true; silent in the air true)
+[extras] engine sound: the revs max out in the air: ok (on the ground 0.00; in the air with the throttle held 0.435 after 0.2 s, 0.968 after 1.2 s; 0.0150 half a second after landing; in the air off the throttle 3.61e-06)
+[extras] engine sound: a car's sheet fits it out: ok (a plain car: no charger, a fan, loud 1.00, revs 4.00; turbo yes: a turbo true; charger=blower: a supercharger true, loud 1.30; beeps=yes: true, air-cooled so no fan true; loud=0.6: 0.600)
+[extras] engine sound: no car is louder than another up close; a strong engine carries further: ok (at the chase camera's distance loud=1.5, 1 and 0.6 all play at 1.00 of full level; 150 m off at 0.143, 0.100 and 0.0625)
+[extras] engine sound: big wheels skid lower: ok (a wheel of the usual size 1.00, twice as big 0.785, a fifth smaller 1.08)
+[extras] engine sound: the exhaust is heard where it ends: ok (pipes at the back: x 0.00, z -120; side pipes: x -40.0, z -32.5; stacks: y -60.0 (the roof -60.0), z -32.5)
+[extras] engine sound: the suspension creaks on landing: ok (after a bump of 2 ticks 0 creaks; after a jump of 12 ticks 1; landing again at once 1; after a pause and another jump 2; a wreck landing 2)
+[extras] engine sound: front and back, heard: WAITING FOR THE OWNER (the owner listens to a car driving past with the 3D sound and Rebuilt engine sound on (Extras tab): the engine and intake from its front, the exhaust from its back)
+[extras] engine sound: the owner listens first: WAITING FOR THE OWNER (test\verify-sound.ps1's baseline is renewed only after the owner has listened; with the extra off, as in every hidden run, it is unchanged)
+[extras] powerups: rows of three boxes over the road, spread round the lap: ok (6 boxes at 8 checkpoints, the rows 6.00e+03 apart)
+[extras] powerups: about a quarter as many powerups as in the first build: ok (0.257 of the first build's pickups over three laps of 4 to 33 checkpoints (3 of 12, 6 of 18, 6 of 24, 9 of 36, 12 of 48, 9 of 33, 12 of 51))
+[extras] powerups: driving through a box gives a powerup and a pickup sound's event: ok (holds 3, event 1, box back in 76 ticks)
+[extras] powerups: nitrous gives a burst of speed for about three seconds: ok (boost 60.0, for 57 more ticks)
+[extras] powerups: on nitrous the nose stays within 50 degrees of the car's path, in a flight and on the ground: ok (flight ends 50 degrees off (nitrous gone: true), turning back -2, after landing 2, without nitrous 250; on the ground 0, reversing 7, at walking pace 7)
+[extras] powerups: two nitrous at once burn red and a bit bigger, blue again when one is left: ok (one: 1 blue polygons; two: 1 red, 123 long where one is 91.0, for 45 ticks (the first had 45 left), boost 60.0; then 1 blue, 0 red)
+[extras] powerups: nitrous has four sounds, the two in the air more like an afterburner: ok (ground, air, two on the ground, two in the air play sounds 1, 2, 3, 4; like the afterburner (1 the same): -0.899, 0.473, -0.737, 0.925; the two most alike are 3.19 dB apart a band)
+[extras] powerups: every powerup sound is a recording: ok (bell 0.900 s, bottle 1.00 s, fuse 2.00 s, clock 2.00 s, nitro 2.00 s, afterburner 2.50 s, toss 0.260 s, knock 0.300 s)
+[extras] powerups: nitrous leaves less grip: the same corner slides more: ok (grip 1.00 before, 0.550 burning, 1.00 after; a 90 degree corner at 100 a tick slides 37.0 units without, 279 with)
+[extras] powerups: dynamite leaves the car forwards two seconds after the pickup: ok (thrown after 38 ticks, 60.0 a tick forwards)
+[extras] powerups: the blast dents the ground and throws a car near it: ok (dent true, car 1 pushed 242, damaged 0.226)
+[extras] powerups: dynamite aims a couple of degrees toward the nearest enemy, no more: ok (an enemy 1 degree off: thrown 1.05 degrees toward it; 6 off: 2.50; -6 off: -2.50; 40 off: 2.50, and the blast pushes it 0.00)
+[extras] powerups: the bomb is dropped behind the car and bangs under the next car onto it: ok (dropped true 180 behind at height 250 (the road 250); drawn held 1, lying 1; car 1 onto it at 200 a tick: bang true, damage 0.300, thrown 138; a car 200 beside it damage 0.0978, one 3000 away 0.00; 938 particles, 1 craters)
+[extras] powerups: the car that dropped a bomb sets it off only after a second: ok (on its own bomb for 18 ticks before the bang, damage 0.300)
+[extras] powerups: a computer car drops its bomb in front of a car close behind: ok (kept 5 s with nobody behind: true; dropped 4 ticks after a car came up behind)
+[extras] powerups: a box gives nitrous, dynamite or a bomb, whatever the car's place: ok (of 400 boxes: the leader 183 nitrous, 58 dynamite, 159 bombs; the middle 160 nitrous, 144 dynamite, 96 bombs; the last 183 nitrous, 184 dynamite, 33 bombs)
+[extras] powerups: an explosion flashes once, its fireball and smoke drawn dithered, and the smoke stays: ok (flashes 1, fireball polygons 4, 1910 particles at once, 2491 five seconds later, craters 1)
+[extras] powerups: smoke drifts with the wind, stays on the ground, and cars and blasts move it: ok (left alone it moved 6.43 downwind in 30 ticks, its lowest puff at 244 (the ground 250); a car through it carried it 368 along and spread it from 138 to 201 across; a second blast 300 beside it moved it 38.7 away)
+[extras] powerups: explosion smoke is many small swirling puffs, a column climbing out of it: ok (2461 puffs five seconds on (94 before), the widest 82.8 across at most, the column 1.03e+03 above the ground)
+[extras] powerups: a dynamite stick leaves a crater scorched 400 out and a cloud about 800 across for most of twenty seconds: ok (scorch 342 out; the cloud 858 across after 5 s, 1500 puffs held then, 1500 after 15 s, 0 after 21 s)
+[extras] powerups: a dynamite stick digs a wide shallow bowl in a low lip, the ground the wheels find: ok (dug 1, the ground at its middle 310 (60.0 deep), its mouth 356 to 589 out and 3.05e-05 off the flat ground there, its crest up to 220, past its lip 250)
+[extras] powerups: the crater is drawn as flat facets exactly where the wheels go: ok (266 facets, the deepest corner at 319, corners at most 0.00104 off the race's ground; 88 points inside facets at most 0.000641 off)
+[extras] powerups: no crater on a raised road or in a race recorded before, a smaller one beside a wall, clear of it: ok (raised road 0.00, recorded before 0.00, 400 from a wall 0.434 (its lip reaching 370), 150 from one 0.00)
+[extras] powerups: the craters are saved and restored with the race: ok (a crater dug after the save 310, restored 250)
+[extras] powerups: a computer driver steers round a crater in its way, and only then: ok (ahead: turns to 34 degrees, passing its middle 783 off (its crest 668); beside 0, behind 0)
+[extras] powerups: a race starts with nothing of the last race's craters in its state: ok (0 values of the last race's craters left)
+[extras] powerups: a race recorded before 2026-12-10 digs the crater it was recorded with: ok (its middle 350, its mouth 250, drawn in 22 sides)
+[extras] powerups: nothing of a crater shows through the ground: below it only what is seen through its mouth: ok (24 views: the farthest a part below the ground is seen outside the mouth 0.000205 (at most 2), facets turned away 0, inside drawn after the lip 0 times, 18 views with parts cut away; a blast on a raised road at 180 draws down to 180)
+[extras] powerups: twenty craters: wide, shallow, each its own stretched shape, never a circle: ok (856 across on average (560 before), the deepest 70.0 (100 before); the least stretched 1.35 times as long as across, the roundest 1.52 from its nearest to its farthest; the most alike two 58.0 apart somewhere round)
+[extras] powerups: craters are chunky and compound: straight edges, facets of their own depths, deeper and wider for each blast in it: ok (14 straight edges round; 57 of 70 neighbouring corners in the bowl more than 2 apart in depth; the ground 75 from its middle 303, 358 after a second blast 150 on, 358 after a third (deepest 358); 1.57e+03 across, then 1.65e+03)
+[extras] powerups: big rubble lies on a crater's lip and ledges, and rain and snow gather in it as the race goes on: ok (26 rubble blocks up to 46.0 across (30 before); water 0 polygons just after the blast, 14 twenty seconds on at 286 (bottom 310), snow 14 at 286, in the dry 0)
+[extras] powerups: craters smoulder: embers and thin smoke for 15 to 30 seconds in the dry; steam in the rain, out within 10: ok (in the dry 139 wisps, the last after 21.9 s, 9 embers drawn at 5 s and 0 at 35 s; in the rain 75 puffs of steam, the last after 7.89 s, 0 embers)
+[extras] powerups: explosions light the night: the ground to 1,000 round a blast and a car's side turned to it, for about half a second; nothing by day: ok (at night a car 500 away lit 0.450, its near side 96 against its far side 40; 4 rings of light on the ground out to 1.00e+03, 0 after 10 ticks (0.526 s); by day 0.00 and 0 rings)
+[extras] powerups: splashing a crater: water or snow thrown up at the wheels, the level drops, it gathers again within 20 seconds: ok (water: 96 thrown, the level -36.0 below the ground, dropped to -50.1, back to -36.0 in 20 s; snow: 96 thrown, the level -36.0 below the ground, dropped to -50.1, back to -36.0 in 20 s)
+[extras] powerups: an explosion throws debris of the ground it blows up: a road, grass, dirt, snow: ok (a road (found road): 140 pieces, 109 of its colours, 14 slabs or clods, the farthest 1285 away; grass (found grass): 140 pieces, 73 of its colours, 14 slabs or clods, the farthest 1285 away; dirt (found dirt): 140 pieces, 137 of its colours, 14 slabs or clods, the farthest 1285 away; snow (found snow): 140 pieces, 82 of its colours, 14 slabs or clods, the farthest 1147 away)
+[extras] powerups: every piece that lands stays: a race of 200 blasts, then 100,000 pieces, none taken away, drawn cheaply: ok (28000 thrown by 200 sticks, 28000 landed, and all still lie after a car drove through and kicked 116; with 100,000 lying the first far from the car is where it fell; a frame among them 0.572 ms against 0.0112 ms among none (0.561 more, at most 0.6), 2837 pieces drawn (at most 3000))
+[extras] powerups: a piece in the air is drawn turning on between ticks: ok (300000 polygons of pieces in the air drawn turning)
+[extras] powerups: at most 3000 pieces are drawn a frame, the ones in the air counted too: ok (4,000 in the air over 20,000 lying: 3000 drawn; once they landed, 500 more in the air: 3000 drawn (at most 3000))
+[extras] powerups: a heap of 100,000 small pieces in one cell in the picture costs no more than the budget allows: ok (a frame looked at 24000 pieces (at most 24000), drew 0, 0.240 ms against 0.0121 ms among none (0.228 more, at most 0.6))
+[extras] powerups: a piece lies on what is under it: the ground, a crater's bowl, a raised floor, a ramp: ok (dropped pieces this far off their floor: 0.00, 0.00, 0.00, 0.00; thrown onto the ramp 0.00; drawn corners on the ramp at most 3.40 off it (a block's top is its height above))
+[extras] powerups: a crater shows the ground it was dug in: road slabs or torn turf on its lip, an earth bowl, dark rays: ok (on a road: 9 slabs, 172 polygons of the ground's colour on the lip, 376 of 383 in the bowl earth, 8 rays out to 1542 (the lip 660); on grass: 9 turf blocks, 88 polygons of the ground's colour on the lip, 383 of 383 in the bowl earth, 8 rays out to 1542 (the lip 660))
+[extras] powerups: the owner signs off the debris of the ground that stays: WAITING FOR THE OWNER (the owner blows up sticks on a road, on grass, on dirt and in snow, drives through what they threw, and says whether it reads as that ground thrown everywhere and lying for the rest of the race)
+[extras] powerups: the owner keeps or drops each of the four further enhancements: WAITING FOR THE OWNER (the owner sees craters smoulder, an explosion light the night, a car splash a crater and the next checkpoint glow, and says which to keep)
+[extras] powerups: the owner signs off the explosion smoke: WAITING FOR THE OWNER (the owner blows up a stick and says whether the smoke is many small puffs that rise, curl and roll, like a PhysX smoke demo)
+[extras] powerups: the owner signs off the craters: WAITING FOR THE OWNER (the owner blows up sticks, two in the same place, and says whether the holes are chunky as in Red Faction and compound)
+[extras] powerups: the owner signs off the wide craters: WAITING FOR THE OWNER (the owner blows up a few sticks and drives through the craters, and says whether they are wide, shallow, chunky holes, each its own shape)
+[extras] powerups: the owner signs off how a crater is seen: WAITING FOR THE OWNER (the owner looks closely at craters on the road and on open ground, from the chase camera and the helmet, and says whether any inside shows through the ground)
+[extras] powerups: restored, the race extras play on the same: ok (451 values, 3 events played twice)
+[extras] wrecks: an exploding wreck is seen, not heard: no sound effect of its own: ok (the wreck exploded, explosions with a sound: 0)
+[extras] wrecks: a wasted car burns two seconds, then explodes and dents the ground: ok (exploded 38 ticks after it was wasted (32 sparks while it waited), fireball 3 polygons, craters 1, the wreck kicked 116, smoke 1873 puffs five seconds on, exploded once: true)
+[extras] wrecks: with the switch off a wasted car never explodes: ok (plays in the race: false; ten seconds wasted: the wreck pushed 0.00, the car beside it pushed 0.00, damaged 0.00)
+[extras] wrecks: an exploding wreck pushes and damages a car close to it, less than dynamite: ok (a car 200 away: pushed 86.4, damaged 0.0750 (a dynamite stick there: 165 and 0.154); a car 2000 away: pushed 0.00, damaged 0.00)
+[extras] wrecks: restored, the wrecks play on the same: ok (18 values, the wreck exploded in both, its neighbour pushed 86.4 and 86.4)
+[extras] handling: the suspension and tyres step 120 times a second: ok (6360 steps in 1000 ticks, 120 a second)
+[extras] handling: braking moves the weight forward: the front springs in, the rear out: ok (front 8.67, rear -8.67 units)
+[extras] handling: the springs settle when the car drives on steadily: ok (within 0.000240 units after 3 s)
+[extras] handling: braking and turning share one grip (a circle, not the game's square): ok (along an axis 26.5, diagonally 26.5 units a tick)
+[extras] handling: past its peak the tyre lets go smoothly, to about 90%: ok (peak 20.0, full slide 90.7%)
+[extras] handling: the drift assist adds to a countersteer and never turns the nose by itself or against the steering: ok (sliding 75 degrees: no steering 0, steering deeper 0, countersteering 5 12 degrees more in a tick)
+[extras] handling: on nitrous, steered deeper into a slide the nose turns no further: ok (sliding 75 degrees on nitrous: steering deeper 5 (the steering taken back), countersteering 5 12 degrees more in a tick)
+[extras] handling: a car facing the other way from its heading after a stunt is assisted the same: ok (sliding 75 degrees off its nose: no steering 0, steering deeper 0, countersteering 5 12 degrees more in a tick)
+[extras] handling: a held turn goes all the way round: nothing holds the nose back: ok (steered 420 degrees in 60 ticks, turned 420)
+[extras] handling: the car's path follows its nose as soon as under the game's own grip: ok (turning in and steering back at 200: in the first half second at most 0.413 degrees further off the nose than under the game's grip; over 2.3 s 11.8 degrees off on average, the game's 13.0)
+[extras] handling: restored, the springs and tyres play on the same: ok (17 values)
+[extras] tailwhip: the turn: ok (handbrake, brake and left at 40 units a tick: 3 degrees a tick more, right -3, at 8 units a tick 1, begun rolling backwards -3; a second of it where the steering alone turns the car -28 degrees (the engine pulls it back): 81; one brake only 0, no steering 0, standing 0; asked by the game with the switch off 0 (plays: false), on 3)
+[36;1m[+13.6s] [Info] [nfm.lit.features.tailwhip.TailwhipFeature] [extras] tailwhip: Car 1 swings its tail (tick 0)[0m
+[36;1m[+13.6s] [Info] [nfm.lit.features.tailwhip.TailwhipFeature] [extras] tailwhip: Car 1 tailwhipped Car 2 (tick 0)[0m
+[extras] tailwhip: the hit: ok (a tail not swinging: nothing true; the swinging car's nose: nothing true; its swinging tail: the other car spun -15 degrees in the first tick, -60 in 15 ticks, the whipping car itself 0; hit ahead of its middle 60, behind it -60; two players read: You tailwhipped Car 2!  TAILWHIP! | Car 1 tailwhipped you!  TAILWHIP!; still touching in the next tick: no second true, two seconds on a new swing: a second true; a wasted car is left true)
+[extras] tailwhip: restored, the tailwhip plays on the same: ok (14 values; the spun car points -60 and -60 degrees)
+[36;1m[+13.6s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: rain falls in a race in the rain: ok (974 drops in the picture, 1118 moving polygons)
+[36;1m[+13.6s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain and fog on stage 0[0m
+[extras] weather: with fog set the rain's fog starts nearer and is thicker: ok (fog from 1800 (rain alone 6800, the stage 8000), density 2 (rain alone 8, the stage 8))
+[36;1m[+13.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: snow falls in a race in the snow: ok (965 flakes in the picture)
+[extras] weather: nothing falls in the dry: ok (0 polygons, 0 sounds asked for)
+[36;1m[+13.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: rain: a grey, darker sky, duller light, darker ground: ok (sky 167,176,187 (the stage 205,230,255), light -16,-13,-8, ground 168,162,152)
+[36;1m[+13.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: snow: a pale sky and ground part snow already: ok (sky 220,229,241, ground 236,238,241 (the stage 214,202,174))
+[extras] weather: a night stays a night in the rain: ok (light -66,-78,-8 (the stage -50,-65,0))
+[36;1m[+13.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: the rain is in the world: from a step aside most drops are where they were: ok (947 of 1033 drops seen again from 60 aside)
+[36;1m[+13.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: a race replayed rains the same, and the rain falls: ok (the same drops in the same race again; 0 of 1033 still where they were a tick later)
+[36;1m[+13.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+14.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: nothing falls at the eye: ok (the nearest corner 31.4 ahead in 120 frames (the game leaves out a polygon nearer than 10))
+[36;1m[+14.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+14.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: rain splashes on the ground: ok (88 splashes in the picture, at height 250 (the ground 250); 0 in snow)
+[36;1m[+14.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: drops sit on the screen in the rain: ok (24 drops, 102 polygons covering 1.98% of the picture)
+[extras] weather: more drops close behind another car: ok (49 drops behind a car 350 ahead, 24 in clear air; beside it none of its spray)
+[extras] weather: no drops in the dry: ok (0 drops)
+[extras] weather: rain runs down the screen in streaks, more and faster at speed, cleared by the wipers: ok (standing: 4.34 runners, their streaks 4.39 drop widths long, 100% running down; flat out: 11.5 runners, 1.82 times as fast, 100% outwards from the middle; 8 streaks before a wipe across them, 0 after)
+[extras] weather: the owner signs off the streaks on the screen: WAITING FOR THE OWNER (the owner drives a race in the rain and says whether the streaks on the screen read as rain running off glass)
+[extras] weather: a drop runs on the screen in fits, its streak a faint film: ok (running drop-ticks caught creeping 144, sliding 1085; the film covers 0.160 of its pixels, the beads 0.300)
+[extras] weather: rain, snow and the lights stay light enough to race in: ok (a near drop covers at most 0.416 of its pixels (0.70 before), a near flake 0.620 (0.95), the lit ones 3.00 more for their light (7), glowing 0.400 (0.8); the beams' haze 0.0700 (0.16), tail halos 0.240 (0.42); the fog starts at 0.850 of the stage's in rain (0.7), 0.800 in snow (0.6); drops land on the screen 0.750 a tick at full speed (1.0))
+[extras] weather: the owner signs off the lighter rain, snow and lights: WAITING FOR THE OWNER (the owner drives a race in the rain by day and at night, and one in the snow, and says whether the race reads clearly now)
+[36;1m[+14.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: snow gets deeper during the race and stops at its cap: ok (depth 0.500 at the start, 0.750 after 2 min, 1.00 after 4, 1.00 after 8; the ground eceef1 then eef0f5, snow over 85.5% then 95.0% of a road)
+[36;1m[+14.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+14.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: the far hills, the ground and the pieces' sides suit the weather: snowy in snow, darker and greyer in rain: ok (a hill 804700 is d8dadd in snow, 604828 in rain; a tan side bea06e is c3c8d1 in snow, 9b8868 in rain (its top too); sandy ground c8b478 is 9a9076 in rain; dry: 0.00, 0.00)
+[36;1m[+14.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+14.7s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+14.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: the weather is heard through the 3D sound only: ok (rain all around true, on the roof from inside true, the wind in snow true, silent after the race true, 0 asked of Classic sound)
+[36;1m[+14.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+14.8s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: the tyres are heard on the wet road and in the snow as they roll: ok (in snow (ground 2) at 80 a tick 0.533, at 30 0.200, in the air 0.00, standing 0.00; on the wet road (ground 1) 0.533; after the race ground 0, 0.00. How much the loudness repeats at the recording's length, laid grain by grain: tyrewet -0.0691 (looped 1.00); tyresnow 0.130 (looped 1.00); tyreslush -0.00923 (looped 0.850); )
+[36;1m[+15.6s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: smoke is gone sooner and hangs lower in the rain: ok (775 puffs left 250 ticks after an explosion in the rain, 12.9 above the ground on average; in the dry 1.53e+03, 109 above)
+[36;1m[+16.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+16.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+16.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: a drift in the rain throws water, a car at speed raises a mist: ok (280 drops and 18 puffs of mist in 20 ticks of a slide at speed, 211 in the air at once; 0 rolling slowly)
+[extras] weather: no water comes off a car in the air: ok (0 drops, 0 puffs from the same slide off the ground)
+[36;1m[+16.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+16.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+16.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: no puddles; a ram throws water, some of it onto the screen: ok (0 polygons of the weather below the ground after 12 s of rain and a crater; a ram threw 1 burst of water, 2 drops on the rammed player's screen)
+[36;1m[+16.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+16.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: a dry spot shows where each car stood on the grid in rain: ok (2 spots under 2 cars, 2 a second after they drove off (0.921 of each left), 0 after 12 s more)
+[36;1m[+16.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[36;1m[+16.1s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 0, 0 pieces of bank along its roads[0m
+[extras] weather: no dark spots on the grid in snow: ok (0 spots under 2 cars, 0 after they drove off)
+[36;1m[+16.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[36;1m[+16.3s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 0[0m
+[extras] weather: no dry spots when the rain joins a race under way: ok (0 spots)
+Exception in thread "main" java.lang.NoClassDefFoundError: java/lang/management/ManagementFactory
+	at nfm.lit.features.weather.WeatherCheck.cellsWithoutGarbage(WeatherCheck.java:1505)
+	at nfm.lit.features.weather.WeatherCheck.run(WeatherCheck.java:133)
+	at nfm.lit.features.ExtrasCheck.main(ExtrasCheck.java:82)
+Caused by: java.lang.ClassNotFoundException: java.lang.management.ManagementFactory
+	... 3 more

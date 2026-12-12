@@ -1,0 +1,59 @@
+Card read-back against the software picture of the same frame: pixels more than 8 apart in any channel.
+middle box: x 1/8..7/8, y 1/6..11/12
+
+== card-a, full uploads, 5408fe3 (reference)
+09-carselect (against 09-carselect.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+10-carselect-dropping (against 10-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+11-carselect-dropping (against 11-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+12-carselect-dropping (against 12-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+13-carselect-dropping (against 13-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+14-carselect-dropping (against 14-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+15-carselect-dropping (against 15-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+7 pairs: worst whole 0.0000%, worst middle 0.0000%
+
+== card-d, partial uploads, d9f6b37
+09-carselect (against 09-carselect.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+10-carselect-dropping (against 10-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+11-carselect-dropping (against 11-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+12-carselect-dropping (against 12-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+13-carselect-dropping (against 13-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+14-carselect-dropping (against 14-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+15-carselect-dropping (against 15-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+16-carselect-dropping (against 16-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+17-carselect-dropping (against 17-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+18-carselect-dropping (against 18-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+10 pairs: worst whole 0.0000%, worst middle 0.0000%
+
+== card-e, partial uploads, d9f6b37
+09-carselect (against 09-carselect.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+10-carselect-dropping (against 10-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+11-carselect-dropping (against 11-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+12-carselect-dropping (against 12-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+13-carselect-dropping (against 13-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+14-carselect-dropping (against 14-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+15-carselect-dropping (against 15-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+16-carselect-dropping (against 16-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+17-carselect-dropping (against 17-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+18-carselect-dropping (against 18-carselect-dropping.png): whole 0.0000%, middle 0.0000%, 0 pixels, largest difference 0
+10 pairs: worst whole 0.0000%, worst middle 0.0000%
+
+== leftovers from earlier frames: every dropping picture against card-a picture 11 (full uploads),
+   outside the middle column the car falls through (x 860..1060), size 1920x1080
+card-d-carselect 10-carselect-dropping-gpu.png: 0 pixels differ
+card-d-carselect 11-carselect-dropping-gpu.png: 0 pixels differ
+card-d-carselect 12-carselect-dropping-gpu.png: 0 pixels differ
+card-d-carselect 13-carselect-dropping-gpu.png: 0 pixels differ
+card-d-carselect 14-carselect-dropping-gpu.png: 0 pixels differ
+card-d-carselect 15-carselect-dropping-gpu.png: 0 pixels differ
+card-d-carselect 16-carselect-dropping-gpu.png: 0 pixels differ
+card-d-carselect 17-carselect-dropping-gpu.png: 0 pixels differ
+card-d-carselect 18-carselect-dropping-gpu.png: 0 pixels differ
+card-e-carselect 10-carselect-dropping-gpu.png: 0 pixels differ
+card-e-carselect 11-carselect-dropping-gpu.png: 0 pixels differ
+card-e-carselect 12-carselect-dropping-gpu.png: 0 pixels differ
+card-e-carselect 13-carselect-dropping-gpu.png: 0 pixels differ
+card-e-carselect 14-carselect-dropping-gpu.png: 0 pixels differ
+card-e-carselect 15-carselect-dropping-gpu.png: 0 pixels differ
+card-e-carselect 16-carselect-dropping-gpu.png: 0 pixels differ
+card-e-carselect 17-carselect-dropping-gpu.png: 0 pixels differ
+card-e-carselect 18-carselect-dropping-gpu.png: 0 pixels differ

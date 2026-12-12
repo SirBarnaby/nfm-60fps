@@ -1,0 +1,79 @@
+== card run c-grit
+options: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.features=looks -Dnfm.autotest.keys=0:U,30:UL,38:U
+exit code: 0
+killed after 420 s: False
+wall time: 160 s
+power at start: Online, 92%, High, Charging, plan unknown plan; at end: Online, 93%, High, Charging, plan unknown plan
+pictures: 260
+longest frame the card held: 359 ms (22 held)
+== stdout
+[36;1m[+0.1s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+[36;1m[+3.6s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+3.7s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+4.6s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+5.2s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+6.8s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1542 ms)[0m
+[36;1m[+6.9s] [Info] [nfm.lit.GameSparker] Loaded in 3086 ms: the loading screen's first frame after 3053 ms (the graphics card started with it), then 1 more, the longest gap 33.4 ms[0m
+[36;1m[+7.0s] [Info] [nfm.lit.Utility] Timer ended at 3290 ms[0m
+[autotest] screenshots -> %USERPROFILE%\AppData\Local\Temp\nfm-1212-smooth\c-grit
+[autotest] phase null -> LOADING at 20:33:41.877212700
+[36;1m[+7.3s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 20:33:41.980403700
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 20:33:46.519963500
+[36;1m[+12.1s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.2 s, half within 39.9 ms, 99% within 52.1 ms, longest 52 ms, card 0.4 ms, 1 screenshot frames left out, picture 100%[0m
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 20:33:48.684780200
+[36;1m[+14.4s] [Info] [nfm.lit.FrameLog] Frames in mainmenu: 26 a second over 2.4 s, half within 40.9 ms, 99% within 63.3 ms, longest 63 ms, card 0.6 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] back from the settings
+[36;1m[+21.3s] [Info] [nfm.lit.FrameLog] Frames in settings: 24 a second over 6.8 s, half within 39.2 ms, 99% within 136.4 ms, longest 212 ms, 6 late, card 0.6 ms, 9 screenshot frames left out, picture 100%[0m
+[autotest] phase SETTINGS -> MAINMENU at 20:33:56.010731200
+[autotest] phase MAINMENU -> INSTRUCTIONS at 20:33:57.161094200
+[36;1m[+28.0s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 5.5 s, half within 39.6 ms, 99% within 49.7 ms, longest 54 ms, card 0.4 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 20:34:02.698768300
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 20:34:02.800812700
+[36;1m[+29.6s] [Info] [nfm.lit.GameSparker] Race seed 4266554543924409230[0m
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 20:34:04.339389500
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 20:34:06.013813100
+[36;1m[+32.6s] [Info] [nfm.lit.FrameLog] Frames in stageselect: 24 a second over 2.0 s, half within 39.7 ms, 99% within 92.4 ms, longest 92 ms, 2 late, card 0.6 ms, 3 screenshot frames left out, picture 100%[0m
+[autotest] phase STAGESELECT -> PREGAME at 20:34:07.308882500
+[autotest] phase PREGAME -> INGAME at 20:34:08.872257400
+[36;1m[+34.2s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: 2000tornados is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[autotest] the race: stage 1, lamps lit, 40 stars, made night by night mode, 2 checkpoint gates
+[36;1m[+34.2s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: canyenaro is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+34.2s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: nimi is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+34.2s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: maxrevenge is fitted with wipers on its windscreen, 2 side pipes along the sills[0m
+[36;1m[+34.2s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: formula7 is fitted with no windscreen to carry wipers, 1 pipe out of the tail[0m
+[36;1m[+34.2s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: lescrab is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+34.2s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: drifter is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+34.3s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: 2000tornados, eyes at 0, -47, -55; 50 of 115 polygons drawn from them, the nearest 55 ahead[0m
+[36;1m[+34.3s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: maxrevenge's part is 8 polygons, 22.0 wide, from 48.0 to 80.0 along the car and -45.0 to -26.0 down it[0m
+[36;1m[+34.3s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: 3 of 7 cars have one[0m
+[36;1m[+34.7s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 7 cars and 51 of the stage's 134 pieces stand in its scene[0m
+[36;1m[+35.0s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads[0m
+[36;1m[+36.4s] [Info] [nfm.lit.GameSparker] The countdown began 52 ticks into the warm-up of 96 (748 ms)[0m
+[36;1m[+37.3s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 359 ms in countdown[0m
+[36;1m[+40.6s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 121 ms in countdown[0m
+[36;1m[+48.7s] [Info] [nfm.lit.FrameLog] Frames in countdown: 39 a second over 13.6 s, half within 21.6 ms, 99% within 92.5 ms, longest 128 ms, 35 late, card 23.4 ms, the card held 2 up (longest 360 ms), 13 screenshot frames left out, motion: 99% within 1188.9 ms of even, 193 frames off by over 4 ms (worst 1234.3 ms, longest 489 ms in a row), recorded scene 3%, kept scene 97%, ticks: handed over 306.5 ms after due (worst 527 ms, 25 of 25 over 15 ms; longest tick 65.5 ms, tick ahead 0.0 ms, kept scene 179.2 ms, for the card 191.3 ms)[0m
+[36;1m[+50.6s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 137 ms in race[0m
+[36;1m[+51.2s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 124 ms in race[0m
+[36;1m[+52.8s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 102 ms in race[0m
+[36;1m[+53.0s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 117 ms in race[0m
+[36;1m[+53.8s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 108 ms in race[0m
+[36;1m[+55.5s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 299 ms in race[0m
+[36;1m[+55.8s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 250 ms in race[0m
+[36;1m[+56.1s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 232 ms in race[0m
+[36;1m[+56.5s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 247 ms in race[0m
+[36;1m[+57.7s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 154 ms in race[0m
+[36;1m[+59.4s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 173 ms in race[0m
+[36;1m[+59.6s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 135 ms in race[0m
+[36;1m[+59.9s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 100 ms in race[0m
+[36;1m[+1.0min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 186 ms in race[0m
+[36;1m[+1.0min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 100 ms in race[0m
+[36;1m[+1.0min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 108 ms in race[0m
+[36;1m[+1.0min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 107 ms in race[0m
+[36;1m[+1.0min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 125 ms in race[0m
+[36;1m[+1.0min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 101 ms in race[0m
+[36;1m[+2.3min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 109 ms in race[0m
+[autotest] finishing
+== stderr

@@ -1,0 +1,7 @@
+the one timing check that fails, repeated on the full JDK: powerups, a heap of 100,000 small pieces in one cell (limit 0.6 ms more)
+run 1, e58125b: heap of 100,000 small pieces in one cell in the picture costs no more than the budget allows: ok (a frame looked at 24000 pieces (at most 24000), drew 0, 0.590 ms against 0.00230 ms among none (0.588 more, at most 0.6))
+run 2, e58125b: heap of 100,000 small pieces in one cell in the picture costs no more than the budget allows: FAILED (a frame looked at 24000 pieces (at most 24000), drew 0, 0.618 ms against 0.00880 ms among none (0.609 more, at most 0.6))
+run 3, e58125b: heap of 100,000 small pieces in one cell in the picture costs no more than the budget allows: ok (a frame looked at 24000 pieces (at most 24000), drew 0, 0.494 ms against 0.00200 ms among none (0.492 more, at most 0.6))
+So the check sits at its limit on this laptop and fails when the processor is busy (other sessions and a Max Payne 3 lab run
+were going). Session nfm-lit-master-7e saw the code from before this change (1ee8c5e) fail it 3 of 3 the same evening:
+smooth-menus-and-loading, evidence\pc-5408fe3\extras-powerups-compare.log. Not a regression of this change.

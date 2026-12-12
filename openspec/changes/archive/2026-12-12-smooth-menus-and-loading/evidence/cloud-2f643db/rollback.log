@@ -1,0 +1,4 @@
+# bash cloud/check.sh races -Dnfm.verify.rollback=50 at 2f643db
+[verify] 20 matched, 0 differed, 0 could not be run
+[verify] golden frames: 95 same, 0 changed, 0 saved
+exit 0

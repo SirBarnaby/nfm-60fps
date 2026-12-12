@@ -1,0 +1,480 @@
+--- card-d-carselect in turn-1212f at d9f6b37
+--- options: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.fps=120 -Dnfm.profile=true -Dnfm.autotest.carhold=12000 -Dnfm.autotest.carswitch=1000
+--- exit 0; wall 165.7 s; pictures 357
+--- power at start: 2026-12-12 20:56:17 charger=Online battery=98%
+--- power at end: 2026-12-12 20:59:04 charger=Online battery=98%
+
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+os.name: windows 10
+os.arch: amd64
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass.dll
+Re-Opening for reading: /bass.dll
+Re-Re-Opening for reading: /bass.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\bass.dll
+LOADED=bass.dll | FROM=.\lib\dlls\win64\
+bass successfully loaded
+loadWithSystem
+Opening for reading: /NativeBass64.dll
+Re-Opening for reading: /NativeBass64.dll
+Re-Re-Opening for reading: /NativeBass64.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\NativeBass64.dll
+LOADED=NativeBass64.dll | FROM=.\lib\dlls\win64\
+NativeBass successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_aac.dll
+Re-Opening for reading: /bass_aac.dll
+Re-Re-Opening for reading: /bass_aac.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\bass_aac.dll
+LOADED=bass_aac.dll | FROM=.\lib\dlls\win64\
+bass_aac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_ac3.dll
+Re-Opening for reading: /bass_ac3.dll
+Re-Re-Opening for reading: /bass_ac3.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\bass_ac3.dll
+LOADED=bass_ac3.dll | FROM=.\lib\dlls\win64\
+bass_ac3 successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_alac.dll
+Re-Opening for reading: /bass_alac.dll
+Re-Re-Opening for reading: /bass_alac.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\bass_alac.dll
+LOADED=bass_alac.dll | FROM=.\lib\dlls\win64\
+bass_alac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_fx.dll
+Re-Opening for reading: /bass_fx.dll
+Re-Re-Opening for reading: /bass_fx.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\bass_fx.dll
+LOADED=bass_fx.dll | FROM=.\lib\dlls\win64\
+bass_fx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_mpc.dll
+Re-Opening for reading: /bass_mpc.dll
+Re-Re-Opening for reading: /bass_mpc.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\bass_mpc.dll
+LOADED=bass_mpc.dll | FROM=.\lib\dlls\win64\
+bass_mpc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bass_spx.dll
+Re-Opening for reading: /bass_spx.dll
+Re-Re-Opening for reading: /bass_spx.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\bass_spx.dll
+LOADED=bass_spx.dll | FROM=.\lib\dlls\win64\
+bass_spx successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassenc.dll
+Re-Opening for reading: /bassenc.dll
+Re-Re-Opening for reading: /bassenc.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\bassenc.dll
+LOADED=bassenc.dll | FROM=.\lib\dlls\win64\
+bassenc successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassflac.dll
+Re-Opening for reading: /bassflac.dll
+Re-Re-Opening for reading: /bassflac.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\bassflac.dll
+LOADED=bassflac.dll | FROM=.\lib\dlls\win64\
+bassflac successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmidi.dll
+Re-Opening for reading: /bassmidi.dll
+Re-Re-Opening for reading: /bassmidi.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\bassmidi.dll
+LOADED=bassmidi.dll | FROM=.\lib\dlls\win64\
+bassmidi successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /bassmix.dll
+Re-Opening for reading: /bassmix.dll
+Re-Re-Opening for reading: /bassmix.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\bassmix.dll
+LOADED=bassmix.dll | FROM=.\lib\dlls\win64\
+bassmix successfully loaded
+loadWithLibLoader
+loadWithSystem
+Opening for reading: /basswv.dll
+Re-Opening for reading: /basswv.dll
+Re-Re-Opening for reading: /basswv.dll
+TRY=%USERPROFILE%\Desktop\nfm-lit-master\out\turn-1212f\.\lib\dlls\win64\basswv.dll
+LOADED=basswv.dll | FROM=.\lib\dlls\win64\
+basswv successfully loaded
+[36;1m[+2.7s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+3.0s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+6.8s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 2714 ms)[0m
+[36;1m[+7.3s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+12.6s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+12.6s] [Info] [nfm.lit.GameSparker] Loaded in 9516 ms: the loading screen's first frame after 3728 ms (the graphics card started with it), then 645 more, the longest gap 152.3 ms[0m
+[36;1m[+12.6s] [Info] [nfm.lit.Utility] Timer ended at 9618 ms[0m
+[autotest] screenshots -> %USERPROFILE%\AppData\Local\Temp\claude\s\302121877018\scratchpad\shots\card-d-carselect
+[autotest] phase null -> LOADING at 20:56:30.745917500
+[36;1m[+12.9s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 20:56:30.949920500
+[36;1m[+13.2s] [Info] [nfm.lit.FrameLog] Frames in loading: 111 a second over 10.1 s, half within 8.2 ms, 99% within 23.2 ms, longest 152 ms, 12 late, card 0.3 ms, picture 100%[0m
+[loop] sim 25.0 Hz (13.8 ms/tick) | render 18.0 fps (8.9 ms/frame, 8.6 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | AWAITLOADDISMISSAL
+[pace] frame gaps: median 40.1 ms, 99% 145.3 ms, longest 145.3 ms; 1 of 35 frames came late
+[36;1m[+16.7s] [Info] [nfm.lit.GameUi] Developer Console triggered[0m
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 20:56:34.781135100
+[36;1m[+17.7s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.5 s, half within 39.7 ms, 99% within 47.3 ms, longest 47 ms, card 0.5 ms, 2 screenshot frames left out, picture 100%[0m
+[loop] sim 17.3 Hz (22.2 ms/tick) | render 17.0 fps (5.8 ms/frame, 5.6 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | MAINMENU
+[pace] frame gaps: median 39.7 ms, 99% 1072.4 ms, longest 1072.4 ms; 1 of 51 frames came late
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 20:56:36.997054600
+[loop] sim 24.9 Hz (14.1 ms/tick) | render 19.9 fps (5.8 ms/frame, 5.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | SETTINGS
+[pace] frame gaps: median 39.8 ms, 99% 311.7 ms, longest 311.7 ms; 4 of 40 frames came late
+[loop] sim 25.0 Hz (26.6 ms/tick) | render 18.0 fps (6.1 ms/frame, 5.7 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | SETTINGS
+[pace] frame gaps: median 40.1 ms, 99% 244.9 ms, longest 244.9 ms; 5 of 36 frames came late
+[loop] sim 24.9 Hz (20.7 ms/tick) | render 23.0 fps (5.3 ms/frame, 4.9 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | SETTINGS
+[pace] frame gaps: median 40.0 ms, 99% 136.7 ms, longest 136.7 ms; 3 of 49 frames came late
+[loop] sim 25.3 Hz (16.3 ms/tick) | render 24.8 fps (5.1 ms/frame, 5.0 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | SETTINGS
+[pace] frame gaps: median 39.3 ms, 99% 67.9 ms, longest 67.9 ms; 3 of 50 frames came late
+[autotest] back from the settings
+[36;1m[+26.6s] [Info] [nfm.lit.FrameLog] Frames in settings: 23 a second over 7.4 s, half within 39.7 ms, 99% within 229.5 ms, longest 245 ms, 8 late, card 0.7 ms, 10 screenshot frames left out, picture 100%[0m
+[autotest] phase SETTINGS -> MAINMENU at 20:56:44.669161200
+[loop] sim 25.1 Hz (8.1 ms/tick) | render 25.1 fps (4.7 ms/frame, 4.7 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | MAINMENU
+[pace] frame gaps: median 39.9 ms, 99% 77.1 ms, longest 77.1 ms; 1 of 51 frames came late
+[autotest] phase MAINMENU -> INSTRUCTIONS at 20:56:46.195929400
+[loop] sim 25.0 Hz (3.2 ms/tick) | render 25.0 fps (4.8 ms/frame, 4.6 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INSTRUCTIONS
+[pace] frame gaps: median 40.1 ms, 99% 81.2 ms, longest 81.2 ms; 1 of 51 frames came late
+[loop] sim 25.0 Hz (2.9 ms/tick) | render 25.0 fps (4.2 ms/frame, 4.2 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INSTRUCTIONS
+[pace] frame gaps: median 39.9 ms, 99% 43.6 ms, longest 43.6 ms; 0 of 50 frames came late
+[loop] sim 25.0 Hz (2.9 ms/tick) | render 25.0 fps (4.1 ms/frame, 4.0 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INSTRUCTIONS
+[pace] frame gaps: median 39.9 ms, 99% 47.6 ms, longest 47.6 ms; 0 of 50 frames came late
+[36;1m[+34.0s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 5.9 s, half within 39.9 ms, 99% within 43.6 ms, longest 48 ms, card 0.4 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 20:56:52.064618800
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 20:56:52.167376600
+[autotest] the next car
+[loop] sim 24.8 Hz (21.7 ms/tick) | render 46.1 fps (7.8 ms/frame, 3.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[pace] frame gaps: median 9.6 ms, 99% 363.5 ms, longest 363.5 ms; 39 of 93 frames came late
+[autotest] the next car
+[loop] sim 25.0 Hz (16.8 ms/tick) | render 62.5 fps (8.4 ms/frame, 3.2 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[pace] frame gaps: median 12.4 ms, 99% 94.3 ms, longest 99.8 ms; 15 of 125 frames came late
+[autotest] the next car
+[autotest] the next car
+[loop] sim 25.0 Hz (16.0 ms/tick) | render 79.4 fps (7.0 ms/frame, 2.4 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[pace] frame gaps: median 8.3 ms, 99% 62.3 ms, longest 65.1 ms; 51 of 159 frames came late
+[autotest] the next car
+[autotest] the next car
+[loop] sim 24.9 Hz (17.3 ms/tick) | render 69.7 fps (7.6 ms/frame, 2.5 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[pace] frame gaps: median 11.0 ms, 99% 62.5 ms, longest 66.2 ms; 41 of 140 frames came late
+[autotest] the next car
+[loop] sim 25.2 Hz (17.0 ms/tick) | render 66.2 fps (8.0 ms/frame, 2.8 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[pace] frame gaps: median 12.0 ms, 99% 65.9 ms, longest 84.3 ms; 27 of 134 frames came late
+[autotest] the next car
+[autotest] the next car
+[loop] sim 25.0 Hz (18.1 ms/tick) | render 63.9 fps (7.9 ms/frame, 2.8 to show on gpu; last scene ) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | CARSELECT
+[pace] frame gaps: median 12.1 ms, 99% 63.0 ms, longest 67.2 ms; 30 of 128 frames came late
+[36;1m[+46.7s] [Info] [nfm.lit.FrameLog] Frames in carselect: 72 a second over 12.2 s, half within 10.9 ms, 99% within 63.0 ms, longest 71 ms, 208 late, card 0.5 ms, 20 screenshot frames left out, picture 100%[0m
+[36;1m[+46.7s] [Info] [nfm.lit.GameSparker] Race seed -6413180737827245406[0m
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 20:57:04.732582
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 20:57:04.833267500
+[autotest] phase STAGESELECT -> PREGAME at 20:57:05.978828800
+[loop] sim 20.0 Hz (28.9 ms/tick) | render 25.9 fps (9.5 ms/frame, 5.7 to show on gpu; last scene 1 draws, 534 vertices, 0 even-odd, 0 antialiased, triangles made in 9.21 ms, 1 HUD uploads of 1920x1080 (0.0 MB), placed on the card: 1 scenes sent, 0.1 MB) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | PREGAME
+[kept] scene recorded 1 times (6.4 ms each); placed on this thread for 0 frames (0.00 ms each)
+[pace] frame gaps: median 23.3 ms, 99% 729.2 ms, longest 729.2 ms; 20 of 66 frames came late
+[autotest] phase PREGAME -> INGAME at 20:57:07.387467500
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[36;1m[+49.5s] [Info] [nfm.lit.GameSparker] The countdown began 72 ticks into the warm-up of 96 (825 ms)[0m
+[draw] own thread: 0.0 fps (placing 0.07 ms, showing 36.79 ms; 0 carried on past the tick; corrections at new ticks: none); last scene 11 draws, 59082 vertices, 4 even-odd, 646 antialiased, triangles made in 82.32 ms, 1 HUD uploads of 1920x1080 (0.0 MB), placed on the card: 1 scenes sent, 2.7 MB, 14856 points, 3503 polygons kept; card 0.41 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.5 Hz (7.0 ms/tick) | render 8.5 fps (15.3 ms/frame, 10.3 to show on gpu) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 16 times (21.4 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 15 times (42.94 ms each)
+[pace] frame gaps: median 39.9 ms, 99% 389.4 ms, longest 389.4 ms; 1 of 17 frames came late
+[draw] own thread: 61.8 fps (placing 0.08 ms, showing 8.23 ms; 4 carried on past the tick; corrections at new ticks: median 897.0, 90% 897.0, largest 897.0 units; the motion came 35.4 ms after the tick was due, 90% within 35.4, at most 35.4); frame gaps: median 8.0 ms, 99% 178.5 ms, longest 353.4 ms; 26 of 124 frames came late; last scene 151 draws, 50700 vertices, 20 even-odd, 637 antialiased, triangles made in 23.93 ms, 32 HUD uploads of 1920x1080 (0.0 MB), placed on the card: 30 scenes sent, 75.4 MB, 13365 points, 3244 polygons kept; card 2.62 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.2 Hz (9.4 ms/tick) | render 1.0 fps (169.2 ms/frame, 68.0 to show on gpu) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 33 times (16.7 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 33 times (23.17 ms each)
+[pace] frame gaps: median 1463.3 ms, 99% 1463.3 ms, longest 1463.3 ms; 0 of 2 frames came late
+[36;1m[+52.7s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 187 ms in countdown[0m
+[36;1m[+53.5s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 119 ms in countdown[0m
+[36;1m[+53.6s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 112 ms in countdown[0m
+[draw] own thread: 56.4 fps (placing 0.03 ms, showing 11.08 ms; 6 carried on past the tick; corrections at new ticks: none); frame gaps: median 7.6 ms, 99% 192.0 ms, longest 256.7 ms; 27 of 119 frames came late; last scene 489 draws, 76563 vertices, 113 even-odd, 2345 antialiased, triangles made in 19.94 ms, 24 HUD uploads of 1920x1080 (0.0 MB), placed on the card: 23 scenes sent, 65.8 MB, 16545 points, 4536 polygons kept; card 3.83 ms a frame, races drawn at 100%, msaa 1x
+[36;1m[+54.1s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 114 ms in countdown[0m
+[loop] sim 18.9 Hz (13.0 ms/tick) | render 0.5 fps (295.4 ms/frame, 86.4 to show on gpu) | run-ahead on (0, 0.0 ms each; 0 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 27 times (24.2 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 27 times (32.14 ms each)
+[pace] frame gaps: median 1368.8 ms, 99% 1368.8 ms, longest 1368.8 ms; 0 of 1 frames came late
+[draw] own thread: 65.3 fps (placing 0.03 ms, showing 8.83 ms; 4 carried on past the tick; corrections at new ticks: none); frame gaps: median 6.9 ms, 99% 252.4 ms, longest 354.4 ms; 29 of 132 frames came late; last scene 445 draws, 68730 vertices, 22 even-odd, 1645 antialiased, triangles made in 22.46 ms, 25 HUD uploads of 1920x1080 (4.3 MB), placed on the card: 23 scenes sent, 75.7 MB, 18176 points, 4464 polygons kept; card 4.19 ms a frame, races drawn at 100%, msaa 1x
+[36;1m[+56.3s] [Info] [nfm.lit.FrameLog] Frames in countdown: 84 a second over 7.0 s, half within 7.3 ms, 99% within 123.2 ms, longest 190 ms, 90 late, card 6.8 ms, the card held 4 up (longest 188 ms), 10 screenshot frames left out, motion: 99% within 289.6 ms of even, 187 frames off by over 4 ms (worst 481.0 ms, longest 356 ms in a row), kept scene 99%, recorded scene 1%, ticks: handed over 80.1 ms after due (worst 160 ms, 102 of 102 over 15 ms; longest tick 30.6 ms, tick ahead 0.0 ms, kept scene 62.3 ms, for the card 66.4 ms)[0m
+[loop] sim 18.8 Hz (10.9 ms/tick) | render 0.9 fps (217.2 ms/frame, 94.5 to show on gpu) | run-ahead on (4, 12.1 ms each; 3 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 30 times (21.1 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 30 times (27.28 ms each)
+[pace] frame gaps: median 1511.6 ms, 99% 1511.6 ms, longest 1511.6 ms; 0 of 2 frames came late
+[draw] own thread: 84.6 fps (placing 0.03 ms, showing 7.65 ms; 67 carried on past the tick; corrections at new ticks: median 83.0, 90% 303.1, largest 322.5 units; the motion came 34.1 ms after the tick was due, 90% within 56.9, at most 57.4); frame gaps: median 7.5 ms, 99% 67.3 ms, longest 320.9 ms; 29 of 173 frames came late; last scene 561 draws, 71925 vertices, 133 even-odd, 1954 antialiased, triangles made in 19.21 ms, 32 HUD uploads of 1920x1080 (6.3 MB), placed on the card: 31 scenes sent, 101.0 MB, 19176 points, 4782 polygons kept; card 3.91 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (13.4 ms/tick) | render 0.5 fps (173.3 ms/frame, 52.3 to show on gpu) | run-ahead on (34, 12.0 ms each; 34 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 33 times (15.9 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 33 times (22.12 ms each)
+[pace] frame gaps: median 1383.3 ms, 99% 1383.3 ms, longest 1383.3 ms; 0 of 1 frames came late
+[draw] own thread: 82.9 fps (placing 0.03 ms, showing 6.36 ms; 101 carried on past the tick; corrections at new ticks: median 75.6, 90% 188.3, largest 1144.5 units; the motion came 22.6 ms after the tick was due, 90% within 39.7, at most 59.2); frame gaps: median 7.9 ms, 99% 191.8 ms, longest 282.4 ms; 26 of 167 frames came late; last scene 39 draws, 30726 vertices, 19 even-odd, 339 antialiased, triangles made in 11.00 ms, 33 HUD uploads of 1920x1080 (15.4 MB), placed on the card: 31 scenes sent, 69.5 MB, 11104 points, 2424 polygons kept; card 2.22 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.5 Hz (8.8 ms/tick) | render 1.0 fps (119.8 ms/frame, 45.0 to show on gpu) | run-ahead on (33, 10.5 ms each; 33 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 33 times (9.4 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 33 times (11.95 ms each)
+[pace] frame gaps: median 1235.9 ms, 99% 1235.9 ms, longest 1235.9 ms; 0 of 2 frames came late
+[draw] own thread: 101.7 fps (placing 0.03 ms, showing 2.98 ms; 89 carried on past the tick; corrections at new ticks: median 21.4, 90% 95.5, largest 680.9 units; the motion came 17.7 ms after the tick was due, 90% within 24.8, at most 34.1); frame gaps: median 8.2 ms, 99% 23.8 ms, longest 168.3 ms; 4 of 204 frames came late; last scene 38 draws, 28506 vertices, 23 even-odd, 364 antialiased, triangles made in 7.30 ms, 35 HUD uploads of 1920x1080 (15.8 MB), placed on the card: 33 scenes sent, 50.7 MB, 10096 points, 2133 polygons kept; card 2.87 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (6.9 ms/tick) | render 1.0 fps (98.7 ms/frame, 44.8 to show on gpu) | run-ahead on (35, 9.0 ms each; 35 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (7.3 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (9.44 ms each)
+[pace] frame gaps: median 1123.8 ms, 99% 1123.8 ms, longest 1123.8 ms; 0 of 2 frames came late
+[draw] own thread: 94.2 fps (placing 0.02 ms, showing 3.79 ms; 74 carried on past the tick; corrections at new ticks: median 17.1, 90% 97.6, largest 693.0 units; the motion came 15.3 ms after the tick was due, 90% within 20.7, at most 56.8); frame gaps: median 8.2 ms, 99% 138.2 ms, longest 205.8 ms; 9 of 194 frames came late; last scene 63 draws, 42084 vertices, 34 even-odd, 642 antialiased, triangles made in 6.68 ms, 35 HUD uploads of 1920x1080 (14.8 MB), placed on the card: 33 scenes sent, 46.6 MB, 11851 points, 2692 polygons kept; card 0.35 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.7 Hz (7.8 ms/tick) | render 1.0 fps (118.6 ms/frame, 47.5 to show on gpu) | run-ahead on (36, 9.3 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (8.8 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (10.54 ms each)
+[pace] frame gaps: median 1150.5 ms, 99% 1150.5 ms, longest 1150.5 ms; 0 of 2 frames came late
+[draw] own thread: 101.8 fps (placing 0.03 ms, showing 4.43 ms; 94 carried on past the tick; corrections at new ticks: median 9.4, 90% 121.3, largest 548.5 units; the motion came 19.0 ms after the tick was due, 90% within 30.8, at most 60.0); frame gaps: median 8.1 ms, 99% 37.1 ms, longest 142.6 ms; 14 of 204 frames came late; last scene 142 draws, 19500 vertices, 19 even-odd, 363 antialiased, triangles made in 7.61 ms, 38 HUD uploads of 1920x1080 (12.0 MB), placed on the card: 37 scenes sent, 59.8 MB, 6195 points, 1429 polygons kept; card 2.71 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (7.2 ms/tick) | render 0.5 fps (83.3 ms/frame, 40.6 to show on gpu) | run-ahead on (37, 9.0 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 37 times (6.5 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 37 times (7.94 ms each)
+[pace] frame gaps: median 1080.4 ms, 99% 1080.4 ms, longest 1080.4 ms; 0 of 1 frames came late
+[draw] own thread: 104.9 fps (placing 0.02 ms, showing 2.44 ms; 68 carried on past the tick; corrections at new ticks: median 20.0, 90% 66.5, largest 662.0 units; the motion came 14.8 ms after the tick was due, 90% within 25.3, at most 27.6); frame gaps: median 8.0 ms, 99% 25.9 ms, longest 142.0 ms; 4 of 210 frames came late; last scene 15 draws, 20700 vertices, 7 even-odd, 364 antialiased, triangles made in 4.76 ms, 36 HUD uploads of 1920x1080 (4.8 MB), placed on the card: 34 scenes sent, 34.4 MB, 6812 points, 1589 polygons kept; card 2.14 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (6.7 ms/tick) | render 1.0 fps (95.3 ms/frame, 46.3 to show on gpu) | run-ahead on (36, 7.7 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (5.4 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (6.71 ms each)
+[pace] frame gaps: median 1061.9 ms, 99% 1061.9 ms, longest 1061.9 ms; 0 of 2 frames came late
+[draw] own thread: 105.4 fps (placing 0.02 ms, showing 2.24 ms; 60 carried on past the tick; corrections at new ticks: median 5.8, 90% 30.1, largest 524.2 units; the motion came 13.7 ms after the tick was due, 90% within 16.5, at most 47.7); frame gaps: median 8.3 ms, 99% 21.3 ms, longest 130.4 ms; 3 of 211 frames came late; last scene 13 draws, 21465 vertices, 6 even-odd, 364 antialiased, triangles made in 5.12 ms, 37 HUD uploads of 1920x1080 (5.6 MB), placed on the card: 35 scenes sent, 37.3 MB, 6918 points, 1594 polygons kept; card 1.99 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (5.8 ms/tick) | render 1.0 fps (93.5 ms/frame, 42.7 to show on gpu) | run-ahead on (36, 7.2 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (5.2 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (7.19 ms each)
+[pace] frame gaps: median 1042.1 ms, 99% 1042.1 ms, longest 1042.1 ms; 0 of 2 frames came late
+[draw] own thread: 104.3 fps (placing 0.02 ms, showing 2.07 ms; 59 carried on past the tick; corrections at new ticks: median 6.3, 90% 22.1, largest 429.8 units; the motion came 13.7 ms after the tick was due, 90% within 17.8, at most 52.3); frame gaps: median 8.3 ms, 99% 15.7 ms, longest 140.8 ms; 3 of 209 frames came late; last scene 13 draws, 21030 vertices, 6 even-odd, 363 antialiased, triangles made in 5.25 ms, 37 HUD uploads of 1920x1080 (3.8 MB), placed on the card: 35 scenes sent, 38.1 MB, 6793 points, 1574 polygons kept; card 1.96 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (5.9 ms/tick) | render 1.0 fps (94.6 ms/frame, 46.5 to show on gpu) | run-ahead on (36, 7.7 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (5.2 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (7.03 ms each)
+[pace] frame gaps: median 1036.4 ms, 99% 1036.4 ms, longest 1036.4 ms; 0 of 2 frames came late
+[draw] own thread: 106.3 fps (placing 0.02 ms, showing 2.02 ms; 64 carried on past the tick; corrections at new ticks: median 6.1, 90% 24.8, largest 329.6 units; the motion came 13.2 ms after the tick was due, 90% within 16.2, at most 24.9); frame gaps: median 8.1 ms, 99% 14.4 ms, longest 122.0 ms; 3 of 213 frames came late; last scene 14 draws, 20847 vertices, 7 even-odd, 363 antialiased, triangles made in 5.10 ms, 37 HUD uploads of 1920x1080 (1.4 MB), placed on the card: 35 scenes sent, 36.9 MB, 6609 points, 1518 polygons kept; card 2.55 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.8 Hz (6.5 ms/tick) | render 1.0 fps (90.0 ms/frame, 41.6 to show on gpu) | run-ahead on (36, 7.6 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (5.3 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (6.90 ms each)
+[pace] frame gaps: median 1063.1 ms, 99% 1063.1 ms, longest 1063.1 ms; 0 of 2 frames came late
+[draw] own thread: 104.3 fps (placing 0.02 ms, showing 2.66 ms; 72 carried on past the tick; corrections at new ticks: median 6.7, 90% 80.2, largest 574.3 units; the motion came 13.8 ms after the tick was due, 90% within 20.0, at most 45.7); frame gaps: median 8.0 ms, 99% 36.6 ms, longest 143.9 ms; 7 of 209 frames came late; last scene 140 draws, 23202 vertices, 14 even-odd, 364 antialiased, triangles made in 5.24 ms, 36 HUD uploads of 1920x1080 (1.1 MB), placed on the card: 34 scenes sent, 35.8 MB, 7961 points, 1813 polygons kept; card 2.35 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.7 Hz (7.2 ms/tick) | render 1.0 fps (106.9 ms/frame, 48.1 to show on gpu) | run-ahead on (36, 8.8 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (8.3 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (9.44 ms each)
+[pace] frame gaps: median 1096.0 ms, 99% 1096.0 ms, longest 1096.0 ms; 0 of 2 frames came late
+[draw] own thread: 100.9 fps (placing 0.02 ms, showing 3.85 ms; 95 carried on past the tick; corrections at new ticks: median 12.7, 90% 67.7, largest 670.0 units; the motion came 19.3 ms after the tick was due, 90% within 32.7, at most 57.4); frame gaps: median 8.0 ms, 99% 25.2 ms, longest 171.7 ms; 12 of 202 frames came late; last scene 35 draws, 31890 vertices, 18 even-odd, 496 antialiased, triangles made in 8.86 ms, 35 HUD uploads of 1920x1080 (15.8 MB), placed on the card: 33 scenes sent, 60.0 MB, 9650 points, 2293 polygons kept; card 2.25 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (7.5 ms/tick) | render 1.0 fps (109.9 ms/frame, 44.7 to show on gpu) | run-ahead on (36, 9.2 ms each; 35 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (8.5 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (10.75 ms each)
+[pace] frame gaps: median 1134.9 ms, 99% 1134.9 ms, longest 1134.9 ms; 0 of 2 frames came late
+[draw] own thread: 101.3 fps (placing 0.02 ms, showing 3.01 ms; 74 carried on past the tick; corrections at new ticks: median 7.9, 90% 40.5, largest 586.2 units; the motion came 15.1 ms after the tick was due, 90% within 18.5, at most 51.7); frame gaps: median 8.3 ms, 99% 69.8 ms, longest 128.9 ms; 4 of 203 frames came late; last scene 30 draws, 24294 vertices, 17 even-odd, 362 antialiased, triangles made in 6.39 ms, 36 HUD uploads of 1920x1080 (10.1 MB), placed on the card: 34 scenes sent, 44.9 MB, 7900 points, 1786 polygons kept; card 2.77 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (6.3 ms/tick) | render 1.0 fps (93.3 ms/frame, 42.8 to show on gpu) | run-ahead on (36, 8.2 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (6.0 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (8.17 ms each)
+[pace] frame gaps: median 1037.3 ms, 99% 1037.3 ms, longest 1037.3 ms; 0 of 2 frames came late
+[draw] own thread: 105.3 fps (placing 0.02 ms, showing 2.65 ms; 64 carried on past the tick; corrections at new ticks: median 6.8, 90% 50.1, largest 370.7 units; the motion came 14.4 ms after the tick was due, 90% within 17.1, at most 38.3); frame gaps: median 8.1 ms, 99% 24.3 ms, longest 130.3 ms; 4 of 211 frames came late; last scene 24 draws, 23568 vertices, 13 even-odd, 363 antialiased, triangles made in 5.89 ms, 37 HUD uploads of 1920x1080 (10.1 MB), placed on the card: 35 scenes sent, 41.4 MB, 7453 points, 1670 polygons kept; card 2.19 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (5.9 ms/tick) | render 1.0 fps (92.5 ms/frame, 46.9 to show on gpu) | run-ahead on (36, 7.6 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (5.4 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (7.60 ms each)
+[pace] frame gaps: median 1051.0 ms, 99% 1051.0 ms, longest 1051.0 ms; 0 of 2 frames came late
+[draw] own thread: 100.3 fps (placing 0.03 ms, showing 2.80 ms; 62 carried on past the tick; corrections at new ticks: median 6.8, 90% 58.5, largest 364.2 units; the motion came 14.3 ms after the tick was due, 90% within 25.2, at most 38.0); frame gaps: median 8.4 ms, 99% 71.3 ms, longest 143.7 ms; 9 of 201 frames came late; last scene 20 draws, 20637 vertices, 11 even-odd, 362 antialiased, triangles made in 5.19 ms, 37 HUD uploads of 1920x1080 (12.0 MB), placed on the card: 35 scenes sent, 37.7 MB, 6268 points, 1438 polygons kept; card 2.21 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.5 Hz (5.7 ms/tick) | render 1.0 fps (94.0 ms/frame, 43.1 to show on gpu) | run-ahead on (35, 7.7 ms each; 35 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (5.9 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (6.92 ms each)
+[pace] frame gaps: median 1068.7 ms, 99% 1068.7 ms, longest 1068.7 ms; 0 of 2 frames came late
+[draw] own thread: 105.3 fps (placing 0.03 ms, showing 2.48 ms; 64 carried on past the tick; corrections at new ticks: median 7.4, 90% 71.6, largest 430.0 units; the motion came 13.1 ms after the tick was due, 90% within 21.3, at most 58.4); frame gaps: median 8.1 ms, 99% 20.6 ms, longest 127.9 ms; 6 of 211 frames came late; last scene 24 draws, 18372 vertices, 14 even-odd, 363 antialiased, triangles made in 4.98 ms, 38 HUD uploads of 1920x1080 (2.9 MB), placed on the card: 36 scenes sent, 35.1 MB, 5109 points, 1241 polygons kept; card 0.35 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (5.3 ms/tick) | render 1.0 fps (85.9 ms/frame, 43.0 to show on gpu) | run-ahead on (37, 7.0 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (4.1 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (5.66 ms each)
+[pace] frame gaps: median 1105.7 ms, 99% 1105.7 ms, longest 1105.7 ms; 0 of 2 frames came late
+[draw] own thread: 96.1 fps (placing 0.02 ms, showing 3.26 ms; 57 carried on past the tick; corrections at new ticks: median 6.4, 90% 76.4, largest 261.7 units; the motion came 12.4 ms after the tick was due, 90% within 14.7, at most 33.6); frame gaps: median 8.4 ms, 99% 87.8 ms, longest 119.4 ms; 6 of 201 frames came late; last scene 34 draws, 25566 vertices, 19 even-odd, 364 antialiased, triangles made in 4.33 ms, 38 HUD uploads of 1920x1080 (2.7 MB), placed on the card: 36 scenes sent, 32.9 MB, 8791 points, 1919 polygons kept; card 0.25 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (6.5 ms/tick) | render 1.0 fps (87.5 ms/frame, 39.3 to show on gpu; last scene 1 draws, 20097 vertices, 0 even-odd, 364 antialiased, triangles made in 6.83 ms, 20 HUD uploads of 1920x1080 (8.7 MB)) | run-ahead on (38, 8.2 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 38 times (6.9 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 39 times (7.79 ms each)
+[pace] frame gaps: median 1113.9 ms, 99% 1113.9 ms, longest 1113.9 ms; 0 of 2 frames came late
+[draw] own thread: 110.9 fps (placing 0.02 ms, showing 2.66 ms; 84 carried on past the tick; corrections at new ticks: median 8.5, 90% 36.6, largest 499.5 units; the motion came 16.8 ms after the tick was due, 90% within 23.0, at most 56.1); frame gaps: median 8.2 ms, 99% 14.5 ms, longest 153.0 ms; 4 of 222 frames came late; last scene 30 draws, 21654 vertices, 15 even-odd, 396 antialiased, triangles made in 4.94 ms, 18 HUD uploads of 1920x1080 (5.2 MB), placed on the card: 18 scenes sent, 18.7 MB, 6818 points, 1628 polygons kept; card 2.21 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.8 Hz (6.9 ms/tick) | render 0.5 fps (89.6 ms/frame, 41.1 to show on gpu) | run-ahead on (36, 8.5 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (7.3 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (6.44 ms each)
+[pace] frame gaps: median 1012.2 ms, 99% 1012.2 ms, longest 1012.2 ms; 0 of 1 frames came late
+[draw] own thread: 105.4 fps (placing 0.02 ms, showing 2.17 ms; 71 carried on past the tick; corrections at new ticks: median 5.6, 90% 54.1, largest 488.1 units; the motion came 15.7 ms after the tick was due, 90% within 19.2, at most 45.9); frame gaps: median 8.2 ms, 99% 14.3 ms, longest 131.8 ms; 2 of 211 frames came late; last scene 125 draws, 18993 vertices, 8 even-odd, 364 antialiased, triangles made in 4.56 ms, 36 HUD uploads of 1920x1080 (5.4 MB), placed on the card: 34 scenes sent, 35.0 MB, 6043 points, 1437 polygons kept; card 2.53 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (5.8 ms/tick) | render 1.0 fps (86.8 ms/frame, 41.2 to show on gpu) | run-ahead on (36, 7.4 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (5.9 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (5.76 ms each)
+[pace] frame gaps: median 1097.3 ms, 99% 1097.3 ms, longest 1097.3 ms; 0 of 2 frames came late
+[draw] own thread: 107.9 fps (placing 0.03 ms, showing 1.72 ms; 52 carried on past the tick; corrections at new ticks: median 4.2, 90% 5.9, largest 333.2 units; the motion came 11.7 ms after the tick was due, 90% within 15.1, at most 50.7); frame gaps: median 8.3 ms, 99% 12.8 ms, longest 115.5 ms; 2 of 216 frames came late; last scene 128 draws, 18891 vertices, 12 even-odd, 362 antialiased, triangles made in 3.98 ms, 37 HUD uploads of 1920x1080 (3.4 MB), placed on the card: 35 scenes sent, 33.5 MB, 5996 points, 1413 polygons kept; card 2.66 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (5.1 ms/tick) | render 1.0 fps (72.7 ms/frame, 37.7 to show on gpu) | run-ahead on (37, 6.3 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 37 times (5.2 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 37 times (5.50 ms each)
+[pace] frame gaps: median 1084.3 ms, 99% 1084.3 ms, longest 1084.3 ms; 0 of 2 frames came late
+[draw] own thread: 107.2 fps (placing 0.02 ms, showing 2.06 ms; 60 carried on past the tick; corrections at new ticks: median 4.9, 90% 7.1, largest 345.0 units; the motion came 12.7 ms after the tick was due, 90% within 14.5, at most 31.1); frame gaps: median 8.2 ms, 99% 21.7 ms, longest 115.9 ms; 3 of 215 frames came late; last scene 15 draws, 20790 vertices, 8 even-odd, 393 antialiased, triangles made in 4.46 ms, 37 HUD uploads of 1920x1080 (3.6 MB), placed on the card: 35 scenes sent, 35.3 MB, 6125 points, 1464 polygons kept; card 2.24 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (5.4 ms/tick) | render 1.0 fps (86.1 ms/frame, 39.7 to show on gpu) | run-ahead on (36, 7.0 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (5.7 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (6.54 ms each)
+[pace] frame gaps: median 1098.7 ms, 99% 1098.7 ms, longest 1098.7 ms; 0 of 2 frames came late
+[draw] own thread: 106.3 fps (placing 0.02 ms, showing 2.12 ms; 60 carried on past the tick; corrections at new ticks: median 5.0, 90% 33.2, largest 352.0 units; the motion came 13.0 ms after the tick was due, 90% within 15.8, at most 59.4); frame gaps: median 8.4 ms, 99% 25.7 ms, longest 122.8 ms; 3 of 213 frames came late; last scene 15 draws, 18849 vertices, 8 even-odd, 362 antialiased, triangles made in 4.70 ms, 37 HUD uploads of 1920x1080 (3.6 MB), placed on the card: 35 scenes sent, 36.1 MB, 5935 points, 1410 polygons kept; card 2.53 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.8 Hz (5.5 ms/tick) | render 1.0 fps (89.7 ms/frame, 42.3 to show on gpu) | run-ahead on (38, 7.0 ms each; 38 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (5.3 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (6.07 ms each)
+[pace] frame gaps: median 1091.5 ms, 99% 1091.5 ms, longest 1091.5 ms; 0 of 2 frames came late
+[draw] own thread: 105.4 fps (placing 0.02 ms, showing 1.96 ms; 62 carried on past the tick; corrections at new ticks: median 3.7, 90% 17.6, largest 342.5 units; the motion came 13.4 ms after the tick was due, 90% within 17.7, at most 54.7); frame gaps: median 8.2 ms, 99% 15.3 ms, longest 126.0 ms; 3 of 211 frames came late; last scene 17 draws, 19014 vertices, 9 even-odd, 362 antialiased, triangles made in 4.41 ms, 37 HUD uploads of 1920x1080 (1.7 MB), placed on the card: 35 scenes sent, 32.8 MB, 6012 points, 1419 polygons kept; card 3.32 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (6.1 ms/tick) | render 1.0 fps (82.9 ms/frame, 40.1 to show on gpu) | run-ahead on (36, 7.5 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (5.8 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (6.08 ms each)
+[pace] frame gaps: median 1020.7 ms, 99% 1020.7 ms, longest 1020.7 ms; 0 of 2 frames came late
+[draw] own thread: 107.4 fps (placing 0.02 ms, showing 2.11 ms; 54 carried on past the tick; corrections at new ticks: median 4.7, 90% 45.6, largest 304.2 units; the motion came 13.4 ms after the tick was due, 90% within 19.2, at most 32.4); frame gaps: median 8.3 ms, 99% 16.3 ms, longest 116.6 ms; 3 of 216 frames came late; last scene 15 draws, 18849 vertices, 8 even-odd, 362 antialiased, triangles made in 4.44 ms, 38 HUD uploads of 1920x1080 (1.1 MB), placed on the card: 36 scenes sent, 35.0 MB, 5935 points, 1406 polygons kept; card 2.04 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (5.9 ms/tick) | render 1.0 fps (76.9 ms/frame, 38.2 to show on gpu) | run-ahead on (36, 7.6 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (5.6 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (6.27 ms each)
+[pace] frame gaps: median 1115.7 ms, 99% 1115.7 ms, longest 1115.7 ms; 0 of 2 frames came late
+[draw] own thread: 106.9 fps (placing 0.02 ms, showing 2.22 ms; 58 carried on past the tick; corrections at new ticks: median 4.3, 90% 29.7, largest 303.9 units; the motion came 12.9 ms after the tick was due, 90% within 21.4, at most 25.4); frame gaps: median 8.3 ms, 99% 24.5 ms, longest 123.2 ms; 6 of 214 frames came late; last scene 118 draws, 18558 vertices, 9 even-odd, 362 antialiased, triangles made in 4.44 ms, 36 HUD uploads of 1920x1080 (0.3 MB), placed on the card: 34 scenes sent, 31.0 MB, 5860 points, 1381 polygons kept; card 2.12 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.8 Hz (5.1 ms/tick) | render 1.0 fps (66.9 ms/frame, 36.2 to show on gpu) | run-ahead on (38, 6.8 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 38 times (5.2 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 38 times (5.29 ms each)
+[pace] frame gaps: median 1056.2 ms, 99% 1056.2 ms, longest 1056.2 ms; 0 of 2 frames came late
+[draw] own thread: 106.5 fps (placing 0.02 ms, showing 2.43 ms; 69 carried on past the tick; corrections at new ticks: median 5.7, 90% 26.6, largest 414.5 units; the motion came 17.7 ms after the tick was due, 90% within 50.3, at most 57.4); frame gaps: median 8.3 ms, 99% 18.1 ms, longest 157.7 ms; 4 of 213 frames came late; last scene 44 draws, 33288 vertices, 20 even-odd, 430 antialiased, triangles made in 4.99 ms, 40 HUD uploads of 1920x1080 (3.7 MB), placed on the card: 38 scenes sent, 46.1 MB, 12497 points, 2870 polygons kept; card 2.11 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.7 Hz (9.6 ms/tick) | render 1.0 fps (111.8 ms/frame, 45.7 to show on gpu) | run-ahead on (36, 11.4 ms each; 35 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (11.8 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (10.16 ms each)
+[pace] frame gaps: median 1092.9 ms, 99% 1092.9 ms, longest 1092.9 ms; 0 of 2 frames came late
+[draw] own thread: 93.2 fps (placing 0.02 ms, showing 4.41 ms; 92 carried on past the tick; corrections at new ticks: median 17.1, 90% 85.5, largest 637.3 units; the motion came 22.1 ms after the tick was due, 90% within 27.3, at most 45.0); frame gaps: median 8.0 ms, 99% 167.7 ms, longest 187.4 ms; 14 of 187 frames came late; last scene 75 draws, 40836 vertices, 18 even-odd, 586 antialiased, triangles made in 8.59 ms, 34 HUD uploads of 1920x1080 (9.7 MB), placed on the card: 32 scenes sent, 62.7 MB, 12703 points, 2915 polygons kept; card 0.35 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (8.8 ms/tick) | render 1.0 fps (102.1 ms/frame, 43.6 to show on gpu) | run-ahead on (35, 10.4 ms each; 35 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (12.0 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (12.26 ms each)
+[pace] frame gaps: median 1051.9 ms, 99% 1051.9 ms, longest 1051.9 ms; 0 of 2 frames came late
+[draw] own thread: 103.5 fps (placing 0.04 ms, showing 3.32 ms; 94 carried on past the tick; corrections at new ticks: median 4.4, 90% 65.7, largest 390.6 units; the motion came 17.5 ms after the tick was due, 90% within 23.9, at most 61.0); frame gaps: median 8.3 ms, 99% 14.8 ms, longest 150.9 ms; 3 of 216 frames came late; last scene 90 draws, 28476 vertices, 12 even-odd, 393 antialiased, triangles made in 8.24 ms, 37 HUD uploads of 1920x1080 (1.9 MB), placed on the card: 35 scenes sent, 63.4 MB, 10272 points, 2320 polygons kept; card 0.24 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (7.4 ms/tick) | render 1.0 fps (112.0 ms/frame, 43.0 to show on gpu) | run-ahead on (37, 9.7 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (8.4 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (10.10 ms each)
+[pace] frame gaps: median 1103.9 ms, 99% 1103.9 ms, longest 1103.9 ms; 0 of 2 frames came late
+[draw] own thread: 110.5 fps (placing 0.06 ms, showing 3.10 ms; 96 carried on past the tick; corrections at new ticks: median 11.4, 90% 49.9, largest 513.7 units; the motion came 16.4 ms after the tick was due, 90% within 26.1, at most 39.6); frame gaps: median 8.0 ms, 99% 20.9 ms, longest 159.7 ms; 5 of 222 frames came late; last scene 218 draws, 26229 vertices, 22 even-odd, 402 antialiased, triangles made in 6.86 ms, 37 HUD uploads of 1920x1080 (1.0 MB), placed on the card: 36 scenes sent, 50.0 MB, 9365 points, 2126 polygons kept; card 2.73 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.8 Hz (8.4 ms/tick) | render 0.5 fps (107.3 ms/frame, 42.2 to show on gpu) | run-ahead on (36, 9.2 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (9.0 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (9.59 ms each)
+[pace] frame gaps: median 1129.5 ms, 99% 1129.5 ms, longest 1129.5 ms; 0 of 1 frames came late
+[draw] own thread: 102.2 fps (placing 0.03 ms, showing 3.63 ms; 89 carried on past the tick; corrections at new ticks: median 21.5, 90% 86.6, largest 434.7 units; the motion came 16.0 ms after the tick was due, 90% within 37.5, at most 47.4); frame gaps: median 8.1 ms, 99% 33.7 ms, longest 172.0 ms; 7 of 205 frames came late; last scene 93 draws, 24450 vertices, 20 even-odd, 395 antialiased, triangles made in 6.93 ms, 36 HUD uploads of 1920x1080 (6.6 MB), placed on the card: 34 scenes sent, 48.7 MB, 8225 points, 1900 polygons kept; card 3.01 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (6.1 ms/tick) | render 1.0 fps (91.5 ms/frame, 42.2 to show on gpu) | run-ahead on (36, 7.8 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (5.9 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (7.93 ms each)
+[pace] frame gaps: median 1102.8 ms, 99% 1102.8 ms, longest 1102.8 ms; 0 of 2 frames came late
+[draw] own thread: 104.2 fps (placing 0.02 ms, showing 3.36 ms; 66 carried on past the tick; corrections at new ticks: median 5.7, 90% 46.1, largest 294.0 units; the motion came 13.5 ms after the tick was due, 90% within 33.8, at most 59.6); frame gaps: median 8.1 ms, 99% 23.2 ms, longest 144.3 ms; 6 of 209 frames came late; last scene 303 draws, 41451 vertices, 19 even-odd, 598 antialiased, triangles made in 5.99 ms, 37 HUD uploads of 1920x1080 (4.2 MB), placed on the card: 35 scenes sent, 44.2 MB, 12783 points, 2813 polygons kept; card 2.61 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.7 Hz (9.6 ms/tick) | render 1.0 fps (120.8 ms/frame, 49.1 to show on gpu) | run-ahead on (36, 11.2 ms each; 34 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (10.6 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (11.63 ms each)
+[pace] frame gaps: median 1133.6 ms, 99% 1133.6 ms, longest 1133.6 ms; 0 of 2 frames came late
+[draw] own thread: 89.1 fps (placing 0.02 ms, showing 5.99 ms; 106 carried on past the tick; corrections at new ticks: median 27.5, 90% 105.6, largest 663.6 units; the motion came 23.4 ms after the tick was due, 90% within 36.3, at most 48.1); frame gaps: median 8.3 ms, 99% 171.2 ms, longest 223.1 ms; 18 of 179 frames came late; last scene 244 draws, 39942 vertices, 21 even-odd, 531 antialiased, triangles made in 10.25 ms, 33 HUD uploads of 1920x1080 (6.8 MB), placed on the card: 31 scenes sent, 63.3 MB, 12703 points, 2734 polygons kept; card 2.55 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (8.5 ms/tick) | render 1.0 fps (104.5 ms/frame, 41.5 to show on gpu) | run-ahead on (35, 10.2 ms each; 35 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 34 times (10.4 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 34 times (12.74 ms each)
+[pace] frame gaps: median 1075.1 ms, 99% 1075.1 ms, longest 1075.1 ms; 0 of 2 frames came late
+[draw] own thread: 102.7 fps (placing 0.04 ms, showing 3.29 ms; 92 carried on past the tick; corrections at new ticks: median 7.7, 90% 39.9, largest 693.3 units; the motion came 17.4 ms after the tick was due, 90% within 22.7, at most 30.1); frame gaps: median 8.1 ms, 99% 23.6 ms, longest 155.5 ms; 4 of 206 frames came late; last scene 56 draws, 27351 vertices, 28 even-odd, 492 antialiased, triangles made in 8.11 ms, 37 HUD uploads of 1920x1080 (5.4 MB), placed on the card: 35 scenes sent, 58.7 MB, 7191 points, 1784 polygons kept; card 2.16 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (6.0 ms/tick) | render 1.0 fps (90.5 ms/frame, 39.4 to show on gpu) | run-ahead on (36, 8.1 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (5.7 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (7.69 ms each)
+[pace] frame gaps: median 1066.6 ms, 99% 1066.6 ms, longest 1066.6 ms; 0 of 2 frames came late
+[draw] own thread: 107.2 fps (placing 0.02 ms, showing 1.97 ms; 57 carried on past the tick; corrections at new ticks: median 5.0, 90% 37.1, largest 252.3 units; the motion came 12.6 ms after the tick was due, 90% within 17.5, at most 27.1); frame gaps: median 8.3 ms, 99% 13.0 ms, longest 114.6 ms; 2 of 215 frames came late; last scene 19 draws, 15594 vertices, 9 even-odd, 362 antialiased, triangles made in 4.08 ms, 38 HUD uploads of 1920x1080 (3.9 MB), placed on the card: 36 scenes sent, 30.1 MB, 3919 points, 1023 polygons kept; card 1.88 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (5.1 ms/tick) | render 1.0 fps (81.0 ms/frame, 41.8 to show on gpu) | run-ahead on (36, 6.6 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (3.3 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (5.04 ms each)
+[pace] frame gaps: median 1065.8 ms, 99% 1065.8 ms, longest 1065.8 ms; 0 of 2 frames came late
+[draw] own thread: 108.5 fps (placing 0.02 ms, showing 1.98 ms; 51 carried on past the tick; corrections at new ticks: median 3.6, 90% 14.2, largest 234.5 units; the motion came 11.4 ms after the tick was due, 90% within 15.2, at most 52.8); frame gaps: median 8.3 ms, 99% 28.3 ms, longest 105.0 ms; 7 of 218 frames came late; last scene 17 draws, 15882 vertices, 8 even-odd, 364 antialiased, triangles made in 3.85 ms, 38 HUD uploads of 1920x1080 (0.2 MB), placed on the card: 36 scenes sent, 28.1 MB, 3977 points, 1032 polygons kept; card 1.88 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (5.3 ms/tick) | render 1.0 fps (81.8 ms/frame, 38.4 to show on gpu) | run-ahead on (37, 7.1 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 37 times (3.4 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 37 times (5.32 ms each)
+[pace] frame gaps: median 1097.5 ms, 99% 1097.5 ms, longest 1097.5 ms; 0 of 2 frames came late
+[draw] own thread: 107.3 fps (placing 0.02 ms, showing 2.06 ms; 60 carried on past the tick; corrections at new ticks: median 4.6, 90% 31.5, largest 234.1 units; the motion came 12.4 ms after the tick was due, 90% within 16.8, at most 50.4); frame gaps: median 8.3 ms, 99% 16.3 ms, longest 126.1 ms; 4 of 215 frames came late; last scene 143 draws, 15864 vertices, 8 even-odd, 364 antialiased, triangles made in 4.06 ms, 36 HUD uploads of 1920x1080 (0.3 MB), placed on the card: 34 scenes sent, 26.5 MB, 3971 points, 1032 polygons kept; card 1.88 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.5 Hz (5.1 ms/tick) | render 1.0 fps (75.5 ms/frame, 37.4 to show on gpu) | run-ahead on (37, 6.9 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 37 times (3.5 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 37 times (5.16 ms each)
+[pace] frame gaps: median 1064.9 ms, 99% 1064.9 ms, longest 1064.9 ms; 0 of 2 frames came late
+[draw] own thread: 108.3 fps (placing 0.02 ms, showing 1.97 ms; 63 carried on past the tick; corrections at new ticks: median 4.1, 90% 7.5, largest 304.3 units; the motion came 12.1 ms after the tick was due, 90% within 21.0, at most 56.0); frame gaps: median 8.3 ms, 99% 21.2 ms, longest 117.3 ms; 4 of 228 frames came late; last scene 13 draws, 15834 vertices, 6 even-odd, 364 antialiased, triangles made in 4.11 ms, 40 HUD uploads of 1920x1080 (0.3 MB), placed on the card: 38 scenes sent, 29.6 MB, 3963 points, 1029 polygons kept; card 0.25 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (5.1 ms/tick) | render 1.0 fps (79.0 ms/frame, 38.7 to show on gpu) | run-ahead on (36, 6.8 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (3.4 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (5.08 ms each)
+[pace] frame gaps: median 1093.1 ms, 99% 1093.1 ms, longest 1093.1 ms; 0 of 2 frames came late
+[draw] own thread: 107.5 fps (placing 0.02 ms, showing 1.88 ms; 60 carried on past the tick; corrections at new ticks: median 3.3, 90% 26.7, largest 334.4 units; the motion came 12.3 ms after the tick was due, 90% within 15.4, at most 34.1); frame gaps: median 8.2 ms, 99% 16.2 ms, longest 119.7 ms; 4 of 225 frames came late; last scene 14 draws, 15732 vertices, 7 even-odd, 364 antialiased, triangles made in 3.81 ms, 39 HUD uploads of 1920x1080 (0.2 MB), placed on the card: 37 scenes sent, 28.8 MB, 3943 points, 1024 polygons kept; card 0.24 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (4.9 ms/tick) | render 0.5 fps (87.9 ms/frame, 43.6 to show on gpu) | run-ahead on (37, 7.0 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 37 times (3.3 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 37 times (5.03 ms each)
+[pace] frame gaps: median 1095.5 ms, 99% 1095.5 ms, longest 1095.5 ms; 0 of 1 frames came late
+[draw] own thread: 113.1 fps (placing 0.02 ms, showing 1.88 ms; 56 carried on past the tick; corrections at new ticks: median 5.4, 90% 27.1, largest 274.5 units; the motion came 12.0 ms after the tick was due, 90% within 14.3, at most 37.5); frame gaps: median 8.2 ms, 99% 14.0 ms, longest 118.8 ms; 2 of 227 frames came late; last scene 138 draws, 15660 vertices, 6 even-odd, 362 antialiased, triangles made in 3.90 ms, 37 HUD uploads of 1920x1080 (0.3 MB), placed on the card: 36 scenes sent, 28.0 MB, 3947 points, 1022 polygons kept; card 2.97 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (5.1 ms/tick) | render 1.0 fps (84.0 ms/frame, 40.2 to show on gpu) | run-ahead on (36, 6.6 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (3.3 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (4.99 ms each)
+[pace] frame gaps: median 1095.6 ms, 99% 1095.6 ms, longest 1095.6 ms; 0 of 2 frames came late
+[draw] own thread: 108.0 fps (placing 0.02 ms, showing 1.70 ms; 51 carried on past the tick; corrections at new ticks: median 3.0, 90% 6.0, largest 224.2 units; the motion came 11.3 ms after the tick was due, 90% within 15.8, at most 59.6); frame gaps: median 8.2 ms, 99% 14.6 ms, longest 110.5 ms; 3 of 216 frames came late; last scene 15 draws, 15726 vertices, 7 even-odd, 364 antialiased, triangles made in 3.61 ms, 38 HUD uploads of 1920x1080 (0.4 MB), placed on the card: 36 scenes sent, 28.0 MB, 3941 points, 1024 polygons kept; card 2.05 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (5.3 ms/tick) | render 1.0 fps (81.5 ms/frame, 41.7 to show on gpu) | run-ahead on (38, 6.4 ms each; 38 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 37 times (3.3 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 37 times (4.90 ms each)
+[pace] frame gaps: median 1106.9 ms, 99% 1106.9 ms, longest 1106.9 ms; 0 of 2 frames came late
+[draw] own thread: 106.0 fps (placing 0.02 ms, showing 2.26 ms; 62 carried on past the tick; corrections at new ticks: median 5.5, 90% 7.6, largest 309.2 units; the motion came 12.5 ms after the tick was due, 90% within 16.5, at most 34.6); frame gaps: median 8.2 ms, 99% 31.9 ms, longest 125.1 ms; 4 of 212 frames came late; last scene 35 draws, 23292 vertices, 17 even-odd, 402 antialiased, triangles made in 3.93 ms, 37 HUD uploads of 1920x1080 (3.3 MB), placed on the card: 35 scenes sent, 28.0 MB, 6982 points, 1559 polygons kept; card 2.04 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.8 Hz (6.7 ms/tick) | render 1.0 fps (96.9 ms/frame, 43.4 to show on gpu) | run-ahead on (37, 8.8 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (6.8 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (7.75 ms each)
+[pace] frame gaps: median 1080.6 ms, 99% 1080.6 ms, longest 1080.6 ms; 0 of 2 frames came late
+[draw] own thread: 101.6 fps (placing 0.02 ms, showing 4.27 ms; 94 carried on past the tick; corrections at new ticks: median 10.3, 90% 61.4, largest 556.7 units; the motion came 19.8 ms after the tick was due, 90% within 30.0, at most 56.5); frame gaps: median 8.1 ms, 99% 34.6 ms, longest 157.3 ms; 12 of 204 frames came late; last scene 50 draws, 33840 vertices, 25 even-odd, 442 antialiased, triangles made in 8.88 ms, 37 HUD uploads of 1920x1080 (15.4 MB), placed on the card: 35 scenes sent, 61.8 MB, 10744 points, 2467 polygons kept; card 2.94 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.5 Hz (8.9 ms/tick) | render 1.0 fps (108.4 ms/frame, 41.4 to show on gpu) | run-ahead on (34, 10.7 ms each; 34 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 33 times (10.4 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 33 times (12.12 ms each)
+[pace] frame gaps: median 1149.5 ms, 99% 1149.5 ms, longest 1149.5 ms; 0 of 2 frames came late
+[draw] own thread: 99.9 fps (placing 0.02 ms, showing 3.93 ms; 96 carried on past the tick; corrections at new ticks: median 9.0, 90% 44.9, largest 506.6 units; the motion came 19.1 ms after the tick was due, 90% within 25.7, at most 33.5); frame gaps: median 8.1 ms, 99% 171.9 ms, longest 177.7 ms; 7 of 200 frames came late; last scene 248 draws, 36135 vertices, 19 even-odd, 488 antialiased, triangles made in 8.48 ms, 33 HUD uploads of 1920x1080 (2.8 MB), placed on the card: 31 scenes sent, 55.8 MB, 12127 points, 2830 polygons kept; card 2.79 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (8.0 ms/tick) | render 1.0 fps (98.9 ms/frame, 41.8 to show on gpu) | run-ahead on (35, 10.0 ms each; 35 checked, 2 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (10.1 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (11.20 ms each)
+[pace] frame gaps: median 1057.5 ms, 99% 1057.5 ms, longest 1057.5 ms; 0 of 2 frames came late
+[draw] own thread: 103.9 fps (placing 0.02 ms, showing 3.46 ms; 95 carried on past the tick; corrections at new ticks: median 5.7, 90% 65.0, largest 562.5 units; the motion came 17.7 ms after the tick was due, 90% within 24.8, at most 50.9); frame gaps: median 8.2 ms, 99% 17.1 ms, longest 146.7 ms; 6 of 208 frames came late; last scene 106 draws, 30792 vertices, 15 even-odd, 400 antialiased, triangles made in 7.83 ms, 37 HUD uploads of 1920x1080 (2.2 MB), placed on the card: 35 scenes sent, 57.7 MB, 10824 points, 2462 polygons kept; card 2.73 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (7.6 ms/tick) | render 1.0 fps (102.8 ms/frame, 42.2 to show on gpu) | run-ahead on (36, 10.4 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (8.5 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (10.86 ms each)
+[pace] frame gaps: median 1113.0 ms, 99% 1113.0 ms, longest 1113.0 ms; 0 of 2 frames came late
+[draw] own thread: 103.2 fps (placing 0.02 ms, showing 3.12 ms; 75 carried on past the tick; corrections at new ticks: median 4.3, 90% 28.6, largest 384.5 units; the motion came 15.5 ms after the tick was due, 90% within 25.3, at most 47.5); frame gaps: median 8.2 ms, 99% 16.8 ms, longest 151.3 ms; 4 of 207 frames came late; last scene 47 draws, 24924 vertices, 23 even-odd, 363 antialiased, triangles made in 7.36 ms, 36 HUD uploads of 1920x1080 (14.9 MB), placed on the card: 34 scenes sent, 49.9 MB, 7854 points, 1730 polygons kept; card 3.02 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (6.5 ms/tick) | render 0.9 fps (99.9 ms/frame, 45.7 to show on gpu) | run-ahead on (38, 8.8 ms each; 38 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 37 times (5.8 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 37 times (8.94 ms each)
+[pace] frame gaps: median 1094.2 ms, 99% 1094.2 ms, longest 1094.2 ms; 0 of 2 frames came late
+[draw] own thread: 104.8 fps (placing 0.02 ms, showing 3.36 ms; 75 carried on past the tick; corrections at new ticks: median 6.3, 90% 37.2, largest 414.1 units; the motion came 13.7 ms after the tick was due, 90% within 23.5, at most 28.0); frame gaps: median 7.9 ms, 99% 29.7 ms, longest 143.7 ms; 10 of 214 frames came late; last scene 20 draws, 19998 vertices, 10 even-odd, 360 antialiased, triangles made in 5.94 ms, 37 HUD uploads of 1920x1080 (11.3 MB), placed on the card: 35 scenes sent, 40.1 MB, 5703 points, 1329 polygons kept; card 0.24 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (5.7 ms/tick) | render 0.5 fps (87.0 ms/frame, 41.9 to show on gpu) | run-ahead on (37, 7.3 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 37 times (4.5 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 37 times (7.10 ms each)
+[pace] frame gaps: median 1009.9 ms, 99% 1009.9 ms, longest 1009.9 ms; 0 of 1 frames came late
+[draw] own thread: 111.9 fps (placing 0.02 ms, showing 2.49 ms; 63 carried on past the tick; corrections at new ticks: median 6.5, 90% 31.4, largest 318.9 units; the motion came 13.3 ms after the tick was due, 90% within 18.3, at most 47.3); frame gaps: median 8.3 ms, 99% 14.6 ms, longest 134.0 ms; 3 of 224 frames came late; last scene 45 draws, 24189 vertices, 29 even-odd, 410 antialiased, triangles made in 5.01 ms, 38 HUD uploads of 1920x1080 (8.6 MB), placed on the card: 37 scenes sent, 33.2 MB, 7585 points, 1711 polygons kept; card 2.18 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.5 Hz (6.7 ms/tick) | render 1.0 fps (91.9 ms/frame, 41.0 to show on gpu) | run-ahead on (36, 8.8 ms each; 35 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (7.5 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (8.18 ms each)
+[pace] frame gaps: median 1137.2 ms, 99% 1137.2 ms, longest 1137.2 ms; 0 of 2 frames came late
+[draw] own thread: 103.3 fps (placing 0.02 ms, showing 3.99 ms; 110 carried on past the tick; corrections at new ticks: median 17.5, 90% 121.9, largest 422.9 units; the motion came 21.6 ms after the tick was due, 90% within 51.8, at most 63.1); frame gaps: median 7.8 ms, 99% 35.9 ms, longest 158.6 ms; 16 of 207 frames came late; last scene 144 draws, 17370 vertices, 14 even-odd, 364 antialiased, triangles made in 6.50 ms, 36 HUD uploads of 1920x1080 (11.5 MB), placed on the card: 34 scenes sent, 45.7 MB, 4875 points, 1177 polygons kept; card 2.67 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (8.1 ms/tick) | render 1.0 fps (94.4 ms/frame, 40.4 to show on gpu) | run-ahead on (37, 9.5 ms each; 37 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (6.6 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (6.51 ms each)
+[pace] frame gaps: median 1092.8 ms, 99% 1092.8 ms, longest 1092.8 ms; 0 of 2 frames came late
+[draw] own thread: 106.4 fps (placing 0.02 ms, showing 2.30 ms; 59 carried on past the tick; corrections at new ticks: median 3.6, 90% 17.4, largest 396.9 units; the motion came 13.6 ms after the tick was due, 90% within 18.1, at most 49.1); frame gaps: median 8.2 ms, 99% 32.2 ms, longest 127.6 ms; 5 of 213 frames came late; last scene 15 draws, 17658 vertices, 7 even-odd, 359 antialiased, triangles made in 4.34 ms, 38 HUD uploads of 1920x1080 (2.1 MB), placed on the card: 36 scenes sent, 31.3 MB, 5498 points, 1305 polygons kept; card 1.75 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (5.6 ms/tick) | render 1.0 fps (87.7 ms/frame, 42.8 to show on gpu) | run-ahead on (36, 7.5 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (5.6 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (6.02 ms each)
+[pace] frame gaps: median 1041.4 ms, 99% 1041.4 ms, longest 1041.4 ms; 0 of 2 frames came late
+[draw] own thread: 103.8 fps (placing 0.02 ms, showing 2.40 ms; 57 carried on past the tick; corrections at new ticks: median 5.1, 90% 51.5, largest 389.5 units; the motion came 13.6 ms after the tick was due, 90% within 18.4, at most 59.1); frame gaps: median 8.2 ms, 99% 16.7 ms, longest 152.4 ms; 4 of 208 frames came late; last scene 9 draws, 12501 vertices, 4 even-odd, 182 antialiased, triangles made in 4.36 ms, 37 HUD uploads of 1920x1080 (1.9 MB), placed on the card: 35 scenes sent, 30.1 MB, 2848 points, 832 polygons kept; card 1.83 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.9 Hz (5.9 ms/tick) | render 1.0 fps (100.1 ms/frame, 43.8 to show on gpu) | run-ahead on (36, 7.5 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (3.9 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (4.76 ms each)
+[pace] frame gaps: median 1070.9 ms, 99% 1070.9 ms, longest 1070.9 ms; 0 of 2 frames came late
+[draw] own thread: 105.2 fps (placing 0.04 ms, showing 2.36 ms; 58 carried on past the tick; corrections at new ticks: median 35.0, 90% 68.0, largest 325.2 units; the motion came 12.9 ms after the tick was due, 90% within 16.9, at most 26.8); frame gaps: median 8.2 ms, 99% 16.1 ms, longest 130.4 ms; 4 of 211 frames came late; last scene 53 draws, 23214 vertices, 27 even-odd, 630 antialiased, triangles made in 4.01 ms, 36 HUD uploads of 1920x1080 (0.2 MB), placed on the card: 34 scenes sent, 26.2 MB, 5325 points, 1427 polygons kept; card 2.27 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (5.4 ms/tick) | render 1.0 fps (88.7 ms/frame, 39.0 to show on gpu) | run-ahead on (36, 7.6 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 36 times (4.4 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 36 times (5.78 ms each)
+[pace] frame gaps: median 1076.2 ms, 99% 1076.2 ms, longest 1076.2 ms; 0 of 2 frames came late
+[draw] own thread: 101.6 fps (placing 0.02 ms, showing 3.06 ms; 73 carried on past the tick; corrections at new ticks: median 10.1, 90% 56.1, largest 195.5 units; the motion came 14.6 ms after the tick was due, 90% within 25.3, at most 51.0); frame gaps: median 8.1 ms, 99% 58.9 ms, longest 151.3 ms; 8 of 204 frames came late; last scene 47 draws, 23172 vertices, 24 even-odd, 426 antialiased, triangles made in 4.61 ms, 37 HUD uploads of 1920x1080 (7.2 MB), placed on the card: 35 scenes sent, 29.9 MB, 6454 points, 1545 polygons kept; card 2.53 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 18.5 Hz (6.4 ms/tick) | render 1.0 fps (108.9 ms/frame, 42.7 to show on gpu) | run-ahead on (35, 8.7 ms each; 35 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (5.9 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (8.23 ms each)
+[pace] frame gaps: median 1135.9 ms, 99% 1135.9 ms, longest 1135.9 ms; 0 of 2 frames came late
+[draw] own thread: 105.9 fps (placing 0.03 ms, showing 3.29 ms; 84 carried on past the tick; corrections at new ticks: median 7.9, 90% 60.9, largest 380.0 units; the motion came 16.2 ms after the tick was due, 90% within 31.5, at most 64.0); frame gaps: median 8.2 ms, 99% 21.5 ms, longest 156.1 ms; 8 of 216 frames came late; last scene 58 draws, 14487 vertices, 30 even-odd, 364 antialiased, triangles made in 6.08 ms, 37 HUD uploads of 1920x1080 (10.5 MB), placed on the card: 35 scenes sent, 36.1 MB, 3389 points, 936 polygons kept; card 0.24 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (5.6 ms/tick) | render 0.5 fps (74.2 ms/frame, 34.1 to show on gpu) | run-ahead on (38, 7.5 ms each; 38 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 38 times (3.9 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 38 times (5.57 ms each)
+[pace] frame gaps: median 1163.3 ms, 99% 1163.3 ms, longest 1163.3 ms; 0 of 1 frames came late
+[draw] own thread: 106.1 fps (placing 0.02 ms, showing 2.22 ms; 54 carried on past the tick; corrections at new ticks: median 4.6, 90% 42.4, largest 404.5 units; the motion came 12.1 ms after the tick was due, 90% within 16.9, at most 44.9); frame gaps: median 8.3 ms, 99% 14.6 ms, longest 137.5 ms; 4 of 225 frames came late; last scene 24 draws, 22575 vertices, 12 even-odd, 425 antialiased, triangles made in 4.48 ms, 39 HUD uploads of 1920x1080 (6.5 MB), placed on the card: 37 scenes sent, 32.9 MB, 5844 points, 1424 polygons kept; card 0.25 ms a frame, races drawn at 100%, msaa 1x
+[loop] sim 19.0 Hz (5.6 ms/tick) | render 1.0 fps (94.4 ms/frame, 49.6 to show on gpu) | run-ahead on (36, 7.6 ms each; 36 checked, 0 missed) | limit 120 fps | INGAME
+[kept] scene recorded 35 times (4.7 ms each); placed on this thread for 0 frames (0.00 ms each)
+[kept] made ready for the card 35 times (7.31 ms each)
+[pace] frame gaps: median 1078.4 ms, 99% 1078.4 ms, longest 1078.4 ms; 0 of 2 frames came late
+[autotest] finishing

@@ -1,0 +1,58 @@
+== card run b2-physx-day
+options: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.features=looks -Dnfm.physx=on -Dnfm.physx.show=true -Dnfm.weather=off -Dnfm.night=off
+exit code: 0
+killed after 420 s: False
+wall time: 157 s
+power at start: Online, 91%, High, Charging, plan unknown plan; at end: Online, 92%, High, Charging, plan unknown plan
+pictures: 324
+longest frame the card held: 190 ms (4 held)
+== stdout
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+[36;1m[+1.8s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+1.9s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+2.6s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+2.8s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+3.7s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 878 ms)[0m
+[36;1m[+3.9s] [Info] [nfm.lit.GameSparker] Loaded in 1908 ms: the loading screen's first frame after 1882 ms (the graphics card started with it), then 1 more, the longest gap 25.9 ms[0m
+[36;1m[+3.9s] [Info] [nfm.lit.Utility] Timer ended at 2001 ms[0m
+[autotest] screenshots -> %USERPROFILE%\AppData\Local\Temp\nfm-1212-smooth\b2-physx-day
+[autotest] phase null -> LOADING at 20:31:00.203600700
+[36;1m[+4.1s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 20:31:00.305640
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 20:31:04.167180500
+[36;1m[+8.1s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 3.7 s, half within 39.8 ms, 99% within 44.2 ms, longest 44 ms, card 0.4 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 20:31:06.082985700
+[36;1m[+10.2s] [Info] [nfm.lit.FrameLog] Frames in mainmenu: 26 a second over 2.1 s, half within 39.7 ms, 99% within 52.2 ms, longest 52 ms, card 0.5 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] back from the settings
+[36;1m[+17.4s] [Info] [nfm.lit.FrameLog] Frames in settings: 23 a second over 7.2 s, half within 39.8 ms, 99% within 168.7 ms, longest 200 ms, 7 late, card 0.5 ms, 9 screenshot frames left out, picture 100%[0m
+[autotest] phase SETTINGS -> MAINMENU at 20:31:13.703369400
+[autotest] phase MAINMENU -> INSTRUCTIONS at 20:31:15.347378500
+[36;1m[+25.0s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 5.9 s, half within 39.9 ms, 99% within 47.9 ms, longest 50 ms, card 0.5 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 20:31:21.262791900
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 20:31:21.465439100
+[36;1m[+26.9s] [Info] [nfm.lit.GameSparker] Race seed -6373622611865886326[0m
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 20:31:23.159031600
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 20:31:23.364085700
+[autotest] phase STAGESELECT -> PREGAME at 20:31:24.367953700
+[36;1m[+29.6s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: 2000tornados is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+29.6s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: lescrab is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+29.6s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: leadoxide is fitted with wipers on its windscreen, its model's own pipes[0m
+[36;1m[+29.6s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: formula7 is fitted with no windscreen to carry wipers, 1 pipe out of the tail[0m
+[36;1m[+29.6s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: nimi is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+29.6s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: canyenaro is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+29.6s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: drifter is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+29.6s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: 2000tornados, eyes at 0, -47, -55; 50 of 115 polygons drawn from them, the nearest 55 ahead[0m
+[autotest] phase PREGAME -> INGAME at 20:31:25.859217300
+[36;1m[+29.6s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: 3 of 7 cars have one[0m
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[36;1m[+30.0s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 7 cars and 51 of the stage's 134 pieces stand in its scene[0m
+[36;1m[+30.4s] [Info] [nfm.lit.GameSparker] The countdown began 48 ticks into the warm-up of 96 (693 ms)[0m
+[36;1m[+30.8s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 190 ms in countdown[0m
+[36;1m[+31.0s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 109 ms in countdown[0m
+[36;1m[+37s] [Info] [nfm.lit.FrameLog] Frames in countdown: 40 a second over 6.9 s, half within 19.7 ms, 99% within 98.9 ms, longest 135 ms, 36 late, card 12.3 ms, the card held 2 up (longest 190 ms), 9 screenshot frames left out, motion: 99% within 443.2 ms of even, 108 frames off by over 4 ms (worst 536.9 ms, longest 424 ms in a row), recorded scene 3%, kept scene 97%, ticks: handed over 92.2 ms after due (worst 300 ms, 89 of 89 over 15 ms; longest tick 28.2 ms, tick ahead 0.0 ms, kept scene 64.2 ms, for the card 154.3 ms)[0m
+[36;1m[+37.8s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 111 ms in race[0m
+[36;1m[+41.2s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 104 ms in race[0m
+[autotest] finishing
+== stderr
