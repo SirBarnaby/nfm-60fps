@@ -38,7 +38,7 @@
 
 ## 7. Finish
 
-- [ ] 7.1 README, docs/features pages, lesson in `docs/solutions`
+- [x] 7.1 README, docs/features pages, lesson in `docs/solutions`
 - [ ] 7.2 Cleanup pass (/simplify)
 - [ ] 7.3 Cloud gates: `cloud/build.sh`, `cloud/check.sh` (20 matched, golden same, extras 0 failed), rollback 50, looks, `openspec validate --specs --strict`
 - [ ] 7.4 PC through Remote Control on the charger: `build.ps1`, `test\verify-races.ps1`, `test\spec-check.ps1`, extras, card runs (night rain, PhysX, split), projection test; play copy

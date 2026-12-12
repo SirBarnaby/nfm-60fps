@@ -59,6 +59,15 @@ lamps work, worked out once a tick from where each car's model puts them
   working tail lights, 125 out, 0.16 of each pixel, 0.34 while it brakes.
 - **Glare**: a small bright star on each lit lamp turned to the eye, white
   at the front, red behind (brighter braking), glowing on an HDR display.
+- **With the car between ticks**: the car's lights "seem to like lag
+  behind ... the viewport" (Owner, 2026-12-12). The fans, the tail lights'
+  discs and the glare are worked out once a tick in the world, then turned
+  into the car's own frame (`CarFrame`) and drawn on it: the glare on the
+  body (`Canvas.onBody`, placed as the car's own corners are), the light on
+  the ground going with the car and lying at the ground's height
+  (`Canvas.onGround`). Every frame between the ticks shows them where the
+  car is drawn then, turned as it is, rather than where it was at the last
+  tick (`NightCheck` "a car's lights go with it").
 - Broken lamps (Damage and heat) and a wasted car light nothing; by day
   nothing of this is drawn.
 - **The rain and snow in the lights**: the car nearest the eye (the

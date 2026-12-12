@@ -75,10 +75,24 @@ From the shared pool (640 here): smoke from tyres sliding hard on the road,
 dust and falling clods off loose ground, sparks from a scraping body. Each
 moves on its own (drag, lift or gravity, a little wind) and is drawn
 smoothly between ticks. A puff is a low-poly hexagon facing the camera,
-turning slowly as it grows; a clod is a small square tumbling as it falls; a
-spark is a short glowing streak. Every corner gets its own move to the next
-tick, so the growing and turning are as smooth as the flight. The simple
-detail throws half as many.
+turning slowly as it grows; a clod is a small shard tumbling as it falls
+(three, four or five corners, each clod its own outline, `Shards`); a spark
+is a short glowing streak. Every corner gets its own move to the next tick,
+so the growing and turning are as smooth as the flight. The simple detail
+throws half as many.
+
+**Grit and crumbs from the tyres** ("rubble from the car's tires could be
+implemented also as a particle", Owner, 2026-12-12). A wheel that slips
+hard throws grains from its own pool (480): on loose ground grit of the
+ground's colours, darker and lighter, 1 to 2.2 across with a
+stone now and then (2.4 to 3.6), thrown up 3 to 9 and back from the tyre;
+on the road small dark crumbs of rubber (0.7 to 1.4) that hardly rise,
+fewer, and none from a wheel spinning on the spot on the road. How many is
+how hard the wheel slips and how much it is throwing (6 a tick at most).
+Each is a small shard that flies under gravity, bounces once and stays
+where it lands, as the race's other debris does (`Strewn`). A wheel in the
+air throws nothing. Grit is a look: it draws from its own random stream
+(`skidmarks grit`) and the race never reads it.
 
 ## Litter (`Litter`)
 
@@ -126,7 +140,10 @@ One and measures the marks: one wheel locking, hard braking, understeer, a
 power slide (wider rear arc, stronger outside wheel, countersteering), a
 handbrake 180, a stationary burnout, a T-bone, landing turning (first wheel
 first, a bounce's gap), landing backwards, two wheels and the metal scrape,
-mud onto tarmac, particles, the litter (three laps of a drift through the
+mud onto tarmac, particles, grit and crumbs (a burnout on dirt throws
+grit of the ground's colour backwards and up, all landing behind the rear
+wheels; standing still, a road burnout and a wheel spinning in the air throw
+none; a slide on the road throws only dark crumbs), the litter (three laps of a drift through the
 same corner: the first lap's bits all still there, none from a car rolling
 cleanly, stones of the ground's colour on loose ground; a car driving past
 at speed rocks and shifts a crumb, a slow car and a car far off do not),

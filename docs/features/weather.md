@@ -175,8 +175,14 @@ taillights."
 - **Crowns on the cars**: twenty points on each car's upward faces (its
   roof, bonnet and boot, chosen by area, the same every race) take turns
   every two to five ticks to throw a crown, a spike of water that stands up
-  and falls back, with a fleck to each side, drawn over the car. Cars
-  farther than 2,200 units or behind the eye are left out.
+  and falls back, with a fleck to each side, drawn on the car's body in
+  its own frame (`Canvas.onBody`), so between ticks it goes with the car
+  and turns as the car does, and stands in front of or behind the car's
+  faces by where it is (the owner, 2026-12-12: raindrops on the car "seem
+  to be stuttery, and they have a bad render order"; `WeatherCheck`
+  "the rain's crowns stay on the car"). The haze in a beam and the lights' glints on a
+  wet road go with the car the same way. Cars farther than 2,200 units or
+  behind the eye are left out.
 
 ## The wind (`Gusts`)
 

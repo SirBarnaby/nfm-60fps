@@ -37,10 +37,23 @@ seconds after it was thrown, or one making way for a new one, leaves PhysX
 and lies on where it rested as a block of its size and colour, for the rest
 of the race. Without the store (PhysX's own checks) a piece lies for 28
 seconds (snow 14) and thins out over its last second and a half; 160 at
-most, the oldest making way. Pieces within
-7000 units of the eye are drawn as boxes, lit from above, showing each face
-turned to the eye (judged by the face's own side) at either end of the tick
-drawn. Between the ticks a piece moves on and turns on about its middle
+most, the oldest making way.
+
+**Shapes.** "All physics particles right now seem to be squares ... perhaps
+we should even use a bit different shapes" (Owner, 2026-12-12). A piece is
+one of three shapes (`PieceShape`), each a convex mesh PhysX cooks once when
+it starts (`PhysWorld.load`) and scales to the piece's size, so it lands,
+rolls and comes to rest by its own faces: a thin piece (its least size under
+0.35 of its most: the panels a hit knocks off) is a **plate**, a flat
+triangular slab; any other is in turn a **wedge** (a box cut along a
+diagonal, five faces) or a **shard** (a tetrahedron, four triangles). A
+shape PhysX could not cook falls back to a box, and the log says which.
+Pieces sleep only when nearly still (`SLEEPS` 0.005), so a wedge does not
+stop balanced on an edge. A piece kept for the rest of the race lies as a
+three-cornered block (`Strewn.dropPrism`) where it was not a box. Pieces
+within 7000 units of the eye are drawn by the faces of their shape, lit from
+above, showing each face turned to the eye (judged by the face's own side,
+from its outward normal) at either end of the tick drawn. Between the ticks a piece moves on and turns on about its middle
 (`Canvas.turning`, kept on the card as points that turn about a moving
 middle, `RetainedScene.TURNING`), so a tumbling piece's corners go round
 instead of straight across from one tick's pose to the next.
@@ -71,10 +84,12 @@ and twelve seconds later lie at rest on the ground; a car driven through a
 piece lying still shoves it away; a piece comes to rest on a raised floor,
 one meets a ramp above the ground, a wall stops one; a wasted car, an
 explosion and two lumps of snow throw 9, 12 and 2 pieces; they go after
-14 and 28 seconds; never more than 160; a piece is drawn as the faces of a
-box turned to the eye and not from too far; seen from four pairs of eyes on
-opposite sides, a piece shows three faces to each eye, all six to each
-pair, and never a face turned away; a piece thrown up and bouncing for 40
+14 and 28 seconds; never more than 160; a wreck, an explosion and a hard
+hit throw wedges, shards and plates (no box), each at rest on a face of its
+own, three corners or more on the ground and none under it; a piece is
+drawn by the faces of its shape turned to the eye and not from too far;
+seen from pairs of eyes on opposite sides, a wedge, a shard and a plate
+each show every face to each pair and never a face turned away; a piece thrown up and bouncing for 40
 ticks is handed over turning, its corners turned a tick back landing on its
 pose then, their paths about its middle not bending at a tick; and with
 pieces flying about the cars for 60 ticks the race's copy is as it was.
