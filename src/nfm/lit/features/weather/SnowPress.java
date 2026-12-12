@@ -161,6 +161,8 @@ final class SnowPress {
         int j1;
         /** Over a bump or a crater's bowl: not drawn (the bed there is not this map's). */
         boolean off;
+        /** The frame ({@link #frame}) it was last drawn whole in: its hole cut out of the bed. */
+        int wholeIn = -1;
         /* this frame: the cells drawn (c0..c1, r0..r1), at steps of {@code step}, and how far off */
         int c0;
         int c1;
@@ -192,7 +194,8 @@ final class SnowPress {
     private Tile spare;
     private int now;
     private float deep = 1F;
-    /* this frame's tiles to draw, the farthest first, and those far off drawn as marks */
+    /* this frame's tiles to draw, the farthest first, and those far off drawn as marks; frames counted */
+    private int frame;
     private Tile[] shown = new Tile[64];
     private int showing;
     private Tile[] farTiles = new Tile[64];
@@ -333,6 +336,19 @@ final class SnowPress {
         tiles.remove(key(t.ix, t.iz));
         t.newer = spare;
         spare = t;
+    }
+
+    /** For the checks: lets the tile holding {@code (x, z)} go, as the cap lets one go. */
+    void forget(float x, float z) {
+        Tile t = tile(Math.floorDiv((int) Math.floor(x / cell), CELLS), Math.floorDiv((int) Math.floor(z / cell), CELLS));
+        if (t != null) {
+            drop(t);
+        }
+    }
+
+    /** The side of a tile at the quality set now. */
+    float tileSide() {
+        return tileSide;
     }
 
     private Tile tile(int ix, int iz) {
@@ -1011,6 +1027,7 @@ final class SnowPress {
      * each one's cells out of the bed (before the bed is drawn).
      */
     void holes(Ahead eye) {
+        frame++;
         showing = 0;
         fars = 0;
         drawnTiles = 0;
@@ -1062,6 +1079,7 @@ final class SnowPress {
             if (showing == shown.length) {
                 shown = Arrays.copyOf(shown, showing * 2);
             }
+            t.wholeIn = frame;
             shown[showing++] = t;
         }
         // shown runs nearest first: draw() takes it from the end
@@ -1137,12 +1155,19 @@ final class SnowPress {
         int i1 = t.c1 + 1;
         int j0 = t.r0;
         int j1 = t.r1 + 1;
+        // which of the tiles about it are drawn whole: beside one that is not, the bed is not cut out, so a corner on
+        // their edge shows the bed and a rut rises to it there (no slit where a rut meets the bed beside it)
+        boolean west = whole(t.ix - 1, t.iz);
+        boolean east = whole(nx);
+        boolean south = whole(t.ix, t.iz - 1);
+        boolean north = whole(nz);
         for (int j = j0; j <= j1; j += s) {
             for (int i = i0; i <= i1; i += s) {
                 int k = j * (CELLS + 1) + i;
                 beds[k] = bed(t, i, j);
                 boolean edge = i == i0 || i == i1 || j == j0 || j == j1;
-                tops[k] = edge || s == 1 ? top(t, nx, nz, nxz, i, j) : most(t, nx, nz, nxz, i, j, s, beds[k]);
+                tops[k] = !besideWhole(t, i, j, west, east, south, north, nxz) ? beds[k]
+                        : edge || s == 1 ? top(t, nx, nz, nxz, i, j) : most(t, nx, nz, nxz, i, j, s, beds[k]);
             }
         }
         for (int j = j0; j <= j1; j += s) {
@@ -1182,6 +1207,43 @@ final class SnowPress {
                 cell(canvas, eye, x0, z0, i, j, s, lit, shade, soft);
             }
         }
+    }
+
+    /** Whether the tile {@code (ix, iz)} is drawn whole this frame. */
+    private boolean whole(int ix, int iz) {
+        return whole(tile(ix, iz));
+    }
+
+    private boolean whole(Tile o) {
+        return o != null && o.wholeIn == frame;
+    }
+
+    /**
+     * Whether every tile but {@code t} that shares its corner (i, j) is drawn whole this frame ({@code west} to
+     * {@code north} the ones beside it, {@code nxz} the next along both): a corner inside it has none.
+     */
+    private boolean besideWhole(Tile t, int i, int j, boolean west, boolean east, boolean south, boolean north,
+            Tile nxz) {
+        boolean w = i == 0;
+        boolean e = i == CELLS;
+        boolean so = j == 0;
+        boolean no = j == CELLS;
+        if (!w && !e && !so && !no) {
+            return true;
+        }
+        if (w && !west || e && !east || so && !south || no && !north) {
+            return false;
+        }
+        if (e && no) {
+            return whole(nxz);
+        }
+        if (w && so) {
+            return whole(t.ix - 1, t.iz - 1);
+        }
+        if (e && so) {
+            return whole(t.ix + 1, t.iz - 1);
+        }
+        return !(w && no) || whole(t.ix - 1, t.iz + 1);
     }
 
     /**

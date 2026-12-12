@@ -133,6 +133,7 @@ public final class WeatherCheck {
             c.cellsWithoutGarbage();
             c.trenchesCutAnywhere();
             c.trenchWallsBetweenTicks();
+            c.trenchBesideATileLetGo();
             c.wipers();
             c.wipersFromTheHelmet();
             c.snowTrailsAndHeaps();
@@ -2957,6 +2958,81 @@ public final class WeatherCheck {
                 && missing == 0, missing + " of " + facing + " faces of pressed snow turned to the eye of a frame"
                 + " between ticks were left out at the tick (the eye moved up to 250 ahead, aside, up and down; "
                 + atTick.size() + " faces drawn at the tick)");
+    }
+
+    /**
+     * Where the tiles' cap has let a tile of a trench go (the oldest, on Ultra often in sight), the trench in the
+     * next tile rises to the bed at their edge: no slit between it and the bed beside it (the card's frames of
+     * fa92097, i2 034: a long white slit beside the trench after another car pushed the player's).
+     */
+    private void trenchBesideATileLetGo() {
+        backCars = "check";
+        lowCars = true;
+        start(Weather.SNOW);
+        backCars = null;
+        lowCars = false;
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        v.x[0] = 61000F;
+        v.z[0] = -47000F;
+        float from = v.z[0];
+        for (int t = 0; t < 30; t++) {
+            drive(40F, 0F, true);
+        }
+        float side = snow.press.tileSide();
+        float border = (float) Math.ceil((from + 400F) / side) * side;
+        snow.press.forget(v.x[0], border - side / 2F); // the tile before the edge goes: the one after keeps its rut
+        canvas.keeping = true;
+        frame(v.x[0] + 30F, 100F, border - 500F, 0F, 0F, WeatherFeature.SNOW_FIELD_ITEM,
+                WeatherFeature.SNOW_FIELD_ITEM + 1);
+        canvas.keeping = false;
+        float worst = 0F;
+        float deepest = Float.NaN;
+        int met = 0;
+        for (float x = v.x[0] - 70F; x <= v.x[0] + 70F; x += 2F) {
+            float tile = drawnTop(x, border + 0.1F, true);
+            float bed = drawnTop(x, border - 0.1F, false);
+            if (Float.isNaN(tile) || Float.isNaN(bed)) {
+                continue;
+            }
+            met++;
+            worst = Math.max(worst, bed - tile);
+            float floor = drawnTop(x, border + side / 2F, true);
+            deepest = Float.isNaN(deepest) || floor < deepest ? floor : deepest;
+        }
+        check(F, "where the tiles' cap lets a trench's tile go, the trench rises to the bed beside it", met >= 40
+                && worst < 2F && deepest < SnowBed.deep(weather.depth) * 0.5F,
+                "across the edge of the tile let go, " + met + " points: the bed stands at most " + n(worst)
+                        + " over the pressed tile's edge (the rut inside it " + n(deepest) + " high, the bed "
+                        + n(SnowBed.deep(weather.depth)) + " deep)");
+    }
+
+    /**
+     * How high the topmost polygon kept at {@code (x, z)} stands over the ground: of the pressed tiles' faces
+     * (their corners on the cells' grid) if {@code tiles}, else of the bed's facets; NaN if none.
+     */
+    private float drawnTop(float x, float z, boolean tiles) {
+        float cell = weather.snow.press.tileSide() / SnowPress.CELLS;
+        float best = Float.NaN;
+        for (float[] c : canvas.kept) {
+            int n = c.length / 3;
+            boolean grid = n == 3;
+            for (int i = 0; grid && i < n; i++) {
+                grid = Math.abs(c[i * 3] / cell - Math.round(c[i * 3] / cell)) < 1e-3F
+                        && Math.abs(c[i * 3 + 2] / cell - Math.round(c[i * 3 + 2] / cell)) < 1e-3F;
+            }
+            if (grid != tiles) {
+                continue;
+            }
+            for (int k = 1; k + 1 < n; k++) {
+                float h = inTriangle(c[0], c[1], c[2], c[k * 3], c[k * 3 + 1], c[k * 3 + 2], c[k * 3 + 3],
+                        c[k * 3 + 4], c[k * 3 + 5], x, z);
+                if (!Float.isNaN(h) && (Float.isNaN(best) || Fall.GROUND - h > best)) {
+                    best = Fall.GROUND - h;
+                }
+            }
+        }
+        return best;
     }
 
     /** The faces of the pressed snow drawn from the eye at {@code (x, y, z)} looking along z: their corners. */
