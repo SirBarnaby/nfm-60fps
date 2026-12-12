@@ -30,8 +30,9 @@ public final class ScenePoints {
 
     /**
      * What {@link #depthPoint} gives for a corner on a sky or ground band's
-     * edge: it lies behind everything, so whatever has a depth hides it and
-     * it hides nothing (the owner, 2026-12-10: whatever is nearest shows).
+     * edge, or of the far scenery (mountains, clouds): it lies behind
+     * everything, so whatever has a depth hides it and it hides nothing (the
+     * owner, 2026-12-10: whatever is nearest shows).
      */
     public static final int FARTHEST = -2;
 
@@ -41,16 +42,30 @@ public final class ScenePoints {
      * which coordinate, -1 for none, as recorded), with {@code kinds} the
      * points' kinds: -1 for a corner kept as a value, which lies on the lens
      * (a drop on it, a flash) and so in front of everything;
-     * {@link #FARTHEST} for one on a sky or ground band's edge. A corner the
-     * game worked out on screen (a dust puff, a burning wreck's shape) has
-     * the depth of what it belongs to, as near as that reaches
-     * (RetainedScene.reach). The one rule the card's depth test
-     * (SceneGeometry) and software's (RetainedScene.cornerDepth, which the
-     * draw-order probe reads too) read a corner's depth by.
+     * {@link #FARTHEST} for one on a sky or ground band's edge, and for one
+     * of the far scenery ({@link #farScenery}). A corner the game worked out
+     * on screen (a dust puff, a burning wreck's shape) has the depth of what
+     * it belongs to, as near as that reaches (RetainedScene.reach). The one
+     * rule the card's depth test (SceneGeometry) and software's
+     * (RetainedScene.cornerDepth, which the draw-order probe reads too) read
+     * a corner's depth by, with {@code points} the points' data.
      */
-    public static int depthPoint(int[] kinds, int codeX, int codeY) {
+    public static int depthPoint(int[] kinds, float[] points, int codeX, int codeY) {
         int point = codeX >= 0 ? codeX >> 1 : codeY >= 0 ? codeY >> 1 : -1;
-        return point < 0 ? -1 : kinds[point] == HORIZON ? FARTHEST : point;
+        return point < 0 ? -1 : kinds[point] == HORIZON || farScenery(kinds, points, point) ? FARTHEST : point;
+    }
+
+    /**
+     * Whether {@code point} is one of the far scenery's: a point that moves
+     * with the camera divided (the game places mountains in a world 30 times
+     * smaller, clouds 20 times, so they creep past as if very far off;
+     * RetainedScene.camera's divisor). Its placed depth is the small
+     * world's, a thirtieth of the real one (a twentieth for the clouds), so
+     * it would hide a car or a hoop well in front of the real mountain; the
+     * real one lies past everything on the stage, so it lies behind it all.
+     */
+    static boolean farScenery(int[] kinds, float[] points, int point) {
+        return kinds[point] == CAMERA && points[point * STRIDE + 3] != 1F;
     }
     /** Car slots the shader has constants for: as many as a race can have. */
     public static final int CAR_SLOTS = 51;

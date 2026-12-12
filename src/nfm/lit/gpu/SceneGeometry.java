@@ -1530,8 +1530,9 @@ final class SceneGeometry {
      */
     static final int ROLE_MARK = 200;
     /**
-     * Added to the role of each vertex of a sky or ground band (a corner on
-     * its edge, {@link ScenePoints#FARTHEST}): it lies behind everything, so
+     * Added to the role of each vertex of a sky or ground band or of the far
+     * scenery, mountains and clouds (a corner {@link ScenePoints#FARTHEST}):
+     * it lies behind everything, so
      * the depth test hides it wherever anything with a depth is, and it
      * writes none; role / 100 in the vertex shader.
      */
@@ -1551,7 +1552,7 @@ final class SceneGeometry {
     private int[] refY = new int[16];
     /** Whether the polygon being built lies on the lens ({@link #ROLE_NO_DEPTH}). */
     private boolean depthless;
-    /** Whether the polygon being built is a sky or ground band, behind everything ({@link #ROLE_FAR}). */
+    /** Whether the polygon being built is a sky or ground band or far scenery, behind everything ({@link #ROLE_FAR}). */
     private boolean far;
     /** Whether the polygons being built are a mark laid on a surface ({@link #ROLE_MARK}). */
     private boolean mark;
@@ -1747,7 +1748,7 @@ final class SceneGeometry {
         for (int k = 0; k < n; k++) {
             int cx = code < 0 ? -1 : p.codes[code + k];
             int cy = code < 0 ? -1 : p.codes[code + n + k];
-            int depthPoint = ScenePoints.depthPoint(p.kinds, cx, cy);
+            int depthPoint = ScenePoints.depthPoint(p.kinds, p.points, cx, cy);
             far |= depthPoint == ScenePoints.FARTHEST;
             depthless |= depthPoint == -1;
             if (cx >= 0 && cy >= 0) {

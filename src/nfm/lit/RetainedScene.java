@@ -177,7 +177,10 @@ final class RetainedScene implements SoftDepth.Corners {
      * A point at {@code (x, y, z)} from the camera as recorded, before the
      * camera turns it, which moves with the camera divided by
      * {@code divisor} and is projected with {@code Utility.ys}'s near limit
-     * {@code nearZ}.
+     * {@code nearZ}. A divisor other than 1 marks the far scenery (30 the
+     * mountains, 20 the clouds), which the depth test puts behind
+     * everything (ScenePoints.depthPoint): never pass one for anything that
+     * must hide what is behind it.
      */
     int camera(float x, float y, float z, int divisor, int nearZ) {
         return add(CAMERA, x, y, z, 1F / divisor, nearZ, 0F, 0F);
@@ -334,8 +337,8 @@ final class RetainedScene implements SoftDepth.Corners {
      * placed them. The polygon count, then per polygon where its exact x
      * corners start in the scene's data, its corner count and each corner's
      * depth ({@link #cornerDepth}): NaN for a corner kept as a value (on the
-     * lens), infinite for one on a sky or ground band's edge
-     * (ScenePoints#depthPoint, as the card's depth test has it).
+     * lens), infinite for one on a sky or ground band's edge or of the far
+     * scenery (ScenePoints#depthPoint, as the card's depth test has it).
      */
     void writeDepths(java.io.DataOutputStream out) throws java.io.IOException {
         out.writeInt(polygonCount);
@@ -366,13 +369,14 @@ final class RetainedScene implements SoftDepth.Corners {
      * Polygon {@code p}'s corner {@code k}'s depth from the camera as
      * {@link #realize} last placed it: NaN for a corner kept as a value,
      * which lies on the lens, and infinite for one on a sky or ground band's
-     * edge, which lies behind everything (ScenePoints#depthPoint).
+     * edge or of the far scenery (mountains, clouds), which lies behind
+     * everything (ScenePoints#depthPoint).
      */
     @Override
     public float cornerDepth(int p, int k) {
         int n = polygons[p * 3 + 1];
         int code = polygons[p * 3 + 2];
-        int point = nfm.lit.gpu.ScenePoints.depthPoint(kinds, codes[code + k], codes[code + n + k]);
+        int point = nfm.lit.gpu.ScenePoints.depthPoint(kinds, points, codes[code + k], codes[code + n + k]);
         if (point == nfm.lit.gpu.ScenePoints.FARTHEST) {
             return Float.POSITIVE_INFINITY;
         }
