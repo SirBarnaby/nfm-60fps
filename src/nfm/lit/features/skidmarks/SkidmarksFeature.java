@@ -20,7 +20,11 @@ import nfm.lit.features.RaceView;
  * loose ground carries its colour onto the road for a while ("carry the
  * surface's colour"); sliding wheels throw smoke on the road, dust and
  * clods on loose ground, and a body scraping the road sparks and leaves a
- * metal scrape ("Skidding leaves particles"). What a slide sheds stays on
+ * metal scrape ("Skidding leaves particles"). A wheel spinning or sliding on
+ * loose ground throws grit and small stones back from the tyre, and one
+ * sliding on the road flings crumbs of rubber; they bounce, settle and stay
+ * (effects, "Tyres throw grit"; the owner, 2026-12-12: "maybe rubble from the
+ * car's tires could be implemented also as a particle"). What a slide sheds stays on
  * the track and is stirred by the cars driving past ({@link Litter}, "The
  * track is littered by the end of a race").
  * <p>
@@ -45,9 +49,16 @@ public final class SkidmarksFeature implements Feature {
     static final int GROUND_ITEM = MarkRing.CAPACITY;
     static final int PARTICLE = 2 * MarkRing.CAPACITY;
     static final int PARTICLES = 640;
+    /** Items: from {@link #GRIT}, a grain of grit or a crumb of rubber (a pool of its own, so the smoke is as it was). */
+    static final int GRIT = PARTICLE + PARTICLES;
+    static final int GRITS = 480;
     /** Items: every bit of litter on the road; from {@link #LITTER}, the slot of a bit on a ramp. */
     static final int LITTER_GROUND = MarkRing.CAPACITY + 1;
-    static final int LITTER = PARTICLE + PARTICLES;
+    static final int LITTER = GRIT + GRITS;
+    /** Grains a wheel throws a tick at most, with the full detail and a slide at its strongest. */
+    static final int GRIT_MOST = 6;
+    /** How fast grit falls, units a tick each tick: it lives longer than it flies, so it lands and stays. */
+    private static final float GRIT_FALLS = 0.9F;
 
     private static final float DEG = (float) (Math.PI / 180D);
     /** Pieces farther than this from the eye are not drawn: the fog has hidden them. */
@@ -72,8 +83,12 @@ public final class SkidmarksFeature implements Feature {
     final SkidSlip slip = new SkidSlip();
     final MarkRing ring = new MarkRing();
     final Particles particles = new Particles(PARTICLES);
+    final Particles grit = new Particles(GRITS);
     final Litter litter = new Litter();
     private final Dice dice = new Dice(0L, ID);
+    /** The grit's own dice, so the smoke, clods and litter fall as they did before there was grit. */
+    private final Dice gritDice = new Dice(0L, GRIT_DICE);
+    private static final String GRIT_DICE = ID + " grit";
     private float windX;
     private float windZ;
     private int cars;
@@ -132,9 +147,11 @@ public final class SkidmarksFeature implements Feature {
         ring.fit(wheels + cars);
         ring.clear();
         particles.clear();
+        grit.clear();
         litter.start(race);
         slip.reset();
         dice.reset(race.seed, ID);
+        gritDice.reset(race.seed, GRIT_DICE);
         windX = dice.between(-0.6F, 0.6F);
         windZ = dice.between(-0.6F, 0.6F);
     }
@@ -155,6 +172,7 @@ public final class SkidmarksFeature implements Feature {
             body(race, c);
         }
         particles.tick(windX, windZ);
+        grit.tick(windX, windZ);
         litter.tick(race);
     }
 
@@ -262,6 +280,7 @@ public final class SkidmarksFeature implements Feature {
         laidVX[at] = race.wheelVX[at];
         laidVZ[at] = race.wheelVZ[at];
         throwFrom(race, c, at, s, loose, y);
+        throwGrit(race, c, at, kind, loose, y, hx, hz);
         litter.shed(race.wheelX[at], y, race.wheelZ[at], race.wheelVX[at], race.wheelVZ[at], intensity[at], loose,
                 race.groundRgb[at], race.onRamp[at]);
     }
@@ -304,6 +323,54 @@ public final class SkidmarksFeature implements Feature {
                     false);
             particles.floor(slot, y);
             particles.keep(slot); // a clod stays where it falls (every piece that lands stays: Strewn)
+        }
+    }
+
+    /**
+     * What wheel {@code at} of car {@code c} (on the ground, its mark of {@code kind} going on, pointing
+     * {@code (hx, hz)}) digs up: on loose ground grit and small stones in the ground's colours, darker and
+     * lighter, back from the tyre as far as it spins (a third of how much faster it turns than it rolls), out
+     * along its slide and up; on the road crumbs of rubber, from a sliding tyre only. Each is a small shard
+     * that falls, bounces once and stays where it lands.
+     */
+    private void throwGrit(RaceView race, int c, int at, int kind, boolean loose, float y, float hx, float hz) {
+        if (!loose && kind == SkidSlip.SPIN) {
+            return;
+        }
+        int count = Math.round(GRIT_MOST * intensity[at] * throwing * (loose ? 1F : 0.4F));
+        if (count == 0) {
+            return;
+        }
+        float vx = race.wheelVX[at];
+        float vz = race.wheelVZ[at];
+        float along = vx * hx + vz * hz;
+        // the tread throws back as fast as it spins; the slide carries it out to the side
+        float back = Math.max(0F, race.slipLong[at]) / 3F;
+        float sideX = vx - hx * along;
+        float sideZ = vz - hz * along;
+        float x = race.wheelX[at] - hx * TYRE * 0.5F;
+        float z = race.wheelZ[at] - hz * TYRE * 0.5F;
+        for (int k = 0; k < count; k++) {
+            float up;
+            float size;
+            int rgb;
+            if (loose) {
+                up = gritDice.between(3F, 9F);
+                // grit, and now and then a small stone
+                size = gritDice.next() < 0.15F ? gritDice.between(2.4F, 3.6F) : gritDice.between(1F, 2.2F);
+                rgb = Rgb.times(race.groundRgb[at], gritDice.between(0.55F, 1.15F));
+            } else {
+                up = gritDice.between(1.5F, 4F);
+                size = gritDice.between(0.7F, 1.4F);
+                rgb = Rgb.times(RUBBER[SkidSlip.NONE], gritDice.between(0.8F, 1.5F));
+            }
+            float across = gritDice.between(-0.4F, 0.4F) * TYRE;
+            int slot = grit.add(x + hz * across, y - 2F, z - hx * across,
+                    hx * (along * 0.3F - back) + sideX * 0.5F + gritDice.between(-1.2F, 1.2F), -up,
+                    hz * (along * 0.3F - back) + sideZ * 0.5F + gritDice.between(-1.2F, 1.2F),
+                    2F * up / GRIT_FALLS + gritDice.between(4F, 10F), size, size, rgb, 1F, 0.02F, -GRIT_FALLS, false);
+            grit.floor(slot, y);
+            grit.keep(slot);
         }
     }
 
@@ -399,12 +466,15 @@ public final class SkidmarksFeature implements Feature {
         }
         litter.queue(queue, LITTER_GROUND, LITTER);
         particles.queue(queue, PARTICLE);
+        grit.queue(queue, GRIT);
     }
 
     @Override
     public void draw(Canvas canvas, int item) {
         if (item >= LITTER) {
             litter.draw(canvas, item - LITTER);
+        } else if (item >= GRIT) {
+            grit.draw(canvas, item - GRIT);
         } else if (item >= PARTICLE) {
             particles.draw(canvas, item - PARTICLE);
         } else if (item == LITTER_GROUND) {

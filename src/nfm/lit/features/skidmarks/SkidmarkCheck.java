@@ -57,6 +57,7 @@ public final class SkidmarkCheck {
         c.mudOntoTarmac();
         c.bentWheelWavy();
         c.particlesMove();
+        c.gritFromTheTyres();
         c.litterStays();
         c.litterSways();
         c.draws();
@@ -724,6 +725,115 @@ public final class SkidmarkCheck {
         }
         check(F, "particles", live >= 0 && moved > 0.1F, marks.particles.count() + " particles; one moved "
                 + n(moved) + " in a tick with no car near");
+    }
+
+    /**
+     * Tyres throw grit (effects, "Tyres throw grit"; the owner, 2026-12-12: "maybe rubble from the car's tires
+     * could be implemented also as a particle"): a burnout on dirt throws grit in the ground's colours back from
+     * the spinning tyres, rising and falling back to the ground behind them, where it stays; a slide on the road
+     * flings dark crumbs of rubber, a burnout on the road none; a wheel in the air throws nothing.
+     */
+    private void gritFromTheTyres() {
+        start();
+        nfm.lit.features.Strewn.raceStarts(v);
+        try {
+            // a burnout on dirt, standing: the rear wheels spin, the car does not move
+            int thrown = 0;
+            int back = 0;
+            int rising = 0;
+            int earthy = 0;
+            int seen = 0;
+            boolean[] known = new boolean[marks.grit.capacity()];
+            float[] vel = new float[3];
+            for (int t = 0; t < 12; t++) {
+                place(0F, 0F, 0F, 0F, 0F, 25F, 0);
+                for (int w = 0; w < RaceView.WHEELS; w++) {
+                    v.surface[w] = 1;
+                }
+                tick();
+                for (int i = 0; i < marks.grit.capacity(); i++) {
+                    if (marks.grit.position(i, p) && !known[i]) {
+                        known[i] = true;
+                        thrown++;
+                        marks.grit.velocity(i, vel);
+                        back += vel[2] < 0F ? 1 : 0;
+                        rising += vel[1] < 0F ? 1 : 0;
+                        earthy += nearGround(marks.grit.color(i)) ? 1 : 0;
+                    }
+                }
+            }
+            // then it stands still: every grain comes down behind the wheels and stays
+            for (int t = 0; t < 60; t++) {
+                place(0F, 0F, 0F, 0F, 0F, 0F, 0);
+                v.contact[0] = v.contact[1] = v.contact[2] = v.contact[3] = false;
+                tick();
+            }
+            nfm.lit.features.Strewn kept = nfm.lit.features.Strewn.RACE;
+            int behind = 0;
+            for (int i = 0; i < kept.count(); i++) {
+                kept.position(i, p);
+                behind += p[2] < KEY_Z[RL] ? 1 : 0;
+            }
+            seen = kept.count();
+            int flying = marks.grit.count();
+            // a burnout on the road: no crumbs; a slide on the road: dark crumbs
+            start();
+            for (int t = 0; t < 12; t++) {
+                place(0F, 0F, 0F, 0F, 0F, 25F, 0);
+                tick();
+            }
+            int burnoutCrumbs = marks.grit.count();
+            start();
+            int dark = 0;
+            int crumbs = 0;
+            float psi = 0F;
+            for (int t = 0; t < 20; t++) {
+                drift(psi, false);
+                psi += 40F / 1500F / DEG;
+            }
+            for (int i = 0; i < marks.grit.capacity(); i++) {
+                if (marks.grit.position(i, p)) {
+                    crumbs++;
+                    int rgb = marks.grit.color(i);
+                    dark += Math.max(rgb >> 16 & 0xff, Math.max(rgb >> 8 & 0xff, rgb & 0xff)) <= 0x50 ? 1 : 0;
+                }
+            }
+            // spinning in the air: nothing
+            start();
+            for (int t = 0; t < 12; t++) {
+                place(0F, 0F, 0F, 0F, 0F, 25F, 0);
+                for (int w = 0; w < RaceView.WHEELS; w++) {
+                    v.surface[w] = 1;
+                    v.contact[w] = false;
+                }
+                tick();
+            }
+            int inTheAir = marks.grit.count();
+            check(F, "grit from the tyres", thrown >= 20 && back == thrown && rising == thrown && earthy == thrown
+                    && flying == 0 && behind >= thrown * 9 / 10 && burnoutCrumbs == 0 && crumbs >= 10
+                    && dark == crumbs && inTheAir == 0,
+                    "a burnout on dirt: " + thrown + " grains thrown, " + back + " back from the tyres, " + rising
+                            + " rising, " + earthy + " in the ground's colours; a second later " + flying
+                            + " in the air, " + seen + " lying with the clods the slide threw, " + behind
+                            + " of them behind the rear wheels; a burnout on"
+                            + " the road: " + burnoutCrumbs + " crumbs; a slide on the road: " + crumbs + " crumbs, "
+                            + dark + " dark; spinning in the air: " + inTheAir);
+        } finally {
+            nfm.lit.features.Strewn.raceEnds();
+        }
+    }
+
+    /** True if {@code rgb} is the check's ground colour, darker or lighter (55% to 115% of it). */
+    private boolean nearGround(int rgb) {
+        int g = v.groundColor;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            float want = g >> shift & 0xff;
+            float got = rgb >> shift & 0xff;
+            if (got < want * 0.5F - 2F || got > want * 1.2F + 2F) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /* ------------------------------------------------------------- litter */

@@ -27,9 +27,9 @@
 
 ## 5. Tyre grit
 
-- [ ] 5.1 `SkidmarksFeature`: grit and rubber crumbs from spinning and sliding tyres; own dice
-- [ ] 5.2 Check: grit on dirt flies back and lands; crumbs on tarmac; none from a wheel in the air
-- [ ] 5.3 Picture: a car spinning on dirt
+- [x] 5.1 `SkidmarksFeature`: grit and rubber crumbs from spinning and sliding tyres; own dice and pool
+- [x] 5.2 Check: grit on dirt flies back and lands; crumbs on tarmac; none from a wheel in the air
+- [x] 5.3 Picture: a car sliding on sand (software)
 
 ## 6. Lamps
 
