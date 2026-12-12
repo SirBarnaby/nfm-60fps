@@ -1,0 +1,7 @@
+> powershell -NoProfile -ExecutionPolicy Bypass -File test\blind-review.ps1 -Quota
+(run from the worktree's root at d7a7456, 2026-12-12 16:06:19, 6 s)
+
+Codex's limits: 5-hour limit 0% used (resets Sat 12 Dec 21:06), weekly limit 9% used (resets Tue 15 Dec 02:02); the workspace's spend cap is reached, but the plan's included use is still allowed
+codex quota: room (every limit under 80%)
+
+exit code: 0
