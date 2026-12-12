@@ -57,9 +57,11 @@ final class CarState {
     final float[] rayV = new float[STARS * RAYS];
     final boolean[] windowBroken = new boolean[2];
 
-    /* the lights */
+    /* the lights, and the hard hits each end has taken: the second breaks its lamps (or one heavy hit) */
     boolean frontBroken;
     boolean rearBroken;
+    int frontHits;
+    int rearHits;
 
     /* each wheel bent (degrees) or flat */
     final float[] bent = new float[RaceView.WHEELS];
@@ -161,6 +163,8 @@ final class CarState {
         Arrays.fill(windowBroken, false);
         frontBroken = false;
         rearBroken = false;
+        frontHits = 0;
+        rearHits = 0;
         Arrays.fill(bent, 0F);
         Arrays.fill(flat, false);
         Arrays.fill(scratches, 0);

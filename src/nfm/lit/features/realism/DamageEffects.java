@@ -19,12 +19,14 @@ import nfm.lit.features.Weather;
  */
 final class DamageEffects {
 
-    /** A hit this hard breaks a light, crushes a radiator, bends a wheel. */
+    /** A hit this hard cracks a light (the second breaks it), crushes a radiator, bends a wheel. */
     static final float HARD = 90F;
-    /** This hard shatters a side window. */
+    /** This hard shatters a side window, and breaks the lights on the end it hits at once. */
     static final float HEAVY = 170F;
     /** A wheel hit this hard goes flat. */
     static final float FLAT = HEAVY * 1.3F;
+    /** The hard hits on an end that break its lamps (one heavy hit does at once). */
+    static final int LAMP_HITS = 2;
     /** The most a wheel bends, degrees. */
     static final float MOST_BENT = 9F;
     /** How fast debris falls, units a tick each tick (about the world's gravity). */
@@ -319,10 +321,13 @@ final class DamageEffects {
                 s.ram = Math.min(1F, s.ram + RAM + (force - HARD) / 400F);
             }
             if (!across) {
+                // a lamp takes a hard hit; the second one on its end, or one heavy hit, breaks it (the owner,
+                // 2026-12-12: "the headlights and taillights of a car should brake a little bit harder")
+                boolean heavy = force >= HEAVY;
                 if (front) {
-                    s.frontBroken = true;
+                    s.frontBroken |= ++s.frontHits >= LAMP_HITS || heavy;
                 } else {
-                    s.rearBroken = true;
+                    s.rearBroken |= ++s.rearHits >= LAMP_HITS || heavy;
                 }
             }
             float degrees = Math.min(MOST_BENT, 3F + (force - HARD) / 25F);

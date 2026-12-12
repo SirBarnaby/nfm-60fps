@@ -33,8 +33,8 @@
 
 ## 6. Lamps
 
-- [ ] 6.1 `DamageEffects`/`CarState`: lamps crack on a hard hit, break on the second or a heavy one; repair clears
-- [ ] 6.2 `RealismCheck` "lamps take two hard hits"
+- [x] 6.1 `DamageEffects`/`CarState`: lamps crack on a hard hit, break on the second or a heavy one; repair clears
+- [x] 6.2 `RealismCheck` "lights work and break": whole after one hard hit, dark after the second or a heavy one
 
 ## 7. Finish
 
