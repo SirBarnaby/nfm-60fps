@@ -1,0 +1,60 @@
+card-look: pictures of the hidden card runs of e58125b (tree b83c522f), looked at by Claude on the PC, 2026-12-12
+All at 1920x1080. File names are N-ingame-Xms-gpuscene.png (the frame the card drew); boxes are x0,y0,x1,y1 in that
+picture. The ms in a name is not race time. Run c was asked for with snow (features=looks turns snow on), where tyre
+grit is off on purpose (5db0827), so two dry daylight runs were added: b2-physx-day and c2-grit-dry.
+
+1. LIGHTS AND RAIN ON THE CARS (a-nightrain, f-night10): right
+   - Beams start at each car's own headlights, halos are centred on the tail lamps, the red ground patch lies square
+     behind each car. Standing, turning, sliding and airborne cars alike; none drifts or lags behind its car.
+     a-nightrain 16 (0,435,1200,1080), 17, 24, 30; f-night10 16 (600,540,1800,1080), 30 and 44 (720,380,1200,880).
+   - The card's picture and the software picture of the same moment place every lamp, beam and halo the same:
+     a-nightrain 16, both files (0,435,1200,1080).
+   - Splash crowns are small spikes on roofs, bonnets and windows, not through a body and not floating:
+     a-nightrain 16 (390,890,780,1080), 24 (780,570,1140,830); f-night10 16, 30.
+   - Looks crude: every see-through thing (beams, halos, patches, rain crowns, drops, smoke) is a fixed 4x4 dot
+     pattern on the card and a smooth blend in software. Deliberate (SceneList.DITHER), and older than this change.
+   - Where smoke crosses a tail light's ground patch the patch disappears instead of showing through, because both use
+     the same dots: a-nightrain 24.
+   - The red ground patch has a straight front edge and a small gap to the car: f-night10 44 (720,380,1200,880).
+   What a still picture cannot show: whether a light stutters from one frame to the next. The projection test and the
+   smoothness checks in ExtrasCheck cover the placing; the owner's eye on the play copy has the last word.
+
+2. PHYSX PIECES (b-physx, b2-physx-day): right
+   - Wedges, shards and thin plates, each face shaded on its own, no missing or inside-out face, no cube.
+     b-physx 20 (760,480,1260,880), 24 (720,620,1280,880), 36, 52;
+     b2-physx-day 26 (860,640,1480,1080), 40 (1520,760,1920,1060); g1-split-gpu 22 (300,0,1500,540).
+   - In a hard crash many plates start from one spot and overlap there for a moment: b2-physx-day 26.
+
+3. TYRE GRIT (c-grit, c2-grit-dry): there, but too small to judge its shape
+   - Dry ground: sand-coloured specks, some lighter and some darker, behind the sliding wheels and lying along the
+     marks: c2-grit-dry 22 (240,540,1100,1000). Only 3 to 6 pixels each, so crumb, shard or square cannot be told.
+   - In snow no grit at all (c-grit), by design.
+   - Rubber crumbs on the road: none could be picked out in any card picture. The extras check counts 47 thrown.
+   - Still looks square: about half of the snow lumps thrown up in snow. They are wedges, not boxes (PhysxFeature.lumps
+     takes wedge and shard in turn), but a wedge's three long sides are rectangles of nearly equal length, so seen from
+     the side it reads as a little box; the shards next to them read as triangles. b-physx 20 (885,790,975,860),
+     24 (860,790,940,860), 52 (920,830,1010,910). The owner asked for no squares, so this is a remaining gap.
+
+4. ORDER, FLICKER, GAPS
+   - Nothing that belongs behind a car was drawn over one, no black gap, no flicker pattern in the pictures looked at.
+   - ONE FAULT: with the card's depth test on (the normal way) the far mountain hides the lower half of a repair hoop
+     standing in front of it; with the test off the hoop is whole: e-depth depth-007 (300,280,420,400).
+     Hoops looked whole in the a-nightrain, c-grit, c2-grit-dry and g1 pictures. No file under src\nfm\lit\gpu changed
+     between 1ee8c5e and e58125b, so it was there before this change.
+   - Depth test, largest difference of the 20 shots (number 14, 5.49% of pixels): overlapping ground patches swap
+     order, shade (39,34,83) against (42,35,85), hardly visible.
+   - Solid pale hexagons among see-through puffs (c2-grit-dry 22, f-night10 30): the game's own dust, solid as in the
+     original everywhere but in snow (ContO, FeatureBridge.dustCover). Not a fault.
+   - First race picture all white (a-nightrain 13, b-physx 17, f-night10 13, g1 08): the opening flash, as in earlier
+     rounds. f-night10 69 is pale all over: lightning.
+
+5. SPLIT SCREEN (g1-split-gpu, g2-split-soft)
+   - On the card both panes show beams, halos, red patches, lit rain, pieces, marks and smoke on their own cars:
+     g1 12, 13 (420,120,1620,1060), 14, 22 (300,0,1500,540).
+   - In software both panes show the same things, with smooth blends in place of dots: g2 18, 19, 22, 23, 28, 31, and the
+     second race 40 to 43. g2 26 is pale all over: lightning. The run went through two races, the pause menu and the
+     results screen.
+   - No card frame can be held in software, so g2 says nothing about the card.
+
+VERDICT: the lights, the rain on the cars and the PhysX pieces look right on the card, one player and split. Gaps left:
+the snow lumps that read as boxes, grit too small to see as rubble, and the older hidden lower half of a far hoop.

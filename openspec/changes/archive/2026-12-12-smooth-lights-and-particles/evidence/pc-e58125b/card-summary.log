@@ -1,0 +1,12 @@
+card runs of 863ef17, started 2026-12-12T20:25:35, power Online, 89%, High, Charging, plan unknown plan
+a-nightrain: exit 0 killed=False 159s pictures=308 cardHolds=2 longestHeld=181ms power=Online, 89%, High, Charging, plan unknown plan -> Online, 89%, High, Charging, plan unknown plan
+b-physx: exit 0 killed=False 158s pictures=251 cardHolds=36 longestHeld=320ms power=Online, 89%, High, Charging, plan unknown plan -> Online, 91%, High, Charging, plan unknown plan
+b2-physx-day: exit 0 killed=False 157s pictures=324 cardHolds=4 longestHeld=190ms power=Online, 91%, High, Charging, plan unknown plan -> Online, 92%, High, Charging, plan unknown plan
+c-grit: exit 0 killed=False 160s pictures=260 cardHolds=22 longestHeld=359ms power=Online, 92%, High, Charging, plan unknown plan -> Online, 93%, High, Charging, plan unknown plan
+c2-grit-dry: exit 0 killed=False 157s pictures=339 cardHolds=2 longestHeld=256ms power=Online, 93%, High, Charging, plan unknown plan -> Online, 94%, High, Charging, plan unknown plan
+d-projection: exit 0 killed=False 160s pictures=311 cardHolds=6 longestHeld=303ms power=Online, 94%, High, Charging, plan unknown plan -> Online, 95%, High, Charging, plan unknown plan
+e-depth: exit 0 killed=False 164s pictures=312 cardHolds=2 longestHeld=216ms power=Online, 95%, High, Charging, plan unknown plan -> Online, 95%, High, Charging, plan unknown plan
+f-night10: exit 0 killed=False 164s pictures=266 cardHolds=4 longestHeld=154ms power=Online, 96%, High, Charging, plan unknown plan -> Online, 96%, High, Charging, plan unknown plan
+g1-split-gpu: exit 0 killed=False 182s pictures=240 cardHolds=7 longestHeld=187ms power=Online, 97%, High, Charging, plan unknown plan -> Online, 97%, High, Charging, plan unknown plan
+g2-split-soft: exit 0 killed=False 132s pictures=124 cardHolds=0 longestHeld=0ms power=Online, 97%, High, Charging, plan unknown plan -> Online, 98%, High, Charging, plan unknown plan
+card done 2026-12-12T20:55:19, power Online, 98%, High, Charging, plan unknown plan

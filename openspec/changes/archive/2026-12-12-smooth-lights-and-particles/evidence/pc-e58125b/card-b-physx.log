@@ -1,0 +1,92 @@
+== card run b-physx
+options: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.features=looks -Dnfm.physx=on -Dnfm.physx.show=true
+exit code: 0
+killed after 420 s: False
+wall time: 158 s
+power at start: Online, 89%, High, Charging, plan unknown plan; at end: Online, 91%, High, Charging, plan unknown plan
+pictures: 251
+longest frame the card held: 320 ms (36 held)
+== stdout
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+[36;1m[+2.1s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+2.1s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+3.0s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+3.1s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+5.1s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 2012 ms)[0m
+[36;1m[+5.2s] [Info] [nfm.lit.GameSparker] Loaded in 2993 ms: the loading screen's first frame after 2972 ms (the graphics card started with it), then 1 more, the longest gap 21.7 ms[0m
+[36;1m[+5.3s] [Info] [nfm.lit.Utility] Timer ended at 3099 ms[0m
+[autotest] screenshots -> %USERPROFILE%\AppData\Local\Temp\nfm-1212-smooth\b-physx
+[autotest] phase null -> LOADING at 20:28:22.817290600
+[36;1m[+5.6s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 20:28:23.122290
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 20:28:27.436618400
+[36;1m[+10.1s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.1 s, half within 40.0 ms, 99% within 47.3 ms, longest 47 ms, card 0.5 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 20:28:29.306069400
+[36;1m[+12.2s] [Info] [nfm.lit.FrameLog] Frames in mainmenu: 26 a second over 2.1 s, half within 39.7 ms, 99% within 52.2 ms, longest 52 ms, card 0.5 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] back from the settings
+[36;1m[+19.0s] [Info] [nfm.lit.FrameLog] Frames in settings: 23 a second over 6.8 s, half within 39.7 ms, 99% within 132.6 ms, longest 140 ms, 9 late, card 1.8 ms, 9 screenshot frames left out, picture 100%[0m
+[autotest] phase SETTINGS -> MAINMENU at 20:28:36.493490900
+[autotest] phase MAINMENU -> INSTRUCTIONS at 20:28:37.698907300
+[36;1m[+25.9s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 5.7 s, half within 40.0 ms, 99% within 43.3 ms, longest 45 ms, card 1.0 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 20:28:43.440445500
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 20:28:43.656962800
+[36;1m[+27.5s] [Info] [nfm.lit.GameSparker] Race seed -5925815601153266467[0m
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 20:28:45.055749200
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 20:28:46.900640
+[autotest] phase STAGESELECT -> PREGAME at 20:28:47.954521400
+[36;1m[+31.8s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: 2000tornados is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+31.8s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: canyenaro is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+31.8s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: maxrevenge is fitted with wipers on its windscreen, 2 side pipes along the sills[0m
+[36;1m[+31.8s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: leadoxide is fitted with wipers on its windscreen, its model's own pipes[0m
+[36;1m[+31.8s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: formula7 is fitted with no windscreen to carry wipers, 1 pipe out of the tail[0m
+[36;1m[+31.8s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: nimi is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+31.8s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: drifter is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+31.9s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: 2000tornados, eyes at 0, -47, -55; 50 of 115 polygons drawn from them, the nearest 55 ahead[0m
+[36;1m[+31.9s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: maxrevenge's part is 8 polygons, 22.0 wide, from 48.0 to 80.0 along the car and -45.0 to -26.0 down it[0m
+[36;1m[+31.9s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: 4 of 7 cars have one[0m
+[autotest] phase PREGAME -> INGAME at 20:28:49.341476500
+[autotest] the race: stage 1, lamps lit, 40 stars, made night by night mode, 2 checkpoint gates
+[36;1m[+32.2s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 7 cars and 51 of the stage's 134 pieces stand in its scene[0m
+[36;1m[+32.6s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Snow on stage 1, 1090 pieces of bank along its roads[0m
+[36;1m[+34.0s] [Info] [nfm.lit.GameSparker] The countdown began 63 ticks into the warm-up of 96 (804 ms)[0m
+[36;1m[+34.7s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 135 ms in countdown[0m
+[36;1m[+45.8s] [Info] [nfm.lit.FrameLog] Frames in countdown: 36 a second over 13.0 s, half within 21.9 ms, 99% within 107.8 ms, longest 116 ms, 45 late, card 23.7 ms, the card held 1 up (longest 135 ms), 11 screenshot frames left out, motion: 99% within 1360.2 ms of even, 163 frames off by over 4 ms (worst 1453.6 ms, longest 553 ms in a row), recorded scene 2%, kept scene 98%, ticks: handed over 296.9 ms after due (worst 582 ms, 25 of 25 over 15 ms; longest tick 50.3 ms, tick ahead 0.0 ms, kept scene 162.8 ms, for the card 181.0 ms)[0m
+[36;1m[+49.9s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 190 ms in race[0m
+[36;1m[+50.1s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 122 ms in race[0m
+[36;1m[+50.6s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 120 ms in race[0m
+[36;1m[+52.4s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 213 ms in race[0m
+[36;1m[+52.7s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 198 ms in race[0m
+[36;1m[+52.9s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 186 ms in race[0m
+[36;1m[+54.3s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 233 ms in race[0m
+[36;1m[+54.6s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 185 ms in race[0m
+[36;1m[+54.9s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 235 ms in race[0m
+[36;1m[+55.2s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 202 ms in race[0m
+[36;1m[+55.5s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 181 ms in race[0m
+[36;1m[+56.9s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 166 ms in race[0m
+[36;1m[+57.2s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 155 ms in race[0m
+[36;1m[+57.4s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 170 ms in race[0m
+[36;1m[+57.6s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 141 ms in race[0m
+[36;1m[+58s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 195 ms in race[0m
+[36;1m[+1.0min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 151 ms in race[0m
+[36;1m[+1.0min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 244 ms in race[0m
+[36;1m[+1.0min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 320 ms in race[0m
+[36;1m[+1.0min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 201 ms in race[0m
+[36;1m[+1.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 287 ms in race[0m
+[36;1m[+1.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 239 ms in race[0m
+[36;1m[+1.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 153 ms in race[0m
+[36;1m[+1.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 158 ms in race[0m
+[36;1m[+1.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 116 ms in race[0m
+[36;1m[+1.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 190 ms in race[0m
+[36;1m[+1.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 142 ms in race[0m
+[36;1m[+1.7min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 101 ms in race[0m
+[36;1m[+1.8min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 152 ms in race[0m
+[36;1m[+1.8min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 116 ms in race[0m
+[36;1m[+1.8min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 102 ms in race[0m
+[36;1m[+2.5min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 112 ms in race[0m
+[36;1m[+2.5min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 127 ms in race[0m
+[36;1m[+2.5min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 218 ms in race[0m
+[autotest] finishing
+[36;1m[+2.6min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 246 ms in race[0m
+== stderr

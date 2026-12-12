@@ -1,0 +1,57 @@
+== card run c2-grit-dry
+options: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.features=looks -Dnfm.autotest.keys=0:U,30:UL,38:U -Dnfm.weather=off -Dnfm.night=off
+exit code: 0
+killed after 420 s: False
+wall time: 157 s
+power at start: Online, 93%, High, Charging, plan unknown plan; at end: Online, 94%, High, Charging, plan unknown plan
+pictures: 339
+longest frame the card held: 256 ms (2 held)
+== stdout
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+[36;1m[+2.0s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+2s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+3.4s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+3.7s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+4.5s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1279 ms)[0m
+[36;1m[+4.7s] [Info] [nfm.lit.GameSparker] Loaded in 2462 ms: the loading screen's first frame after 2402 ms (the graphics card started with it), then 1 more, the longest gap 59.3 ms[0m
+[36;1m[+4.7s] [Info] [nfm.lit.Utility] Timer ended at 2630 ms[0m
+[autotest] screenshots -> %USERPROFILE%\AppData\Local\Temp\nfm-1212-smooth\c2-grit-dry
+[autotest] phase null -> LOADING at 20:36:19.930882200
+[36;1m[+5.0s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 20:36:20.136014800
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 20:36:24.584949400
+[36;1m[+9.6s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.2 s, half within 39.8 ms, 99% within 56.6 ms, longest 57 ms, card 0.5 ms, 1 screenshot frames left out, picture 100%[0m
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 20:36:26.545737400
+[36;1m[+11.8s] [Info] [nfm.lit.FrameLog] Frames in mainmenu: 26 a second over 2.2 s, half within 40.4 ms, 99% within 55.5 ms, longest 55 ms, card 0.5 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] back from the settings
+[36;1m[+19.3s] [Info] [nfm.lit.FrameLog] Frames in settings: 20 a second over 7.5 s, half within 39.8 ms, 99% within 290.1 ms, longest 359 ms, 10 late, card 0.5 ms, 9 screenshot frames left out, picture 100%[0m
+[autotest] phase SETTINGS -> MAINMENU at 20:36:34.486835
+[autotest] phase MAINMENU -> INSTRUCTIONS at 20:36:36.181969500
+[36;1m[+27.2s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 6.2 s, half within 40.0 ms, 99% within 52.8 ms, longest 86 ms, 1 late, card 0.4 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 20:36:42.430829600
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 20:36:42.532892300
+[36;1m[+28.9s] [Info] [nfm.lit.GameSparker] Race seed 1584780961609461923[0m
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 20:36:44.057492600
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 20:36:44.259722400
+[autotest] phase STAGESELECT -> PREGAME at 20:36:45.518457100
+[36;1m[+31.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: 2000tornados is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+32.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: canyenaro is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+32.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: maxrevenge is fitted with wipers on its windscreen, 2 side pipes along the sills[0m
+[36;1m[+32.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: formula7 is fitted with no windscreen to carry wipers, 1 pipe out of the tail[0m
+[36;1m[+32.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: leadoxide is fitted with wipers on its windscreen, its model's own pipes[0m
+[36;1m[+32.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: lescrab is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+32.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: drifter is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+32.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: 2000tornados, eyes at 0, -47, -55; 50 of 115 polygons drawn from them, the nearest 55 ahead[0m
+[autotest] phase PREGAME -> INGAME at 20:36:47.127766800
+[autotest] the race: stage 1, lamps off, no stars, 2 checkpoint gates
+[36;1m[+32.0s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: maxrevenge's part is 8 polygons, 22.0 wide, from 48.0 to 80.0 along the car and -45.0 to -26.0 down it[0m
+[36;1m[+32.0s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: 4 of 7 cars have one[0m
+[36;1m[+32.3s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 7 cars and 51 of the stage's 134 pieces stand in its scene[0m
+[36;1m[+32.9s] [Info] [nfm.lit.GameSparker] The countdown began 53 ticks into the warm-up of 96 (771 ms)[0m
+[36;1m[+33.4s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 256 ms in countdown[0m
+[36;1m[+40.0s] [Info] [nfm.lit.FrameLog] Frames in countdown: 50 a second over 7.6 s, half within 17.5 ms, 99% within 61.0 ms, longest 99 ms, 29 late, card 10.5 ms, the card held 1 up (longest 257 ms), 9 screenshot frames left out, motion: 99% within 590.8 ms of even, 154 frames off by over 4 ms (worst 632.7 ms, longest 347 ms in a row), recorded scene 2%, kept scene 98%, ticks: handed over 79.1 ms after due (worst 389 ms, 104 of 104 over 15 ms; longest tick 44.9 ms, tick ahead 0.0 ms, kept scene 96.5 ms, for the card 219.4 ms)[0m
+[36;1m[+2.5min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 109 ms in race[0m
+[autotest] finishing
+== stderr

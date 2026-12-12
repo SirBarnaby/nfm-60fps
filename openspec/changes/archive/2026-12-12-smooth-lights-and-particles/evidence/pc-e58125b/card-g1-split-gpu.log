@@ -1,0 +1,62 @@
+== card run g1-split-gpu
+options: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.features=looks -Dnfm.weather=rain -Dnfm.night=night -Dnfm.autotest.split=auto,3
+exit code: 0
+killed after 420 s: False
+wall time: 182 s
+power at start: Online, 97%, High, Charging, plan unknown plan; at end: Online, 97%, High, Charging, plan unknown plan
+pictures: 240
+longest frame the card held: 187 ms (7 held)
+== stdout
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+[36;1m[+1.1s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+1.1s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+1.6s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+1.7s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+3.6s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1749 ms)[0m
+[36;1m[+3.8s] [Info] [nfm.lit.GameSparker] Loaded in 2595 ms: the loading screen's first frame after 2560 ms (the graphics card started with it), then 1 more, the longest gap 35.3 ms[0m
+[36;1m[+3.8s] [Info] [nfm.lit.Utility] Timer ended at 2680 ms[0m
+[autotest] split screen (auto,3) -> %USERPROFILE%\AppData\Local\Temp\nfm-1212-smooth\g1-split-gpu
+[autotest] phase null -> LOADING at 20:50:09.393722400
+[36;1m[+4.1s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 20:50:09.596773800
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 20:50:14.005657
+[36;1m[+8.6s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.1 s, half within 39.9 ms, 99% within 51.4 ms, longest 51 ms, card 0.6 ms, 1 screenshot frames left out, picture 100%[0m
+[autotest] split screen from the main menu
+[autotest] phase MAINMENU -> SPLITCARSELECT at 20:50:15.758683700
+[36;1m[+10.7s] [Info] [nfm.lit.FrameLog] Frames in mainmenu: 25 a second over 2.1 s, half within 39.9 ms, 99% within 53.5 ms, longest 53 ms, card 2.8 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] phase SPLITCARSELECT -> SETTINGS at 20:50:17.278754100
+[autotest] phase SETTINGS -> SPLITCARSELECT at 20:50:19.642234600
+[36;1m[+14.5s] [Info] [nfm.lit.FrameLog] Frames in settings: 22 a second over 2.4 s, half within 40.7 ms, 99% within 111.8 ms, longest 112 ms, 3 late, card 3.3 ms, 4 screenshot frames left out, picture 100%[0m
+[36;1m[+16.7s] [Info] [nfm.lit.GameSparker] Race seed 2362169776680409860[0m
+[autotest] phase SPLITCARSELECT -> STAGESELECTTRIGGER at 20:50:22.196477700
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 20:50:22.297468200
+[36;1m[+16.9s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 2560x1440 drawn at 1920x1080[0m
+[autotest] phase STAGESELECT -> PREGAME at 20:50:23.385695900
+[36;1m[+19.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: 2000tornados is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+19.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: formula7 is fitted with no windscreen to carry wipers, 1 pipe out of the tail[0m
+[36;1m[+19.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: lescrab is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+19.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: canyenaro is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+19.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: leadoxide is fitted with wipers on its windscreen, its model's own pipes[0m
+[36;1m[+19.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: 2000tornados, eyes at 0, -47, -55; 50 of 115 polygons drawn from them, the nearest 55 ahead[0m
+[36;1m[+19.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: formula7, eyes at 0, -77, 15; 75 of 170 polygons drawn from them, the nearest 5 ahead[0m
+[autotest] phase PREGAME -> INGAME at 20:50:24.473850
+[36;1m[+19.0s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: 3 of 5 cars have one[0m
+[36;1m[+19.3s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 5 cars and 51 of the stage's 134 pieces stand in its scene[0m
+[36;1m[+19.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 1[0m
+[36;1m[+21s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 125 ms in split countdown[0m
+[36;1m[+30.2s] [Info] [nfm.lit.FrameLog] Frames in split countdown: 25 a second over 10.7 s, half within 34.9 ms, 99% within 100.9 ms, longest 104 ms, 19 late, card 38.9 ms, the card held 1 up (longest 125 ms), 9 screenshot frames left out, motion: 99% within 159.9 ms of even, 118 frames off by over 4 ms (worst 161.1 ms, longest 937 ms in a row), recorded scene 4%, kept scene 96%, ticks: handed over 226.5 ms after due (worst 345 ms, 36 of 36 over 15 ms; longest tick 29.7 ms, tick ahead 0.0 ms, kept scene 198.2 ms, for the card 119.3 ms)[0m
+[36;1m[+46.7s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 100 ms in split race[0m
+[36;1m[+1.2min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 104 ms in split race[0m
+[36;1m[+1.6min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 154 ms in split race[0m
+[36;1m[+1.6min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 187 ms in split race[0m
+[36;1m[+2.1min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 101 ms in split race[0m
+[36;1m[+2.4min] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 124 ms in split race[0m
+[36;1m[+2.8min] [Info] [nfm.lit.FrameLog] Frames in split race: 40 a second over 141.6 s, half within 20.8 ms, 99% within 78.3 ms, longest 197 ms, 692 late, card 20.1 ms, the card held 6 up (longest 188 ms), 138 screenshot frames left out, motion: 99% within 132.5 ms of even, 2522 frames off by over 4 ms (worst 444.6 ms, longest 734 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 125.3 ms after due (worst 478 ms, 1572 of 1572 over 15 ms; longest tick 41.5 ms, tick ahead 0.0 ms, kept scene 138.2 ms, for the card 120.3 ms)[0m
+[36;1m[+2.8min] [Info] [nfm.lit.features.skidmarks.SkidmarksFeature] [extras] skidmarks: 12380 pieces of mark in 2479 ticks, 4096 kept; 2140 bits of litter, 2140 lying[0m
+[autotest] phase INGAME -> SPLITRESULTS at 20:52:57.713599300
+[36;1m[+2.8min] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[36;1m[+2.9min] [Info] [nfm.lit.FrameLog] Frames in splitresults: 23 a second over 3.0 s, half within 39.8 ms, 99% within 434.2 ms, longest 434 ms, 1 late, card 1.3 ms, 2 screenshot frames left out, motion: 99% within 0.0 ms of even, 0 frames off by over 4 ms (worst 0.0 ms, longest 0 ms in a row), kept scene 4%, picture 96%[0m
+[autotest] phase SPLITRESULTS -> MAINMENU at 20:53:00.379721400
+[autotest] split test done
+== stderr
