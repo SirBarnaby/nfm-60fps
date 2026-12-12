@@ -140,6 +140,12 @@ public final class GpuDisplay {
     private long lastFrameNanos;
     private String lastFrameChanges = "";
     private boolean lastShownPicture;
+    /**
+     * The image {@link #picture} holds as it was last sent, whole or in
+     * part; null when it may hold something else (a new texture, or a scene
+     * was drawn since), so the next is sent whole.
+     */
+    private BufferedImage pictureHeld;
 
     /* HDR: what was asked for, what the monitor does, and whether the swap chain is scRGB */
     private int hdrMode = HDR_OFF;
@@ -628,6 +634,7 @@ public final class GpuDisplay {
             sceneRead = new ReadBack(sceneColor, sceneWidth, sceneHeight, 0F, hdr);
         }
         source = sceneColor;
+        pictureHeld = null; // the picture drawn after a scene is sent whole
         return true;
     }
 
@@ -1100,22 +1107,28 @@ public final class GpuDisplay {
      * Shows {@code frame}, a packed-int RGB image of the picture's size, or
      * with null the scene from {@link #drawScene}, in a window of the given
      * size with the picture at {@code place}; the rest is black.
-     * {@code smooth} filters the picture when it is scaled.
+     * {@code smooth} filters the picture when it is scaled. {@code changed}
+     * (the frame's own pixels): all the frame changed since it was last
+     * shown, so only that part is sent to the card (the car select's frames
+     * between its ticks); null, or a frame other than the one last shown,
+     * sends it whole.
      *
      * @return false if the frame could not be shown (the caller should fall back)
      */
-    public boolean present(BufferedImage frame, Dimension windowSize, Rectangle place, boolean smooth) {
-        return show(frame, windowSize, place, smooth, null);
+    public boolean present(BufferedImage frame, Dimension windowSize, Rectangle place, boolean smooth,
+            Rectangle changed) {
+        return show(frame, windowSize, place, smooth, null, changed);
     }
 
     /**
      * Presents like {@link #present} and also reads the window back from the
-     * graphics card, exactly as it went to the screen. For tests.
+     * graphics card, exactly as it went to the screen (with only
+     * {@code changed} sent, the proof that it was enough). For tests.
      *
      * @return the window's picture, or null if it could not be read back
      */
     public BufferedImage presentAndCapture(BufferedImage frame, Dimension windowSize, Rectangle place,
-            boolean smooth) {
+            boolean smooth, Rectangle changed) {
         fitSwapChain(windowSize);
         // in HDR, what went out as scRGB, turned back into sRGB as it was before the glow brightened it
         short target = bgfx_create_frame_buffer(width, height, hdr ? BGFX_TEXTURE_FORMAT_RGBA16F
@@ -1124,7 +1137,7 @@ public final class GpuDisplay {
             ReadBack windowRead = new ReadBack(bgfx_get_texture(target, 0), width, height,
                     hdr ? whiteScale() : 0F, false);
             bgfx_set_view_frame_buffer(CAPTURE_VIEW, target);
-            return show(frame, windowSize, place, smooth, windowRead) ? windowRead.image : null;
+            return show(frame, windowSize, place, smooth, windowRead, changed) ? windowRead.image : null;
         } finally {
             bgfx_set_view_frame_buffer(CAPTURE_VIEW, BGFX_INVALID_HANDLE);
             bgfx_destroy_frame_buffer(target);
@@ -1132,12 +1145,20 @@ public final class GpuDisplay {
     }
 
     private boolean show(BufferedImage frame, Dimension windowSize, Rectangle place, boolean smooth,
-            ReadBack windowRead) {
+            ReadBack windowRead, Rectangle changed) {
         if (frame != null) {
             fitPictureTexture(frame.getWidth(), frame.getHeight());
-            if (!uploadPicture(frame, picture, upload, pictureTextureWidth, pictureTextureHeight)) {
+            Rectangle part = changed == null || frame != pictureHeld ? null
+                    : changed.intersection(new Rectangle(0, 0, pictureTextureWidth, pictureTextureHeight));
+            boolean sent = part == null
+                    ? uploadPicture(frame, picture, upload, pictureTextureWidth, pictureTextureHeight)
+                    : part.isEmpty()
+                            || uploadPicturePart(frame, picture, upload, pictureTextureWidth, pictureTextureHeight, part);
+            if (!sent) {
+                pictureHeld = null;
                 return false;
             }
+            pictureHeld = frame;
             source = picture;
         }
         boolean pictureFrame = frame != null;
@@ -1375,6 +1396,29 @@ public final class GpuDisplay {
     /** HUD bytes sent to the card since the last statistics. */
     private long hudBytes;
 
+    /**
+     * Copies {@code part} of an image into the same part of a texture; false
+     * if it is not a packed-int image of the texture's size.
+     */
+    private static boolean uploadPicturePart(BufferedImage frame, short texture, IntBuffer buffer, int width,
+            int height, Rectangle part) {
+        DataBufferInt pixels = packedPixels(frame, width, height);
+        if (pixels == null) {
+            return false;
+        }
+        int[] data = pixels.getData();
+        int at = pixels.getOffset() + part.y * width + part.x;
+        buffer.clear();
+        for (int row = 0; row < part.height; row++, at += width) {
+            buffer.put(data, at, part.width);
+        }
+        buffer.flip();
+        // a reference, as uploadPicture's
+        bgfx_update_texture_2d(texture, 0, 0, part.x, part.y, part.width, part.height,
+                bgfx_make_ref(MemoryUtil.memByteBuffer(buffer)), part.width * 4);
+        return true;
+    }
+
     /** Copies an image into a texture; false if it is not a packed-int image of the texture's size. */
     private static boolean uploadPicture(BufferedImage frame, short texture, IntBuffer buffer, int width, int height) {
         DataBufferInt pixels = packedPixels(frame, width, height);
@@ -1406,6 +1450,7 @@ public final class GpuDisplay {
         boolean shown = source == picture;
         destroyTexture(picture);
         picture = made;
+        pictureHeld = null;
         if (shown) {
             source = picture;
         }
