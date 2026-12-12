@@ -1,0 +1,5 @@
+# openspec validate --specs --strict; openspec validate smooth-menus-and-loading --strict
+✓ spec/split-screen
+✓ spec/weather
+Totals: 22 passed, 0 failed (22 items)
+Change 'smooth-menus-and-loading' is valid

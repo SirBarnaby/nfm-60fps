@@ -1,0 +1,5 @@
+# bash cloud/check.sh at 2f643db (staging d9f6b37 + PC evidence), software renderer under xvfb
+[verify] 20 matched, 0 differed, 0 could not be run
+[verify] golden frames: 95 same, 0 changed, 0 saved
+[extras] checks: 307 passed, 0 failed, 23 waiting for the owner
+exit 0
