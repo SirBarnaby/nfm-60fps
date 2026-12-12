@@ -2,3 +2,4 @@ tested build: e7743e9 (staging) + 5408fe3 (loading-hang fix, origin claude/proje
 The fix landed on staging at 19:32 as e58125b. Its tree (b83c522fdeb73dc6cc043b29ddc42bd4e73815bb) is the same as that of my local merge 863ef17, so every result here named 863ef17 is a result for e58125b: <sha> = e58125b.
 2026-12-12T20:25:30 waited from 19:59 to 20:25 (26 min) for nfm-lit-master-7e's card runs in out\turn-1212a
 2026-12-12T20:40:45 nfm-lit-master-7e's full build in out\turn-1212f trains its AOT cache on the card for about 2 minutes around 20:43: held frames of my run at that time are not reliable (run d or e)
+2026-12-12T21:57:24 five more card runs (h1 to h5) of the same jar, built from 863ef17 = e58125b; the folder itself is on the evidence branch by now, so the summary's 'card runs of' line names that

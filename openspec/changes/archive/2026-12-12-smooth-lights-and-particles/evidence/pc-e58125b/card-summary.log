@@ -10,3 +10,10 @@ f-night10: exit 0 killed=False 164s pictures=266 cardHolds=4 longestHeld=154ms p
 g1-split-gpu: exit 0 killed=False 182s pictures=240 cardHolds=7 longestHeld=187ms power=Online, 97%, High, Charging, plan unknown plan -> Online, 97%, High, Charging, plan unknown plan
 g2-split-soft: exit 0 killed=False 132s pictures=124 cardHolds=0 longestHeld=0ms power=Online, 97%, High, Charging, plan unknown plan -> Online, 98%, High, Charging, plan unknown plan
 card done 2026-12-12T20:55:19, power Online, 98%, High, Charging, plan unknown plan
+card runs of 097e87a, started 2026-12-12T21:57:29, power Online, 100%, High, plan unknown plan
+h1-depth-physx-day: exit 0 killed=False 135s pictures=312 cardHolds=0 longestHeld=0ms power=Online, 100%, High, plan unknown plan -> Online, 100%, High, plan unknown plan
+h2-depth-grit-dry: exit 0 killed=False 159s pictures=353 cardHolds=3 longestHeld=363ms power=Online, 100%, High, plan unknown plan -> Online, 100%, High, plan unknown plan
+h3-depth-night10: exit 0 killed=False 162s pictures=290 cardHolds=11 longestHeld=675ms power=Online, 100%, High, plan unknown plan -> Online, 100%, High, plan unknown plan
+h4-depth-split: exit 0 killed=False 228s pictures=268 cardHolds=13 longestHeld=314ms power=Online, 100%, High, plan unknown plan -> Online, 100%, High, plan unknown plan
+h5-depth-physx-snow: exit 0 killed=False 163s pictures=279 cardHolds=27 longestHeld=335ms power=Online, 100%, High, plan unknown plan -> Online, 100%, High, plan unknown plan
+card done 2026-12-12T22:11:40, power Online, 100%, High, plan unknown plan

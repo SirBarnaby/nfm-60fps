@@ -1,0 +1,98 @@
+== card run h3-depth-night10
+options: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.features=looks -Dnfm.autotest.stage=10 -Dnfm.weather=rain -Dnfm.depthshots=30
+exit code: 0
+killed after 420 s: False
+wall time: 162 s
+power at start: Online, 100%, High, plan unknown plan; at end: Online, 100%, High, plan unknown plan
+pictures: 290
+longest frame the card held: 675 ms (11 held)
+== stdout
+[36;1m[+0.0s] [Info] [nfm.lit.RunApp] Need For Madness: LIT[0m
+64BIT WINDOWS 10
+[36;1m[+2.4s] [Info] [nfm.lit.FontHandler] Done loading fonts![0m
+[36;1m[+2.4s] [Info] [nfm.lit.Utility] Timer started![0m
+[36;1m[+3.4s] [Info] [nfm.lit.GameSparker] Contos loaded: 86[0m
+[36;1m[+3.8s] [Info] [nfm.lit.GameUi] Images loaded: 74[0m
+[36;1m[+4.7s] [Info] [nfm.lit.gpu.GpuDisplay] Drawing through the graphics card (Direct3D 11, started in 1189 ms)[0m
+[36;1m[+4.8s] [Info] [nfm.lit.GameSparker] Loaded in 2293 ms: the loading screen's first frame after 2270 ms (the graphics card started with it), then 1 more, the longest gap 22.3 ms[0m
+[36;1m[+4.8s] [Info] [nfm.lit.Utility] Timer ended at 2399 ms[0m
+[autotest] screenshots -> %USERPROFILE%\AppData\Local\Temp\nfm-1212-smooth\h3-depth-night10
+[autotest] phase null -> LOADING at 22:02:31.288835200
+[36;1m[+5.1s] [Info] [nfm.lit.GameSparker] Pictures now: menus 1920x1080 shown 1x, race 1280x720 drawn at 1920x1080[0m
+[autotest] phase LOADING -> AWAITLOADDISMISSAL at 22:02:31.490903200
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 22:02:35.821981900
+[36;1m[+9.7s] [Info] [nfm.lit.FrameLog] Frames in awaitloaddismissal: 25 a second over 4.1 s, half within 40.1 ms, 99% within 56.0 ms, longest 56 ms, card 0.6 ms, 1 screenshot frames left out, picture 100%[0m
+[autotest] opening the settings from the main menu
+[autotest] phase MAINMENU -> SETTINGS at 22:02:37.772944200
+[36;1m[+11.8s] [Info] [nfm.lit.FrameLog] Frames in mainmenu: 25 a second over 2.1 s, half within 39.4 ms, 99% within 54.9 ms, longest 55 ms, card 1.3 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] back from the settings
+[36;1m[+19.5s] [Info] [nfm.lit.FrameLog] Frames in settings: 21 a second over 7.7 s, half within 40.0 ms, 99% within 234.1 ms, longest 252 ms, 10 late, card 0.9 ms, 9 screenshot frames left out, picture 100%[0m
+[autotest] phase SETTINGS -> MAINMENU at 22:02:45.918562700
+[autotest] phase MAINMENU -> INSTRUCTIONS at 22:02:47.816210800
+[36;1m[+27.5s] [Info] [nfm.lit.FrameLog] Frames in instructions: 25 a second over 6.1 s, half within 39.9 ms, 99% within 57.5 ms, longest 69 ms, 1 late, card 0.6 ms, 2 screenshot frames left out, picture 100%[0m
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 22:02:53.932232700
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 22:02:54.134810400
+[36;1m[+29.4s] [Info] [nfm.lit.GameSparker] Race seed 3084709831644132195[0m
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 22:02:55.784804800
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 22:02:57.512749900
+[36;1m[+32.3s] [Info] [nfm.lit.FrameLog] Frames in stageselect: 17 a second over 2.2 s, half within 40.1 ms, 99% within 206.5 ms, longest 207 ms, 4 late, card 1.4 ms, 3 screenshot frames left out, picture 100%[0m
+[autotest] phase STAGESELECT -> PREGAME at 22:02:58.730910200
+[36;1m[+34.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: 2000tornados is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+34.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: drifter is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+34.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: policecops is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+34.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: maxrevenge is fitted with wipers on its windscreen, 2 side pipes along the sills[0m
+[36;1m[+34.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: leadoxide is fitted with wipers on its windscreen, its model's own pipes[0m
+[36;1m[+34.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: mustang is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+34.0s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: audir8 is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[autotest] phase PREGAME -> INGAME at 22:03:00.353103700
+[36;1m[+34.0s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: 2000tornados, eyes at 0, -47, -55; 50 of 115 polygons drawn from them, the nearest 55 ahead[0m
+[autotest] the race: stage 10, lamps lit, 40 stars, 4 checkpoint gates
+[36;1m[+34.0s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: maxrevenge's part is 8 polygons, 22.0 wide, from 48.0 to 80.0 along the car and -45.0 to -26.0 down it[0m
+[36;1m[+34.0s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: 4 of 7 cars have one[0m
+[36;1m[+34.4s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 7 cars and 123 of the stage's 306 pieces stand in its scene[0m
+[36;1m[+34.4s] [Info] [nfm.lit.features.weather.WeatherFeature] [extras] weather: Rain on stage 10[0m
+[36;1m[+35.4s] [Info] [nfm.lit.GameSparker] The countdown began 46 ticks into the warm-up of 96 (721 ms)[0m
+[36;1m[+36.6s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 675 ms in countdown[0m
+[36;1m[+36.8s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 101 ms in countdown[0m
+[36;1m[+38.6s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 188 ms in countdown[0m
+[36;1m[+38.9s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 102 ms in countdown[0m
+[36;1m[+39.9s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 1: 7795 of 2073600 pixels differ (0.3759%), within x 0-1912, y 127-1079[0m
+[36;1m[+42.0s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 136 ms in countdown[0m
+[36;1m[+42.1s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 109 ms in countdown[0m
+[36;1m[+42.2s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 102 ms in countdown[0m
+[36;1m[+42.4s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 148 ms in countdown[0m
+[36;1m[+42.6s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 124 ms in countdown[0m
+[36;1m[+42.9s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 241 ms in countdown[0m
+[36;1m[+44.3s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 2: 26995 of 2073600 pixels differ (1.3018%), within x 0-1541, y 71-1079[0m
+[36;1m[+46.1s] [Info] [nfm.lit.FrameLog] Frames in countdown: 19 a second over 11.6 s, half within 32.2 ms, 99% within 262.9 ms, longest 263 ms, 19 late, card 32.6 ms, the card held 10 up (longest 676 ms), 15 screenshot frames left out, motion: 99% within 2289.2 ms of even, 50 frames off by over 4 ms (worst 2289.2 ms, longest 442 ms in a row), recorded scene 6%, kept scene 94%, ticks: handed over 144.2 ms after due (worst 452 ms, 77 of 77 over 15 ms; longest tick 16.9 ms, tick ahead 0.0 ms, kept scene 211.7 ms, for the card 151.9 ms)[0m
+[36;1m[+47.0s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 3: 56840 of 2073600 pixels differ (2.7411%), within x 0-1898, y 70-1079[0m
+[36;1m[+48.7s] [Info] [nfm.lit.FrameLog] The graphics card held a frame up 123 ms in race[0m
+[36;1m[+50.2s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 4: 14854 of 2073600 pixels differ (0.7163%), within x 0-1804, y 46-1078[0m
+[36;1m[+53.5s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 5: 28778 of 2073600 pixels differ (1.3878%), within x 207-1888, y 76-1079[0m
+[36;1m[+56.8s] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 6: 14497 of 2073600 pixels differ (0.6991%), within x 163-1907, y 2-868[0m
+[36;1m[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 7: 9480 of 2073600 pixels differ (0.4572%), within x 115-1872, y 7-1079[0m
+[36;1m[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 8: 22473 of 2073600 pixels differ (1.0838%), within x 0-1918, y 0-1078[0m
+[36;1m[+1.0min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 9: 13370 of 2073600 pixels differ (0.6448%), within x 0-1919, y 72-1079[0m
+[36;1m[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 10: 31223 of 2073600 pixels differ (1.5057%), within x 0-1896, y 26-1078[0m
+[36;1m[+1.1min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 11: 69818 of 2073600 pixels differ (3.3670%), within x 0-1919, y 5-1074[0m
+[36;1m[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 12: 28312 of 2073600 pixels differ (1.3654%), within x 0-1919, y 150-1079[0m
+[36;1m[+1.2min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 13: 18630 of 2073600 pixels differ (0.8984%), within x 140-1919, y 275-1079[0m
+[36;1m[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 14: 20559 of 2073600 pixels differ (0.9915%), within x 84-1919, y 273-1078[0m
+[36;1m[+1.3min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 15: 14036 of 2073600 pixels differ (0.6769%), within x 20-1918, y 271-1078[0m
+[36;1m[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 16: 27272 of 2073600 pixels differ (1.3152%), within x 68-1914, y 259-1078[0m
+[36;1m[+1.4min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 17: 27730 of 2073600 pixels differ (1.3373%), within x 0-1918, y 253-1056[0m
+[36;1m[+1.5min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 18: 27726 of 2073600 pixels differ (1.3371%), within x 0-1912, y 250-1079[0m
+[36;1m[+1.5min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 19: 29689 of 2073600 pixels differ (1.4318%), within x 146-1918, y 255-1079[0m
+[36;1m[+1.5min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 20: 16386 of 2073600 pixels differ (0.7902%), within x 111-1824, y 86-1023[0m
+[36;1m[+1.6min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 21: 38540 of 2073600 pixels differ (1.8586%), within x 0-1919, y 102-1076[0m
+[36;1m[+1.6min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 22: 389464 of 2073600 pixels differ (18.7820%), within x 0-1919, y 99-1079[0m
+[36;1m[+1.7min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 23: 63811 of 2073600 pixels differ (3.0773%), within x 0-1919, y 98-1079[0m
+[36;1m[+1.7min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 24: 29411 of 2073600 pixels differ (1.4184%), within x 0-1919, y 97-973[0m
+[36;1m[+1.7min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 25: 29975 of 2073600 pixels differ (1.4456%), within x 22-1919, y 95-902[0m
+[36;1m[+1.7min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 26: 29737 of 2073600 pixels differ (1.4341%), within x 2-1919, y 94-1076[0m
+[36;1m[+1.8min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 27: 29985 of 2073600 pixels differ (1.4460%), within x 20-1916, y 93-962[0m
+[36;1m[+1.8min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 28: 30130 of 2073600 pixels differ (1.4530%), within x 0-1919, y 91-958[0m
+[36;1m[+1.8min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 29: 32989 of 2073600 pixels differ (1.5909%), within x 8-1818, y 89-1022[0m
+[36;1m[+1.9min] [Info] [nfm.lit.GameSparker$Presenter] Depth test shot 30: 98517 of 2073600 pixels differ (4.7510%), within x 0-1888, y 88-1079[0m
+[autotest] finishing
+== stderr

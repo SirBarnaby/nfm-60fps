@@ -1,6 +1,11 @@
 card-look: pictures of the hidden card runs of e58125b (tree b83c522f), looked at by Claude on the PC, 2026-12-12
-All at 1920x1080. File names are N-ingame-Xms-gpuscene.png (the frame the card drew); boxes are x0,y0,x1,y1 in that
-picture. The ms in a name is not race time. Run c was asked for with snow (features=looks turns snow on), where tyre
+CORRECTED the same evening. The first version called the -gpuscene pictures "the frame the card drew". They are drawn on
+the card but WITHOUT its depth test (presentOnGpu passes no projected scenes), and the player's frames have the test on.
+So they prove colours, shapes and where lights and pieces are placed, but not what hides what. For that, five runs of the
+same jar were added (h1 to h5, 21:57 to 22:11, -Dnfm.depthshots=30 each), whose depth-NNN-on.png is the frame with the
+depth test on, as the player sees it, and depth-NNN-off.png the same moment without it. Section 4 is rewritten from those.
+All at 1920x1080. File names are N-ingame-Xms-gpuscene.png (drawn by the card, no depth test) or depth-NNN-on/off.png;
+boxes are x0,y0,x1,y1 in that picture. The ms in a name is not race time. Run c was asked for with snow (features=looks turns snow on), where tyre
 grit is off on purpose (5db0827), so two dry daylight runs were added: b2-physx-day and c2-grit-dry.
 
 1. LIGHTS AND RAIN ON THE CARS (a-nightrain, f-night10): right
@@ -16,6 +21,9 @@ grit is off on purpose (5db0827), so two dry daylight runs were added: b2-physx-
    - Where smoke crosses a tail light's ground patch the patch disappears instead of showing through, because both use
      the same dots: a-nightrain 24.
    - The red ground patch has a straight front edge and a small gap to the car: f-night10 44 (720,380,1200,880).
+   - With the depth test on (e-depth, h3, h4) beams, halos, patches and crowns still sit right, and headlight-lit rain no
+     longer shows through walls and pillars: e-depth 016 and 020 (700,420,1170,900), h3-depth-night10 022 and 030,
+     h4-depth-split 011, 015, 018.
    What a still picture cannot show: whether a light stutters from one frame to the next. The projection test and the
    smoothness checks in ExtrasCheck cover the placing; the owner's eye on the play copy has the last word.
 
@@ -23,11 +31,16 @@ grit is off on purpose (5db0827), so two dry daylight runs were added: b2-physx-
    - Wedges, shards and thin plates, each face shaded on its own, no missing or inside-out face, no cube.
      b-physx 20 (760,480,1260,880), 24 (720,620,1280,880), 36, 52;
      b2-physx-day 26 (860,640,1480,1080), 40 (1520,760,1920,1060); g1-split-gpu 22 (300,0,1500,540).
+   - With the depth test on they look the same, and pieces behind the car or the wall are hidden as they should be:
+     h1-depth-physx-day 004 (480,480,1180,900), 007 (620,560,1440,1080), 019 (160,380,960,1000);
+     h5-depth-physx-snow 007, 021 (460,480,1460,1080), 024 (400,480,1400,1080).
    - In a hard crash many plates start from one spot and overlap there for a moment: b2-physx-day 26.
 
-3. TYRE GRIT (c-grit, c2-grit-dry): there, but too small to judge its shape
+3. TYRE GRIT (c-grit, c2-grit-dry, h2-depth-grit-dry): there, not square, but very small
    - Dry ground: sand-coloured specks, some lighter and some darker, behind the sliding wheels and lying along the
-     marks: c2-grit-dry 22 (240,540,1100,1000). Only 3 to 6 pixels each, so crumb, shard or square cannot be told.
+     marks: c2-grit-dry 22 (240,540,1100,1000). Most are 3 to 6 pixels, too small to tell a shape.
+   - The few near the camera can be told: a shaded pyramid about 14 pixels high and small triangular shards, no squares:
+     h2-depth-grit-dry 009 (860,820,1060,1010).
    - In snow no grit at all (c-grit), by design.
    - Rubber crumbs on the road: none could be picked out in any card picture. The extras check counts 47 thrown.
    - Still looks square: about half of the snow lumps thrown up in snow. They are wedges, not boxes (PhysxFeature.lumps
@@ -35,14 +48,30 @@ grit is off on purpose (5db0827), so two dry daylight runs were added: b2-physx-
      the side it reads as a little box; the shards next to them read as triangles. b-physx 20 (885,790,975,860),
      24 (860,790,940,860), 52 (920,830,1010,910). The owner asked for no squares, so this is a remaining gap.
 
-4. ORDER, FLICKER, GAPS
-   - Nothing that belongs behind a car was drawn over one, no black gap, no flicker pattern in the pictures looked at.
-   - ONE FAULT: with the card's depth test on (the normal way) the far mountain hides the lower half of a repair hoop
-     standing in front of it; with the test off the hoop is whole: e-depth depth-007 (300,280,420,400).
-     Hoops looked whole in the a-nightrain, c-grit, c2-grit-dry and g1 pictures. No file under src\nfm\lit\gpu changed
-     between 1ee8c5e and e58125b, so it was there before this change.
-   - Depth test, largest difference of the 20 shots (number 14, 5.49% of pixels): overlapping ground patches swap
-     order, shade (39,34,83) against (42,35,85), hardly visible.
+4. ORDER, FLICKER, GAPS (from the pictures with the depth test on: e-depth 20 shots, h1 to h5 30 each)
+   - In the shots enlarged, nothing that belongs behind a car near the camera was drawn over it, and there were no black
+     gaps. Flicker from frame to frame cannot be seen in shots taken 30 frames apart.
+   - FAULT A, far things vanish in front of mountains. With the test on the far mountains hide what stands before them:
+     a whole car in the air, e-depth 010 (480,230,1110,830; the car is at about 712,397 in -off and gone in -on);
+     the lower half of a repair hoop, e-depth 007 (300,280,420,400) and h1-depth-physx-day 006 and 007 (360,260,560,430).
+     Cause, read in the code and not proven by a fix: Medium.drawmountains places mountains in a world shrunk 30 times
+     (Precise.camera's divisor; clouds 20 times), and the depth test uses that shrunken depth as it is
+     (RetainedScene.cornerDepth and the projected vertex shader). A mountain counts as 10,000 to 20,000 units away, and
+     anything farther is hidden by it. Fix idea: scale that depth back by the divisor, or treat those points as infinitely
+     far like the sky bands. Older than this change: the test came with 532f34f, and no file under src\nfm\lit\gpu changed
+     between 1ee8c5e and e58125b. Session 44 saw a far checkpoint gate vanish the same way on stage 10.
+   - FAULT B, bare areas in snow. A bright purple area with a jagged edge where snowy ground should be, at the picture's
+     side, the stage wall cut off with it: h5-depth-physx-snow 012 (1430,420,1920,1080; 23% of the lower half), 001, 003
+     and 004 (0,430,240,700). 4 of the 30 shots, all while the camera swings fast; in -off and -on alike, so it is not the
+     depth test. A colour count found none in the -gpuscene pictures of b-physx, c-grit and h5. Cause not found. The scene
+     is kept once a tick with 480 pixels to spare at each side (GameSparker.RETAINED_MARGIN_X), so ground that was out of
+     view when the scene was kept is the first thing to check. Not compared with 1ee8c5e.
+   - FAULT C, small: pale slivers of the snow bed lie across the trench behind the car: h5-depth-physx-snow 013
+     (300,480,1300,1080) and 025 (700,480,1700,1080). Session 44 has this fault and a likely cause in its own report.
+   - See-through things use the same dots, so a tail halo or a puff fades more behind spray: e-depth 009.
+   - How much the depth test changes (share of pixels): e-depth 0.15 to 5.49%, h1 0.03 to 8.02%, h2 0.02 to 2.17%,
+     h3 0.38 to 18.78%, h4 0.21 to 10.02%, h5 0.35 to 5.91%. The largest (h1 022, 024, 030; h3 022) are overlapping ground
+     patches of nearly the same colour swapping order, and lit rain now hidden by a wall.
    - Solid pale hexagons among see-through puffs (c2-grit-dry 22, f-night10 30): the game's own dust, solid as in the
      original everywhere but in snow (ContO, FeatureBridge.dustCover). Not a fault.
    - First race picture all white (a-nightrain 13, b-physx 17, f-night10 13, g1 08): the opening flash, as in earlier
@@ -51,10 +80,14 @@ grit is off on purpose (5db0827), so two dry daylight runs were added: b2-physx-
 5. SPLIT SCREEN (g1-split-gpu, g2-split-soft)
    - On the card both panes show beams, halos, red patches, lit rain, pieces, marks and smoke on their own cars:
      g1 12, 13 (420,120,1620,1060), 14, 22 (300,0,1500,540).
+   - With the depth test on both panes are right too, lit rain stopping at walls and pillars in each:
+     h4-depth-split 011, 015, 018.
    - In software both panes show the same things, with smooth blends in place of dots: g2 18, 19, 22, 23, 28, 31, and the
      second race 40 to 43. g2 26 is pale all over: lightning. The run went through two races, the pause menu and the
      results screen.
    - No card frame can be held in software, so g2 says nothing about the card.
 
-VERDICT: the lights, the rain on the cars and the PhysX pieces look right on the card, one player and split. Gaps left:
-the snow lumps that read as boxes, grit too small to see as rubble, and the older hidden lower half of a far hoop.
+VERDICT: the lights, the rain on the cars, the PhysX pieces and both split-screen panes look right on the card, as the
+player sees them. Gaps left: snow lumps that read as boxes, grit that is mostly too small to notice, no rubber crumbs seen.
+Faults seen that are not about this change's lights or pieces: far cars and hoops vanish in front of mountains (A, older),
+bare areas in snow when the camera swings (B, cause not found), slivers in the snow trench (C).

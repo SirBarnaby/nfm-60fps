@@ -10,3 +10,5 @@ Verdict: needs-attention, 1 finding.
 Coverage: Codex was given 92 of the 98 changed files and the diff of 64; it was to read the 28 biggest itself, and session 44
 saw its three local git diff commands refused and most of the big files come back cut short. So "no other findings" does not
 mean every changed line was read.
+
+The review's file: docs/reviews/2026-12-12-2031-e58125b.md, in commit b8553d7 on branch claude/project-thread-e55dk0.
