@@ -1,0 +1,6 @@
+﻿Power read at the start (16:58 local): PowerLineStatus Offline, BatteryChargeStatus Low, BatteryLifePercent 21%, BatteryLifeRemaining 1250 s
+Other java/madness processes running at the start: none
+Free disk space at the start: 1.5 GB of C:
+17:16:28-19:13:01 local: the laptop slept (battery run down); woke when the charger was plugged in (Kernel-Power 105)
+19:14: PowerLineStatus Online, battery 9%; every run from here on is on the charger
+Two other sessions check later commits on this PC meanwhile (out\turn-1212b, out\turn-1212c); card runs are taken in turns
