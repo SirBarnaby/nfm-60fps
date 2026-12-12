@@ -131,6 +131,7 @@ public final class WeatherCheck {
             c.puddles();
             c.theGrid();
             c.cellsWithoutGarbage();
+            c.trenchesCutAnywhere();
             c.wipers();
             c.wipersFromTheHelmet();
             c.snowTrailsAndHeaps();
@@ -1511,6 +1512,92 @@ public final class WeatherCheck {
                 (agrees ? "agrees with a HashMap" : "DIFFERS from a HashMap") + " over 200000 puts, removals and lookups; "
                         + (measured ? "360000 lookups made " + made + " bytes"
                                 : "360000 lookups, their garbage not measured: this runtime has no jdk.management"));
+    }
+
+    /**
+     * A trench's hole is cut out of the bed however far from the map's middle it lies (the card's played frames,
+     * 2026-12-12: pieces of uncut bed over the trenches, the more the farther out, and stages reach 106,000 units
+     * out; where two rut tiles meet): rows of rut tiles' holes side by side, at each quality's cells, under facets
+     * of the bed's size at every slant, out to there.
+     */
+    private void trenchesCutAnywhere() {
+        start(Weather.SNOW);
+        SnowField field = weather.snow.field;
+        float[] outs = {0F, 10_000F, 30_000F, 60_000F, 106_000F};
+        float[] hx = new float[4];
+        float[] hz = new float[4];
+        java.util.Random r = new java.util.Random(11);
+        StringBuilder each = new StringBuilder();
+        float worst = 0F;
+        int met = 0;
+        for (float out : outs) {
+            int meets = 0;
+            int kept = 0;
+            for (int round = 0; round < 16; round++) {
+                // a row of six tiles' holes side by side as the press cuts them, a tile's side at each quality,
+                // each hole a few cells across its row and its edges on the cells
+                float side = SnowPress.CELL_BY[round & 3] * SnowPress.CELLS;
+                float cell = SnowPress.CELL_BY[round & 3];
+                float cx = (round & 4) == 0 ? out : -out * 0.7F;
+                float cz = (round & 8) == 0 ? out * 0.6F : -out;
+                cx = (float) Math.floor(cx / side) * side;
+                cz = (float) Math.floor(cz / side) * side;
+                field.clearHoles();
+                for (int t = 0; t < 6; t++) {
+                    float x0 = cx + t * side;
+                    float x1 = x0 + side;
+                    float z0 = cz + cell * r.nextInt(4);
+                    float z1 = z0 + cell * (5 + r.nextInt(8));
+                    hx[0] = x0;
+                    hz[0] = z0;
+                    hx[1] = x1;
+                    hz[1] = z0;
+                    hx[2] = x1;
+                    hz[2] = z1;
+                    hx[3] = x0;
+                    hz[3] = z1;
+                    field.hole(hx, hz);
+                }
+                // the bed's facets over them: 90 along and 60 across the wind, a quarter off the grid, at a slant
+                double way = r.nextDouble() * Math.PI;
+                float ax = (float) Math.cos(way);
+                float az = (float) Math.sin(way);
+                float[] gx = new float[16 * 16];
+                float[] gz = new float[16 * 16];
+                for (int i = 0; i < 16; i++) {
+                    for (int j = 0; j < 16; j++) {
+                        float u = (i - 8) * 90F + (r.nextFloat() - 0.5F) * 27F;
+                        float w = (j - 8) * 60F + (r.nextFloat() - 0.5F) * 18F;
+                        gx[i * 16 + j] = cx + 3F * side + u * ax - w * az;
+                        gz[i * 16 + j] = cz + side / 2F + u * az + w * ax;
+                    }
+                }
+                for (int i = 0; i + 1 < 16; i++) {
+                    for (int j = 0; j + 1 < 16; j++) {
+                        int p = i * 16 + j;
+                        int[][] halves = r.nextBoolean() ? new int[][] {{p, p + 16, p + 17}, {p, p + 17, p + 1}}
+                                : new int[][] {{p, p + 16, p + 1}, {p + 16, p + 17, p + 1}};
+                        for (int[] h : halves) {
+                            float x0 = gx[h[0]], z0 = gz[h[0]], x1 = gx[h[1]], z1 = gz[h[1]], x2 = gx[h[2]], z2 = gz[h[2]];
+                            if (Math.max(x0, Math.max(x1, x2)) < cx || Math.min(x0, Math.min(x1, x2)) > cx + 6F * side
+                                    || Math.max(z0, Math.max(z1, z2)) < cz || Math.min(z0, Math.min(z1, z2)) > cz + side) {
+                                continue;
+                            }
+                            meets++;
+                            kept += field.leftInHoles(x0, z0, x1, z1, x2, z2) > 4F ? 1 : 0;
+                        }
+                    }
+                }
+            }
+            float share = kept / (float) Math.max(1, meets);
+            worst = Math.max(worst, share);
+            met += meets;
+            each.append(each.length() == 0 ? "" : ", ").append(n(100F * share)).append("% at ").append((int) out);
+        }
+        field.clearHoles();
+        check(F, "a trench is cut out of the bed however far out it lies", met > 1000 && worst < 0.002F,
+                "facets over rows of rut holes that keep bed inside them: " + each + " units out (" + met
+                        + " facets met a hole)");
     }
 
     /** What this thread has allocated so far, bytes: only where the runtime has {@code jdk.management} (its own class, so the check loads without it). */

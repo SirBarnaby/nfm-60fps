@@ -1351,20 +1351,9 @@ final class SnowField {
         // the facet's height over the ground at (x, z): sh[a] + slopeX (x - sx[a]) + slopeZ (z - sz[a])
         float slopeX = ((sh[b] - sh[a]) * fz - (sh[q] - sh[a]) * ez) / d;
         float slopeZ = ((sh[q] - sh[a]) * ex - (sh[b] - sh[a]) * fx) / d;
-        lefts = 0;
         int first = d > 0F ? b : q; // anticlockwise
         int second = d > 0F ? q : b;
-        left = put(left, lefts++, sx[a], sz[a], sx[first], sz[first], sx[second], sz[second]);
-        for (int o = 0; o < overs && lefts > 0; o++) {
-            nexts = 0;
-            for (int t = 0; t < lefts; t++) {
-                cut(t, over[o] * 4);
-            }
-            float[] swap = left;
-            left = next;
-            next = swap;
-            lefts = nexts;
-        }
+        cutOut(sx[a], sz[a], sx[first], sz[first], sx[second], sz[second]);
         boolean drawn = false;
         for (int t = 0; t < lefts; t++) {
             for (int k = 0; k < 3; k++) {
@@ -1375,6 +1364,67 @@ final class SnowField {
             drawn |= eye.world(canvas, px, py, pz, 3);
         }
         return drawn;
+    }
+
+    /** Cuts the holes listed in {@link #over} out of the anticlockwise triangle through these corners: what is left, in {@link #left}. */
+    private void cutOut(float x0, float z0, float x1, float z1, float x2, float z2) {
+        lefts = 0;
+        left = put(left, lefts++, x0, z0, x1, z1, x2, z2);
+        for (int o = 0; o < overs && lefts > 0; o++) {
+            nexts = 0;
+            for (int t = 0; t < lefts; t++) {
+                cut(t, over[o] * 4);
+            }
+            float[] swap = left;
+            left = next;
+            next = swap;
+            lefts = nexts;
+        }
+    }
+
+    /**
+     * For the checks: twice the area of the bed left inside this frame's holes once they are cut out of the
+     * triangle through these corners as out of a facet (0 when every cut comes out: a trench is never under bed).
+     */
+    float leftInHoles(float x0, float z0, float x1, float z1, float x2, float z2) {
+        boolean anti = (x1 - x0) * (z2 - z0) - (z1 - z0) * (x2 - x0) > 0F;
+        float bx0 = Math.min(x0, Math.min(x1, x2));
+        float bx1 = Math.max(x0, Math.max(x1, x2));
+        float bz0 = Math.min(z0, Math.min(z1, z2));
+        float bz1 = Math.max(z0, Math.max(z1, z2));
+        overs = 0;
+        for (int h = 0; h < holes; h++) {
+            if (boxMeets(h * 4, bx0, bz0, bx1, bz1)) {
+                if (overs == over.length) {
+                    over = Arrays.copyOf(over, overs * 2);
+                }
+                over[overs++] = h;
+            }
+        }
+        if (anti) {
+            cutOut(x0, z0, x1, z1, x2, z2);
+        } else {
+            cutOut(x0, z0, x2, z2, x1, z1);
+        }
+        float inside = 0F;
+        for (int t = 0; t < lefts; t++) {
+            for (int o = 0; o < overs; o++) {
+                int hat = over[o] * 4;
+                int n = 3;
+                for (int k = 0; k < 3; k++) {
+                    ux[k] = left[t * 6 + k * 2];
+                    uz[k] = left[t * 6 + k * 2 + 1];
+                }
+                for (int e = 0; e < 4 && n >= 3; e++) {
+                    n = inside(ux, uz, n, holeX[hat + e], holeZ[hat + e], holeX[hat + ((e + 1) & 3)],
+                            holeZ[hat + ((e + 1) & 3)], vx, vz);
+                    System.arraycopy(vx, 0, ux, 0, n);
+                    System.arraycopy(vz, 0, uz, 0, n);
+                }
+                inside += n >= 3 ? Math.max(0F, twiceArea(ux, uz, n)) : 0F;
+            }
+        }
+        return inside;
     }
 
     /** {@code to} with triangle {@code t} set to these corners (grown if it has no room). */
@@ -1423,6 +1473,10 @@ final class SnowField {
             System.arraycopy(vx, 0, ux, 0, n);
             System.arraycopy(vz, 0, uz, 0, n);
         }
+        // a hole's side along the triangle's edge, or its corner on it, leaves the part a corner twice: a side
+        // of no length has no way out, and the tiling round it failed (kept whole over the trench: the card's
+        // played frames, 2026-12-12, where two rut tiles meet)
+        n = distinct(ux, uz, n);
         float whole = twiceArea(tx, tz, 3);
         float under = n >= 3 ? twiceArea(ux, uz, n) : 0F;
         if (under < SLIVER) {
@@ -1472,6 +1526,32 @@ final class SnowField {
         }
     }
 
+    /** The first {@code n} corners of a polygon with each corner that lies on the one before it (within {@link #SAME_CORNER}) left out; how many are left. */
+    private static int distinct(float[] x, float[] z, int n) {
+        int m = 0;
+        for (int i = 0; i < n; i++) {
+            float dx = x[i] - x[m == 0 ? i : m - 1];
+            float dz = z[i] - z[m == 0 ? i : m - 1];
+            if (m == 0 || dx * dx + dz * dz >= SAME_CORNER * SAME_CORNER) {
+                x[m] = x[i];
+                z[m] = z[i];
+                m++;
+            }
+        }
+        while (m > 1) {
+            float dx = x[m - 1] - x[0];
+            float dz = z[m - 1] - z[0];
+            if (dx * dx + dz * dz >= SAME_CORNER * SAME_CORNER) {
+                break;
+            }
+            m--; // the last on the first
+        }
+        return m;
+    }
+
+    /** Two corners of a polygon closer than this, units, are one (a hundredth of a unit: far under a pixel). */
+    private static final float SAME_CORNER = 0.01F;
+
     /** Keeps triangle corners {@link #tx}, {@link #tz} whole in {@link #next}. */
     private void keep() {
         next = put(next, nexts++, tx[0], tz[0], tx[1], tz[1], tx[2], tz[2]);
@@ -1486,12 +1566,18 @@ final class SnowField {
         return twice;
     }
 
-    /** Twice the area of the polygon through the first {@code n} corners (anticlockwise positive). */
+    /**
+     * Twice the area of the polygon through the first {@code n} corners (anticlockwise positive), measured from
+     * its first corner. Summed from the map's middle, a far trench's products of whole places (about 10^9 at
+     * 30,000 units out, where a float steps by 64) cancelled to an area of about 10^4 off by hundreds, and
+     * {@link #cut} kept the bed whole over half the trenches there (the card's played frames, 2026-12-12).
+     */
     private static float twiceArea(float[] x, float[] z, int n) {
         float twice = 0F;
-        for (int i = 0; i < n; i++) {
-            int j = i + 1 == n ? 0 : i + 1;
-            twice += x[i] * z[j] - x[j] * z[i];
+        float x0 = x[0];
+        float z0 = z[0];
+        for (int i = 1; i + 1 < n; i++) {
+            twice += (x[i] - x0) * (z[i + 1] - z0) - (x[i + 1] - x0) * (z[i] - z0);
         }
         return twice;
     }
