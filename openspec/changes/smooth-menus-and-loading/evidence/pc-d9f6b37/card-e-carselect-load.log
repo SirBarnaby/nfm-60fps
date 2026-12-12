@@ -1,0 +1,10 @@
+﻿20:59:33 cpu 100%; cores used: java 6.6, MaxPayne3 2.1, powershell 1.4, SocialClubHelper 1
+20:59:55 cpu 100%; cores used: java 7.6, javac 3.5, java 1.9, powershell 1.2
+21:00:15 cpu 100%; cores used: java 12.3, java 2, MaxPayne3 1.4, powershell 1.2
+21:00:34 cpu 97%; cores used: java 8.2, java 1.9, MaxPayne3 1.9, SocialClubHelper 1.4
+21:00:50 cpu 80%; cores used: java 5.8, java 2, MaxPayne3 1.4, powershell 1.3
+21:01:05 cpu 73%; cores used: java 5.6, java 2.2, grep 2.1, powershell 1.2
+21:01:17 cpu 79%; cores used: java 3.3, java 1.9, grep 1.9, powershell 1.1
+21:01:29 cpu 54%; cores used: java 5.3, java 2.2, grep 2, MaxPayne3 1.4
+21:01:41 cpu 68%; cores used: java 3.8, java 2, grep 1.9, MaxPayne3 1.3
+note: the 'cores used' figures are too high. They divide by 3 s, but under load a sample took longer, and this processor has 8 threads. The cpu percentages and which programs ran are right.
