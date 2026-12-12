@@ -1,0 +1,28 @@
+a2 exit 0 killed=False 155s pngs=513; before: line=Online battery=57% status=2 (2 = on AC) charge=Charging; cpu=43% busiest other programs: 5.7 cores, 1.6 cores, 0.8 cores; after: line=Online battery=61% status=2 (2 = on AC) charge=Charging
+h2 exit 0 killed=False 156s pngs=507; before: line=Online battery=61% status=2 (2 = on AC) charge=Charging; cpu=43% busiest other programs: 1.2 cores, 0.6 cores, 0.3 cores; after: line=Online battery=66% status=2 (2 = on AC) charge=Charging
+i2 exit 0 killed=False 160s pngs=377; before: line=Online battery=66% status=2 (2 = on AC) charge=Charging; cpu=73% busiest other programs: 1.6 cores, 1.0 cores, 0.6 cores; after: line=Online battery=70% status=2 (2 = on AC) charge=High, Charging
+e2 exit 0 killed=False 158s pngs=402; before: line=Online battery=70% status=2 (2 = on AC) charge=High, Charging; cpu=55% busiest other programs: 0.8 cores, 0.4 cores, 0.4 cores; after: line=Online battery=74% status=2 (2 = on AC) charge=High, Charging
+b2 exit 0 killed=False 158s pngs=434; before: line=Online battery=74% status=2 (2 = on AC) charge=High, Charging; cpu=31% busiest other programs: 1.7 cores, 1.7 cores, 0.8 cores; after: line=Online battery=77% status=2 (2 = on AC) charge=High, Charging
+g2 exit 0 killed=False 210s pngs=403; before: line=Online battery=77% status=2 (2 = on AC) charge=High, Charging; cpu=85% busiest other programs: 2.0 cores, 1.8 cores, 0.9 cores; after: line=Online battery=81% status=2 (2 = on AC) charge=High, Charging
+card runs done 2026-12-13T00:22:55.1461840+02:00 line=Online battery=81% status=2 (2 = on AC) charge=High, Charging
+
+Held frames and stalls per run:
+a2: held 100 ms or more: countdown 1x, longest 146 ms; race 1x, longest 125 ms. Frames a second (longest frame): awaitloaddismissal 25 (53 ms), settings 24 (121 ms), instructions 25 (56 ms), countdown 55 (82 ms). Stalls, errors and exceptions: 0.
+h2: held 100 ms or more: countdown 1x, longest 188 ms. Frames a second (longest frame): awaitloaddismissal 25 (51 ms), settings 25 (107 ms), instructions 25 (47 ms), countdown 53 (71 ms). Stalls, errors and exceptions: 0.
+i2: held 100 ms or more: countdown 4x, longest 124 ms; race 14x, longest 271 ms. Frames a second (longest frame): awaitloaddismissal 25 (44 ms), settings 23 (147 ms), instructions 25 (49 ms), countdown 43 (240 ms). Stalls, errors and exceptions: 0.
+e2: held 100 ms or more: countdown 1x, longest 112 ms; race 2x, longest 148 ms. Frames a second (longest frame): awaitloaddismissal 25 (42 ms), settings 22 (250 ms), instructions 25 (45 ms), countdown 51 (62 ms). Stalls, errors and exceptions: 0.
+b2: held 100 ms or more: countdown 3x, longest 213 ms; race 2x, longest 115 ms. Frames a second (longest frame): awaitloaddismissal 25 (42 ms), settings 24 (141 ms), instructions 25 (45 ms), countdown 50 (156 ms). Stalls, errors and exceptions: 0.
+g2: held 100 ms or more: split countdown 3x, longest 210 ms; split race 8x, longest 262 ms. Frames a second (longest frame): awaitloaddismissal 25 (45 ms), settings 24 (82 ms), split countdown 49 (159 ms). Stalls, errors and exceptions: 0.
+
+Depth test:
+a2: 60 depth shots; changed by the depth test: median 1.18%, most 2.02% (shot 4)
+h2: 60 depth shots; changed by the depth test: median 1.67%, most 3.13% (shot 52)
+i2: 53 depth shots; changed by the depth test: median 1.97%, most 3.05% (shot 46)
+e2: 55 depth shots; changed by the depth test: median 1.54%, most 7.76% (shot 19)
+b2: 59 depth shots; changed by the depth test: median 1.47%, most 3.42% (shot 21)
+g2: 56 depth shots; changed by the depth test: median 1.30%, most 2.96% (shot 41)
+
+g2 ended with: [autotest] split test ran out of time in INGAME. Last time's g2 ended the same way.
+Speed tests (live.ps1, perf.ps1) were not run: the owner has paused them.
+The held frames are not a clean reading: the processor was shared with another lab's game (about 2 cores) and, for part of the
+time, with my own picture measuring at low priority, so they say little about the change itself.

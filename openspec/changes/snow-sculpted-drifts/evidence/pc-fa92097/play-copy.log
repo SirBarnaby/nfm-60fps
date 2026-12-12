@@ -1,0 +1,7 @@
+The play copy was NOT updated. It stays at 544b744; nothing in its folder was touched.
+Why: the update was only to happen if the card runs showed no fault worse than last time. Ultra snow does:
+  i2 034-039, a hole of up to 9,470 pixels beside the trench (last time's largest in this run was 398), and
+  i2 018, a picture with almost no snow (48.34% bare).
+The gates passed and the other five runs have fewer holes than last time, so this is the only reason.
+To put it at fa92097 all the same: in the play copy's folder, git fetch origin staging, git checkout --detach fa92097, then build.ps1.
+To go back: git checkout --detach 544b744, then build.ps1.
