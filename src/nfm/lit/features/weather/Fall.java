@@ -133,6 +133,8 @@ final class Fall {
      * much wider again for each share of light, still as long as it is wide.
      */
     static final float FLAKE_LIT_WIDER = 3.2F;
+    /** A flake in a tail lamp's light is widened and tinted this share of what a headlight's does: a faint red glow, not sparks (a blind review, 2026-12-11: the night spray "reads as sparks"). */
+    static final float TAIL_FLAKE = 0.35F;
     /**
      * At night (the cars' lamps lit) what falls in the dark is drawn this
      * much as plainly as by day, rain and snow, and in these colours: the
@@ -728,7 +730,9 @@ final class Fall {
         if (snow) {
             // a flake a few pixels across at any distance. It stays a flake however fast the camera passes
             // it: as long as it is standing still in the snowfall, never drawn out into a streak
-            half[i] = (0.25F + 0.32F * (size - 0.86F) / 0.28F) * (1F + d / 190F) * (1F + FLAKE_LIT_WIDER * litLook(lit));
+            // (a tail lamp's dim red only tints a flake a little and widens it less: a big red triangle read as a spark)
+            float wider = FLAKE_LIT_WIDER * litLook(lit) * (shineRgb[i] == RainLight.TAIL_RGB ? TAIL_FLAKE : 1F);
+            half[i] = (0.25F + 0.32F * (size - 0.86F) / 0.28F) * (1F + d / 190F) * (1F + wider);
             length = Math.max(2F * half[i], Math.min(FLAKE_LONG, speed * 0.45F) * (1F + d / 1400F));
         } else {
             half[i] = Math.max(0.22F, d * 0.0014F) * (1F + 0.5F * gust);
@@ -788,7 +792,8 @@ final class Fall {
                 // it glitters in the light it falls through, as brightly as that light; at the faintest it glitters
                 // in, it looks as in the dark (the light's own drops, not seen in the dark, not at all)
                 float look = litLook(s);
-                canvas.color(Rgb.mix(colour, shineRgb[i], Math.min(1F, LIT_TINT * look * glint[i])));
+                float tint = LIT_TINT * look * glint[i] * (snow && shineRgb[i] == RainLight.TAIL_RGB ? TAIL_FLAKE : 1F);
+                canvas.color(Rgb.mix(colour, shineRgb[i], Math.min(1F, tint)));
                 canvas.glow(LIT_GLOW * look);
                 canvas.dither(Math.min(1F, (i < litOnly ? 0F : cover) + LIT_COVERS * look));
                 litLast = true;
@@ -811,7 +816,7 @@ final class Fall {
                     }
                 }
             }
-            canvas.moving(cx, cy, cz, svx[i], svy[i], svz[i], 4);
+            canvas.moving(cx, cy, cz, svx[i], svy[i], svz[i], snow ? 3 : 4);
         }
         if (litLast) {
             canvas.glow(0F);
@@ -842,22 +847,21 @@ final class Fall {
         ay *= w;
         az *= w;
         if (snow) {
-            // a flake: widest at its middle, a point at each end
-            float hx = sx[i] + lx / 2F;
-            float hy = sy[i] + ly / 2F;
-            float hz = sz[i] + lz / 2F;
-            cx[0] = sx[i];
-            cy[0] = sy[i];
-            cz[0] = sz[i];
-            cx[1] = hx + ax;
-            cy[1] = hy + ay;
-            cz[1] = hz + az;
-            cx[2] = sx[i] + lx;
-            cy[2] = sy[i] + ly;
-            cz[2] = sz[i] + lz;
-            cx[3] = hx - ax;
-            cy[3] = hy - ay;
-            cz[3] = hz - az;
+            // a flake: a small triangle, as concept B's (the owner, 2026-12-12, picked it), its point to its low
+            // end or its far one, flake by flake; as much of the view as the four-cornered flake was
+            boolean down = (i & 1) == 0;
+            float bx = sx[i] + (down ? lx : 0F);
+            float by = sy[i] + (down ? ly : 0F);
+            float bz = sz[i] + (down ? lz : 0F);
+            cx[0] = down ? sx[i] : sx[i] + lx;
+            cy[0] = down ? sy[i] : sy[i] + ly;
+            cz[0] = down ? sz[i] : sz[i] + lz;
+            cx[1] = bx + ax;
+            cy[1] = by + ay;
+            cz[1] = bz + az;
+            cx[2] = bx - ax;
+            cy[2] = by - ay;
+            cz[2] = bz - az;
             return;
         }
         // a streak tapers to its tail; a lit one less, a fine bright line

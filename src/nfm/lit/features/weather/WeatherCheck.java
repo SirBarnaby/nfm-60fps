@@ -170,6 +170,10 @@ public final class WeatherCheck {
             c.carShapes();
             c.bedDeepens();
             c.drifts();
+            c.sculptedDrifts();
+            c.acrossARoad();
+            c.carMould();
+            c.deformQualities();
             c.thumps();
             c.snowAboutTheCars();
             c.onlyALook();
@@ -892,6 +896,9 @@ public final class WeatherCheck {
                 v.vz[0] = (k % 5 - 2) * 40F;
                 v.vy[0] = (k % 3 - 1) * 30F;
                 ticks(1);
+                // powder the car's own wheels throw up in the deep snow is not what falls: it is checked against the
+                // cars (puffs drawn among their polygons), and the eye here is set far from the car
+                weather.snow.puffs.clear();
                 float yaw = k * 37F;
                 float pitch = (k % 9 - 4) * 12F;
                 float ex = k * 130F;
@@ -1643,10 +1650,37 @@ public final class WeatherCheck {
         float[] side = new float[ticks];
         float[] blown = new float[ticks];
         float[] way = new float[ticks];
+        float[] shards = new float[ticks];
+        int shardPolygons = 0;
+        int shardTriangles = 0;
+        int shardsDownwind = 0;
+        int shardsOverBed = 0;
+        int flakes = 0;
+        int flakeTriangles = 0;
         v.tick = 0;
         for (int t = 0; t < ticks; t++) {
             ticks(1);
+            canvas.keeping = t % 19 == 0; // a frame a second kept whole: the shards' and flakes' shapes and moves
             frame(0F, 100F, -400F, 0F, 0F);
+            canvas.keeping = false;
+            for (int j = 0; t % 19 == 0 && j < canvas.kept.size(); j++) {
+                float[] c = canvas.kept.get(j);
+                float[] move = canvas.keptMove.get(j);
+                if (canvas.keptColor.get(j) == weather.snow.field.inLight(Snow.LIT) && move != null) {
+                    // a shard: the crest's white in the stage's light, moving
+                    shardPolygons++;
+                    shardTriangles += c.length == 9 ? 1 : 0;
+                    shardsDownwind += move[0] * SnowField.downwindX() + move[2] * SnowField.downwindZ() > 0F ? 1 : 0;
+                    float mx = (c[0] + c[3] + c[6]) / 3F;
+                    float mz = (c[2] + c[5] + c[8]) / 3F;
+                    shardsOverBed += (c[1] + c[4] + c[7]) / 3F < 250F - weather.snow.field.bed(mx, mz) ? 1 : 0;
+                } else if (canvas.keptMoving.get(j) && canvas.keptMove.get(j) != null && c.length <= 12
+                        && canvas.keptGlow.get(j) == 0F) {
+                    flakes++; // what falls: a flake, drawn moving
+                    flakeTriangles += c.length == 9 ? 1 : 0;
+                }
+            }
+            shards[t] = weather.snow.bed.drawnShards;
             Fall fall = weather.fall;
             int n = Math.max(1, fall.sidewaysCount);
             double sx = fall.sidewaysX / n;
@@ -1683,6 +1717,8 @@ public final class WeatherCheck {
         int tenth = ticks / 10;
         float[] calm = tenthOf(order, 0, tenth, loud, side, blown);
         float[] gusty = tenthOf(order, ticks - tenth, ticks, loud, side, blown);
+        float calmShards = tenthOf(order, 0, tenth, loud, side, shards)[2];
+        float gustyShards = tenthOf(order, ticks - tenth, ticks, loud, side, shards)[2];
         double together = correlation(loud, side);
         // the way the flakes are carried while it blows (in a lull the sway hides it): how far it veers
         float wayLeast = Float.MAX_VALUE;
@@ -1714,6 +1750,14 @@ public final class WeatherCheck {
                         + " a tick sideways against " + n(gusty[1]) + ", snow blown off the bed " + n(calm[2])
                         + " against " + n(gusty[2]) + "; loudness and sideways move correlate " + n((float) together)
                         + "; the wind veers through " + n(veer) + " degrees");
+        check(F, "the wind tears shards off the drifts, more in a gust; the flakes are triangles",
+                gustyShards >= 2F * calmShards && gustyShards > 0F && shardPolygons > 0 && shardTriangles == shardPolygons
+                        && shardsDownwind == shardPolygons && shardsOverBed == shardPolygons && flakes >= 100
+                        && flakeTriangles == flakes,
+                n(gustyShards) + " shards drawn a frame in the gustiest tenth of two minutes, " + n(calmShards)
+                        + " in the calmest (twice as many or more); of " + shardPolygons + " kept, " + shardTriangles
+                        + " triangles, " + shardsDownwind + " moving downwind, " + shardsOverBed + " over the bed;"
+                        + " of " + flakes + " flakes kept, " + flakeTriangles + " triangles");
         // the same every time: a fresh start, and going on 50 ticks and back
         int at = 19 * 40;
         float[] once = snowAt(at);
@@ -2601,23 +2645,23 @@ public final class WeatherCheck {
                 new java.util.ArrayList<>());
         for (int j = 0; j < canvas.kept.size(); j++) {
             float[] c = canvas.kept.get(j);
-            if (c.length != 12 || !canvas.keptMoving.get(j)) {
-                continue; // a flake is four corners, drawn moving
+            if (c.length != 9 || !canvas.keptMoving.get(j)) {
+                continue; // a flake is a triangle, drawn moving
             }
-            // half the cross of the diagonals is the area of the four-cornered flake
-            float ax = c[6] - c[0];
-            float ay = c[7] - c[1];
-            float az = c[8] - c[2];
-            float bx = c[9] - c[3];
-            float by = c[10] - c[4];
-            float bz = c[11] - c[5];
+            // half the cross of two sides is the triangle's area
+            float ax = c[3] - c[0];
+            float ay = c[4] - c[1];
+            float az = c[5] - c[2];
+            float bx = c[6] - c[0];
+            float by = c[7] - c[1];
+            float bz = c[8] - c[2];
             float cx = ay * bz - az * by;
             float cy = az * bx - ax * bz;
             float cz = ax * by - ay * bx;
             float area = (float) Math.sqrt(cx * cx + cy * cy + cz * cz) / 2F;
-            float dx = (c[0] + c[6]) / 2F - x;
-            float dy = (c[1] + c[7]) / 2F - y;
-            float dz = (c[2] + c[8]) / 2F - z;
+            float dx = (c[0] + c[3] + c[6]) / 3F - x;
+            float dy = (c[1] + c[4] + c[7]) / 3F - y;
+            float dz = (c[2] + c[5] + c[8]) / 3F - z;
             float far = dx * dx + dy * dy + dz * dz;
             if (far >= 400F * 400F && far <= 1600F * 1600F) {
                 sizes.get(canvas.keptGlow.get(j) > 0F ? 1 : 0).add(area / far);
@@ -2947,7 +2991,8 @@ public final class WeatherCheck {
     /**
      * The wind shapes the bed in waves across the map: along the wind each
      * rises over at least twice the way it falls, a quarter of the bed's
-     * depth or more from trough to crest, no crest over 24 units; along a
+     * depth or more from trough to crest, no crest over the highest the
+     * snow lies (78 units at the cap); along a
      * ridge its crest rises and dies away; the bed drawn follows them.
      */
     private void windWaves() {
@@ -3045,11 +3090,11 @@ public final class WeatherCheck {
         float cov = sab / n - sa / n * (sb / n);
         float follows = cov / (float) Math.sqrt(Math.max(1e-6F, (saa / n - sa / n * (sa / n)) * (sbb / n - sb / n * (sb / n))));
         check(F, "the wind shapes the snow in waves: a long slope up, a short steep lee, crests rising and dying along",
-                waves >= 40 && steep == waves && leastRise >= 0.25F * deep && highest <= 24.01F
+                waves >= 40 && steep == waves && leastRise >= 0.25F * deep && highest <= SnowField.highest(deep) + 0.01F
                         && ridges >= 4 && varying >= ridges - 1 && follows >= 0.6F,
                 waves + " waves on " + lines + " lines along the wind, " + steep + " rising over twice the way they fall;"
                         + " the least " + n(leastRise) + " from trough to crest (a quarter of the bed: " + n(deep / 4F)
-                        + "); crests at most " + n(highest) + "; " + varying + " of " + ridges
+                        + "); crests at most " + n(highest) + " (" + n(SnowField.highest(deep)) + " allowed); " + varying + " of " + ridges
                         + " ridges vary along their length; the bed drawn follows them " + n(follows)
                         + " (" + n + " samples)");
     }
@@ -3087,6 +3132,7 @@ public final class WeatherCheck {
         int tiles = snow.press.drawnTiles;
         int holes = snow.field.holesCut();
         float heapTop = 250F;
+        float heapOver = 0F;
         for (int j = 0; j < canvas.kept.size(); j++) {
             float[] c = canvas.kept.get(j);
             if (c.length != 9) {
@@ -3101,6 +3147,7 @@ public final class WeatherCheck {
             } else if (y < bed - 0.5F) {
                 heaped++;
                 heapTop = Math.min(heapTop, y);
+                heapOver = Math.max(heapOver, bed - y);
             }
         }
         // from under the ground (a camera in a crater's bowl): none
@@ -3162,8 +3209,8 @@ public final class WeatherCheck {
         }
         snow.field.stop();
         check(F, "the snow lies as a faceted bed, packed on the road and meeting it with no seam", facets >= 300
-                && highest >= 250F - deep - 0.01F && lowest <= 250F
-                && lowest >= 250F - (SnowField.LOWEST + SnowField.ROUGH) * deep - 0.01F && shades.size() >= 8 && nearest >= Fall.NEAR - 0.01F && under == 0 && beside >= 200 && onRoad >= 10
+                && highest >= 250F - SnowField.highest(deep) - 0.01F && lowest <= 250F
+                && highest < 250F - deep && shades.size() >= 8 && nearest >= Fall.NEAR - 0.01F && under == 0 && beside >= 200 && onRoad >= 10
                 && road1 - road0 <= (off1 - off0) * 0.5F && shared >= 10 && seams == 0,
                 facets + " facets round the eye, their tops " + n(250F - lowest) + " to " + n(250F - highest)
                         + " up in a bed " + n(deep) + " deep, in " + shades.size() + " shades, the nearest corner "
@@ -3172,10 +3219,11 @@ public final class WeatherCheck {
                         + n(off1 - off0) + " off it); " + shared + " corners shared across the road's edge, " + seams
                         + " of them at two heights");
         check(F, "the snow the wheels press is cut out of the bed and drawn as one surface", tiles >= 2
-                && holes >= tiles && floors >= 50 && heaped >= 10 && heapTop > bedTop - deep * SnowPress.HEAP_MOST - 2F,
+                && holes >= tiles && floors >= 50 && heaped >= 10 && heapOver < deep * SnowPress.HEAP_MOST + 2F,
                 tiles + " tiles of pressed snow near the eye, " + holes + " holes cut in the bed for them; " + floors
                         + " faces below the bed's top (the ruts), " + heaped + " above it (the snow pushed aside), the"
-                        + " highest " + n(250F - heapTop) + " up, the bed " + n(250F - bedTop) + " up");
+                        + " highest " + n(250F - heapTop) + " up, " + n(heapOver) + " over the bed under it (the bed "
+                        + n(250F - bedTop) + " up on the whole)");
     }
 
     /**
@@ -3261,10 +3309,11 @@ public final class WeatherCheck {
         v.bumps = 0;
         snow.field.stop();
         check(F, "the snow lies over the stage's raised road, as deep as ever away from it, its ruts off it",
-                looked >= 100 && covered == looked && away >= 250F - deep - 0.01F && ruts >= 10 && onRidge == 0,
+                looked >= 100 && covered == looked && away >= 250F - SnowField.highest(deep) - 0.01F
+                        && 250F - away >= SnowField.level(deep) && ruts >= 10 && onRidge == 0,
                 covered + " of " + looked + " points across a ridge 80 high under the snow's top, by " + n(least)
                         + " or more; the bed's top away from it " + n(250F - away) + " up in a bed " + n(deep)
-                        + " deep; " + ruts + " pieces of rut on the road, " + onRidge + " of them on the ridge");
+                        + " deep (" + n(SnowField.highest(deep)) + " at most); " + ruts + " pieces of rut on the road, " + onRidge + " of them on the ridge");
     }
 
     /** The height (y) at {@code (x, z)} of the highest of the first {@code count} triangles there (corners in a row in {@code x, y, z}), or NaN off them all. */
@@ -3356,13 +3405,14 @@ public final class WeatherCheck {
 
     /**
      * The snow looks deep from the start (the owner, 2026-12-10: "Is snow really 40cm deep atm? Doesnt seem deep at
-     * all"): its top on the whole about 27 cm up when a race starts and 35 cm at its cap, crests at 40 cm.
+     * all"): its top on the whole about 27 cm up when a race starts and 35 cm at its cap; its crests (concept B,
+     * picked 2026-12-12) at most 1.3 m.
      */
     private void deepFromTheStart() {
         float first = SnowField.level(SnowBed.deep(WeatherFeature.SNOW_START));
         float capped = SnowField.level(SnowBed.deep(1F));
-        float crest = SnowBed.deep(1F);
-        check(F, "the snow lies deep from the start of a race", first >= 16F && capped >= 21F && crest <= 24F + 0.01F,
+        float crest = SnowField.highest(SnowBed.deep(1F));
+        check(F, "the snow lies deep from the start of a race", first >= 16F && capped >= 21F && crest <= 78F + 0.01F,
                 "its top on the whole " + n(first) + " units up at the start (" + n(first / 0.6F) + " cm), " + n(capped)
                         + " at the cap (" + n(capped / 0.6F) + " cm), its crests " + n(crest) + " (" + n(crest / 0.6F)
                         + " cm)");
@@ -3606,7 +3656,7 @@ public final class WeatherCheck {
             under = Math.max(under, snow.field.height(v.wheelX[w], v.wheelZ[w]));
         }
         if (snow.field.road(v.x[0], v.z[0])) {
-            under = Math.max(under, SnowField.level(deep) + Snow.MARK_OVER); // the road's ruts
+            under = Math.max(under, SnowField.ROAD_SNOW + Snow.MARK_OVER); // the road's ruts
         }
         // in a crater: its wheels below the ground, where the snow lies thin and the bed stands over it
         drive(40F, 0F, true);
@@ -3617,11 +3667,11 @@ public final class WeatherCheck {
         float crater = snow.shadowAbove(0);
         check(F, "a car's shadow lies on the snow: on the snow under it, no higher than its floor, over the bed in the"
                 + " air and in a crater", Math.abs(pressing - (pressedTop + Snow.SHADOW_OVER)) < 0.01F
-                        && Math.abs(flying - (under + Snow.SHADOW_OVER)) < 0.01F && flying <= deep + Snow.SHADOW_OVER
-                        && crater >= SnowField.level(deep),
+                        && Math.abs(flying - (under + Snow.SHADOW_OVER)) < 0.01F
+                        && flying <= SnowField.highest(deep) + Snow.SHADOW_OVER && crater >= SnowField.ROAD_SNOW,
                 "on its wheels " + n(pressing) + " over the ground (the snow under it " + n(pressedTop)
                         + ", its floor " + n(snow.clearance(0)) + " up), in the air " + n(flying) + " (the snow under it "
-                        + n(under) + ", " + n(deep) + " at its deepest), in a crater " + n(crater));
+                        + n(under) + ", " + n(SnowField.highest(deep)) + " at its highest), in a crater " + n(crater));
         drive(40F, 0F, true);
         // the ruts across the road, seen from behind the car: the road's own ruts are left out over their holes
         frame(0F, 120F, v.z[0] - 1500F, 0F, 6F);
@@ -3691,17 +3741,17 @@ public final class WeatherCheck {
     }
 
     /**
-     * A road on the flat ground has banks of snow along both its edges,
-     * standing above the bed and none on it; the road is packed snow at the
-     * bed's top with ruts along it; a car driving off it through a bank
-     * breaks it, and the snowfall builds it up again.
+     * A road on the flat ground has windrows along both its edges, their crests at least 30 above the road's snow
+     * and none on it; the road is packed snow low on the ground, lower than the bed beside it, with ruts along it;
+     * a car driving off it through a bank breaks it, and the snowfall builds it up again (concept B, picked by the
+     * owner on 2026-12-12).
      */
     private void banksAndRoads() {
         start(Weather.SNOW);
         Snow snow = weather.snow;
         SnowRoads roads = snow.roads;
         ticks(WeatherFeature.SNOW_FULL_TICKS);
-        float top = 250F - SnowField.level(SnowBed.deep(weather.depth));
+        float top = 250F - SnowField.ROAD_SNOW; // the road's snow
         // one long road along the way the eye looks, on the flat ground
         v.pieces = 1;
         v.pieceX = new float[] {0F};
@@ -3747,8 +3797,12 @@ public final class WeatherCheck {
                 }
             }
         }
-        // the road's snow: the bed's own facets, packed down on it about the bed's top
+        // the road's snow: the bed's own facets, packed down on it low; the bed beside it higher
         float deep = SnowBed.deep(weather.depth);
+        float beside = Float.MAX_VALUE;
+        for (float z = 600F; z < 7000F; z += 50F) {
+            beside = Math.min(beside, Math.min(snow.field.height(-700F - 300F, z), snow.field.height(700F + 300F, z)));
+        }
         keptBed(snow);
         int packed = 0;
         float layer0 = Float.MAX_VALUE;
@@ -3794,14 +3848,15 @@ public final class WeatherCheck {
         roads.stop();
         snow.field.stop();
         check(F, "banks of snow stand along the roads, and the road is packed and rutted", left >= 20 && right >= 20
-                && onRoad == 0 && queued >= 10 && faces >= queued * 4 && crest < top - 8F && inside <= 6.5F
-                && packed >= 20 && layer0 >= top - 0.15F * deep && layer1 <= top + 0.15F * deep && ruts >= 20
+                && onRoad == 0 && queued >= 10 && faces >= queued * 4 && crest < top - 30F
+                && crest >= 250F - SnowField.highest(deep) && inside <= 6.5F && packed >= 20 && layer0 >= 246F
+                && layer1 <= 250F && beside > SnowField.ROAD_SNOW + 10F && ruts >= 20
                 && breaks >= 1 && justAfter < SnowRoads.BANK_SHOWS && later == 1F,
                 left + " bank pieces along the left edge and " + right + " along the right, " + onRoad
                         + " on the road; " + queued + " near the eye drawn in " + faces + " faces, the highest "
-                        + n(top - crest) + " above the bed and none more than " + n(inside) + " in from the road's edge; "
-                        + packed + " facets of the bed packed down on the road " + n(250F - layer1) + " to "
-                        + n(250F - layer0) + " up (the bed's top " + n(250F - top) + "), " + ruts
+                        + n(top - crest) + " above the road's snow and none more than " + n(inside) + " in from the"
+                        + " road's edge; " + packed + " facets of the bed packed down on the road " + n(250F - layer1)
+                        + " to " + n(250F - layer0) + " up, the bed 300 beside it at least " + n(beside) + " up; " + ruts
                         + " stretches of ruts; a car off the road broke " + breaks + " bank piece, " + n(justAfter)
                         + " of it left, " + n(later) + " after " + SnowRoads.BANK_REGROWS / 19 + " s of snowfall");
     }
@@ -3960,53 +4015,98 @@ public final class WeatherCheck {
         lift();
         ticks(WeatherFeature.SNOW_FULL_TICKS);
         float capped = SnowBed.deep(weather.depth);
+        float[] crest = crestNear(3000F, 3000F);
+        float crestThin = SnowField.top(crest[0], crest[1], thin);
+        float crestDeep = SnowField.top(crest[0], crest[1], deep);
         check(F, "the bed gets deeper, and the marks in it with it", thin >= 2F && deep > thin * 1.2F
-                && deep <= 24F + 0.01F && capped == deep && last > first * 1.1F
-                && SnowBed.driftHigh(1F, deep) > SnowBed.driftHigh(1F, thin) * 1.4F,
+                && deep <= 24F + 0.01F && capped == deep && last > first * 1.1F && crestDeep > crestThin * 1.2F,
                 "the bed " + n(thin) + " units deep when a race starts, " + n(deep) + " after four minutes and "
                         + n(capped) + " after eight; a wheel's rut " + n(first) + " deep at the start and " + n(last)
-                        + " at the cap; a drift stands " + n(SnowBed.driftHigh(1F, thin)) + " then "
-                        + n(SnowBed.driftHigh(1F, deep)) + " high");
+                        + " at the cap; a drift's crest stands " + n(crestThin) + " then " + n(crestDeep) + " high");
     }
 
-    /** Drifts lie all over the map; a car through one flattens it, and the snowfall builds it up again. */
+    /**
+     * The bed's drifts lie all over the map; a car that runs into a crest breaks it (powder and lumps), its trench is
+     * cut through it, and the snowfall builds it up again.
+     */
     private void drifts() {
         start(Weather.SNOW);
-        SnowBed bed = weather.snow.bed;
-        // a drift far from the track
-        float[] d = new float[6];
-        int ix = 70;
-        int iz = -52;
-        while (!SnowBed.drift(ix, iz, d)) {
-            ix++;
+        Snow snow = weather.snow;
+        SnowBed bed = snow.bed;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        float deep = SnowBed.deep(weather.depth);
+        // crests far from the track and near it, as high as a drift stands
+        int crests = 0;
+        for (int k = 0; k < 40; k++) {
+            float[] c = crestNear(-20000F + k * 1000F, 9000F - k * 600F);
+            crests += SnowField.top(c[0], c[1], deep) > deep * 1.6F ? 1 : 0;
         }
-        frame(d[0], 60F, d[1] - 900F, 0F, 5F);
-        int seen = bed.drawnDrifts;
-        int faces = bed.drawnFaces;
-        frame(0F, 60F, -900F, 0F, 5F);
-        int atStart = bed.drawnDrifts;
-        // the car through it
-        v.x[0] = d[0];
-        v.z[0] = d[1] - 400F;
+        // a car into one, across it
+        float[] c = crestNear(7000F, -4700F);
+        float wx = SnowField.downwindX();
+        float wz = SnowField.downwindZ();
+        frame(c[0], 100F, c[1] - 600F, 0F, 0F); // the eye near it: the bed there as drawn near the eye
+        // across the car's way along the crest (the check's car has no body: its wheels cut the crest)
+        float rx = -wz;
+        float rz = wx;
+        float[] was = new float[61];
+        for (int i = 0; i < was.length; i++) {
+            was[i] = topAt(snow, c[0] + rx * (i - 30) * 2F, c[1] + rz * (i - 30) * 2F);
+        }
         int lumps = Weather.lumps();
-        for (int t = 0; t < 12; t++) {
-            drive(40F, 0F, true);
-        }
         int flattened = bed.flattened;
+        for (int t = -6; t <= 6; t++) {
+            atDrift(new float[] {c[0] + wx * 40F * t, c[1] + wz * 40F * t}, wx * 40F, wz * 40F, true);
+        }
+        flattened = bed.flattened - flattened;
         int thrown = Weather.lumps() - lumps;
         v.x[0] += 5000F;
         ticks(1);
-        frame(d[0], 60F, d[1] - 900F, 0F, 5F);
-        int after = bed.drawnDrifts;
-        ticks(SnowBed.REGROWS);
-        frame(d[0], 60F, d[1] - 900F, 0F, 5F);
-        int regrown = bed.drawnDrifts;
-        check(F, "drifts lie all over the map and a car flattens them", seen >= 3 && faces >= seen * 3 && atStart >= 3
-                && flattened == 1 && after == seen - 1 && regrown == seen && thrown >= 2,
-                seen + " drifts in the picture " + n(Math.hypot(d[0], d[1])) + " from the start (" + faces
-                        + " faces turned to the eye), " + atStart + " at the start; a car through one flattens it ("
-                        + flattened + ", " + after + " left in the picture, " + thrown + " lumps thrown); "
-                        + regrown + " again after " + SnowBed.REGROWS / 19 + " s of snowfall");
+        frame(c[0], 100F, c[1] - 600F, 0F, 0F);
+        int deepest = 0; // where the wheels cut it most
+        float cutBy = -Float.MAX_VALUE;
+        for (int i = 0; i < was.length; i++) {
+            float by = was[i] - topAt(snow, c[0] + rx * (i - 30) * 2F, c[1] + rz * (i - 30) * 2F);
+            if (by > cutBy) {
+                cutBy = by;
+                deepest = i;
+            }
+        }
+        float px = c[0] + rx * (deepest - 30) * 2F;
+        float pz = c[1] + rz * (deepest - 30) * 2F;
+        float cut = was[deepest] - cutBy;
+        ticks(Snow.RUT_FILLS + 19);
+        frame(c[0], 100F, c[1] - 600F, 0F, 0F);
+        float filled = topAt(snow, px, pz);
+        check(F, "drifts lie all over the map and a car breaks them", crests >= 30 && flattened == 1 && thrown >= 2
+                && cut < was[deepest] - deep && filled > was[deepest] - 1F,
+                crests + " of 40 places across the map have a drift's crest over " + n(deep * 1.6F) + " up; a car"
+                        + " across one breaks it (" + flattened + ", " + thrown + " lumps thrown) and cuts it from "
+                        + n(was[deepest]) + " to " + n(cut) + " in its wheels' track; " + n(filled) + " again after "
+                        + (Snow.RUT_FILLS / 19 + 1)
+                        + " s of snowfall");
+    }
+
+    /** The crest of the drift nearest downwind of {@code (x, z)}, where it stands highest within a drift's length along it: x and z. */
+    private static float[] crestNear(float x, float z) {
+        float[] r = new float[4];
+        float[] best = {x, z};
+        float most = -1F;
+        for (int k = 0; k < 24; k++) {
+            float ax = x + SnowField.downwindZ() * k * 50F;
+            float az = z - SnowField.downwindX() * k * 50F;
+            SnowField.ridgeAt(ax, az, r);
+            float to = (r[2] >= r[0] ? r[2] - r[0] : r[2] + 1F - r[0]) * SnowField.DRIFT_GAP;
+            float cx = ax + SnowField.downwindX() * to;
+            float cz = az + SnowField.downwindZ() * to;
+            float h = SnowField.top(cx, cz, 24F);
+            if (h > most) {
+                most = h;
+                best[0] = cx;
+                best[1] = cz;
+            }
+        }
+        return best;
     }
 
     /**
@@ -4019,47 +4119,47 @@ public final class WeatherCheck {
         Snow snow = weather.snow;
         SnowBed bed = snow.bed;
         float deep = SnowBed.deep(weather.depth);
-        float[] d = new float[6];
         float fast = Snow.THUMP_INTO + 60F;
-        // each pass: across (1) or along (0) a fresh drift, how fast, and the ticks before it
+        // each pass: across (1) or along (0) a fresh drift's crest, how fast, and the ticks before it
         float[][] passes = {{1F, 40F, 1F}, {0F, fast, 1F}, {1F, fast, 1F}, {1F, fast, 1F},
                 {1F, fast, Snow.THUMP_EVERY}};
         int[] heard = new int[passes.length];
         int[] flat = new int[passes.length];
-        int ix = 70;
+        float wx = SnowField.downwindX();
+        float wz = SnowField.downwindZ();
         for (int k = 0; k < passes.length; k++) {
-            do {
-                ix++;
-            } while (!SnowBed.drift(ix, -52, d) || SnowBed.driftHigh(d[4], deep) < 6F);
+            float[] d = crestNear(6000F + k * 2000F, -4700F);
             for (int t = 1; t < passes[k][2]; t++) {
                 atDrift(d, 0F, 0F, false); // in the air meanwhile
             }
-            float turn = bed.lying(d) + (passes[k][0] > 0F ? (float) Math.PI / 2F : 0F);
+            float speed = passes[k][1];
             int wasHeard = snow.heard;
             int wasFlat = bed.flattened;
-            atDrift(d, passes[k][1] * (float) Math.cos(turn), passes[k][1] * (float) Math.sin(turn), true);
+            if (passes[k][0] > 0F) {
+                atDrift(d, wx * speed, wz * speed, true);
+            } else {
+                atDrift(d, wz * speed, -wx * speed, true);
+            }
             heard[k] = snow.heard - wasHeard;
             flat[k] = bed.flattened - wasFlat;
         }
         check(F, "a drift is heard only when it is hit hard", flat[0] == 1 && flat[1] == 1 && flat[2] == 1
                 && flat[3] == 1 && flat[4] == 1 && heard[0] == 0 && heard[1] == 0 && heard[2] == 1 && heard[3] == 0
                 && heard[4] == 1,
-                "drifts flattened " + java.util.Arrays.toString(flat) + ", thumps heard " + java.util.Arrays.toString(heard)
+                "drifts broken " + java.util.Arrays.toString(flat) + ", thumps heard " + java.util.Arrays.toString(heard)
                         + ": slowly across, fast (" + n(fast) + " a tick) along, fast across, fast across the next"
                         + " tick, fast across " + Snow.THUMP_EVERY / 19 + " s later");
-        // heaps (thrown up by a blast, or left where a car stopped) the same: each in the middle of a square with
-        // no drift, settled before the car comes; driven onto slowly, fast, fast the next tick, fast a second later
+        // heaps (thrown up by a blast, or left where a car stopped) the same: each on a drift's windward slope, away
+        // from its crest, settled before the car comes; driven onto slowly, fast, fast the next tick, fast a second
+        // later
         start(Weather.SNOW);
         Snow heaped = weather.snow;
         float[][] heapPasses = {{40F, 0F}, {fast, 0F}, {fast, 1F}, {fast, Snow.THUMP_EVERY}};
         float[][] heapAt = new float[heapPasses.length][];
-        int cell = 30;
         for (int k = 0; k < heapPasses.length; k++) {
-            do {
-                cell++;
-            } while (SnowBed.drift(cell, 12, d));
-            float hx = (cell + 0.5F) * SnowBed.CELL;
-            float hz = 12.5F * SnowBed.CELL;
+            float[] crest = crestNear(28000F + k * 2000F, 11000F);
+            float hx = crest[0] + wx * 0.4F * SnowField.DRIFT_GAP;
+            float hz = crest[1] + wz * 0.4F * SnowField.DRIFT_GAP;
             heaped.heap(hx, 250F, hz, 60F, 20F);
             heapAt[k] = new float[] {hx, hz - 70F}; // car 0 there has its front wheels on the heap's middle
         }
@@ -4194,6 +4294,405 @@ public final class WeatherCheck {
                 plumes + " puffs of powder in 40 ticks at 120 a tick (" + clumps + " clumps of snow among them), "
                         + cruising + " at 60, " + slowPlumes + " at 10 (" + slowClumps + " clumps); up to " + streamers
                         + " streamers of spindrift in the picture");
+    }
+
+    /**
+     * Concept B's drifts (the owner picked it, 2026-12-12): sampled every 8 units along the wind at the snow's cap,
+     * away from any road, each rises over at least twice the way it falls, its crest at most 66 up and the tallest
+     * at least 50, its troughs 8 to 24 up; along a crest its height changes by a third or more; within 2000 units
+     * the highest and the lowest differ by 40 or more. Drawn from a chase camera, the facets near the eye are at
+     * most 160 on a side, off a regular grid and smaller than those far off.
+     */
+    private void sculptedDrifts() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        float deep = SnowBed.deep(weather.depth);
+        float wx = SnowField.downwindX();
+        float wz = SnowField.downwindZ();
+        float rx = -wz; // along the ridges
+        float rz = wx;
+        int drifts = 0;
+        int steep = 0;
+        float crestMost = 0F;
+        float crestLeast = Float.MAX_VALUE;
+        float troughLeast = Float.MAX_VALUE;
+        float troughMost = 0F;
+        for (int line = 0; line < 8; line++) {
+            float ox = 9000F + rx * line * 700F;
+            float oz = -6000F + rz * line * 700F;
+            float last = snow.field.bed(ox, oz);
+            boolean rising = true;
+            float troughAt = Float.NaN;
+            float crestAt = Float.NaN;
+            for (float d = 8F; d < 6000F; d += 8F) {
+                float h = snow.field.bed(ox + wx * d, oz + wz * d);
+                if (rising && h < last) {
+                    rising = false;
+                    crestAt = d - 8F;
+                    if (!Float.isNaN(troughAt)) {
+                        crestMost = Math.max(crestMost, last);
+                        crestLeast = Math.min(crestLeast, last);
+                    }
+                } else if (!rising && h > last) {
+                    rising = true;
+                    if (!Float.isNaN(troughAt)) {
+                        drifts++;
+                        steep += crestAt - troughAt >= 2F * (d - 8F - crestAt) ? 1 : 0;
+                    }
+                    troughAt = d - 8F;
+                    troughLeast = Math.min(troughLeast, last);
+                    troughMost = Math.max(troughMost, last);
+                }
+                last = h;
+            }
+        }
+        // along six crests, each followed 3000 units along its ridge: its height rises and dies by a third or more
+        int changing = 0;
+        float leastChange = Float.MAX_VALUE;
+        for (int k = 0; k < 6; k++) {
+            float[] c = crestNear(-15000F + k * 2300F, 14000F - k * 1700F);
+            float cx = c[0];
+            float cz = c[1];
+            float lo = Float.MAX_VALUE;
+            float hi = 0F;
+            for (int s = 0; s < 60; s++) {
+                // the crest a step on along the ridge: the highest within half a drift's gap across it
+                float bx = cx + rx * 50F;
+                float bz = cz + rz * 50F;
+                float best = -1F;
+                for (float a = -SnowField.DRIFT_GAP / 2F; a <= SnowField.DRIFT_GAP / 2F; a += 4F) {
+                    float h = snow.field.bed(bx + wx * a, bz + wz * a);
+                    if (h > best) {
+                        best = h;
+                        cx = bx + wx * a;
+                        cz = bz + wz * a;
+                    }
+                }
+                lo = Math.min(lo, best);
+                hi = Math.max(hi, best);
+            }
+            float change = (hi - lo) / Math.max(1e-3F, hi);
+            leastChange = Math.min(leastChange, change);
+            changing += change >= 1F / 3F ? 1 : 0;
+        }
+        // within 2000 units, anywhere: the highest over the lowest
+        float leastRange = Float.MAX_VALUE;
+        for (int k = 0; k < 6; k++) {
+            float lo = Float.MAX_VALUE;
+            float hi = 0F;
+            for (float x = 0F; x <= 2000F; x += 20F) {
+                for (float z = 0F; z <= 2000F; z += 20F) {
+                    float h = snow.field.bed(30000F - k * 9000F + x, -20000F + k * 7000F + z);
+                    lo = Math.min(lo, h);
+                    hi = Math.max(hi, h);
+                }
+            }
+            leastRange = Math.min(leastRange, hi - lo);
+        }
+        check(F, "concept B's drifts: a long slope up, a steep lee, a metre high, rising and dying along",
+                drifts >= 40 && steep == drifts && crestMost <= 66F && crestMost >= 50F && troughLeast >= 8F
+                        && troughMost <= 24F && changing == 6 && leastRange >= 40F,
+                drifts + " drifts on 8 lines along the wind, " + steep + " rising over twice the way they fall; crests "
+                        + n(crestLeast) + " to " + n(crestMost) + " up (at most 66, the tallest 50 or more), troughs "
+                        + n(troughLeast) + " to " + n(troughMost) + " (8 to 24); " + changing + " of 6 crests change"
+                        + " by a third or more along 3000 units (the least by " + n(leastChange * 100F) + "%); within"
+                        + " 2000 units the snow's highest over its lowest by at least " + n(leastRange) + " (bed "
+                        + n(deep) + " deep)");
+        // the facets near a chase camera, and far off
+        float ex = 9000F;
+        float ez = -6000F;
+        frame(ex, 120F, ez, 0F, 6F);
+        keptBed(snow);
+        int near = 0;
+        float longest = 0F;
+        Set<Integer> lengths = new HashSet<>();
+        double nearArea = 0D;
+        double farArea = 0D;
+        int far = 0;
+        for (int j = 0; j < canvas.kept.size(); j++) {
+            float[] c = canvas.kept.get(j);
+            if (c.length != 9) {
+                continue;
+            }
+            double d = Math.hypot((c[0] + c[3] + c[6]) / 3F - ex, (c[2] + c[5] + c[8]) / 3F - ez);
+            if (d > 2F * SnowField.SEEN) {
+                farArea += Math.abs(areaFromAbove(c)) / 2F;
+                far++;
+            }
+            if (d > 1500F) {
+                continue;
+            }
+            near++;
+            nearArea += Math.abs(areaFromAbove(c)) / 2F;
+            for (int k = 0; k < 3; k++) {
+                int m = (k + 1) % 3;
+                float side = (float) Math.sqrt(sq(c[m * 3] - c[k * 3]) + sq(c[m * 3 + 1] - c[k * 3 + 1])
+                        + sq(c[m * 3 + 2] - c[k * 3 + 2]));
+                longest = Math.max(longest, side);
+                lengths.add(Math.round(side));
+            }
+        }
+        float bigger = near == 0 || far == 0 ? 0F : (float) ((farArea / far) / (nearArea / near));
+        check(F, "concept B's chunky facets: smaller near the eye, off a grid",
+                near >= 300 && longest <= 160F && lengths.size() >= 30 && bigger >= 2F,
+                near + " facets within 1500 of a chase camera, the longest side " + n(longest) + " (160 at most), "
+                        + lengths.size() + " lengths of side among them (a grid has a few); those past "
+                        + n(2F * SnowField.SEEN) + " " + n(bigger) + " times their size");
+        ExtrasCheck.waiting(F, "the owner signs off the snow beside concept B", "the owner looks at hidden pictures of"
+                + " stage 1 in snow at its cap set beside concept B (nfm-lit/round-1212), then drives a race in snow,"
+                + " and says whether the drifts, the low road between its windrows, the car's mould and the shards"
+                + " look as the concept");
+    }
+
+    /**
+     * Across a road at the snow's cap (concept B): the road's snow near the ground; a windrow along each edge, its
+     * crest 30 or more over the road's snow within 150 of the edge and varying by a quarter along it; downwind of
+     * the road the snow 100 to 450 out stands 10 or more higher than upwind, never over 78.
+     */
+    private void acrossARoad() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        SnowRoads roads = snow.roads;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        float deep = SnowBed.deep(weather.depth);
+        // a long road along z, the wind across it towards +x: the lee is the right side
+        v.pieces = 1;
+        v.pieceX = new float[] {0F};
+        v.pieceY = new float[] {250F};
+        v.pieceZ = new float[] {4000F};
+        v.pieceRadX = new float[] {700F};
+        v.pieceRadY = new float[] {10F};
+        v.pieceRadZ = new float[] {4000F};
+        v.pieceXY = new int[] {0};
+        v.pieceZY = new int[] {0};
+        roads.start(v);
+        snow.field.start(v, roads, 1F, 0F);
+        float right = Math.signum(SnowField.downwindX()); // the downwind side
+        v.x[0] = 0F;
+        v.z[0] = 3300F;
+        frame(0F, 120F, 3000F, 0F, 6F);
+        float roadMost = 0F;
+        float lee = 0F;
+        float windward = 0F;
+        float highest = 0F;
+        int rows = 0;
+        for (float z = 2000F; z <= 4400F; z += 100F) {
+            for (float x = -600F; x <= 600F; x += 25F) {
+                roadMost = Math.max(roadMost, snow.field.height(x, z));
+            }
+            for (float out = 100F; out <= 450F; out += 10F) {
+                float down = snow.field.height(right * (700F + out), z);
+                float up = snow.field.height(-right * (700F + out), z);
+                lee += down;
+                windward += up;
+                highest = Math.max(highest, Math.max(down, up));
+            }
+            rows++;
+        }
+        int each = rows * 36;
+        lee /= each;
+        windward /= each;
+        // the windrows as drawn: each side's crest every 40 along the road, within 150 of its edge
+        int queued = roads.queuedBanks;
+        canvas.reset();
+        canvas.keeping = true;
+        for (int q = 0; q < queued; q++) {
+            roads.drawBank(canvas, q);
+        }
+        canvas.keeping = false;
+        int slabs = 60;
+        float[][] crest = new float[2][slabs];
+        for (float[] c : canvas.kept) {
+            for (int k = 0; k < c.length; k += 3) {
+                float out = Math.abs(c[k]) - 700F;
+                int slab = (int) ((c[k + 2] - 1800F) / 40F);
+                if (out >= 0F && out <= 150F && slab >= 0 && slab < slabs) {
+                    int side = c[k] < 0F ? 0 : 1;
+                    crest[side][slab] = Math.max(crest[side][slab], 250F - SnowField.ROAD_SNOW - c[k + 1]);
+                }
+            }
+        }
+        float leastCrest = Float.MAX_VALUE;
+        float leastVaries = Float.MAX_VALUE;
+        int sidesSeen = 0;
+        for (float[] side : crest) {
+            float lo = Float.MAX_VALUE;
+            float hi = 0F;
+            int seen = 0;
+            for (float h : side) {
+                if (h > 0F) {
+                    lo = Math.min(lo, h);
+                    hi = Math.max(hi, h);
+                    seen++;
+                }
+            }
+            if (seen >= 10) {
+                sidesSeen++;
+                leastCrest = Math.min(leastCrest, lo);
+                leastVaries = Math.min(leastVaries, (hi - lo) / hi);
+            }
+        }
+        check(F, "concept B's road: low between chunky windrows, a taller drift in its lee",
+                roadMost <= 4F && sidesSeen == 2 && leastCrest >= 30F && leastVaries >= 0.25F && lee >= windward + 10F
+                        && highest <= SnowField.highest(deep) + 0.01F,
+                "the road's snow at most " + n(roadMost) + " up (4 at most); windrows seen along " + sidesSeen
+                        + " of 2 edges, their crests at least " + n(leastCrest) + " over the road's snow (30), varying"
+                        + " by at least " + n(leastVaries * 100F) + "% along it (25); 100 to 450 out the snow "
+                        + n(lee) + " up downwind, " + n(windward) + " upwind (10 or more higher), " + n(highest)
+                        + " at its highest (" + n(SnowField.highest(deep)) + " at most)");
+    }
+
+    /**
+     * A car through a drift taller than its body (concept B): behind it a trench at least as wide as its body down to
+     * its underside, its wheels' ruts lower in its floor, walls rising a unit or more a unit across, berms over the
+     * snow on both sides, snow heaped before its nose where it stops; no snow inside the car.
+     */
+    private void carMould() {
+        backCars = "check";
+        start(Weather.SNOW);
+        backCars = null;
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        CarShape shape = v.shape[0];
+        float half = (shape.maxX - shape.minX) / 2F;
+        float[] crest = crestNear(12000F, -9000F);
+        v.x[0] = crest[0];
+        v.z[0] = crest[1] - 600F;
+        frame(v.x[0], 120F, v.z[0] - 300F, 0F, 6F);
+        float section = crest[1] - 80F; // across the trench, on the drift's slope just before its crest
+        float bedThere = snow.field.height(v.x[0], section);
+        for (int t = 0; t < 20; t++) {
+            mouldDrive(40F, shape); // through the crest and on 200 past it
+        }
+        for (int t = 0; t < 3; t++) {
+            mouldDrive(0F, shape);
+        }
+        float under = snow.clearance(0);
+        frame(v.x[0], 120F, v.z[0] - 300F, 0F, 6F);
+        // across the trench
+        float[] top = new float[121];
+        float[] bed = new float[121];
+        for (int i = 0; i <= 120; i++) {
+            float x = v.x[0] + (i - 60) * 2F;
+            top[i] = topAt(snow, x, section);
+            bed[i] = snow.field.height(x, section);
+        }
+        int lo = 60;
+        while (lo > 0 && top[lo - 1] <= under + 1F) {
+            lo--;
+        }
+        int hi = 60;
+        while (hi < 120 && top[hi + 1] <= under + 1F) {
+            hi++;
+        }
+        float wide = (hi - lo) * 2F;
+        float floor = top[60];
+        float rut = Math.min(topAt(snow, v.x[0] + shape.hubX[2], section), topAt(snow, v.x[0] + shape.hubX[3], section));
+        float steepest = 0F;
+        for (int i = Math.max(0, lo - 20); i < lo; i++) {
+            steepest = Math.max(steepest, (top[i] - top[i + 1]) / 2F);
+        }
+        float steepRight = 0F;
+        for (int i = hi; i < Math.min(120, hi + 20); i++) {
+            steepRight = Math.max(steepRight, (top[i + 1] - top[i]) / 2F);
+        }
+        steepest = Math.min(steepest, steepRight);
+        float bermLeft = 0F;
+        float bermRight = 0F;
+        for (int i = 0; i <= 120; i++) {
+            if (i < lo) {
+                bermLeft = Math.max(bermLeft, top[i] - bed[i]);
+            } else if (i > hi) {
+                bermRight = Math.max(bermRight, top[i] - bed[i]);
+            }
+        }
+        // before its nose, where it stopped
+        float bow = 0F;
+        for (float a = shape.maxZ; a <= shape.maxZ + 80F; a += 2F) {
+            for (float x = -half; x <= half; x += 4F) {
+                bow = Math.max(bow, topAt(snow, v.x[0] + x, v.z[0] + a) - snow.field.height(v.x[0] + x, v.z[0] + a));
+            }
+        }
+        // under the car
+        int inside = 0;
+        float mostInside = 0F;
+        for (float a = shape.minZ; a <= shape.maxZ; a += 4F) {
+            for (float x = -half * 0.9F; x <= half * 0.9F; x += 4F) {
+                float t = topAt(snow, v.x[0] + x, v.z[0] + a);
+                mostInside = Math.max(mostInside, t);
+                inside += t > under + 1F ? 1 : 0;
+            }
+        }
+        check(F, "the whole car moulds deep snow: a trench of its width, ruts in its floor, walls, berms, a bow",
+                bedThere > under + 10F && wide >= 2F * half && floor <= under + 1F && rut < floor - 1F
+                        && steepest >= 1F && bermLeft > 1F && bermRight > 1F && bow > 1F && inside == 0,
+                "through a drift " + n(bedThere) + " up, a body " + n(2F * half) + " wide, its underside "
+                        + n(under) + " up: a trench " + n(wide) + " wide, its floor " + n(floor) + " up, the rear"
+                        + " wheels' ruts " + n(rut) + "; its walls rise " + n(steepest) + " a unit across; berms "
+                        + n(bermLeft) + " and " + n(bermRight) + " over the snow beside it, " + n(bow) + " heaped"
+                        + " before its nose; " + inside + " places under it with snow above its underside (the most "
+                        + n(mostInside) + ")");
+    }
+
+    /** As {@link #drive}, the wheels at the car's own hubs. */
+    private void mouldDrive(float speed, CarShape shape) {
+        v.vz[0] = speed;
+        v.z[0] += speed;
+        v.grounded[0] = true;
+        v.y[0] = 250F - shape.maxY;
+        for (int w = 0; w < RaceView.WHEELS; w++) {
+            v.contact[w] = true;
+            v.wheelX[w] = v.x[0] + shape.hubX[w];
+            v.wheelY[w] = 250F;
+            v.wheelZ[w] = v.z[0] + shape.hubZ[w];
+            v.wheelVZ[w] = speed;
+            v.slipSide[w] = 0F;
+        }
+        ticks(1);
+    }
+
+    /**
+     * Each snow deformation quality (the owner, 2026-12-12, "like Forza Horizon 3"): a step up presses the same
+     * ruts in finer cells and keeps and draws them farther out; the setting is in the game's settings, the
+     * console and {@code -Dnfm.snowdeform}, kept in a cookie of its own, and hidden runs use High.
+     */
+    private void deformQualities() {
+        int saved = FeatureSettings.get(SnowPress.DEFORM);
+        float[] cells = new float[4];
+        float[] seen = new float[4];
+        float[] marks = new float[4];
+        try {
+            for (int q = 0; q < 4; q++) {
+                FeatureSettings.set(SnowPress.DEFORM, q);
+                start(Weather.SNOW);
+                Snow snow = weather.snow;
+                ticks(WeatherFeature.SNOW_FULL_TICKS);
+                for (int t = 0; t < 20; t++) {
+                    drive(40F, 0F, true);
+                }
+                cells[q] = snow.press.cell();
+                seen[q] = snow.press.seen();
+                marks[q] = snow.press.marksSeen();
+            }
+        } finally {
+            FeatureSettings.set(SnowPress.DEFORM, saved);
+        }
+        boolean finer = true;
+        for (int q = 1; q < 4; q++) {
+            finer &= cells[q] < cells[q - 1] && seen[q] > seen[q - 1] && marks[q] > marks[q - 1];
+        }
+        FeatureSettings.Switch sw = FeatureSettings.find(SnowPress.DEFORM);
+        boolean listed = sw != null && sw.values().length == 4 && "Low".equals(sw.name(0))
+                && "Ultra".equals(sw.name(3)) && sw.kind == FeatureSettings.Kind.LOOK;
+        check(F, "the snow deformation quality: Low, Medium, High, Ultra, finer and farther each step",
+                finer && listed && saved == 2,
+                "cells " + n(cells[0]) + ", " + n(cells[1]) + ", " + n(cells[2]) + ", " + n(cells[3]) + " units; marks"
+                        + " pressed in tiles within " + n(seen[0]) + ", " + n(seen[1]) + ", " + n(seen[2]) + ", "
+                        + n(seen[3]) + " and drawn as marks within " + n(marks[0]) + ", " + n(marks[1]) + ", "
+                        + n(marks[2]) + ", " + n(marks[3]) + "; " + (listed ? "listed with its four names"
+                                : "NOT listed with its four names") + " among the look's settings; a hidden run at "
+                        + saved + " (High is 2)");
     }
 
     /** It is a look: it does not change races, and the race's copy is as it was after the weather read it. */

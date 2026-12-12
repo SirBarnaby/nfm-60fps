@@ -13,16 +13,18 @@ import nfm.lit.features.Weather;
  * along the roads, and the road is packed and rutted"; the owner,
  * 2026-12-03, picked "Deep like the picture"). Looks only.
  * <ul>
- * <li>The road's snow: over every level piece on the flat ground, packed
- * snow at the bed's {@link SnowField#level}, laid in tiles on the ground
- * layer right after the bed; the cars' trails are cut into it
- * ({@link Snow}).
+ * <li>The road's snow: over every level piece on the flat ground, the bed
+ * packed down low ({@link SnowField#ROAD_SNOW}), so the road lies lower than
+ * the snow beside it (the owner, 2026-12-12, of concept B: "I also like how the
+ * road is lower than the rest of the track"); the cars' trails are cut into it
+ * ({@link SnowPress}).
  * <li>The ruts of the traffic before the race: pairs of tyre ruts along
  * each long piece, at places across it that follow from where they lie,
  * so they run on from one piece to the next, weaving a little.
- * <li>The banks: along every edge of the road that no other piece meets, a
- * ridge of snow in chunky facets with its crest above the bed, wide enough
- * to cover where the bed's grid stops short of the road. A car through one
+ * <li>The windrows: along every edge of the road that no other piece meets, the
+ * snow the ploughs threw off it, a chunky ridge in facets: a steep face up from
+ * the road, a lumpy crest a quarter of the way out, a slope down to the bed,
+ * wide enough to cover where the bed climbs from the road. A car through one
  * breaks it, and the snowfall builds it up again.
  * </ul>
  */
@@ -55,11 +57,14 @@ final class SnowRoads {
 
     /* ----------------------------------------------------------- the banks */
 
-    /** A bank reaches this far out from the road's edge. */
+    /** A bank (a windrow) reaches this far out from the road's edge. */
     static final float BANK_WIDE = 230F;
-    /** Its crest stands this share of the bed's depth above the bed's level, and this much more, give or take a quarter. */
-    static final float BANK_HIGH = 0.9F;
-    static final float BANK_MORE = 6F;
+    /**
+     * Its crest stands this share of the bed's depth above the road's snow, give or take {@link #BANK_LUMPS} (32
+     * to 54 units at the snow's cap): concept B's windrow, 0.6 to 0.9 m.
+     */
+    static final float BANK_HIGH = 1.8F;
+    static final float BANK_LUMPS = 0.4F;
     /** A bank is laid in pieces about this long, each drawn by its own distance. */
     static final float BANK_PIECE = 260F;
     /** Nearer than this a bank piece is drawn in chunks about {@link #BANK_CHUNK} long, each its own shape; farther, in two. */
@@ -346,8 +351,8 @@ final class SnowRoads {
                 continue;
             }
             // it bursts: powder, and lumps thrown the way the car goes
-            float high = (BANK_HIGH * deep + BANK_MORE) * 0.8F;
-            float y = GROUND - SnowField.level(deep);
+            float high = BANK_HIGH * deep * 0.8F;
+            float y = GROUND - SnowField.ROAD_SNOW;
             for (int k = 0; k < 6; k++) {
                 float x = r.x[c] + dice.between(-50F, 50F);
                 float z = r.z[c] + dice.between(-50F, 50F);
@@ -400,7 +405,7 @@ final class SnowRoads {
             java.util.Arrays.sort(inView, 0, seen); // more in view than are drawn: the nearest
             seen = BANKS_DRAWN;
         }
-        float up = GROUND - SnowField.level(deep) - (BANK_HIGH * deep + BANK_MORE) * 0.5F;
+        float up = GROUND - SnowField.ROAD_SNOW - BANK_HIGH * deep * 0.5F;
         for (int q = 0; q < seen; q++) {
             int i = (int) inView[q];
             queued[q] = i;
@@ -437,7 +442,7 @@ final class SnowRoads {
      */
     void drawLayer(Canvas canvas) {
         int packed = packed();
-        float y = GROUND - SnowField.level(deep);
+        float y = GROUND - SnowField.ROAD_SNOW;
         canvas.dither(1F);
         for (int b = 0; b < boxes; b++) {
             ruts(canvas, b, y - Snow.MARK_OVER, packed);
@@ -598,8 +603,8 @@ final class SnowRoads {
         float grown = grown(i);
         float back = joinsBack[i] ? Math.min(grown, grown(i - 1)) : grown;
         float on = joinsOn[i] ? Math.min(grown, grown(i + 1)) : grown;
-        float lvl = SnowField.level(deep);
-        float high = BANK_HIGH * deep + BANK_MORE;
+        float lvl = SnowField.ROAD_SNOW;
+        float high = BANK_HIGH * deep;
         float nx = bankNX[i];
         float nz = bankNZ[i];
         float mx = bankX[i] + bankUX[i] * bankLen[i] / 2F - eye.eyeX;
@@ -613,7 +618,10 @@ final class SnowRoads {
             float ez = bankZ[i] + bankUZ[i] * t;
             int hx = Math.round(ex / 5F);
             int hz = Math.round(ez / 5F);
-            float h = high * (0.55F + 0.9F * Fall.hash(hx, hz, 71)) * (st == 0 ? back : st == spans ? on : grown);
+            // lumpy along the road, and chunk by chunk
+            float lumps = 1F + BANK_LUMPS * (2F * (0.6F * SnowPress.lumps(ex, ez, 420F, 22) + 0.4F * Fall.hash(hx, hz, 71))
+                    - 1F);
+            float h = high * lumps * (st == 0 ? back : st == spans ? on : grown);
             // a steep face up from the road, a top falling a little outwards, and a long slope down to the bed
             float lip = BANK_WIDE * (0.04F + 0.06F * Fall.hash(hx, hz, 72));
             float crest = BANK_WIDE * (0.22F + 0.16F * Fall.hash(hx, hz, 73));
@@ -622,8 +630,12 @@ final class SnowRoads {
             point(k, ex - nx * 6F, lvl, ez - nz * 6F);
             point(k + 1, ex + nx * lip, lvl + h * (0.7F + 0.3F * Fall.hash(hx, hz, 76)), ez + nz * lip);
             point(k + 2, ex + nx * crest, lvl + h, ez + nz * crest);
-            point(k + 3, ex + nx * shoulder, lvl + h * (0.5F + 0.25F * Fall.hash(hx, hz, 77)), ez + nz * shoulder);
-            point(k + 4, ex + nx * BANK_WIDE, lvl * 0.92F, ez + nz * BANK_WIDE);
+            float fx = ex + nx * BANK_WIDE;
+            float fz = ez + nz * BANK_WIDE;
+            float field = snow.field.bed(fx, fz);
+            point(k + 3, ex + nx * shoulder, lvl + Math.max(h * (0.5F + 0.25F * Fall.hash(hx, hz, 77)), field * 0.6F),
+                    ez + nz * shoulder);
+            point(k + 4, fx, field, fz); // its outer foot on the bed
         }
         int lit = SnowField.lit(white);
         int shade = heapShade(white);

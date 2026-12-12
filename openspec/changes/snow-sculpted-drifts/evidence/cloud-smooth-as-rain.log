@@ -1,0 +1,18 @@
+Snow runs as smoothly as rain: hidden races recorded with JFR (cloud, software renderer), 2026-12-12.
+
+Runs: nfm.autotest on stage 1, -Dnfm.seed=5, 1920x1080 under xvfb, -XX:StartFlightRecording settings=profile;
+snow with -Dnfm.weather=snow -Dnfm.weather.depth=1 (the snow at its cap from the start), rain with -Dnfm.weather=rain.
+Code: staging e16b4ac plus the concept B change (uncommitted at the time of the run).
+
+Allocation (jdk.ObjectAllocationSample weights, stacks through SnowField, SnowBed, SnowPress, SnowRoads, Snow, CellMap):
+  snow race: 38.8 MB by the snow's code (SnowPress 27.9, of it 22.3 the rut tiles made once up to the cap of
+             4096 at High and then reused; SnowField 6.2; CellMap 2.8; SnowRoads 2.0); 1005 MB by the whole game
+  rain race:  0.9 MB by the snow's code; 829 MB by the whole game
+  requirement: under 40 MB -> met (38.8)
+
+Young collections (jdk.GarbageCollection, G1New):
+  snow race: 25    rain race: 23    ratio 1.09
+  requirement: at most a fifth more (1.20) -> met
+
+For comparison, before the stutter fix (7d6ccd6) the snow's code made 268 MB a race and 24 young collections
+against rain's 14.

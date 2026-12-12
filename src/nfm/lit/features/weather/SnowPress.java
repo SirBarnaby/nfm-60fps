@@ -21,19 +21,29 @@ import nfm.lit.features.Rgb;
  */
 final class SnowPress {
 
-    /** A cell's side, units: a tyre's wall spans about two cells ({@link #FLOOR_EDGE} to {@link #WALL_TOP}). */
+    /** A cell's side, units, at the snow deformation quality High: a tyre's wall spans about two cells ({@link #FLOOR_EDGE} to {@link #WALL_TOP}). */
     static final float CELL = 6F;
     static final int CELLS = 16;
-    static final float TILE = CELL * CELLS;
+    /**
+     * The snow deformation quality ({@code snowdeform}: Low, Medium, High, Ultra; the owner, 2026-12-12: "a
+     * snow deformation quality selection", as Forza Horizon 3 has): the cells' side, how far out the tiles are
+     * drawn whole and the marks drawn flat past them, the tiles kept and those drawn whole in a frame at most.
+     */
+    static final String DEFORM = "snowdeform";
+    static final float[] CELL_BY = {12F, 9F, CELL, 4F};
+    static final float[] SEEN_BY = {900F, 1200F, 1600F, 2200F};
+    static final float[] MARKS_BY = {2500F, 3500F, 4500F, 5500F};
+    static final int[] TILES_BY = {2048, 3072, 4096, 8192};
+    static final int[] SHOWN_BY = {320, 400, 480, 640};
     /** A tile's own corners: 16 by 16 (its far edges are the next tiles' first). */
     private static final int OWN = CELLS * CELLS;
     /** Its corners with the far edges: 17 by 17, for the bed's height. */
     private static final int ALL = (CELLS + 1) * (CELLS + 1);
     /**
-     * Tiles kept at most (about 21 MB; every car presses, so 2048 lasted a few seconds of seven cars' ruts); past
-     * it the one pressed longest ago that no player can see is used again.
+     * Tiles kept at most at High (about 21 MB; every car presses, so 2048 lasted a few seconds of seven cars' ruts);
+     * past it the one pressed longest ago that no player can see is used again.
      */
-    static final int MOST_TILES = 4096;
+    static final int MOST_TILES = TILES_BY[2];
     /** With no room, the oldest this many tiles are looked through for one out of every player's sight. */
     static final int LOOKS_FOR_UNSEEN = 256;
     /** Ticks of snowfall that fill a rut in and settle a heap. */
@@ -52,6 +62,8 @@ final class SnowPress {
     static final float HEAP_SHARE = 0.5F;
     static final float SLIDE_MORE = 1.6F;
     static final float SLIDE_LESS = 0.7F;
+    /** Beside a straight run the heap holds at most this share of what a heap holds: the rest is a slide's. */
+    static final float STRAIGHT = 0.6F;
     /**
      * Real ruts are never machined (the other AI, 2026-12-11: "evenly
      * machined troughs"): a rut's width wanders by this share either way over
@@ -82,16 +94,32 @@ final class SnowPress {
     static final float HILL_WIDE = 1.1F;
     /** A body presses the snow to this far under itself. */
     static final float BODY_UNDER = 1F;
+    /**
+     * The snow a body on its wheels ploughs out lies beside it in berms, as concept B's mould (the owner,
+     * 2026-12-12: "the car as a model would dynamically deform the snow"): past its wall ({@link #wall}), from
+     * {@link #BERM_FROM} of the wall's width out, a raised cosine {@link #BERM_WIDE} units wide, {@link #BERM_SHARE}
+     * of what its side pressed out, at most {@link #BERM_MOST} of the bed's depth; and before its nose, past the wall
+     * there, {@link #BOW_SHARE} of what it pressed out, out to {@link #BOW_OUT}.
+     */
+    static final float BERM_FROM = 0.8F;
+    static final float BERM_WIDE = 36F;
+    static final float BERM_SHARE = 0.5F;
+    static final float BERM_MOST = 0.75F;
+    static final float BOW_SHARE = 0.35F;
+    static final float BOW_OUT = 30F;
+    /** A mould's wall rises this many units a unit across, over at least this many cells ({@link #wall}). */
+    static final float WALL_RISE = 2.5F;
+    static final float WALL_CELLS = 2.5F;
     /** A body's polygon steeper than this (its normal's upward share) presses along its edges only. */
     static final float STEEP = 0.25F;
-    /** Tiles are drawn out to this far from the eye: cells of one within {@link #FINE}, of two within {@link #MID}, else of four. */
-    static final float SEEN = 1600F;
+    /** At High tiles are drawn out to this far from the eye: cells of one within {@link #FINE}, of two within {@link #MID}, else of four (each as far again as {@link #SEEN_BY} has it). */
+    static final float SEEN = SEEN_BY[2];
     static final float FINE = 450F;
     static final float MID = 900F;
-    /** Tiles drawn whole in one frame at most, the nearest (what they cost to draw, and each one's hole in the bed); those past them are far marks. */
-    static final int MOST_SHOWN = 480;
-    /** Past {@link #SEEN} and out to this, a rut is a flat mark over the bed, in cells of four. */
-    static final float MARKS_SEEN = 4500F;
+    /** Tiles drawn whole in one frame at most at High, the nearest (what they cost to draw, and each one's hole in the bed); those past them are far marks. */
+    static final int MOST_SHOWN = SHOWN_BY[2];
+    /** At High, past {@link #SEEN} and out to this, a rut is a flat mark over the bed, in cells of four. */
+    static final float MARKS_SEEN = MARKS_BY[2];
     /** A cell pressed this far on the whole shows as a mark far off, the deeper the thicker. */
     static final float MARK_FROM = 2F;
     static final float MARK_COVER = 0.6F;
@@ -144,8 +172,18 @@ final class SnowPress {
     }
 
     private final SnowField field;
+    /* the sizes of the snow deformation quality the race started with ({@link #quality}) */
+    private float cell = CELL;
+    private float tileSide = CELL * CELLS;
+    private float seen = SEEN;
+    private float fine = FINE;
+    private float mid = MID;
+    private float marksSeen = MARKS_SEEN;
+    private int mostTiles = MOST_TILES;
+    private int mostShown = MOST_SHOWN;
+    private int quality = 2;
     /** The tiles by their place, and in the order they were last pressed: {@link #oldest} first, a tile pressed put last again. */
-    private final CellMap<Tile> tiles = new CellMap<>(MOST_TILES);
+    private final CellMap<Tile> tiles = new CellMap<>(mostTiles);
     private Tile oldest;
     private Tile newest;
     /** Tiles let go, kept to be used again (a new tile each time a rut reaches fresh snow was garbage for the collector). */
@@ -167,6 +205,47 @@ final class SnowPress {
 
     SnowPress(SnowField field) {
         this.field = field;
+    }
+
+    /**
+     * The snow deformation quality {@code q} (0 Low to 3 Ultra): the cells' size and how far out tiles and marks
+     * are drawn. A change lets go of the snow pressed so far (its cells were another size).
+     */
+    void quality(int q) {
+        q = Math.max(0, Math.min(CELL_BY.length - 1, q));
+        if (q == quality) {
+            return;
+        }
+        quality = q;
+        cell = CELL_BY[q];
+        tileSide = cell * CELLS;
+        seen = SEEN_BY[q];
+        fine = FINE * seen / SEEN;
+        mid = MID * seen / SEEN;
+        marksSeen = MARKS_BY[q];
+        mostTiles = TILES_BY[q];
+        mostShown = SHOWN_BY[q];
+        clear();
+        spare = null;
+    }
+
+    /** The snow deformation quality, 0 Low to 3 Ultra. */
+    int quality() {
+        return quality;
+    }
+
+    /** A cell's side at this quality, units. */
+    float cell() {
+        return cell;
+    }
+
+    /** How far out tiles are drawn whole, and marks flat past them, at this quality. */
+    float seen() {
+        return seen;
+    }
+
+    float marksSeen() {
+        return marksSeen;
     }
 
     /** No snow pressed. */
@@ -270,13 +349,13 @@ final class SnowPress {
         if (t != null) {
             return t;
         }
-        if (tiles.size() >= MOST_TILES) {
+        if (tiles.size() >= mostTiles) {
             // no room: the tile pressed longest ago goes, one no player can see before one a player can (of the
             // oldest few, so a crowd round the players costs no search through them all)
             t = oldest;
             int looked = 0;
             for (Tile o = oldest; o != null && looked++ < LOOKS_FOR_UNSEEN; o = o.newer) {
-                if (!near((o.ix + 0.5F) * TILE, (o.iz + 0.5F) * TILE, MARKS_SEEN)) {
+                if (!near((o.ix + 0.5F) * tileSide, (o.iz + 0.5F) * tileSide, marksSeen)) {
                     t = o;
                     break;
                 }
@@ -297,11 +376,11 @@ final class SnowPress {
         t.i1 = t.j1 = -1;
         Arrays.fill(t.press, NONE);
         Arrays.fill(t.heap, 0F);
-        float x0 = ix * TILE;
-        float z0 = iz * TILE;
-        t.off = field.overBump(x0, z0) || field.overBump(x0 + TILE, z0) || field.overBump(x0, z0 + TILE)
-                || field.overBump(x0 + TILE, z0 + TILE) || field.overBump(x0 + TILE / 2F, z0 + TILE / 2F);
-        field.perDeep(x0, z0, CELL, CELLS + 1, t.bed);
+        float x0 = ix * tileSide;
+        float z0 = iz * tileSide;
+        t.off = field.overBump(x0, z0) || field.overBump(x0 + tileSide, z0) || field.overBump(x0, z0 + tileSide)
+                || field.overBump(x0 + tileSide, z0 + tileSide) || field.overBump(x0 + tileSide / 2F, z0 + tileSide / 2F);
+        field.perDeep(x0, z0, cell, CELLS + 1, t.bed);
         tiles.put(k, t);
         last(t);
         return t;
@@ -365,8 +444,8 @@ final class SnowPress {
         if (tiles.isEmpty()) {
             return bed;
         }
-        float gx = x / CELL;
-        float gz = z / CELL;
+        float gx = x / cell;
+        float gz = z / cell;
         int ci = (int) Math.floor(gx);
         int cj = (int) Math.floor(gz);
         int ix = Math.floorDiv(ci, CELLS);
@@ -393,8 +472,8 @@ final class SnowPress {
 
     /** The bed's height at {@code (x, z)} as a tile has it (between its corners); NaN where no tile is. */
     private float bedAt(float x, float z) {
-        float gx = x / CELL;
-        float gz = z / CELL;
+        float gx = x / cell;
+        float gz = z / cell;
         int ci = (int) Math.floor(gx);
         int cj = (int) Math.floor(gz);
         int ix = Math.floorDiv(ci, CELLS);
@@ -462,12 +541,17 @@ final class SnowPress {
 
     /** Heaps own corner (i, j) of {@code t} to {@code h} over the snow, if it stands lower and is not pressed. */
     private void heapTo(Tile t, int i, int j, float h) {
+        heapTo(t, i, j, h, HEAP_MOST);
+    }
+
+    /** As {@link #heapTo(Tile, int, int, float)}, to at most {@code most} of the bed's depth. */
+    private void heapTo(Tile t, int i, int j, float h, float most) {
         int k = j * CELLS + i;
         float bed = bed(t, i, j);
         if (pressedTop(t, k, bed) < bed - SAME) {
             return; // a rut: the snow pushed aside does not fall back into it
         }
-        h = Math.min(h, deep * HEAP_MOST);
+        h = Math.min(h, deep * most);
         if (h > heapNow(t, k) + SAME) {
             t.heap[k] = h;
             t.heaped[k] = now;
@@ -490,10 +574,10 @@ final class SnowPress {
      */
     private void corners(float x0, float z0, float x1, float z1, float ax, float az, float bx, float bz, float reach,
             Corner at) {
-        int gx0 = (int) Math.ceil(x0 / CELL);
-        int gx1 = (int) Math.floor(x1 / CELL);
-        int gz0 = (int) Math.ceil(z0 / CELL);
-        int gz1 = (int) Math.floor(z1 / CELL);
+        int gx0 = (int) Math.ceil(x0 / cell);
+        int gx1 = (int) Math.floor(x1 / cell);
+        int gz0 = (int) Math.ceil(z0 / cell);
+        int gz1 = (int) Math.floor(z1 / cell);
         for (int iz = Math.floorDiv(gz0, CELLS); iz <= Math.floorDiv(gz1, CELLS); iz++) {
             int fromZ = Math.max(gz0, iz * CELLS);
             int toZ = Math.min(gz1, iz * CELLS + CELLS - 1);
@@ -502,9 +586,9 @@ final class SnowPress {
                 int toX = Math.min(gx1, ix * CELLS + CELLS - 1);
                 if (reach < Float.MAX_VALUE) {
                     // the corners' middle, and how far from it the farthest lies
-                    float cx = (fromX + toX) * CELL * 0.5F;
-                    float cz = (fromZ + toZ) * CELL * 0.5F;
-                    float spread = (float) Math.hypot((toX - fromX) * CELL * 0.5F, (toZ - fromZ) * CELL * 0.5F);
+                    float cx = (fromX + toX) * cell * 0.5F;
+                    float cz = (fromZ + toZ) * cell * 0.5F;
+                    float spread = (float) Math.hypot((toX - fromX) * cell * 0.5F, (toZ - fromZ) * cell * 0.5F);
                     if (fromLine(cx, cz, ax, az, bx, bz) > reach + spread) {
                         continue;
                     }
@@ -515,7 +599,7 @@ final class SnowPress {
                 }
                 for (int gz = fromZ; gz <= toZ; gz++) {
                     for (int gx = fromX; gx <= toX; gx++) {
-                        at.at(t, gx - ix * CELLS, gz - iz * CELLS, gx * CELL, gz * CELL);
+                        at.at(t, gx - ix * CELLS, gz - iz * CELLS, gx * cell, gz * cell);
                     }
                 }
             }
@@ -688,14 +772,14 @@ final class SnowPress {
             float ex = x[q] - x[k];
             float ey = y[q] - y[k];
             float ez = z[q] - z[k];
-            int steps = 1 + (int) (Math.sqrt(ex * ex + ez * ez) / (CELL * 0.5F));
+            int steps = 1 + (int) (Math.sqrt(ex * ex + ez * ez) / (cell * 0.5F));
             for (int s = 0; s <= steps; s++) {
                 float f = s / (float) steps;
                 float px = x[k] + ex * f;
                 float py = y[k] + ey * f;
                 float pz = z[k] + ez * f;
                 float h = GROUND - py - BODY_UNDER;
-                corners(px - CELL * 0.5F, pz - CELL * 0.5F, px + CELL * 0.5F, pz + CELL * 0.5F,
+                corners(px - cell * 0.5F, pz - cell * 0.5F, px + cell * 0.5F, pz + cell * 0.5F,
                         (t, i, j, qx, qz) -> pressTo(t, i, j, h));
             }
         }
@@ -708,33 +792,105 @@ final class SnowPress {
      * snow is pressed to {@code h[b]} over the ground ({@link #BODY_UNDER}
      * under the lowest the body reaches at {@code lat0 + b * step} across it,
      * anywhere along it; NaN where nothing of it is), so a body sweeps one
-     * smooth floor along its way, as a wheel does.
+     * smooth floor along its way, as a wheel does; the snow it presses out
+     * lies in berms beside it and before its leading end ({@link #BERM_SHARE}).
      */
     void plough(float x0, float z0, float x1, float z1, float hx, float hz, float ax, float az, float back,
             float front, float[] h, float lat0, float step, int bins) {
-        float reach = Math.max(Math.max(-back, front), Math.max(-lat0, lat0 + step * (bins - 1)));
+        // its two sides' bins (the first and last it has), and the way it goes: forwards or back
+        int left = 0;
+        while (left < bins && Float.isNaN(h[left])) {
+            left++;
+        }
+        int right = bins - 1;
+        while (right >= 0 && Float.isNaN(h[right])) {
+            right--;
+        }
+        if (left > right) {
+            return;
+        }
+        final int first = left;
+        final int last = right;
+        float widest = wall(SnowField.highest(deep));
+        float lat1 = lat0 + step * (bins - 1);
+        float reach = Math.max(Math.max(-back, front) + widest + BOW_OUT,
+                Math.max(-lat0, lat1) + widest * BERM_FROM + BERM_WIDE);
         float px = x1 - x0;
         float pz = z1 - z0;
         float len2 = px * px + pz * pz;
+        boolean forwards = px * hx + pz * hz >= 0F;
         corners(Math.min(x0, x1) - reach, Math.min(z0, z1) - reach, Math.max(x0, x1) + reach,
                 Math.max(z0, z1) + reach, x0, z0, x1, z1, reach * 1.42F, (t, i, j, x, z) -> {
                     float s = len2 < 1e-3F ? 0F : Math.max(0F, Math.min(1F, ((x - x0) * px + (z - z0) * pz) / len2));
                     float dx = x - (x0 + px * s);
                     float dz = z - (z0 + pz * s);
                     float along = dx * hx + dz * hz;
-                    float f = (dx * ax + dz * az - lat0) / step;
-                    if (along < back || along > front || f < 0F || f > bins - 1) {
+                    float lat = dx * ax + dz * az;
+                    float f = (lat - lat0) / step;
+                    if (along >= back && along <= front && f >= 0F && f <= bins - 1) {
+                        int b = Math.min(bins - 2, (int) f);
+                        float w = f - b;
+                        float h0 = h[b];
+                        float h1 = h[b + 1];
+                        float at = Float.isNaN(h0) ? h1 : Float.isNaN(h1) ? h0 : h0 + (h1 - h0) * w;
+                        if (!Float.isNaN(at)) {
+                            pressTo(t, i, j, at);
+                        }
                         return;
                     }
-                    int b = Math.min(bins - 2, (int) f);
-                    float w = f - b;
-                    float h0 = h[b];
-                    float h1 = h[b + 1];
-                    float at = Float.isNaN(h0) ? h1 : Float.isNaN(h1) ? h0 : h0 + (h1 - h0) * w;
-                    if (!Float.isNaN(at)) {
-                        pressTo(t, i, j, at);
+                    float bed = bed(t, i, j);
+                    // beside it: a wall up from its side to the snow, crisp but smooth however it crosses the
+                    // cells, and past its top a berm of what its side pressed out
+                    if (along >= back && along <= front) {
+                        float out = lat < lat0 ? lat0 + first * step - lat : lat - (lat0 + last * step);
+                        float side = lat < lat0 ? h[first] : h[last];
+                        if (bed > side) {
+                            float wide = wall(bed - side);
+                            if (out < wide) {
+                                pressTo(t, i, j, side + (bed - side) * smooth(out / wide));
+                            }
+                            float from = wide * BERM_FROM;
+                            if (out > from && out < from + BERM_WIDE) {
+                                float c = (float) (0.5 * (1.0 - Math.cos(2.0 * Math.PI * (out - from) / BERM_WIDE)));
+                                float high = BERM_SHARE * (bed - side) * c * clumps(x, z, 6);
+                                if (high > SAME) {
+                                    heapTo(t, i, j, high, BERM_MOST);
+                                }
+                            }
+                        }
+                        return;
+                    }
+                    // past its ends: a wall up from its underside there, and before its leading end a bow of what it
+                    // pressed out
+                    if (f < 0F || f > bins - 1) {
+                        return;
+                    }
+                    float under = h[Math.max(first, Math.min(last, Math.round(f)))];
+                    if (Float.isNaN(under) || bed <= under) {
+                        return;
+                    }
+                    float wide = wall(bed - under);
+                    float past = along > front ? along - front : back - along;
+                    if (past < wide) {
+                        pressTo(t, i, j, under + (bed - under) * smooth(past / wide));
+                    }
+                    float ahead = (forwards ? along - front : back - along) - wide * BERM_FROM;
+                    if (ahead > 0F && ahead < BOW_OUT) {
+                        float c = (float) Math.sin(Math.PI * ahead / BOW_OUT);
+                        float high = BOW_SHARE * (bed - under) * c * clumps(x, z, 7);
+                        if (high > SAME) {
+                            heapTo(t, i, j, high, BERM_MOST);
+                        }
                     }
                 });
+    }
+
+    /**
+     * How wide the wall of a body's mould is, from its floor up {@code rise} to the snow: {@link #WALL_RISE} units up
+     * a unit across, but over at least {@link #WALL_CELLS} cells, so its foot and top run smooth across the cells.
+     */
+    private float wall(float rise) {
+        return Math.max(WALL_CELLS * cell, rise / WALL_RISE);
     }
 
     /** True if {@code (px, pz)} lies inside the polygon through {@code (x[k], z[k])}, k below n, seen from above. */
@@ -753,8 +909,8 @@ final class SnowPress {
         for (Tile t = oldest; t != null; t = t.newer) {
             for (int j = 0; j < CELLS; j++) {
                 for (int i = 0; i < CELLS; i++) {
-                    float dx = t.ix * TILE + i * CELL - x;
-                    float dz = t.iz * TILE + j * CELL - z;
+                    float dx = t.ix * tileSide + i * cell - x;
+                    float dz = t.iz * tileSide + j * cell - z;
                     if (dx * dx + dz * dz < r * r) {
                         t.press[j * CELLS + i] = NONE;
                         t.heap[j * CELLS + i] = 0F;
@@ -826,16 +982,16 @@ final class SnowPress {
             if (t.off || t.i1 < 0) {
                 continue;
             }
-            float mx = (t.ix + 0.5F) * TILE - eyeX;
-            float mz = (t.iz + 0.5F) * TILE - eyeZ;
+            float mx = (t.ix + 0.5F) * tileSide - eyeX;
+            float mz = (t.iz + 0.5F) * tileSide - eyeZ;
             float far2 = mx * mx + mz * mz;
-            if (far2 > MARKS_SEEN * MARKS_SEEN || mx * lx + mz * lz < -TILE * 1.5F
-                    || Craters.SEEN.near((t.ix + 0.5F) * TILE, (t.iz + 0.5F) * TILE, TILE)) {
+            if (far2 > marksSeen * marksSeen || mx * lx + mz * lz < -tileSide * 1.5F
+                    || Craters.SEEN.near((t.ix + 0.5F) * tileSide, (t.iz + 0.5F) * tileSide, tileSide)) {
                 continue;
             }
             float far = (float) Math.sqrt(far2);
             t.far = far;
-            if (far > SEEN) {
+            if (far > seen) {
                 farMark(t);
                 continue;
             }
@@ -849,7 +1005,7 @@ final class SnowPress {
         for (int n = 0; n < near; n++) {
             Tile t = nearTiles[n];
             nearTiles[n] = null;
-            if (showing == MOST_SHOWN || !cut(t)) {
+            if (showing == mostShown || !cut(t)) {
                 farMark(t); // no room for it whole: a flat mark over the bed, as far off
                 continue;
             }
@@ -871,16 +1027,16 @@ final class SnowPress {
 
     /** Picks the cells of {@code t} to draw, by how far off it is, and cuts them out of the bed: false if the bed has no room for the hole. */
     private boolean cut(Tile t) {
-        int step = t.far < FINE ? 1 : t.far < MID ? 2 : 4;
+        int step = t.far < fine ? 1 : t.far < mid ? 2 : 4;
         t.step = step;
         t.c0 = Math.max(0, t.i0 - 1) / step * step;
         t.r0 = Math.max(0, t.j0 - 1) / step * step;
         t.c1 = Math.min(CELLS, (Math.min(CELLS - 1, t.i1) / step + 1) * step) - 1;
         t.r1 = Math.min(CELLS, (Math.min(CELLS - 1, t.j1) / step + 1) * step) - 1;
-        float x0 = t.ix * TILE + t.c0 * CELL;
-        float x1 = t.ix * TILE + (t.c1 + 1) * CELL;
-        float z0 = t.iz * TILE + t.r0 * CELL;
-        float z1 = t.iz * TILE + (t.r1 + 1) * CELL;
+        float x0 = t.ix * tileSide + t.c0 * cell;
+        float x1 = t.ix * tileSide + (t.c1 + 1) * cell;
+        float z0 = t.iz * tileSide + t.r0 * cell;
+        float z1 = t.iz * tileSide + (t.r1 + 1) * cell;
         hx[0] = x0;
         hz[0] = z0;
         hx[1] = x1;
@@ -946,17 +1102,17 @@ final class SnowPress {
                 litBed[k] = corner(beds, i, j, i0, i1, j0, j1, s);
             }
         }
-        float x0 = t.ix * TILE;
-        float z0 = t.iz * TILE;
+        float x0 = t.ix * tileSide;
+        float z0 = t.iz * tileSide;
         // the skirts first: whatever of the tile is in front covers them; lit as the bed under the tile is, so one
         // that shows between the tile and the bed about it shows as the bed, not as a line of level snow's colour
         float soft = SnowField.soft(t.far);
         int row = CELLS + 1;
-        float bedLight = SnowField.facing(SnowField.SHOWS, x0 + i0 * CELL, beds[j0 * row + i0], z0 + j0 * CELL,
-                x0 + i1 * CELL, beds[j0 * row + i1], z0 + j0 * CELL, x0 + i0 * CELL, beds[j1 * row + i0],
-                z0 + j1 * CELL);
+        float bedLight = SnowField.facing(SnowField.SHOWS, x0 + i0 * cell, beds[j0 * row + i0], z0 + j0 * cell,
+                x0 + i1 * cell, beds[j0 * row + i1], z0 + j0 * cell, x0 + i0 * cell, beds[j1 * row + i0],
+                z0 + j1 * cell);
         int skirt = field.show(canvas, Rgb.mix(shade, lit, SnowField.LEVEL + (bedLight - SnowField.LEVEL) * soft),
-                x0 + TILE / 2F, GROUND, z0 + TILE / 2F);
+                x0 + tileSide / 2F, GROUND, z0 + tileSide / 2F);
         canvas.color(skirt);
         for (int i = i0; i < i1; i += s) {
             skirt(canvas, eye, x0, z0, i, j0, i + s, j0);
@@ -967,8 +1123,8 @@ final class SnowPress {
             skirt(canvas, eye, x0, z0, i1, j, i1, j + s);
         }
         // the cells, from the far side of the tile to the near (as the eye sees it)
-        boolean leftFirst = eyeX > x0 + TILE / 2F;
-        boolean backFirst = eyeZ > z0 + TILE / 2F;
+        boolean leftFirst = eyeX > x0 + tileSide / 2F;
+        boolean backFirst = eyeZ > z0 + tileSide / 2F;
         for (int jn = j0; jn < j1; jn += s) {
             int j = backFirst ? jn : j1 - s - (jn - j0);
             for (int in = i0; in < i1; in += s) {
@@ -986,14 +1142,14 @@ final class SnowPress {
      * lit nearly alike, so no row of teeth shows along a rut that runs
      * across the cells' diagonals.
      */
-    private static float corner(float[] h, int i, int j, int i0, int i1, int j0, int j1, int s) {
+    private float corner(float[] h, int i, int j, int i0, int i1, int j0, int j1, int s) {
         int ia = Math.max(i0, i - LIGHT_REACH * s);
         int ib = Math.min(i1, i + LIGHT_REACH * s);
         int ja = Math.max(j0, j - LIGHT_REACH * s);
         int jb = Math.min(j1, j + LIGHT_REACH * s);
         int row = CELLS + 1;
-        float dx = (h[j * row + ib] - h[j * row + ia]) / ((ib - ia) * CELL) * SHOWS;
-        float dz = (h[jb * row + i] - h[ja * row + i]) / ((jb - ja) * CELL) * SHOWS;
+        float dx = (h[j * row + ib] - h[j * row + ia]) / ((ib - ia) * cell) * SHOWS;
+        float dz = (h[jb * row + i] - h[ja * row + i]) / ((jb - ja) * cell) * SHOWS;
         float len = (float) Math.sqrt(dx * dx + 1F + dz * dz);
         return SnowField.facingOut(-dx / len, 1F / len, -dz / len);
     }
@@ -1027,11 +1183,11 @@ final class SnowPress {
         Tile nx = tile(t.ix + 1, t.iz);
         Tile nz = tile(t.ix, t.iz + 1);
         Tile nxz = tile(t.ix + 1, t.iz + 1);
-        float x0 = t.ix * TILE;
-        float z0 = t.iz * TILE;
+        float x0 = t.ix * tileSide;
+        float z0 = t.iz * tileSide;
         int s = 4;
-        int rgb = field.show(canvas, Rgb.mix(Rgb.mix(shade, lit, SnowField.LEVEL), Snow.TRENCH, BLUE), x0 + TILE / 2F,
-                GROUND, z0 + TILE / 2F);
+        int rgb = field.show(canvas, Rgb.mix(Rgb.mix(shade, lit, SnowField.LEVEL), Snow.TRENCH, BLUE), x0 + tileSide / 2F,
+                GROUND, z0 + tileSide / 2F);
         canvas.color(rgb);
         // each corner's change once (none outside what was changed, give or take the tent about it)
         int n = CELLS / s + 1;
@@ -1052,8 +1208,8 @@ final class SnowPress {
                     int ka = a + ((k ^ k >> 1) & 1);
                     int kb = b + (k >> 1);
                     change += markChange[kb * n + ka] / 4F;
-                    cx[k] = x0 + ka * s * CELL;
-                    cz[k] = z0 + kb * s * CELL;
+                    cx[k] = x0 + ka * s * cell;
+                    cz[k] = z0 + kb * s * cell;
                     cy[k] = GROUND - markBed[kb * n + ka] - Snow.MARK_OVER;
                 }
                 if (change > -MARK_FROM) {
@@ -1072,11 +1228,11 @@ final class SnowPress {
     private void skirt(Canvas canvas, Ahead eye, float x0, float z0, int ia, int ja, int ib, int jb) {
         float ta = tops[ja * (CELLS + 1) + ia];
         float tb = tops[jb * (CELLS + 1) + ib];
-        cx[0] = x0 + ia * CELL;
-        cz[0] = z0 + ja * CELL;
+        cx[0] = x0 + ia * cell;
+        cz[0] = z0 + ja * cell;
         cy[0] = GROUND - ta;
-        cx[1] = x0 + ib * CELL;
-        cz[1] = z0 + jb * CELL;
+        cx[1] = x0 + ib * cell;
+        cz[1] = z0 + jb * cell;
         cy[1] = GROUND - tb;
         cx[2] = cx[1];
         cz[2] = cz[1];
@@ -1128,8 +1284,8 @@ final class SnowPress {
             float soft) {
         for (int n = 0; n < 3; n++) {
             int at = n == 0 ? a : n == 1 ? b : c;
-            cx[n] = x0 + (at % (CELLS + 1)) * CELL;
-            cz[n] = z0 + (at / (CELLS + 1)) * CELL;
+            cx[n] = x0 + (at % (CELLS + 1)) * cell;
+            cz[n] = z0 + (at / (CELLS + 1)) * cell;
             cy[n] = GROUND - tops[at];
         }
         // a face turned from the eye is hidden by those in front of it (the snow is one surface seen from above)
@@ -1190,7 +1346,7 @@ final class SnowPress {
             float vz = lid[at + 5];
             float dx = (ax + bx) / 2F - eyeX;
             float dz = (az + bz) / 2F - eyeZ;
-            if (dx * dx + dz * dz > SEEN * SEEN) {
+            if (dx * dx + dz * dz > seen * seen) {
                 continue;
             }
             // from where the end will be (still) to where it is (moving on with the car)
