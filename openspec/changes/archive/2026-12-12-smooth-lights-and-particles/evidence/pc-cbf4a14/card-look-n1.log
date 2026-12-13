@@ -1,0 +1,43 @@
+card-look-n1: pictures of one hidden card run of cbf4a14 in night rain, looked at by Claude on the PC, 2026-12-13 02:07 to
+02:10. This is the run card-look.log lists as NOT RUN. Stage 1, 1920x1080, 30 depth shots. depth-NNN-on.png is the frame as
+the player sees it, -off the same moment without the depth test, -changes where they differ. Boxes are x0,y0,x1,y1.
+Build: the one of 2026-12-13 00:53 in the same worktree (build-info: cbf4a14, not dirty); nothing was rebuilt.
+Race seed -4200202147528293531 (-Dnfm.seed replays the race; the shots may fall at other moments).
+POWER: on the charger, 100%, display kept awake. DISK: C: 1003 MB free before, 922 MB after the run.
+
+1) GROUND OVER THE ROAD: 0 of 30
+   At 5ffe319 the same run (m1) showed it in shot 010 (342,989,477,1080). Here the same script, at two sensitivities, finds
+   no solid patch changed in the lower half of any shot; at the finer one it does find m1 010.
+   Looked at as well: the lower half of all 30 shots (0,500,1920,1080), brightened. Road, shoulders, start boxes and painted
+   lines are whole down to the bottom edge, also with the start line at the bottom of the picture (006).
+
+2) FAR MOUNTAINS HIDE NOTHING: 0 of 30. Gates (001, 007, 009, 010, 015 to 021), hoops (004 to 006, 009 to 015) and cars
+   are whole.
+
+3) STILL WRONG WITH THE DEPTH TEST ON
+   a. SKID MARKS LOST ON FLAT ROAD, 1 of 30 shots, the clearest case so far:
+      022: two of the player's four fresh marks are gone over their whole length (423,709,789,1077 and 671,692,944,1077),
+      the other two stay; one of two older marks at the left is gone too (3,622,109,651). In the shot before, 021, the
+      player's marks are all there. Same fault as card-look.log 4b (n2 019, 022). Cause not looked for.
+   b. HEADLIGHT BEAM CUT ON FLAT ROAD, 2 of 30 shots, faint:
+      003: the outer, weakest part of a beam on the road is gone, with a hard edge (424,776,753,933);
+      001: one strip of beam is gone (988,676,1181,781), another shows more strongly (1324,728,1485,833).
+
+4) NOT CLEAR
+   006: much of the rain lit by the headlights between the cars is gone (674,428,1165,654), also over open road where no car
+   stands in front. Right if those drops are below the road, wrong if not; the pictures cannot tell. Plenty of lit rain is
+   left. Dust puffs end in straight edges at the ground or the wall (015, 021, 023, 026 to 030), as a puff that is partly
+   inside them would. 013: two thin dark seam lines on the far road are gone (1175,484,1682,521), one pixel high.
+
+5) BETTER WITH THE DEPTH TEST ON
+   The tail lights' glow no longer shines through the car's own body (002, 007); the gate's light strips no longer show over
+   its sign (007: 1062,246,1119,315; 010: 632,14,701,133); a far car that the road drew over is whole (009:
+   1353,438,1423,458); dust inside the wall is hidden (027 to 030).
+
+6) NUMBERS
+   run                  exit  killed  time   changed pixels min / median / max   frames held                     stalls
+   n1-depth-nightrain   0     no      156 s  0.01% / 0.12% / 0.95% (shot 022)    2 (109, 158 ms, in countdown)   none
+   m1 at 5ffe319        0     no      157 s  0.03% / 0.86% / 14.53% (shot 023)   0                               none
+   Other seeds, so other moments of the race; m1 also ran on battery.
+
+NOT COVERED: craters, snow trenches, the view from around the car, split screen, night stages 10 and 14 in this run.
