@@ -125,36 +125,74 @@ final class Ahead {
     private final float[] my = new float[Canvas.MAX_CORNERS];
     private final float[] mz = new float[Canvas.MAX_CORNERS];
 
+    /** A piece's ends no nearer square than this share of their lengths to its way: an end along the way has no piece. */
+    private static final float SQUARE_LEAST = 0.05F;
+
     /**
      * The polygons drawn until {@link #still} belong to a piece from {@code (x0, z0)} to {@code (x1, z1)} whose
-     * end moves {@code (vx, vy, vz)} a tick.
+     * end moves {@code (vx, vy, vz)} a tick, its fixed start and its moving end each a line along
+     * {@code (ex, ez)}: how far along the piece a corner lies is measured along the way from one line to the
+     * other, not square to it, so a piece whose ends lie askew to its way (the lid ahead of a sliding car, its ends
+     * across the car and its way the car's) moves all of a line at once (the card's played frames, 2026-12-13: a
+     * flat light plate across a trench's leading end, the part of a lid that stayed behind under a sliding car).
      */
-    void stretch(float x0, float z0, float x1, float z1, float vx, float vy, float vz) {
-        float ax = x1 - x0;
-        float az = z1 - z0;
-        float len2 = ax * ax + az * az;
-        stretching = len2 >= 1F;
+    void stretch(float x0, float z0, float x1, float z1, float ex, float ez, float vx, float vy, float vz) {
+        float wx = x1 - x0;
+        float wz = z1 - z0;
+        // a corner's way along is cross(e, p - start) / cross(e, end - start)
+        float square = ex * wz - ez * wx;
+        float lengths = (ex * ex + ez * ez) * (wx * wx + wz * wz);
+        stretching = wx * wx + wz * wz >= 1F && square * square >= SQUARE_LEAST * SQUARE_LEAST * lengths;
         fromX = x0;
         fromZ = z0;
-        alongX = ax / len2;
-        alongZ = az / len2;
+        alongX = stretching ? -ez / square : 0F;
+        alongZ = stretching ? ex / square : 0F;
+        acrossX = stretching ? wz / square : 0F;
+        acrossZ = stretching ? -wx / square : 0F;
         carVX = vx;
         carVY = vy;
         carVZ = vz;
+        settleSteps = 0;
+    }
+
+    /* the start's line's heights at even steps along it, and how far along it a corner lies: (p - start) . across */
+    private float[] settleY;
+    private int settleSteps;
+    private float acrossX;
+    private float acrossZ;
+
+    /**
+     * Until {@link #still}, each corner of the piece {@link #stretch} took also comes, by the time it reaches the
+     * start's line, to the height that line has where it gets to: {@code ys}' first {@code steps + 1} heights (y),
+     * at even steps along that line from the start along {@code (ex, ez)}. A piece that lies on the ground as it
+     * was (the lid ahead of a car) then stays on it, rather than carrying each corner's height to where the ground
+     * is higher or lower (a lid 9 units off it at 47 a tick).
+     */
+    void settle(float[] ys, int steps) {
+        settleY = ys;
+        settleSteps = steps;
     }
 
     /** The polygons drawn from now on are fixed in the world. */
     void still() {
         stretching = false;
+        settleSteps = 0;
     }
 
     private void stretch(Canvas canvas, float[] x, float[] y, float[] z, int n) {
         for (int i = 0; i < n; i++) {
             float t = Math.max(0F, Math.min(1F, (x[i] - fromX) * alongX + (z[i] - fromZ) * alongZ));
             mx[i] = carVX * t;
-            my[i] = carVY * t;
+            my[i] = carVY * t + (settleSteps > 0 ? settled(x[i], z[i]) - y[i] : 0F);
             mz[i] = carVZ * t;
         }
         canvas.moving(x, y, z, mx, my, mz, n);
+    }
+
+    /** The height of the start's line ({@link #settle}) where the corner at {@code (x, z)} reaches it. */
+    private float settled(float x, float z) {
+        float at = Math.max(0F, Math.min(1F, (x - fromX) * acrossX + (z - fromZ) * acrossZ)) * settleSteps;
+        int i = Math.min(settleSteps - 1, (int) at);
+        return settleY[i] + (settleY[i + 1] - settleY[i]) * (at - i);
     }
 }

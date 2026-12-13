@@ -1538,8 +1538,10 @@ final class SnowPress {
                 }
             }
             float soft = SnowField.soft((float) Math.sqrt(dx * dx + dz * dz));
-            // from where the end will be (still) to where it is (moving on with the car)
-            eye.stretch(lid[at] + vx, lid[at + 1] + vz, lid[at], lid[at + 1], vx, 0F, vz);
+            // from where the end will be (still) to where it is (moving on with the car), both across the car
+            eye.stretch(lid[at] + vx, lid[at + 1] + vz, lid[at], lid[at + 1], lid[at + 2] - lid[at],
+                    lid[at + 3] - lid[at + 1], vx, 0F, vz);
+            eye.settle(lidCy, LID_ACROSS); // and down or up to the snow as it was where the end will be (the far row)
             for (int k = 0; k < rows; k++) {
                 for (int i = 0; i < LID_ACROSS; i++) {
                     int c = k * (LID_ACROSS + 1) + i;

@@ -169,6 +169,7 @@ public final class WeatherCheck {
             c.trench();
             c.keepsUpAndFlattens();
             c.lidOverAnOldTrench();
+            c.lidGoesWithASlidingCar();
             c.deepFromTheStart();
             c.carInTheSnow();
             c.onTheSnow();
@@ -3940,6 +3941,63 @@ public final class WeatherCheck {
                         + " (" + freshPieces + " pieces); over that rut of 30 ticks before the snow's top was " + n(was)
                         + " in a bed " + n(bed) + ", the lid (" + lidPieces + " pieces) lies "
                         + (Float.isNaN(old) ? "nowhere" : n(old) + " high") + " there");
+    }
+
+    /**
+     * The lid over the snow a sliding car presses ahead of itself goes with the car's leading end between ticks,
+     * every piece of it (the card's played frames, 2026-12-13: a flat light plate across a trench's leading end,
+     * one car wide): a tick on, all of it has come to the line where that end will be, the car's way across it,
+     * and to the snow's height there, not the heights it had where each corner began.
+     */
+    private void lidGoesWithASlidingCar() {
+        start(Weather.SNOW);
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        float side = 25F;
+        for (int t = 0; t < 20; t++) {
+            v.vx[0] = side;
+            v.x[0] += side;
+            for (int w = 0; w < RaceView.WHEELS; w++) {
+                v.wheelVX[w] = side;
+                v.wheelVZ[w] = 40F;
+            }
+            drive(40F, 12F, true);
+        }
+        canvas.keeping = true;
+        frame(v.x[0], 100F, v.z[0] - 500F, 0F, 0F, WeatherFeature.SNOW_FIELD_ITEM, WeatherFeature.SNOW_FIELD_ITEM + 1);
+        canvas.keeping = false;
+        int pieces = 0;
+        float least = Float.MAX_VALUE;
+        float most = -Float.MAX_VALUE;
+        // a tick on, the corners that come to each place across the car, and the least and most height of them
+        java.util.Map<Integer, float[]> heights = new java.util.HashMap<>();
+        for (int j = 0; j < canvas.kept.size(); j++) {
+            float[] c = canvas.kept.get(j);
+            float[] m = canvas.keptMove.get(j);
+            if (!canvas.keptMoving.get(j) || c.length != 12 || m == null) {
+                continue;
+            }
+            pieces++;
+            for (int k = 0; k < 4; k++) {
+                // along the car's way (z), where this corner is a tick on
+                float z = c[k * 3 + 2] + m[k * 3 + 2];
+                least = Math.min(least, z);
+                most = Math.max(most, z);
+                float y = c[k * 3 + 1] + m[k * 3 + 1];
+                float[] h = heights.computeIfAbsent(Math.round(c[k * 3] + m[k * 3]), x -> new float[] {y, y});
+                h[0] = Math.min(h[0], y);
+                h[1] = Math.max(h[1], y);
+            }
+        }
+        float apart = 0F;
+        for (float[] h : heights.values()) {
+            apart = Math.max(apart, h[1] - h[0]);
+        }
+        check(F, "the lid over the snow a sliding car presses ahead goes with its leading end between ticks",
+                pieces > 0 && most - least < 1F && apart < 0.5F,
+                "sliding " + n(side) + " a tick across its way at 40 along it, its lid of " + pieces
+                        + " pieces lies a tick on within " + (pieces == 0 ? "nothing" : n(most - least))
+                        + " of the line where its leading end will be (none of it left behind under the car), its"
+                        + " corners that come to one place there " + n(apart) + " apart in height at most");
     }
 
     /* pieces of lid in the last frame {@link #lidAt} looked at */
