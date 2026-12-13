@@ -100,6 +100,7 @@ public final class ExtrasCheck {
         }
         if (wants(only, "race")) {
             nfm.lit.HeadingCheck.run("race");
+            nfm.lit.ReplayExtrasCheck.run();
             RaceStartCheck.run(); // last: it leaves the race extras set up for a made-up race
         }
         System.out.println("[extras] checks: " + passed + " passed, " + failed + " failed"

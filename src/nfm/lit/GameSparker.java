@@ -5650,7 +5650,7 @@ public class GameSparker extends Panel implements Runnable {
      * Phases whose 3D scene is drawn by the presentation pass, interpolated, with
      * the HUD layer composited on top.
      */
-    private static boolean isScenePhase(Phase phase) {
+    static boolean isScenePhase(Phase phase) {
         return phase == Phase.INGAME || phase == Phase.INSTANTREPLAY || phase == Phase.GAMEHIGHLIGHT
                 || phase == Phase.SETTINGS && raceUnderSettings;
     }

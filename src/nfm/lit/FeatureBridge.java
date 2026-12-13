@@ -546,17 +546,24 @@ final class FeatureBridge {
      * stop immediately, when a setting is changed in the settings menu", owner, 2026-12-01).
      */
     static void phase(Phase phase) {
-        switch (phase) {
-            case INGAME, PAUSEMENU, PAUSETRIGGER, INSTANTREPLAY, NOTENOUGHREPLAYDATA, LOADSTAGE, LOADING, PREGAME,
-                    PREGAMEMUSIC, AWAITLOADDISMISSAL, DRAWENVIRONMENT -> {
-            }
-            case SETTINGS -> {
-                if (ui == null || !ui.settingsOverRace()) {
-                    Features.leftRace();
-                }
-            }
-            default -> Features.leftRace();
+        if (!keepsRace(phase, ui != null && ui.settingsOverRace())) {
+            Features.leftRace();
         }
+    }
+
+    /**
+     * Whether the race's extras go on in {@code phase}: in the race, paused, in its replays (the instant
+     * replay, and the highlight the game plays as the race ends: the moment it catches, then the replay
+     * round it), while it loads, and in the settings opened over it ({@code settingsOverRace}). Out of the
+     * race (the fade to the results, the results, the menus) they end.
+     */
+    static boolean keepsRace(Phase phase, boolean settingsOverRace) {
+        return switch (phase) {
+            case INGAME, PAUSEMENU, PAUSETRIGGER, INSTANTREPLAY, NOTENOUGHREPLAYDATA, CAUGHTHIGHLIGHT, GAMEHIGHLIGHT,
+                    LOADSTAGE, LOADING, PREGAME, PREGAMEMUSIC, AWAITLOADDISMISSAL, DRAWENVIRONMENT -> true;
+            case SETTINGS -> settingsOverRace;
+            default -> false;
+        };
     }
 
     /** A hit of {@code force} on car {@code car}'s corner {@code wheel}, along {@code axis} (0 x, 1 y, 2 z). */
