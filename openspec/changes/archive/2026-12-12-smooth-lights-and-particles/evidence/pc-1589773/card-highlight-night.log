@@ -1,0 +1,76 @@
+﻿card run night at 2026-12-13 04:14:31 UTC, commit 1589773
+command: runtime\bin\java --enable-native-access=ALL-UNNAMED -XX:AOTCache=madness.aot -Dnfm.autotest=%USERPROFILE%\AppData\Local\Temp\nfm-1213h-night -Dnfm.renderer=gpu -Dnfm.window=1280x720 -Dnfm.features=looks -Dnfm.weather=off -Dnfm.night=night -jar madness.jar
+exit code: 0, seconds: 107, killed after 240 s: False
+execution state before: 0x80000000 (set to ES_CONTINUOUS|ES_SYSTEM_REQUIRED|ES_DISPLAY_REQUIRED for the run)
+pictures: 263, highlight pictures: 63 (71-highlight-gpu.png, 71-highlight-gpuscene.png, 71-highlight.png, 72-gamehighlight-gpu.png, 72-gamehighlight-gpuscene.png, 72-gamehighlight.png, 73-highlight-gpu.png, 73-highlight-gpuscene.png, 73-highlight.png, 74-highlight-gpu.png, 74-highlight-gpuscene.png, 74-highlight.png, 75-highlight-gpu.png, 75-highlight-gpuscene.png, 75-highlight.png, 76-highlight-gpu.png, 76-highlight-gpuscene.png, 76-highlight.png, 77-highlight-gpu.png, 77-highlight-gpuscene.png, 77-highlight.png, 78-highlight-gpu.png, 78-highlight-gpuscene.png, 78-highlight.png, 79-highlight-gpu.png, 79-highlight-gpuscene.png, 79-highlight.png, 80-highlight-gpu.png, 80-highlight-gpuscene.png, 80-highlight.png, 81-highlight-gpu.png, 81-highlight-gpuscene.png, 81-highlight.png, 82-highlight-gpu.png, 82-highlight-gpuscene.png, 82-highlight.png, 83-highlight-gpu.png, 83-highlight-gpuscene.png, 83-highlight.png, 84-highlight-gpu.png, 84-highlight-gpuscene.png, 84-highlight.png, 85-highlight-gpu.png, 85-highlight-gpuscene.png, 85-highlight.png, 86-highlight-gpu.png, 86-highlight-gpuscene.png, 86-highlight.png, 87-highlight-gpu.png, 87-highlight-gpuscene.png, 87-highlight.png, 88-highlight-gpu.png, 88-highlight-gpuscene.png, 88-highlight.png, 89-highlight-gpu.png, 89-highlight-gpuscene.png, 89-highlight.png, 90-highlight-gpu.png, 90-highlight-gpuscene.png, 90-highlight.png, 91-highlight-gpu.png, 91-highlight-gpuscene.png, 91-highlight.png)
+reached the highlight: yes
+--- lines with [extras], failed, hold or error ---
+[autotest] phase null -> AWAITLOADDISMISSAL at 06:12:46.934009500
+[autotest] phase AWAITLOADDISMISSAL -> MAINMENU at 06:12:50.971981200
+[autotest] phase MAINMENU -> SETTINGS at 06:12:51.994820200
+[autotest] phase SETTINGS -> MAINMENU at 06:12:55.882424400
+[autotest] phase MAINMENU -> INSTRUCTIONS at 06:12:56.594571500
+[autotest] phase INSTRUCTIONS -> CARSELECTTRIGGER at 06:13:01.933430900
+[autotest] phase CARSELECTTRIGGER -> CARSELECT at 06:13:02.033967100
+[autotest] phase CARSELECT -> STAGESELECTTRIGGER at 06:13:03.012104500
+[autotest] phase STAGESELECTTRIGGER -> STAGESELECT at 06:13:03.114105500
+[autotest] phase STAGESELECT -> PREGAME at 06:13:03.958807200
+[36;1m[+20.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: 2000tornados is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+20.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: lescrab is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+20.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: nimi is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+20.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: canyenaro is fitted with wipers on its windscreen, 2 pipes out of the tail[0m
+[36;1m[+20.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: formula7 is fitted with no windscreen to carry wipers, 1 pipe out of the tail[0m
+[36;1m[+20.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: leadoxide is fitted with wipers on its windscreen, its model's own pipes[0m
+[36;1m[+20.9s] [Info] [nfm.lit.features.realism.RealismFeature] [extras] damage: drifter is fitted with wipers on its windscreen, 1 pipe out of the tail[0m
+[36;1m[+20.9s] [Info] [nfm.lit.features.helmetcam.HelmetCam] [extras] helmet cam: 2000tornados, eyes at 0, -47, -55; 50 of 115 polygons drawn from them, the nearest 55 ahead[0m
+[36;1m[+20.9s] [Info] [nfm.lit.features.personality.PersonalityFeature] [extras] personality: 3 of 7 cars have one[0m
+[autotest] phase PREGAME -> INGAME at 06:13:05.456528400
+[36;1m[+21.2s] [Info] [nfm.lit.features.physx.PhysxFeature] [extras] physx: PhysX 5.12.0 runs the loose pieces: 7 cars and 51 of the stage's 134 pieces stand in its scene[0m
+[autotest] phase INGAME -> PAUSEMENU at 06:13:47.332743600
+[autotest] phase PAUSEMENU -> SETTINGS at 06:13:48.118162800
+[autotest] phase SETTINGS -> PAUSEMENU at 06:13:51.253734400
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 06:13:51.355727400
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 06:14:07.252785800
+[autotest] phase PAUSEMENU -> INGAME at 06:14:07.357803300
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 06:14:15.655649100
+--- last 40 console lines ---
+[autotest] phase INGAME -> PAUSEMENU at 06:13:47.332743600
+[autotest] opening the settings from the pause menu
+[autotest] phase PAUSEMENU -> SETTINGS at 06:13:48.118162800
+[autotest] back from the settings
+[36;1m[+1.1min] [Info] [nfm.lit.FrameLog] Frames in settings: 59 a second over 3.2 s, half within 16.8 ms, 99% within 24.2 ms, longest 64 ms, 1 late, card 2.4 ms, 8 screenshot frames left out, motion: 99% within 49.5 ms of even, 19 frames off by over 4 ms (worst 66.5 ms, longest 115 ms in a row), picture under 1%, kept scene 97%, recorded scene 2%, ticks: handed over 33.0 ms after due (worst 63 ms, 53 of 53 over 15 ms; longest tick 50.5 ms, tick ahead 0.0 ms, kept scene 7.2 ms, for the card 7.9 ms)[0m
+[autotest] phase SETTINGS -> PAUSEMENU at 06:13:51.253734400
+[autotest] requesting instant replay
+[autotest] phase PAUSEMENU -> INSTANTREPLAY at 06:13:51.355727400
+[36;1m[+1.3min] [Info] [nfm.lit.FrameLog] Frames in instantreplay: 60 a second over 15.9 s, half within 16.9 ms, 99% within 19.5 ms, longest 24 ms, card 1.7 ms, 10 screenshot frames left out, motion: 99% within 3.6 ms of even, 8 frames off by over 4 ms (worst 10.7 ms, longest 32 ms in a row), kept scene 99%, recorded scene under 1%, ticks: handed over 17.0 ms after due (worst 61 ms, 141 of 297 over 15 ms; longest tick 12.0 ms, tick ahead 0.0 ms, kept scene 24.2 ms, for the card 20.0 ms)[0m
+[autotest] phase INSTANTREPLAY -> PAUSEMENU at 06:14:07.252785800
+[autotest] resuming race (replay seen: true)
+[autotest] phase PAUSEMENU -> INGAME at 06:14:07.357803300
+[autotest] the race: stage 1, lamps lit, 40 stars, made night by night mode, 2 checkpoint gates
+[autotest] entering a repair hoop
+[autotest] repair hoop OK: car fixed after 505 ms
+[autotest] finishing the race into the post-race highlight
+[36;1m[+1.5min] [Info] [nfm.lit.FrameLog] Frames in race: 60 a second over 8.3 s, half within 16.7 ms, 99% within 18.7 ms, longest 21 ms, card 1.8 ms, 18 screenshot frames left out, motion: 99% within 4.2 ms of even, 7 frames off by over 4 ms (worst 9.6 ms, longest 32 ms in a row), kept scene 98%, recorded scene 2%, ticks: handed over 16.5 ms after due (worst 54 ms, 65 of 153 over 15 ms; longest tick 8.3 ms, tick ahead 14.0 ms, kept scene 16.1 ms, for the card 9.6 ms)[0m
+[autotest] phase INGAME -> GAMEHIGHLIGHT at 06:14:15.655649100
+[autotest] highlight camera: pitch 6, height 0, adv 104
+[autotest] highlight camera: pitch -6, height 0, adv 144
+[autotest] highlight camera: pitch -6, height 0, adv 172
+[autotest] highlight camera: pitch -6, height 0, adv 200
+[autotest] highlight camera: pitch -6, height -19, adv 226
+[autotest] highlight camera: pitch -6, height -49, adv 256
+[autotest] highlight camera: pitch -6, height -75, adv 282
+[autotest] highlight camera: pitch -6, height -103, adv 310
+[autotest] highlight camera: pitch -6, height -129, adv 336
+[autotest] highlight camera: pitch -6, height -159, adv 366
+[autotest] highlight camera: pitch -6, height -185, adv 392
+[autotest] highlight camera: pitch -4, height -213, adv 420
+[autotest] highlight camera: pitch 4, height -241, adv 448
+[autotest] highlight camera: pitch 6, height -269, adv 476
+[autotest] highlight camera: pitch 6, height -297, adv 504
+[autotest] highlight camera: pitch 6, height -325, adv 532
+[autotest] highlight camera: pitch 6, height -352, adv 560
+[autotest] highlight camera: pitch 6, height -381, adv 588
+[autotest] highlight camera: pitch 6, height -409, adv 616
+[autotest] highlight camera: pitch 6, height -437, adv 644
+[autotest] done (highlight ended in GAMEHIGHLIGHT)
+[autotest] finishing

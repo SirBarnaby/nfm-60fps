@@ -1,0 +1,9 @@
+﻿power check 2026-12-13 04:05:06 UTC
+PowerLineStatus: Online
+BatteryChargeStatus: High
+BatteryLifePercent: 100%
+Win32_Battery status: 2 (2 = on AC), charge 100%
+monitor active: True
+powercfg /requests: not readable (needs administrator)
+result: on AC (charger), battery 100%, display on; card results count.
+keep-awake: SetThreadExecutionState(ES_CONTINUOUS|ES_SYSTEM_REQUIRED|ES_DISPLAY_REQUIRED) set in the PowerShell process that runs each game run
