@@ -1,0 +1,8 @@
+start 2026-12-13T01:11:42.8918344+02:00: line=Online battery=98% status=2 (2 = on AC) charge=High, Charging
+Battery saver: off (it cannot be on while charging)
+keep-awake: SetThreadExecutionState(0x80000003) every 30 s, process 17668
+free on C: at the start 1270 MB; 1102 MB with the worktree
+head: d97f00b PC evidence for cbf4a14: the ground no longer covers the road on the card; holds f1c4b29 and ca603e8
+01:20:04 room: the old picture folders %TEMP%\nfm-1212r, s and u were left alone (see the report). Room came from this worktree only: 221 MB of its files are hard links to the same files (SHA-1 equal) in out\turn-1212n, and its own madness.aot was deleted after the gates. Free: 1210 MB
+60 depth shots at 1200 MB free or more, 30 under it (the count runs out one shot every 30 frames, so 30 covers only the first part of the race)
+end 2026-12-13T02:02:05.4804412+02:00: battery=100% status=2 (2 = on AC); free on C: 870 MB
