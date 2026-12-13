@@ -74,3 +74,10 @@ At the game's own chase settings, the chase view SHALL keep the game's own way o
 #### Scenario: Check: the chase view after a crash
 - **WHEN** a recorded race in which the player's car slows right down after a crash is played with the chase view at the game's own settings
 - **THEN** the frames between the ticks hold the view's heading for that tick as the game does: the golden frames and the seam probe's camera motion are as before
+
+### Requirement: Snow deformation quality
+The settings SHALL offer a snow deformation quality, as Forza Horizon 3 does: Low, Medium, High and Ultra, from coarse marks kept near the cars to fine marks kept far out; the higher, the finer the snow the cars press and the farther the marks are kept and drawn. It changes the look only. (Owner, 2026-12-12: "we could have a deformation quality option in the settings menu. For the snow, I mean, for example, the way it is in Forza Horizon 3, that there is a snow deformation quality selection.")
+
+#### Scenario: Check: each quality
+- **WHEN** the same car presses the same ruts at Low, Medium, High and Ultra
+- **THEN** each step up presses the snow in finer cells and keeps and draws them farther out; the setting is in the in-game settings, the developer console and as `-Dnfm.snowdeform`, it is kept for the next start, and hidden test runs use High
