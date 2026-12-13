@@ -3009,9 +3009,10 @@ public final class WeatherCheck {
     }
 
     /**
-     * With every tile kept, the next one pressed takes the place of the oldest a player sees only as a flat mark
-     * before the oldest drawn whole: on Ultra every tile of a race's first half minute lies within sight as a mark,
-     * and letting the nearest go took a trench away beside a player's car (the card's frames of fa92097, i2 034).
+     * With every tile kept, the next one pressed takes the place of one no player sees, else of the one farthest from
+     * the players, never one drawn whole beside a player's car: seven cars fill the cap in seconds, and letting the
+     * oldest go left a flat plate across the trench behind a held-up player's car and took trenches away in view (the
+     * card's frames of fa92097 and d97f00b).
      */
     private void capLetsAFarTileGo() {
         start(Weather.SNOW);
@@ -3019,15 +3020,11 @@ public final class WeatherCheck {
         SnowPress press = weather.snow.press;
         int ultra = SnowPress.CELL_BY.length - 1;
         press.quality(ultra);
-        press.clear();
-        lift();
-        v.x[0] = 0F;
-        v.z[0] = 0F;
-        press.players(v, 1);
         float side = press.tileSide();
-        float drawn = SnowPress.SEEN_BY[ultra] + SnowPress.EYE_BEHIND;
+        float drawn = SnowPress.SEEN_BY[ultra] + 800F;
         float marks = SnowPress.MARKS_BY[ultra];
-        // the oldest round the player, then some out where the player sees them only as marks, then the rest
+        int most = SnowPress.TILES_BY[ultra];
+        // all in sight: 100 round the player pressed first, then 100 past where tiles are drawn whole, then the rest
         java.util.List<float[]> near = new java.util.ArrayList<>();
         java.util.List<float[]> ring = new java.util.ArrayList<>();
         java.util.List<float[]> rest = new java.util.ArrayList<>();
@@ -3037,34 +3034,67 @@ public final class WeatherCheck {
                 float x = (i + 0.5F) * side;
                 float z = (j + 0.5F) * side;
                 float d = (float) Math.hypot(x, z);
-                if (d > marks - side) {
-                    continue;
+                if (d <= marks - side) {
+                    (d < 600F && near.size() < 100 ? near : d > drawn + side && ring.size() < 100 ? ring : rest)
+                            .add(new float[] {x, z});
                 }
-                (d < 600F && near.size() < 100 ? near : d > drawn + side && ring.size() < 100 ? ring : rest)
-                        .add(new float[] {x, z});
             }
         }
         java.util.List<float[]> order = new java.util.ArrayList<>(near);
         order.addAll(ring);
         order.addAll(rest);
-        int most = SnowPress.TILES_BY[ultra];
-        for (int n = 0; n <= most && n < order.size(); n++) {
+        float[] seenGone = letGoOf(press, order, most);
+        boolean seenOk = seenGone != null && Math.hypot(seenGone[0], seenGone[1]) > drawn;
+        // a crowd round a player held up, pressed first and more than a search through the oldest looks at, then
+        // the rest far out where no player sees them (the others' ruts pressed since)
+        java.util.List<float[]> crowd = new java.util.ArrayList<>();
+        int across = (int) Math.ceil(Math.sqrt(SnowPress.LOOKS_FOR_UNSEEN + 44));
+        for (int n = 0; n < across * across; n++) {
+            crowd.add(new float[] {(n % across - across / 2 + 0.5F) * side, (n / across - across / 2 + 0.5F) * side});
+        }
+        java.util.List<float[]> far = new java.util.ArrayList<>(crowd);
+        for (int n = 0; far.size() <= most; n++) {
+            far.add(new float[] {marks + side + (n % 128 + 0.5F) * side, (n / 128 + 0.5F) * side});
+        }
+        float[] crowdGone = letGoOf(press, far, most);
+        boolean crowdOk = crowdGone != null && Math.hypot(crowdGone[0], crowdGone[1]) > marks;
+        press.quality(SnowPress.HIGH);
+        press.clear();
+        check(F, "with every tile kept, the next pressed takes the place of one no player sees, else the farthest, "
+                + "never one drawn whole by a player", seenOk && crowdOk,
+                most + " tiles kept on Ultra, one more pressed: with all in sight (" + near.size() + " round the player "
+                        + "first, " + ring.size() + " past " + (int) drawn + " next) the one let go lay "
+                        + (seenGone == null ? "nowhere" : (int) Math.hypot(seenGone[0], seenGone[1])) + " from the player; "
+                        + "with " + crowd.size() + " round the player first and the rest past " + (int) marks
+                        + ", it lay " + (crowdGone == null ? "nowhere" : (int) Math.hypot(crowdGone[0], crowdGone[1])));
+    }
+
+    /**
+     * Presses one tile at each place of {@code order} in turn on a cleared {@code press} round a player at (0, 0),
+     * one more than {@code most} fit: where the tile let go lay (null unless exactly one of them went).
+     */
+    private float[] letGoOf(SnowPress press, java.util.List<float[]> order, int most) {
+        press.clear();
+        lift();
+        v.x[0] = 0F;
+        v.z[0] = 0F;
+        press.players(v, 1);
+        int n = 0;
+        for (; n <= most && n < order.size(); n++) {
             float[] at = order.get(n);
             press.wheel(at[0] - 1F, at[1], at[0] + 1F, at[1], 6F, 0F, 0F, 0F, 0F, 1F, 0F);
         }
         float bed = 24F;
-        float[] firstNear = near.get(0);
-        float[] firstRing = ring.get(0);
-        boolean nearKept = press.top(firstNear[0], firstNear[1], bed) < bed / 2F;
-        boolean ringGone = press.top(firstRing[0], firstRing[1], bed) >= bed;
-        int kept = press.tiles();
-        press.quality(SnowPress.HIGH);
-        press.clear();
-        check(F, "with every tile kept, the next pressed takes the place of one seen only as a mark, not one drawn whole",
-                order.size() > most && kept == most && nearKept && ringGone,
-                most + " tiles kept on Ultra (" + kept + "), " + near.size() + " oldest within 600 of the player, then "
-                        + ring.size() + " past " + (int) drawn + ": one more pressed, the oldest near " + (nearKept
-                        ? "kept" : "let go") + ", the oldest far " + (ringGone ? "let go" : "kept"));
+        float[] gone = null;
+        int goneCount = 0;
+        for (int k = 0; k < n; k++) {
+            float[] at = order.get(k);
+            if (press.top(at[0], at[1], bed) >= bed) {
+                gone = at;
+                goneCount++;
+            }
+        }
+        return n > most && press.tiles() == most && goneCount == 1 ? gone : null;
     }
 
     /**

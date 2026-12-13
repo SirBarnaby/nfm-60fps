@@ -46,9 +46,10 @@ final class SnowPress {
      * past it the one pressed longest ago that no player can see is used again.
      */
     static final int MOST_TILES = TILES_BY[HIGH];
-    /** A player's eye stands at most about this far from their car (the chase camera), for which tiles it draws whole. */
-    static final float EYE_BEHIND = 800F;
-    /** With no room, the oldest this many tiles are looked through for one out of every player's sight. */
+    /**
+     * With no room, the oldest this many tiles are looked through for one out of every player's sight, then as many
+     * more on from where the last such search stopped ({@link #letGo}).
+     */
     static final int LOOKS_FOR_UNSEEN = 256;
     /** Ticks of snowfall that fill a rut in and settle a heap. */
     static final int FILLS = Snow.RUT_FILLS;
@@ -253,7 +254,7 @@ final class SnowPress {
     /** No snow pressed. */
     void clear() {
         tiles.clear();
-        oldest = newest = null;
+        oldest = newest = hand = null;
         players = 0;
         showing = 0;
         lids = 0;
@@ -280,14 +281,18 @@ final class SnowPress {
 
     /** True if {@code (x, z)} lies within {@code within} of a player's car. */
     boolean near(float x, float z, float within) {
+        return fromPlayers(x, z) < within * within;
+    }
+
+    /** How far {@code (x, z)} lies from the nearest player's car, squared (with no player, as far as can be). */
+    private float fromPlayers(float x, float z) {
+        float least = Float.MAX_VALUE;
         for (int h = 0; h < players; h++) {
             float dx = x - playerX[h];
             float dz = z - playerZ[h];
-            if (dx * dx + dz * dz < within * within) {
-                return true;
-            }
+            least = Math.min(least, dx * dx + dz * dz);
         }
-        return false;
+        return least;
     }
 
     /** One tick at {@code tick}, the bed {@code deepNow} deep: tiles filled in and settled are let go. */
@@ -320,6 +325,9 @@ final class SnowPress {
     }
 
     private void unlink(Tile t) {
+        if (hand == t) {
+            hand = t.newer;
+        }
         if (t.older == null) {
             oldest = t.newer;
         } else {
@@ -357,6 +365,45 @@ final class SnowPress {
         return tiles.get(key(ix, iz));
     }
 
+    /** Where the last search for a tile to let go stopped (null: at the oldest); the next goes on from there. */
+    private Tile hand;
+
+    /**
+     * The tile to let go when there is no room: of the oldest {@link #LOOKS_FOR_UNSEEN}, the one pressed longest ago
+     * that no player can see; else of as many more on from where the last search stopped (the first time from where
+     * this one did, and round to the oldest again), the first no player sees; else, of all those looked at, the one farthest from every player. Looking at
+     * the oldest alone let go of tiles in sight: seven cars fill the cap in seconds (6 on Ultra, 16 on High), and once
+     * a player is held up the oldest all lie round them while the far tiles the others pressed since lie newer (the
+     * card's played frames of d97f00b: a flat plate across the trench behind the car, a trench gone in view on Ultra).
+     */
+    private Tile letGo() {
+        Tile farthest = oldest;
+        float most = -1F;
+        Tile o = oldest;
+        for (int looked = 0; looked < 2 * LOOKS_FOR_UNSEEN; looked++) {
+            if (looked == LOOKS_FOR_UNSEEN && hand != null) {
+                o = hand;
+            }
+            if (o == null) {
+                o = oldest;
+            }
+            float away = fromPlayers((o.ix + 0.5F) * tileSide, (o.iz + 0.5F) * tileSide);
+            if (away > marksSeen * marksSeen) {
+                if (looked >= LOOKS_FOR_UNSEEN) {
+                    hand = o.newer;
+                }
+                return o;
+            }
+            if (away > most) {
+                most = away;
+                farthest = o;
+            }
+            o = o.newer;
+        }
+        hand = o;
+        return farthest;
+    }
+
     /** Tile {@code (ix, iz)}, made if it is not there. */
     private Tile make(int ix, int iz) {
         long k = key(ix, iz);
@@ -365,26 +412,7 @@ final class SnowPress {
             return t;
         }
         if (tiles.size() >= mostTiles) {
-            // no room: the tile pressed longest ago goes, one no player can see before one a player sees only as a
-            // flat mark, and that before one drawn whole (of the oldest few, so a crowd round the players costs no
-            // search through them all; on Ultra every tile of a race's first half minute is in sight as a mark, and
-            // letting the nearest go left a trench's walls without it, the card's frames of fa92097: i2 034)
-            t = oldest;
-            Tile marked = null;
-            int looked = 0;
-            for (Tile o = oldest; o != null && looked++ < LOOKS_FOR_UNSEEN; o = o.newer) {
-                float ox = (o.ix + 0.5F) * tileSide;
-                float oz = (o.iz + 0.5F) * tileSide;
-                if (!near(ox, oz, marksSeen)) {
-                    marked = null;
-                    t = o;
-                    break;
-                }
-                if (marked == null && !near(ox, oz, seen + EYE_BEHIND)) {
-                    marked = o;
-                }
-            }
-            drop(marked != null ? marked : t);
+            drop(letGo());
         }
         if (spare != null) {
             t = spare;
