@@ -1,0 +1,29 @@
+i4s exit 0 killed=False 155s pngs=495 depthshots=60 free 833 -> 708 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=21% busiest other programs: 0.8 cores, 0.6 cores, 0.3 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+a4 exit 0 killed=False 155s pngs=510 depthshots=60 free 791 -> 683 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=27% busiest other programs: 1.0 cores, 0.6 cores, 0.3 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+h4 exit 0 killed=False 154s pngs=483 depthshots=60 free 783 -> 662 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=7% busiest other programs: 0.6 cores, 0.4 cores, 0.0 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+b4 exit 0 killed=False 158s pngs=397 depthshots=60 free 723 -> 617 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=65% busiest other programs: 5.5 cores, 0.9 cores, 0.4 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+g4 exit 0 killed=False 205s pngs=470 depthshots=60 free 673 -> 515 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=26% busiest other programs: 0.6 cores, 0.2 cores, 0.1 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+card runs done
+
+Held frames and stalls per run:
+i4s: held 100 ms or more: race 7x, longest 232 ms. Frames a second (longest frame): awaitloaddismissal 26 (53 ms), settings 25 (86 ms), instructions 25 (52 ms), countdown 58 (71 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+a4: held 100 ms or more: countdown 1x, longest 108 ms. Frames a second (longest frame): awaitloaddismissal 26 (52 ms), settings 25 (136 ms), instructions 25 (52 ms), countdown 58 (115 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+h4: held 100 ms or more: none. Frames a second (longest frame): awaitloaddismissal 25 (50 ms), settings 25 (88 ms), instructions 25 (43 ms), countdown 55 (83 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+b4: held 100 ms or more: countdown 1x, longest 115 ms. Frames a second (longest frame): awaitloaddismissal 25 (46 ms), settings 23 (165 ms), instructions 25 (45 ms), countdown 61 (33 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+g4: held 100 ms or more: split countdown 1x, longest 111 ms; split race 4x, longest 125 ms; instantreplay 1x, longest 109 ms. Frames a second (longest frame): awaitloaddismissal 26 (49 ms), split countdown 47 (117 ms), split race 32 (170 ms), instantreplay 49 (120 ms), split race 32 (131 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] split test ran out of time in SPLITRESULTS
+
+Depth test:
+i4s: 60 depth shots; changed by the depth test: median 1.96%, most 3.42% (shot 24); race seed ['443668650756184092']
+a4: 60 depth shots; changed by the depth test: median 1.53%, most 2.85% (shot 20); race seed ['7013427910361834016']
+h4: 60 depth shots; changed by the depth test: median 1.72%, most 5.75% (shot 11); race seed ['-8595849161350374174']
+b4: 56 depth shots; changed by the depth test: median 1.25%, most 8.48% (shot 28); race seed ['7']
+g4: 60 depth shots; changed by the depth test: median 1.79%, most 4.73% (shot 6); race seed ['9062122592478517224']
+
+Options of every run: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.weather=snow -Dnfm.weather.depth=1 -Dnfm.depthshots=60, and:
+i4s: -Dnfm.snowdeform=ultra -Dnfm.autotest.keys=0:U,30:UL,38:U -Dnfm.seed=443668650756184092     a4: -Dnfm.seed=7013427910361834016
+h4: -Dnfm.autotest.keys=0:U,30:UL,38:U -Dnfm.seed=-8595849161350374174     b4: -Dnfm.seed=7 -Dnfm.autotest.whip=300
+g4: -Dnfm.autotest.split=auto,3 -Dnfm.seed=9062122592478517224
+Every run printed the seed it was given. b4 took 56 of its 60 depth shots before the race ended.
+Last time, the same five: i3s race 4x, longest 172 ms; a3 none; h3 countdown 1x, 193 ms; b3 none; g3 split race 6x, longest 183 ms, replay 1x, 126 ms.
+Speed tests (live.ps1, perf.ps1) were not run: the owner has paused them.
+The held frames are not a clean reading: the processor was shared with another lab's game (5.5 cores before b4).

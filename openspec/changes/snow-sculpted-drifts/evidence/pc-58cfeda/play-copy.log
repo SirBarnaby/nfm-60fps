@@ -1,0 +1,10 @@
+The play copy was NOT updated. It stays at 544b744; nothing in its folder was touched. No game was running from it.
+The gates passed, the Ultra block and the vanishing trenches are gone, and D4 is seen less often (6 pictures, 12 last time). But the update
+was only to happen if no other measure was worse than last time (pc-d97f00b). These are worse:
+  C, sky at the side: i4s 019 21.82% (i3s 7.87%), a4 017 4.97% (a3 none), h4 006 2.98% (h3 none, but it has no shot at that moment).
+  B, grey patch over the road snow, only with the depth test on: b4 028 8.22% (b3 none; the worst last time was 3.73%, in i3).
+  D1 in one run: the largest hole in b4 is 209 px (b3 74 px), though there are fewer holes in all.
+And D4 itself is up in two of the five runs: i4s 2 (i3s none), b4 3 (b3 2).
+None of these is shown to come from a4bb88b; the pictures do not fall on the same moments as last time.
+To put it at 58cfeda all the same: in the play copy's folder, git fetch origin staging, git checkout --detach 58cfeda, then build.ps1.
+To go back: git checkout --detach 544b744, then build.ps1.

@@ -1,0 +1,13 @@
+start 2026-12-13T02:26:20.0460239+02:00: line=Online battery=100% status=2 (2 = on AC) charge=High
+free on C: at the start 845 MB; 689 MB with the worktree
+head: 58cfeda Docs: the snow tiles' cap lesson, a search of the oldest alone lets tiles in sight go; holds a4bb88b: True
+keep-awake: SetThreadExecutionState(0x80000003) every 30 s, process 1556
+02:32:22 room: the old picture folders in %TEMP% were left alone. Room came from this worktree only: 0 of its files (0 MB) are hard links to the same files (SHA-1 equal) in out\turn-1212n, 0 failed, and its own madness.aot was deleted after the gates. Free: 571 -> 612 MB
+60 depth shots at 400 MB free or more, 30 under it
+02:32:48 room, again (the first try matched no file): 915 files (220 MB) are now hard links to the same files (SHA-1 equal) in out\turn-1212n, 0 failed. Free: 612 -> 833 MB
+02:33:10 before i4s: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 833 MB
+02:38:04 before a4: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 791 MB
+02:42:47 before h4: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 783 MB
+02:48:17 before b4: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 723 MB
+02:53:51 before g4: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 673 MB
+end 2026-12-13T03:03:52.0668806+02:00: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 450 MB
