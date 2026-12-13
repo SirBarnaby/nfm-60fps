@@ -162,8 +162,14 @@ final class SnowPress {
         int j0;
         int i1;
         int j1;
-        /** Over a bump or a crater's bowl: not drawn (the bed there is not this map's). */
+        /**
+         * Some of its own corners lie by the stage's raised road, where no hole is cut in the bed ({@link
+         * SnowField#holeable}): those ({@link #offAt}) are never pressed. A whole tile by a ramp was left out until
+         * 13 Dec 2026, and its uncut bed stood across the trench before it as a flat plate (the card's frames of
+         * 58cfeda: up to 3 m short of the ramp's snow, with hard straight edges).
+         */
         boolean off;
+        boolean[] offAt;
         /** The frame ({@link #frame}) it was last drawn whole in: its hole cut out of the bed. */
         int wholeIn = -1;
         /* this frame: the cells drawn (c0..c1, r0..r1), at steps of {@code step}, and how far off */
@@ -430,8 +436,20 @@ final class SnowPress {
         Arrays.fill(t.heap, 0F);
         float x0 = ix * tileSide;
         float z0 = iz * tileSide;
-        t.off = field.overBump(x0, z0) || field.overBump(x0 + tileSide, z0) || field.overBump(x0, z0 + tileSide)
-                || field.overBump(x0 + tileSide, z0 + tileSide) || field.overBump(x0 + tileSide / 2F, z0 + tileSide / 2F);
+        t.off = field.bumpNear(x0, z0, tileSide);
+        if (t.off) {
+            if (t.offAt == null) {
+                t.offAt = new boolean[CELLS * CELLS];
+            }
+            t.off = false;
+            for (int j = 0; j < CELLS; j++) {
+                for (int i = 0; i < CELLS; i++) {
+                    boolean off = !field.holeable(x0 + i * cell, z0 + j * cell);
+                    t.offAt[j * CELLS + i] = off;
+                    t.off |= off;
+                }
+            }
+        }
         field.perDeep(x0, z0, cell, CELLS + 1, t.bed);
         tiles.put(k, t);
         last(t);
@@ -503,7 +521,7 @@ final class SnowPress {
         int ix = Math.floorDiv(ci, CELLS);
         int iz = Math.floorDiv(cj, CELLS);
         Tile t = tile(ix, iz);
-        if (t == null || t.off) {
+        if (t == null) {
             return bed; // nothing pressed at this cell's own corners (a far edge's rut is left out)
         }
         int i = ci - ix * CELLS;
@@ -650,12 +668,13 @@ final class SnowPress {
                     }
                 }
                 Tile t = make(ix, iz);
-                if (t.off) {
-                    continue;
-                }
                 for (int gz = fromZ; gz <= toZ; gz++) {
                     for (int gx = fromX; gx <= toX; gx++) {
-                        at.at(t, gx - ix * CELLS, gz - iz * CELLS, gx * cell, gz * cell);
+                        int i = gx - ix * CELLS;
+                        int j = gz - iz * CELLS;
+                        if (!t.off || !t.offAt[j * CELLS + i]) {
+                            at.at(t, i, j, gx * cell, gz * cell);
+                        }
                     }
                 }
             }
@@ -1085,7 +1104,7 @@ final class SnowPress {
         lz = ll > 1e-3F ? lz / ll : 0F;
         int near = 0;
         for (Tile t = oldest; t != null; t = t.newer) {
-            if (t.off || t.i1 < 0) {
+            if (t.i1 < 0) {
                 continue;
             }
             float mx = (t.ix + 0.5F) * tileSide - eyeX;

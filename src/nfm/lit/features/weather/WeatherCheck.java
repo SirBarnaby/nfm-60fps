@@ -165,6 +165,7 @@ public final class WeatherCheck {
             c.deepAcrossTheMap();
             c.keptAsWideAsTheFocus();
             c.snowOverRaisedRoad();
+            c.trenchRunsOnToARaisedRoad();
             c.trench();
             c.keepsUpAndFlattens();
             c.lidOverAnOldTrench();
@@ -3652,6 +3653,76 @@ public final class WeatherCheck {
                         + " faces below the bed's top (the ruts), " + heaped + " above it (the snow pushed aside), the"
                         + " highest " + n(250F - heapTop) + " up, " + n(heapOver) + " over the bed under it (the bed "
                         + n(250F - bedTop) + " up on the whole)");
+    }
+
+    /**
+     * A trench driven at the stage's raised road runs on until the bed there may not be cut, and nothing is pressed
+     * where it may not: a whole tile by a ramp was left out, and its uncut bed stood across the trench as a flat
+     * plate with straight edges up to a tile short of the ramp's snow (the card's frames of 58cfeda: b4 015 and 027,
+     * i4s 023, a car just off the ground).
+     */
+    private void trenchRunsOnToARaisedRoad() {
+        start(Weather.SNOW);
+        Snow snow = weather.snow;
+        ticks(WeatherFeature.SNOW_FULL_TICKS);
+        float eyeZ = v.z[0] - 500F;
+        v.pieces = 1;
+        v.pieceX = new float[] {400F};
+        v.pieceY = new float[] {250F};
+        v.pieceZ = new float[] {eyeZ + 2000F};
+        v.pieceRadX = new float[] {300F};
+        v.pieceRadY = new float[] {10F};
+        v.pieceRadZ = new float[] {2500F};
+        v.pieceXY = new int[] {0};
+        v.pieceZY = new int[] {0};
+        v.bumps = 2;
+        v.bumpX = new float[] {200F, 600F, 400F, 200F, 600F, 400F};
+        v.bumpY = new float[] {250F, 250F, 170F, 250F, 250F, 170F};
+        v.bumpZ = new float[] {eyeZ + 900F, eyeZ + 900F, eyeZ + 1300F, eyeZ + 1700F, eyeZ + 1700F, eyeZ + 1300F};
+        snow.roads.start(v);
+        snow.field.start(v, snow.roads, 0F, 1F);
+        SnowPress press = snow.press;
+        press.clear();
+        float cell = press.cell();
+        // trenches driven at the ridge from the deep bed off the road, each way, at rows across it
+        float worst = 0F;
+        int lines = 0;
+        int wrong = 0;
+        for (int k = 0; k < 16; k++) {
+            float z = eyeZ + 860F + 880F * (k / 2) / 7F;
+            boolean fromLeft = k % 2 == 0;
+            float from = fromLeft ? -900F : 1700F;
+            float to = 400F;
+            press.wheel(from, z, to, z, 12F, 0F, 0F, 0F, 0F, 0F, 1F);
+            // walk from the far end to the ridge: where the trench ends, where the bed first may not be cut
+            float step = fromLeft ? 1F : -1F;
+            float end = Float.NaN;
+            float limit = Float.NaN;
+            for (float x = from + step * 200F; fromLeft ? x <= to : x >= to; x += step) {
+                boolean pressed = press.top(x, z, 1000F) < 999F;
+                boolean may = snow.field.holeable(x, z);
+                if (Float.isNaN(limit) && !may) {
+                    limit = x;
+                }
+                if (Float.isNaN(end) && !pressed) {
+                    end = x;
+                }
+                // pressed a cell or more past it (between a corner pressed and one left out the snow rises)
+                wrong += pressed && !snow.field.holeable(x - step * cell, z) ? 1 : 0;
+            }
+            if (Float.isNaN(limit) || Float.isNaN(end)) {
+                continue;
+            }
+            lines++;
+            worst = Math.max(worst, Math.abs(limit - end));
+        }
+        v.bumps = 0;
+        snow.field.stop();
+        press.clear();
+        check(F, "a trench driven at the stage's raised road runs on to where the bed may not be cut, and no further",
+                lines >= 12 && worst <= 2F * cell + 1F && wrong == 0,
+                lines + " trenches at a ridge 80 high: the farthest ended " + n(worst) + " short of where the bed may "
+                        + "not be cut (a cell is " + n(cell) + "); " + wrong + " points pressed a cell or more past it");
     }
 
     /**

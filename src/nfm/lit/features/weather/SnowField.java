@@ -400,6 +400,54 @@ final class SnowField {
         return false;
     }
 
+    /**
+     * True if a hole may be cut in the bed at {@code (x, z)}: no facet that may lie over it (its corners stand up to
+     * {@link #JITTER} of a cell off their places) has a corner over the stage's raised road, where no hole is cut.
+     */
+    boolean holeable(float x, float z) {
+        if (bumped.isEmpty()) {
+            return true;
+        }
+        float a = along(x, z) / ALONG;
+        float b = across(x, z) / ACROSS;
+        return !bumpedIn(a, a, b, b);
+    }
+
+    /** True if any point of the square {@code (x0, z0)} to {@code side} on may lie where no hole is cut ({@link #holeable}). */
+    boolean bumpNear(float x0, float z0, float side) {
+        if (bumped.isEmpty()) {
+            return false;
+        }
+        float a0 = Float.MAX_VALUE;
+        float a1 = -Float.MAX_VALUE;
+        float b0 = Float.MAX_VALUE;
+        float b1 = -Float.MAX_VALUE;
+        for (int k = 0; k < 4; k++) {
+            float x = x0 + ((k & 1) == 0 ? 0F : side);
+            float z = z0 + ((k >> 1) == 0 ? 0F : side);
+            a0 = Math.min(a0, along(x, z) / ALONG);
+            a1 = Math.max(a1, along(x, z) / ALONG);
+            b0 = Math.min(b0, across(x, z) / ACROSS);
+            b1 = Math.max(b1, across(x, z) / ACROSS);
+        }
+        return bumpedIn(a0, a1, b0, b1);
+    }
+
+    /** True if a corner of any facet that may lie over a point from {@code a0} to {@code a1} along, {@code b0} to {@code b1} across (in cells) is over the raised road. */
+    private boolean bumpedIn(float a0, float a1, float b0, float b1) {
+        // facet (ia, ib) reaches from ia - JITTER to ia + 1 + JITTER: its corners are ia and ia + 1
+        int ia1 = (int) Math.floor(a1 + JITTER) + 1;
+        int ib1 = (int) Math.floor(b1 + JITTER) + 1;
+        for (int ia = (int) Math.ceil(a0 - 1F - JITTER); ia <= ia1; ia++) {
+            for (int ib = (int) Math.ceil(b0 - 1F - JITTER); ib <= ib1; ib++) {
+                if (bumped.contains(key(ia, ib))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     void stop() {
         roads.clear();
         bumped.clear();
