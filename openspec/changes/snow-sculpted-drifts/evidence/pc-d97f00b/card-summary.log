@@ -1,0 +1,34 @@
+i3 exit 0 killed=False 156s pngs=510 depthshots=60 free 1209 -> 1098 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=37% busiest other programs: 1.4 cores, 0.7 cores, 0.3 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+i3s exit 0 killed=False 155s pngs=525 depthshots=60 free 1284 -> 1144 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=42% busiest other programs: 0.8 cores, 0.8 cores, 0.6 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+a3 exit 0 killed=False 156s pngs=480 depthshots=60 free 1231 -> 1126 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=24% busiest other programs: 0.9 cores, 0.6 cores, 0.3 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+h3 exit 0 killed=False 157s pngs=429 depthshots=60 free 1201 -> 1104 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=73% busiest other programs: 6.1 cores, 0.9 cores, 0.6 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+b3 exit 0 killed=False 157s pngs=375 depthshots=30 free 1156 -> 1073 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=50% busiest other programs: 5.7 cores, 0.9 cores, 0.5 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+e3 exit 0 killed=False 155s pngs=393 depthshots=30 free 1159 -> 999 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=23% busiest other programs: 0.5 cores, 0.1 cores, 0.0 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+g3 exit 0 killed=False 194s pngs=373 depthshots=30 free 1076 -> 920 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=33% busiest other programs: 1.1 cores, 0.8 cores, 0.4 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+card runs done
+
+Held frames and stalls per run:
+i3: held 100 ms or more: countdown 1x, longest 119 ms; race 1x, longest 100 ms. Frames a second (longest frame): awaitloaddismissal 25 (52 ms), settings 25 (89 ms), instructions 25 (52 ms), countdown 59 (68 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+i3s: held 100 ms or more: race 4x, longest 172 ms. Frames a second (longest frame): awaitloaddismissal 26 (44 ms), settings 25 (98 ms), instructions 25 (51 ms), countdown 60 (51 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+a3: held 100 ms or more: none. Frames a second (longest frame): awaitloaddismissal 25 (55 ms), settings 24 (129 ms), instructions 25 (52 ms), countdown 51 (64 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+h3: held 100 ms or more: countdown 1x, longest 193 ms. Frames a second (longest frame): awaitloaddismissal 25 (42 ms), settings 24 (165 ms), instructions 25 (45 ms), countdown 57 (50 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+b3: held 100 ms or more: none. Frames a second (longest frame): awaitloaddismissal 25 (48 ms), settings 20 (300 ms), instructions 25 (43 ms), countdown 60 (27 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+e3: held 100 ms or more: race 2x, longest 152 ms. Frames a second (longest frame): awaitloaddismissal 25 (48 ms), settings 25 (80 ms), instructions 25 (48 ms), countdown 47 (98 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+g3: held 100 ms or more: split race 6x, longest 183 ms; instantreplay 1x, longest 126 ms. Frames a second (longest frame): awaitloaddismissal 26 (42 ms), mainmenu 24 (65 ms), split countdown 54 (75 ms), split race 23 (241 ms), instantreplay 56 (134 ms), split race 34 (73 ms), splitresults 26 (43 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] split test done
+
+Depth test:
+i3: 60 depth shots; changed by the depth test: median 1.71%, most 4.15% (shot 11); race seed ['-6612959248261103583']
+i3s: 60 depth shots; changed by the depth test: median 1.96%, most 3.09% (shot 52); race seed ['443668650756184092']
+a3: 60 depth shots; changed by the depth test: median 1.42%, most 3.60% (shot 12); race seed ['7013427910361834016']
+h3: 60 depth shots; changed by the depth test: median 1.82%, most 2.97% (shot 45); race seed ['-8595849161350374174']
+b3: 30 depth shots; changed by the depth test: median 1.07%, most 3.11% (shot 19); race seed ['7']
+e3: 30 depth shots; changed by the depth test: median 0.67%, most 7.58% (shot 17); race seed ['5154680042999595378']
+g3: 30 depth shots; changed by the depth test: median 0.99%, most 2.70% (shot 6); race seed ['9062122592478517224']
+
+Options of every run: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.weather=snow -Dnfm.weather.depth=1 -Dnfm.depthshots=60 (b3, e3, g3: 30), and:
+i3: -Dnfm.snowdeform=ultra -Dnfm.autotest.keys=0:U,30:UL,38:U     i3s: the same and -Dnfm.seed=443668650756184092
+a3: nothing more     h3: -Dnfm.autotest.keys=0:U,30:UL,38:U     b3: -Dnfm.seed=7 -Dnfm.autotest.whip=300
+e3: -Dnfm.autotest.stage=10 -Dnfm.night=lights     g3: -Dnfm.autotest.split=auto,3
+g3 ran to its end this time (split test done); in the last two rounds it ran out of time.
+Speed tests (live.ps1, perf.ps1) were not run: the owner has paused them.
+The held frames are not a clean reading: the processor was shared with another lab's game (up to 6 cores).

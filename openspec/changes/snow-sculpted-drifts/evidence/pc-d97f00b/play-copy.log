@@ -1,0 +1,8 @@
+The play copy was NOT updated. It stays at 544b744; nothing in its folder was touched.
+The gates passed and the Ultra slit (D5) is gone, but the update was only to happen if no run was worse than last time in A, B, C, D1 or D4.
+These are worse:
+  D4, the flat plate across the trench: a3 three pictures (a2 none), h3 one (h2 none), g3 six halves (g2 none in its first 30).
+  C, sky at the side: e3 015 2.85% and b3 016 1.56% (last time nothing of 1% or more was counted as sky in those two runs).
+  B, grey patches: i3 011, over the road snow and only with the depth test on (i2 none); g3 003 13.2% (g2 1.2%).
+To put it at d97f00b all the same: in the play copy's folder, git fetch origin staging, git checkout --detach d97f00b, then build.ps1.
+To go back: git checkout --detach 544b744, then build.ps1.

@@ -1,0 +1,111 @@
+Played frames of snow-sculpted-drifts at d97f00b on the card, looked at by eye and measured.
+Only depth-NNN-on.png (what the player sees) counts; depth-NNN-off.png is the same frame without the depth test.
+Solo pictures are 1920x1080, split screen 2560x1440 (player 1, P1, is y 0-719, player 2, P2, is y 720-1439).
+Boxes are x0-x1 x y0-y1 in the full picture. "Last time" is pc-fa92097. Every picture was looked at on sheets, the counted ones enlarged.
+i3, a3 and h3 took 60 depth shots; b3, e3 and g3 took 30 (under 1.2 GB free), which covers only the first part of the race. So for
+those three, last time's first 30 shots are used for the comparison and were measured again today.
+b3 is the same race as last time (seed 7). i3, a3, h3, e3 and g3 are new races and compare only roughly.
+i3s is an EXTRA run: Ultra again with last time's i2 seed (443668650756184092), so it plays i2's very race. In i3 nobody hit the car.
+
+IN SHORT: THE LONG WHITE SLIT ON ULTRA IS GONE in the very race that showed it. The flat plate across the trench (D4) is NOT gone and
+shows up more often. Sky at the side (C) is smaller and rarer, but still there.
+
+  measure                                 now                                   last time
+  A  bed over the trenches                still gone                            gone
+  B  grey patches over the road snow      i3 011; g3 003 (both halves)          a2 004
+  C  sky at the side, split halves        5 of 60, worst 10.22%                 10 of 60, worst 12.24% (all 112: 12, worst 28.53%)
+  C  sky at the side, solo                i3s 021 7.87%, e3 015 2.85%,          i2 018 48.34%, i2 020 3.55%, a2 004 1.06%
+                                          b3 016 1.56%
+  D1 holes in the trenches                16 of 300, largest 526 px             31 of 292, largest 9,470 px
+  D4 flat plate across the trench         12 pictures in a3, h3, b3, g3,        2 pictures in b2, and the block in i2 034-039
+                                          and the block in i3s 040-046          (later shots: b2 058, g2 049-056 small)
+  D5 long white slit on Ultra             none in 120 pictures                  i2 034-039, 9,470 px
+
+D5. LONG WHITE SLIT BETWEEN TRENCH AND BED ON ULTRA: GONE.
+     i3s plays i2's race again: the same dark car runs into the player's at 038-040 (i2: 033-034). Where i2 034 had the slit
+     (571-778 x 736-1037) the trench's edge is now closed, in 040 and in every picture after it. i3: none in 60.
+     What is left in that place: 042-046, at most 115 px, 785-794 x 727-742.
+
+A. UNCUT SNOW BED OVER THE TRENCHES: STILL GONE.
+   Share of the picture under its upper 45% where the depth test puts lighter snow in solid pieces over darker snow; 0.25% counts.
+     run      now                             last time
+     i3       4 of 60, worst 0.27% (040-043)  0 of 52
+     i3s      1 of 60, 0.28% (011)
+     a3       2 of 60, worst 0.38% (054)      8 of 60, worst 0.53%
+     h3       0 of 60, worst 0.10%            0 of 60
+     b3       1 of 30, 0.34% (009)            1 of 58, 0.99% (027)
+     g3       1 of 30, 0.43% (017)            3 of 56, worst 0.34%
+     e3       by eye: none in 30              by eye: none in 55
+   i3's four are the trench's own near edge, rightly in front. a3 054, b3 009 and g3 017 are the flat plate of D4.
+
+B. GREY FLAT PATCHES WITH STRAIGHT EDGES OVER THE ROAD SNOW: two moments.
+     i3 011: one pale grey (220,228,236) eight-cornered patch over the road snow, 1296-1919 x 530-710, 3.73% of the picture.
+       ONLY WITH THE DEPTH TEST ON: it is not in 011-off. It has the shape of the game's own ground patches. The cause is not proven.
+     g3 003, both halves (before the start): the road's snow ends in steps on the left and bare grey is left, about 0-470 x 380-719
+       in each half, 13.2%. The same with and without the depth test, so it belongs to C (the snow runs out there). g2 003 had 1.2%.
+     a3 008 (49%) is the top of a ramp. h3, i3s, b3: none of 1% or more. e3: none by eye.
+
+C. SKY AT THE SIDE WHERE SNOW SHOULD BE: NOT GONE.
+   Share of the picture (of each half in split screen) under its middle in the sky's own colour in a solid area, 1% counts.
+     split screen: 5 of 60 halves.
+       001 P1 and P2 10.22%: left, about 0-460 x 240-719. The stage wall ends near the same line (x about 560).
+       002 P1 and P2 8.78%: left, about 0-580 x 200-719. The wall goes on further left than the snow (to x about 145).
+       008 P2 1.15%: left, about 0-480 x 1000-1130. The wall ends near there too (x about 600).
+       001 and 002 are before the start. 003 both halves is just under, 0.94%; wall and snow end near the same line (x about 440-500).
+       By eye also 023 P1, right, about 2380-2560 x 270-430 (no wall there).
+     solo:
+       i3s 021 7.87%: left, about 0-510 x 450-1080. The stage wall does NOT end there, so it is the snow's own edge.
+         i2 had 48.34% (018) at about this point of the same race.
+       e3 015 2.85% (about 5% of the whole picture): right, about 1370-1920 x 430-815, a ragged edge with bare purple behind it; the
+         road and its bank go on a little further alone. No wall there. The same without the depth test. Last time's night run had
+         smaller ones (e2 019, e2 051).
+       b3 016 1.56%: right, about 1700-1920 x 420-560. The wall ends on that side too (x 1565). b2 had none in the same race.
+       By eye i3 010: left, about 0-240 x 420-620; the wall ends on that side too (x about 356).
+     Counted but not sky: b3 004 (pale snow), b3 019 (a ramp), a3 058 (the game's pale dust), e3 020 (a purple dust puff).
+
+D1. HOLES IN THE TRENCHES' OWN WALLS AND FLOOR: fewer and much smaller.
+   Solid spots of sky colour of 40 pixels or more with snow round them.
+     run      now          largest in one picture      last time      largest then
+     i3       1 of 60      251 px (010)                16 of 52       9,470 px
+     i3s      5 of 60      115 px (042-046, one place)
+     a3       3 of 60      526 px (059)                2 of 60        746 px
+     h3       0 of 60      none                        0 of 60        none
+     b3       2 of 30      74 px (025)                 2 of 30        828 px
+     e3       1 of 30      162 px (027)                2 of 30        70 px
+     g3       9 of 60      365 px (022 P2)             9 of 60        1,451 px
+     all but i3s  16 of 300                            31 of 292
+   Where: i3 010 408-438 x 595-609. a3 059 843-873 x 883-919, 045 722-734 x 1045-1062, 044 859-872 x 744-751.
+     b3 025 893-906 x 779-786, 013 1065-1074 x 781-791.
+     e3 027 869-896 x 847-863 and 1085-1107 x 887-895, two small triangles at the trench's end where the car left the ground.
+     g3 022-028 P2 are the same two small holes in seven pictures (a wasted car stands still): 2239-2254 x 1278-1300 and
+     2185-2215 x 1267-1285. g3 022 P1 1340-1356 x 607-616, 030 P1 1197-1210 x 561-573.
+     e3 011 (396 px) was counted by the measure but is a flying blue chip, so it is left out.
+
+D4. FLAT LIGHT PLATE OR BLOCK ACROSS THE TRENCH: NOT GONE, AND SEEN MORE OFTEN.
+     a3 054 873-1097 x 762-802 plain, 059 854-1083 x 748-780 plain, 052 883-1062 x 703-722 thin. a2: none (recounted the same way).
+     h3 010 870-1102 x 775-815, with a thin dark line floating over it. h2: none (recounted).
+     b3 008 821-1056 x 826-887, with the same dark line; 009 a loose white strip over the trench's end, 885-1141 x 785-823.
+       b2 in the same race: 013 and 027 in the first 30.
+     g3 P1: 016 1175-1360 x 507-607, 017 1230-1375 x 578-646, 020 1190-1380 x 507-621, 021 1140-1400 x 574-719 (the trench is
+       covered over), 018 1210-1330 x 474-517 thin, 030 1220-1340 x 463-498 thin. g2: none in its first 30, but both its cars
+       stood at the wall most of the time, so it had fewer fresh trenches to show it in.
+     i3s 040-046: the grey block across the old trench, 760-895 x 820-930. The same block as in i2 034-039: not fixed.
+       The lesson for f1c4b29 puts this block down to the tiles' limit letting go of a near tile. The fix closed the slit beside it, but
+       the block stands in the same place in the same race, so that tile is still missing, or something else makes the block.
+     i3, e3: none by eye.
+     It lies a short way behind the car, across the fresh trench. The same with the depth test off (a3).
+
+OTHER
+     ULTRA: A WHOLE TRENCH DISAPPEARS IN VIEW. i3s 046 has the trench behind the car and the other car's fresh one across it; in 047,
+       the next picture, both are gone and the bed is smooth. The other car's was about 14 s old; the code's own fill time is 60 s.
+       i2 did the same between 039 and 041, and pc-fa92097 missed it. Not proven, but it fits the limit of 8192 pressed tiles on Ultra
+       throwing out the oldest. h3 kept its trenches through 046-060.
+       A lead, read in the code and not tested: SnowPress.make looks for a tile to let go among the 256 oldest only. When all of those lie
+       near a player who stands still, none counts as unseen or as a mark, and the oldest goes after all, whole and in view.
+     Thin ragged lip beside the trench: i3 044-054, about 1130-1300 x 735-775. Thin crack by the road's bank: i3s 023, 980-1030 x 780-850.
+     Rope-like teeth on trench edges: h3 015, 018-025, 030, 032, 044-060, g3 030 P1, as last time.
+     The stage wall hides the car: wholly a3 042, nearly wholly b3 024, partly a3 019 and 051 (a known camera fault, not the snow's).
+     a3 056: a grey shape at the lower left, 229-544 x 731-1080, the same without the depth test; it may be one of the stage's own mounds.
+     Dust: e3 016, 020, 021, 023 and 026 have bright purple puffs, brighter than the night snow.
+
+Not run: test\live.ps1 and test\perf.ps1. The owner has paused the speed tests. No Codex and no blind review this time.
