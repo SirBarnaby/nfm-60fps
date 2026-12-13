@@ -1,0 +1,10 @@
+The play copy was NOT updated. It stays at 544b744; nothing in its folder was touched. No game was running from it.
+The gates passed, and VANISH and the Ultra grey block stay at 0. But the update was only to happen if D4 was seen less often than last time
+(pc-58cfeda) and D1, D5 and A were no worse. These fail:
+  D4, the flat plate across the trench: 9 pictures, 6 last time. None of them is at a ramp or on raised road.
+  D1, holes in the trenches: the largest is 307 px (b5 010), 209 px last time, though there are two fewer in all (7 of 270, 9 of 270).
+  A, by its measure: 6 of 270, 4 last time (worst 0.60%, was 0.71%). By eye the old fault is still gone.
+C is larger in split screen only (12.61%, was 10.38%) and B was not seen; those two would not have stopped it.
+The rise in D4 rests mostly on one run that drove over far more open snow than its twin, so it is not proof that e6b5489 made anything worse.
+To put it at b0832a7 all the same: in the play copy's folder, git fetch origin staging, git checkout --detach b0832a7, then build.ps1.
+To go back: git checkout --detach 544b744, then build.ps1.
