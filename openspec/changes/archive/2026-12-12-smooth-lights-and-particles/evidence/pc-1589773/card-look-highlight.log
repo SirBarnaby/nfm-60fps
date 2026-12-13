@@ -1,0 +1,53 @@
+﻿Card look at the end-of-race highlight, staging 1589773, 2026-12-13 (on the charger, display on)
+Looked at by eye: contact sheets of the -gpu.png pictures (the card's frame) plus full-size crops.
+With -Dnfm.window=1280x720 the autotest writes no -window.png: the shots are NN-highlight.png,
+NN-highlight-gpu.png (card frame) and NN-highlight-gpuscene.png (the card's scene). The plain and
+-gpuscene pictures were compared for 100 and 102: same as -gpu.
+Boxes are x0,y0,x1,y1 in the 1280x720 picture.
+
+=== a) snow (-Dnfm.weather=snow, stage 1) ===
+Highlight shots: 21 (92-112, 93 is gamehighlight). Black: 92-97 (6). Looked at: 98-112 (15).
+Race shots for comparison: 13-69 ingame, 75-79 replay/instantreplay, 80-91 resumed.
+
+- Ground or walls in the stage's own tan with no snow: 0 of 15. Fence posts, ramp and walls are the
+  same grey-blue as in the race.
+- Flakes falling: 15 of 15 (white flakes over sky, walls and ground, single dots, none doubled in any
+  still; flicker cannot be judged from stills).
+- Snow bed with ruts: 10 of 15 (103-112): grey-blue facets with dark ruts and tracks, as in race
+  shots 45, 60, 69, 91. Wheel spray (white triangles) in 105-112, as in race 45 and 91.
+- FAULT, snow only: 5 of 15 (98-102) show a bare flat floor below the horizon in lavender
+  #5A51B3-#6156BA (the clouds' colour), not the snow's grey (#373A51 in race 69) and not tan.
+  The highlight camera sits at ground level there, and a grey sheet hangs overhead (looks like the
+  snow bed's top seen from under it, flakes drawn over it):
+    98:  floor 0,340,1280,720; grey sheet 265,0,1280,340
+    99:  floor 0,345,1280,720; grey sheet 560,0,1280,340
+    100: floor 0,330,1280,720; grey sheet 0,0,810,340
+    101: floor 0,440,1280,720; grey sheet 0,0,1280,440 (diagonal edge)
+    102: floor 0,600,1280,720 below the snow band the car stands on (385..600)
+  The night run's low highlight shots (74-80) show the floor in the race's own ground colour
+  (#3B3168 there, #393062 in race 28), so this is the snow bed missing under a ground-level camera,
+  not the highlight camera itself. Not in the 6 race shots looked at closely (30, 45, 60, 69, 76, 91; the race camera is higher).
+- Dotted (screen-door) sheet in lavender over the lower left, 3 of 15:
+    105: 0,300,440,720   106: 0,260,340,450   107: 0,290,320,660
+  Not in any race shot looked at.
+- A small blue triangle above the car's roof in 106: 390,358,420,375.
+- Nothing drawn over a car that should be behind it, no pieces hanging in the air otherwise.
+
+=== b) night (-Dnfm.weather=off -Dnfm.night=night, stage 1) ===
+Highlight shots: 21 (71-91, 72 is gamehighlight). Black/blank: 71-73 (3). Looked at: 74-91 (18).
+
+- Cars lit: 18 of 18. Cars unlit: 0 of 18.
+    tail lights red: 74-80 and 85-91 (14; 85 609 red pixels, 86 895, race shots ~600)
+    headlamps white: 81-84 (4; 83 679 white pixels, 84 704)
+    red glow pool on the road behind the car: 85, 86, 87, 88 (as the race's pool under the car)
+- Headlight beam on the road (dotted cone ahead): not seen in any highlight shot. In 82-84 the car
+  faces the camera, so a cone would lie toward the camera; in 74-80 and 85-91 the cars are small or
+  side-on. In the race the cone shows in only some shots (18, 43, 44, 48 of 40), so 0 of 18 is not
+  a clear fault; left open.
+- Dark red flat pieces lying on the road in front of the car: 83 983,525,1057,545; 84 1115,457,1150,470
+  (on the road, not in the air).
+- Nothing drawn over a car that should be behind it, no pieces hanging in the air, nothing broken.
+
+=== temp pictures ===
+%TEMP%\nfm-1213h-snow (36 MB) and %TEMP%\nfm-1213h-night (19 MB) deleted after this look.
+

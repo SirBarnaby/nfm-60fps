@@ -1,0 +1,9 @@
+﻿C: free 0.47 GB at 2026-12-13 04:05:06 UTC (start)
+C: free 0.47 GB after worktree step
+C: free 0.41 GB after build
+C: free 0.4 GB after gates (verify-races, spec-check, extras-check)
+C: free 0.34 GB after snow run
+C: free 0.47 GB after night run
+C: free 0.53 GB after deleting the two %TEMP%\nfm-1213h-* folders
+deleted out\turn-1213c\madness.aot (C: under 1 GB free); rebuild with build.ps1 to get it back
+C: free 0.57 GB after deleting the worktree's madness.aot (end)
