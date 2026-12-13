@@ -1,0 +1,41 @@
+p6 exit 0 killed=False 155s pngs=368 depthshots=0 free 441 -> 393 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=52% busiest other programs: 1.7 cores, 0.9 cores, 0.3 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+i6s exit 0 killed=False 156s pngs=444 depthshots=60 free 448 -> 447 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=40% busiest other programs: 0.7 cores, 0.4 cores, 0.3 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+a6 exit 0 killed=False 126s pngs=432 depthshots=60 free 527 -> 434 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=37% busiest other programs: 1.3 cores, 0.7 cores, 0.3 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+h6 exit 0 killed=False 137s pngs=518 depthshots=60 free 581 -> 488 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=3% busiest other programs: 0.4 cores, 0.0 cores, 0.0 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+b6 exit 0 killed=False 140s pngs=530 depthshots=60 free 569 -> 463 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=1% busiest other programs: 0.4 cores, 0.0 cores, 0.0 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+g6 exit 0 killed=False 205s pngs=468 depthshots=60 free 580 -> 406 MB; before: line=Online battery=100% status=2 (2 = on AC) charge=High; cpu=17% busiest other programs: 0.6 cores, 0.3 cores, 0.3 cores; after: line=Online battery=100% status=2 (2 = on AC) charge=High
+card runs done
+
+Held frames and stalls per run:
+p6: held 100 ms or more: countdown 3x, longest 137 ms. Frames a second (longest frame): awaitloaddismissal 26 (42 ms), settings 23 (179 ms), instructions 25 (44 ms), countdown 36 (186 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+i6s: held 100 ms or more: race 13x, longest 213 ms. Frames a second (longest frame): awaitloaddismissal 26 (42 ms), settings 25 (122 ms), instructions 25 (42 ms), countdown 52 (108 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+a6: held 100 ms or more: none. Frames a second (longest frame): awaitloaddismissal 26 (48 ms), settings 23 (147 ms), instructions 25 (51 ms), countdown 59 (62 ms), race 50 (97 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+h6: held 100 ms or more: none. Frames a second (longest frame): awaitloaddismissal 26 (49 ms), settings 25 (70 ms), instructions 25 (49 ms), countdown 53 (56 ms), race 50 (72 ms), settings 52 (89 ms), instantreplay 56 (51 ms), race 59 (37 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+b6: held 100 ms or more: none. Frames a second (longest frame): awaitloaddismissal 25 (48 ms), settings 26 (71 ms), instructions 25 (52 ms), countdown 51 (56 ms), race 36 (88 ms), settings 52 (78 ms), instantreplay 53 (47 ms), race 48 (60 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] finishing
+g6: held 100 ms or more: split race 10x, longest 216 ms. Frames a second (longest frame): awaitloaddismissal 25 (49 ms), split countdown 58 (91 ms), split race 33 (296 ms). Stalls, errors and exceptions: 0. Ended with: [autotest] split test ran out of time in INSTANTREPLAY
+
+Depth test:
+i6s: 60 depth shots; changed by the depth test: median 1.96%, most 3.92% (shot 39); race seed ['443668650756184092']
+a6: 60 depth shots; changed by the depth test: median 0.97%, most 4.17% (shot 19); race seed ['7013427910361834016']
+h6: 60 depth shots; changed by the depth test: median 1.75%, most 4.35% (shot 8); race seed ['-8595849161350374174']
+b6: 60 depth shots; changed by the depth test: median 0.14%, most 2.67% (shot 8); race seed ['7']
+g6: 60 depth shots; changed by the depth test: median 1.31%, most 6.03% (shot 52); race seed ['9062122592478517224']
+
+Projection test (p6, -Dnfm.projectiontest=40 with h6's keys and seed): 40 tests, worst 0.0126% of the picture (test 2: 261 pixels,
+at most by 122), then 0.0037%, 0.0036%, 0.0030%, 0.0027%; median 0.0007%. Pass (well under 0.1%).
+
+Options of every run: -Dnfm.renderer=gpu -Dnfm.window=1920x1080 -Dnfm.weather=snow -Dnfm.weather.depth=1, -Dnfm.depthshots=60 but p6, and:
+p6: -Dnfm.projectiontest=40 -Dnfm.autotest.keys=0:U,30:UL,38:U -Dnfm.seed=-8595849161350374174
+i6s: -Dnfm.snowdeform=ultra -Dnfm.autotest.keys=0:U,30:UL,38:U -Dnfm.seed=443668650756184092     a6: -Dnfm.seed=7013427910361834016
+h6: -Dnfm.autotest.keys=0:U,30:UL,38:U -Dnfm.seed=-8595849161350374174     b6: -Dnfm.seed=7 -Dnfm.autotest.whip=300
+g6: -Dnfm.autotest.split=auto,3 -Dnfm.seed=9062122592478517224
+Every run printed the seed it was given. Every depth run took its 60 depth shots by the log; a6 left 59 pictures (one fewer saved).
+No run was stopped by hand (the limit was 330 s). Free space before each run was 441 MB or more, so every run took 60 shots.
+Last time, the same five: i5s race 7x, longest 166 ms; a5 countdown 1x 101 ms, race 1x 109 ms; h5 none; b5 none;
+g5 split countdown 1x 213 ms, split race 8x, longest 193 ms.
+i6s held more frames than i5s (13 against 7, longest 213 ms against 166 ms); another lab's game used 0.4 cores before it.
+g6 held 10 frames in the split race (g5 8 + 1 in the countdown), longest 216 ms (g5 213), and its split race ran at 33 frames a second
+(g5 21). Its exit code was 0; it ended with "split test ran out of time in INSTANTREPLAY": the race ended and the instant replay
+played, but the results screen was not reached in time (g5 ran out of time in INGAME, one step earlier).
+The laptop was on the charger (status 2, 100%) before and after every run. Another lab's game used 0.3 to 1.3 processor cores before
+some runs, so these are not clean speed readings. Speed tests (live.ps1, perf.ps1) were not run: the owner has paused them.

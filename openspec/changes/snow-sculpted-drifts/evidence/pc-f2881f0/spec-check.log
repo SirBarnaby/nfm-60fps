@@ -1,0 +1,24 @@
+Ô£ô spec/agent-workflow
+Ô£ô spec/car-personality
+Ô£ô spec/code-health
+Ô£ô spec/controls
+Ô£ô spec/custom-game
+Ô£ô spec/distribution
+Ô£ô spec/done-and-testing
+Ô£ô spec/effects
+Ô£ô spec/first-person
+Ô£ô spec/handling
+Ô£ô spec/night
+Ô£ô spec/performance
+Ô£ô spec/physx
+Ô£ô spec/picture
+Ô£ô spec/powerups
+Ô£ô spec/race-screens
+Ô£ô spec/realism
+Ô£ô spec/release-1-0
+Ô£ô spec/settings
+Ô£ô spec/sound
+Ô£ô spec/split-screen
+Ô£ô spec/weather
+Totals: 22 passed, 0 failed (22 items)
+spec check: 22 areas, 233 requirements, every one checked

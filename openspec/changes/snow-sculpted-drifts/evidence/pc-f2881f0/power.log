@@ -1,0 +1,15 @@
+start 2026-12-13T04:21:53.6026910+02:00: line=Online battery=100% status=2 (2 = on AC) charge=High
+free on C: at the start 541 MB; 375 MB with the worktree
+out\turn-1213b and %TEMP%\nfm-1213b were already gone, so nothing had to be removed. The other old picture folders and worktrees were left alone.
+head: f2881f0 Docs: lesson on the snow lid that stayed behind under a sliding car; holds dfa1dd0: True
+keep-awake: SetThreadExecutionState(0x80000003) every 30 s, process 20696
+04:27:51 this worktree's own madness.aot was deleted after the gates. Free: 196 -> 237 MB
+04:28:04 room: 822 files (210 MB) are now hard links to the same files (SHA-1 equal) in out\turn-1212n, 0 failed. Free: 236 -> 445 MB
+60 depth shots at 400 MB free or more, 30 under it
+04:28:28 before p6: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 441 MB
+04:31:48 before i6s: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 448 MB
+04:37:08 before a6: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 527 MB
+04:44:15 before h6: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 581 MB
+04:48:31 before b6: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 569 MB
+04:54:17 before g6: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 580 MB
+05:05:09 end of card runs: line=Online battery=100% status=2 (2 = on AC); free on C: 643 MB; every run's pictures deleted once measured (logs kept)

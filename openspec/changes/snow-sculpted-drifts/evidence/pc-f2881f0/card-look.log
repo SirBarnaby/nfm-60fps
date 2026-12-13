@@ -1,0 +1,134 @@
+Played frames of snow-sculpted-drifts at f2881f0 (holds dfa1dd0, the lid over a sliding car's trench) on the card, looked at by eye and measured.
+Only depth-NNN-on.png (what the player sees) counts; depth-NNN-off.png is the same frame without the depth test.
+Solo pictures are 1920x1080, split screen 2560x1440 (player 1, P1, is y 0-719, player 2, P2, is y 720-1439).
+Boxes are x0-x1 x y0-y1 in the full picture. "Last time" is pc-b0832a7. Every picture was looked at on sheets, the counted ones enlarged;
+the strip right behind each car was enlarged in every picture of every run.
+Five runs, each with the seed of a run of last time: i6s (i5s, Ultra), a6 (a5), h6 (h5), b6 (b5, seed 7), g6 (g5, split screen).
+All five took 60 depth shots (a6 saved 59 pictures). As last time, b6 and g6 are compared on their first 30, and what came later is given apart.
+
+D4, IN ONE LINE: THE FLAT PLATE ACROSS THE TRENCH IS DOWN FROM 9 TO 1 (i6s 0, a6 0, h6 0, b6 0, g6 1 at 009 P2); at h5 010 and 011's own
+moments, the two plates of last time's only twin that came back, h6 009-011 show the trench whole up to the car, the last one while sliding.
+
+HOW FAR THE TWINS ARE THE SAME RACE (the seeds are the same, the pictures are not taken at the same moments):
+  i6s  the same race; the same moments come 0 to 5 shots apart (the dark car hits the player at 039-040, i5s 034-035).
+  a6   the same to about 017 (the first crash), then another drive: on its roof 021-023, spinning 024, wasted at 030. a5 047's moment
+       (its one plate) did not come up.
+  h6   the same race. h6 009 is h5 010's moment (the car under the same big hoop, 6.0 s after the countdown; h5 010 was 7.8 s), h6 010-011
+       just after it, as h5 011 (10.3 s).
+  b6   the same start; at 011 b5 drove to the right stage wall, b6 through the checkpoint and over open snow (012-041), sliding broadside
+       again and again (017, 019, 021, 030, 032, 036, 038). b5 011's moment by the wall did not come up.
+  g6   the same start (001-003 the same views), then another drive. P1 slid along and once on top of the stage wall (010-035), then open
+       snow; P2 rolled at 008, came down at 009, then pushed into the fence in a straight trench 011-035, free from 036 on. Nobody was wasted
+       (g5's P2 was at 019). All 60 shots are race: the instant replay came after them.
+
+IN SHORT: D4 IS 1 IN THE COUNTED PICTURES, 9 LAST TIME. The one left (g6 009 P2) comes just after a roll, does not start at the bumper and
+is less sure than last time's. VANISH, the Ultra block and D5 are still gone. A and D1 fell. C solo rose, all in a6 at moments a5 never had.
+
+  measure                                   now                                  last time (the same five runs)
+  VANISH a trench gone in view, Ultra       none in 60                           none in 60
+  Ultra grey block                          none in 60                           none in 60
+  D5 long white slit on Ultra               none in 60                           none in 60
+  D4 flat plate across the trench           1: i6s 0, a6 0, h6 0, b6 0, g6 1     9: i5s 0, a5 1, h5 2, b5 1, g5 5
+  D1 holes in the trenches                  6 of 269, largest 227 px             7 of 270, largest 307 px
+  A  bed over the trenches                  still gone by eye; measure 1 of 269  still gone by eye; measure 6 of 270
+  B  grey patch over the road snow          none                                 none
+  C  sky at the side, solo                  a6 021 9.72%, 026 3.03%, 025 2.55%   none of 1% or more
+  C  sky at the side, split halves          5 of 60, worst 10.22%                5 of 60, worst 12.61%
+  The same: VANISH, the block, D5, B, C split (count). Better: D4 (1, was 9), D1 (fewer, largest 227 px, was 307), A (1, was 6),
+  C split's worst (10.22%, was 12.61%).
+  Worse: C solo (three a6 pictures). All three are at moments a5 never reached (a6 went another way after 017), all at the stage's edge
+  where the stage wall ends and the snow ends in a stepped edge on the same line, pale ground beyond, the same with the depth test off.
+  That is the old "sky at the side" item (i4s 019 had 21.82% two rounds ago, g5 006 P2 12.61% last time), not the lid.
+
+VANISH AND THE GREY BLOCK ON ULTRA: BOTH STILL GONE.
+     i6s 041-060: no block, both trenches there in every picture. h6 keeps its trench through 012-048 and in the replay.
+
+D5. LONG WHITE SLIT ON ULTRA: STILL GONE. None in 60.
+
+D4. FLAT LIGHT PLATE ACROSS THE TRENCH: 1, WAS 9.
+     The one counted, with the time after the countdown, whether a ramp or raised road is near, and whether the car had just left the ground:
+       g6  009 P2  1205-1420 x 1245-1405  a pale flat sheet with straight edges across the trench, from about 80 px behind the car back
+                                          about 160 px, a lens-shaped patch of the game's dust between it and the car; about 16 s; NO ramp
+                                          near, open snow beside the stage wall; P2 had come down from a roll (008, on its side): car just
+                                          off the ground; going straight. The same with the depth test off. Less sure than last time's plates:
+                                          it does not start at the bumper.
+     Where last time's plates were, now:
+       h5 010 (7.8 s) and 011 (10.3 s): h6 009 (6.0 s, h5 010's moment) and 010 show the trench whole right up to the car, going straight;
+         h6 011, the car sliding with its body turned toward the wall, whole up to it; 012 whole.
+       a5 047, b5 011 and every g5 one: those moments did not come up.
+     Sliding and spinning, the case dfa1dd0 is for: the trench is whole up to the car in every one seen.
+       i6s 023 (reversing), 024 (broadside in a spin), 025, 026-027 (sliding up the bank).
+       a6 018 (sliding, body turned right of its way), 024 (spinning), 026.
+       h6 011 (sliding toward the wall), 017-038 along the wall.
+       b6 017, 019, 021, 030, 032, 036, 038 (broadside slides on open snow).
+       g6 P1 013, 014, 018, 019, 023 (slides along the wall).
+     Later shots, after the first 30 and so not counted above (g6): thin pale sheets right behind the bumper, the kind g5 had eight of
+       later: 037 P2 about 1237-1337 x 1164-1196, 039 P1 1150-1400 x 487-547 (the game's dust over it), 056 P1 1150-1350 x 483-517,
+       057 P1 1170-1400 x 473-513. 038 P2 1208-1512 x 1298-1431: a flat plate inside an older trench far from the car, not at a leading
+       end. 052 P2 borderline: a white lens right behind the bumper, 1260-1380 x 1200-1227. All the same with the depth test off; there
+       the white lens-shaped patch also shows behind the plate in 037, 039, 052 and 057, as last time.
+       b6 later: none (b5 056 was borderline).
+     Not counted: a6 024-off only (not with the depth test on): a thin white strip right of the car, about 950-1050 x 690.
+
+A. UNCUT SNOW BED OVER THE TRENCHES: STILL GONE BY EYE.
+   Share of the picture under its upper 45% where the depth test puts lighter snow in solid pieces over darker snow; 0.25% counts.
+     run      now                                        last time
+     i6s      0 of 60, worst 0.22% (039, the dark car's  0 of 60, worst 0.03%
+              crash)
+     a6       1 of 59, 0.39% (019)                       5 of 60, worst 0.60%
+     h6       0 of 60, worst 0.12% (008)                 1 of 60, 0.59% (010, the plate of D4)
+     b6       0 of 30, worst 0.02%                       0 of 30, worst 0.21%
+     g6       0 of 60, worst 0.14% (054)                 0 of 60
+   a6 019 is not the old fault by eye: the orange rival's wheels behind the trench's near lip (492-554 x 932-1021) and the player's car's
+   lower part sunk in the snow (1185-1368 x 655-720), rightly in front.
+
+B. GREY FLAT PATCHES WITH STRAIGHT EDGES OVER THE ROAD SNOW: none.
+     a6 010 32.2% and b6 008 43.4% are the ramp's own bare top, the same with and without the depth test (a5 010 34.9%). With the depth
+       test on, the car's shadow on that ramp is missing (b6 008-off shows it): the known open item of shadows on slopes.
+     Before the start: g6 003 3.0% in both halves is the cars' grey paint on the grid, 002 1.3% (g5 001 2.0%).
+
+C. SKY AT THE SIDE WHERE SNOW SHOULD BE.
+   Share of the picture (of each half in split screen) under its middle in the sky's own colour in a solid area, 1% counts.
+     solo: 3, all a6, all after it left a5's race at 017:
+       a6 021 9.72%, right 1256-1920 x 540-1080. The stage wall ends at x about 1650 and the snow ends in a stepped edge on the same line,
+         pale ground (232,245,245) beyond. The same with the depth test off.
+       a6 026 3.03%, left 0-297 x 540-873, and 025 2.55%, left 0-469 x 839-1080: the snow's own stepped edge at the left, pale beyond, the
+         same off.
+       Looked at and not sky: a6 017 2.28% (pale dithered snow), b6 020 1.17%, 028 1.29%, 035 1.25%, 041 1.01% (pale snow, no solid sky
+         area at full size), b6 056 1.19% (in the replay: a white snow facet at the bottom left, 0-472 x 886-1080, the same off),
+         i6s 028 0.85%, h6 008 0.5%.
+     split screen, first 30 shots: 5 of 60 halves.
+       001 P1 10.22% and P2 10.21%, before the start (g5 9.98%).
+       002 P1 and P2 4.29%, before the start (g5 2.27%).
+       017 P1 3.69%, right 2010-2560 x 360-576: P1 on top of the stage wall, the snow ends beyond in a jagged edge, pale ground beyond,
+         the same off.
+     Later, not counted: 044 P1 6.46%, 045 P1 4.38%, 049 P1 4.27%, 050 P2 3.15%, 055 P1 1.98%, 036 P2 1.38%: on the sheets the same kind
+       (white beyond the stage wall's end), not enlarged. No instant replay among the shots this time (g5's 038-053 had 9 halves, worst
+       41.23%).
+
+D1. HOLES IN THE TRENCHES' OWN WALLS AND FLOOR: one fewer in all, the largest one smaller.
+   Solid spots of sky colour of 40 pixels or more with snow round them.
+     run      now          largest in one picture      last time      largest then
+     i6s      0 of 60      none                        0 of 60        none
+     a6       3 of 59      52 px (025)                 0 of 60        none
+     h6       0 of 60      none                        1 of 60        47 px
+     b6       1 of 30      170 px (024)                3 of 30        307 px
+     g6       2 of 60      227 px (010 P1)             3 of 60        72 px
+     all      6 of 269                                 7 of 270
+   Where: a6 025 412-419 x 757-769, 027 1841-1853 x 958-963 (49 px), 023 1708-1716 x 719-728 (47 px). b6 024 868-885 x 722-744.
+     g6 010 P1 1385-1418 x 680-692, 011 P1 1791-1800 x 532-538 (44 px); later 045 P1 1131-1140 x 569-575 (48 px).
+   All are thin white sliver triangles in the trench's walls, the same with the depth test off.
+
+OTHER
+     a6's end highlight ("Game highlight", "You wasted 'em", 048-060, 13 pictures) is drawn with NO weather: no snow bed, no ruts, the
+       stage walls in their own tan, the ground its own pale (249,255,254); at 054 the stage wall hides the car with the depth test on
+       and not off. The first run that got there. Read in the code, not tested: FeatureBridge.phase ends every extra for any phase that
+       is not the race's own, and the two highlights (CAUGHTHIGHLIGHT, GAMEHIGHLIGHT) are not in its list, while INSTANTREPLAY is: the
+       post-race replays of h6 (053-060) and b6 (045-059) do show the snow and its trenches. That line is from 4a6728b (2026-11-23),
+       long before this change.
+     i6s 025: a flat grey eight-sided patch on the snow right of the trench, 1135-1270 x 790-930, the same with the depth test off (the
+       game's grey dust over snow, a known open item).
+     The game's dust shows over the trenches as pale dotted octagons in many pictures (g6 009 P2, 010 P1, 018 P1, 050 P1, 052 P2).
+
+Not run: a run with the lids off, the first Ultra run without a seed (i3) and the night stage (e3), which were not asked for; test\live.ps1
+and test\perf.ps1, because the owner has paused the speed tests. No Codex and no blind review this time.
