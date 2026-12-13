@@ -1,0 +1,13 @@
+start 2026-12-13T03:17:43.7019446+02:00: line=Online battery=100% status=2 (2 = on AC) charge=High
+free on C: at the start 565 MB; 408 MB with the worktree
+head: b0832a7 Docs: lesson on the snow tile left out whole by a ramp; blind review task ticked; holds e6b5489: True
+keep-awake: SetThreadExecutionState(0x80000003) every 30 s, process 17960
+03:23:47 the old picture folders in %TEMP% were left alone. This worktree's own madness.aot was deleted after the gates. Free: 264 -> 304 MB
+03:23:46 room: 823 files (210 MB) are now hard links to the same files (SHA-1 equal) in out\turn-1212n, 0 failed. Free: 304 -> 511 MB
+60 depth shots at 400 MB free or more, 30 under it
+03:24:08 before i5s: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 507 MB
+03:28:47 before a5: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 476 MB
+03:34:09 before h5: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 436 MB
+03:39:05 before b5: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 431 MB
+03:44:14 before g5: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 581 MB
+end 2026-12-13T03:53:50.5513587+02:00: line=Online battery=100% status=2 (2 = on AC) charge=High; free on C: 484 MB, with the last races pictures still there
