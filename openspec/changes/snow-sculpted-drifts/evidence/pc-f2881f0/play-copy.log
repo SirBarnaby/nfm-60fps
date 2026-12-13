@@ -1,0 +1,29 @@
+The play copy (%USERPROFILE%\Desktop\nfm-lit-latest) was updated from 544b744 to f2881f0, the commit tested here.
+
+Why: every condition for the update held.
+  No game was running from the play copy (0 processes with its folder in their path or command line).
+  The gates passed (gates-summary.log) and the projection test passed (worst 0.0126%, well under 0.1%).
+  VANISH, the Ultra grey block and D5: none in 60.
+  D1: 6 holes in all (16 or fewer allowed), largest 227 px.
+  D4 (not a condition this time): 1 counted picture, 9 last time.
+  Nothing new and worse than pc-b0832a7 that this change made. Two things are new in the pictures, and neither comes from it:
+    C solo, a6 021 9.72%, 026 3.03%, 025 2.55%: moments a5 never reached (a6 went another way after 017), at the stage's edge where
+      the wall ends; the old "sky at the side" item (21.82% two rounds ago, 12.61% in split screen last time).
+    a6's end highlight drawn with no weather: the first run that reached it; the code that ends the extras there is from 4a6728b
+      (2026-11-23).
+  Free on C: 643 MB before (300 MB needed), 633 MB after.
+
+What was done, in the play copy's folder:
+  data\cookies.radq copied aside first (a copy in %TEMP%\nfm-1213c\play-copy-backup\).
+  git -c http.sslBackend=schannel fetch origin staging; git checkout --detach f2881f0
+  build.ps1 (full): exit 0 after 164 s; "AOT cache: madness.aot, 41 MB." and "Done. Start the game with madness64.exe."
+  AOT check (runtime\bin\java --enable-native-access=ALL-UNNAMED -XX:AOTCache=madness.aot -XX:+PrintSharedArchiveAndExit -jar madness.jar):
+    exit 0, "archive is valid", no line starting "[" with "error" in it.
+
+The owner's own files, before and after (unchanged):
+  data\cookies.radq  11441 bytes, written 2026-12-12 15:31:32, sha256 658D5DDAFCBD031F...  (the same after)
+  cache\             34 files, 109518337 bytes, newest 2026-12-12 15:32:46                  (the same after)
+  replays\           54 files, 9880975 bytes, newest 2026-12-12 15:32:46                    (the same after)
+  mods\              1 file, 1844 bytes, newest 2026-12-01 20:05:37                          (the same after)
+
+To go back: in the play copy's folder, git checkout --detach 544b744, then build.ps1.
