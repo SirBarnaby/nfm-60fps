@@ -43,6 +43,19 @@ final class FeatureCanvas implements Canvas {
         this.cars = cars;
     }
 
+    /*
+     * In a replay (FeatureBridge.replaying) what moves is drawn where the race's last tick left it: the race
+     * takes no tick for it to move on towards, so it would move a tick's way and jump back at each of the
+     * replay's ticks.
+     */
+    private boolean still;
+    private static final float[] NOT_MOVING = new float[MAX_CORNERS];
+
+    /** From now on what moves is drawn standing still ({@code still}), or moving between the ticks. */
+    void still(boolean still) {
+        this.still = still;
+    }
+
     /** Before each item: opaque, not glowing, no colour yet. */
     void startItem() {
         colored = false;
@@ -163,14 +176,19 @@ final class FeatureCanvas implements Canvas {
 
     @Override
     public void moving(float[] x, float[] y, float[] z, float vx, float vy, float vz, int n) {
-        if (n >= 3 && n <= MAX_CORNERS && Precise.featureMoving(x, y, z, vx, vy, vz, n, share, base, sx, sy)) {
+        float m = still ? 0F : 1F;
+        if (n >= 3 && n <= MAX_CORNERS
+                && Precise.featureMoving(x, y, z, vx * m, vy * m, vz * m, n, share, base, sx, sy)) {
             g.fillPolygon(sx, sy, n);
         }
     }
 
     @Override
     public void moving(float[] x, float[] y, float[] z, float[] vx, float[] vy, float[] vz, int n) {
-        if (n >= 3 && n <= MAX_CORNERS && Precise.featureMoving(x, y, z, vx, vy, vz, n, share, base, sx, sy)) {
+        float[] mx = still ? NOT_MOVING : vx;
+        float[] my = still ? NOT_MOVING : vy;
+        float[] mz = still ? NOT_MOVING : vz;
+        if (n >= 3 && n <= MAX_CORNERS && Precise.featureMoving(x, y, z, mx, my, mz, n, share, base, sx, sy)) {
             g.fillPolygon(sx, sy, n);
         }
     }
@@ -178,8 +196,9 @@ final class FeatureCanvas implements Canvas {
     @Override
     public void turning(float[] x, float[] y, float[] z, float midX, float midY, float midZ, float vx, float vy,
             float vz, float tx, float ty, float tz, int n) {
-        if (n >= 3 && n <= MAX_CORNERS && Precise.featureTurning(x, y, z, midX, midY, midZ, vx, vy, vz, tx, ty, tz, n,
-                share, base, sx, sy)) {
+        float m = still ? 0F : 1F;
+        if (n >= 3 && n <= MAX_CORNERS && Precise.featureTurning(x, y, z, midX, midY, midZ, vx * m, vy * m, vz * m,
+                tx * m, ty * m, tz * m, n, share, base, sx, sy)) {
             g.fillPolygon(sx, sy, n);
         }
     }

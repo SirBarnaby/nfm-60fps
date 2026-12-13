@@ -118,6 +118,7 @@ public final class WeatherCheck {
             c.throughTheWorld();
             c.neverAtTheEye();
             c.splashes();
+            c.fallsOnInReplays();
             c.dropsOnTheScreen();
             c.streaksOnTheScreen();
             c.dropsGoInFits();
@@ -946,6 +947,40 @@ public final class WeatherCheck {
                         + " nearer than 10)");
     }
 
+    /**
+     * In a replay (the instant replay, the highlight as the race ends) the race stands at its last tick but the
+     * snow falls on with the replay: after three of its ticks the flakes are where the race's would be three
+     * ticks on, round a camera that is not the player's car; only the fall and the splashes keep moving.
+     */
+    private void fallsOnInReplays() {
+        float[] raced = snowAt(33);
+        start(Weather.SNOW);
+        v.tick = 29;
+        v.vx[0] = 60F; // the player's car drove on: the replay's camera is not it
+        ticks(1);
+        float[] stood = snowFrame();
+        for (int k = 0; k < 3; k++) {
+            weather.replayTick();
+        }
+        float[] replayed = snowFrame();
+        float off = raced.length == replayed.length ? 0F : Float.MAX_VALUE;
+        int moved = 0;
+        for (int i = 0; i + 2 < replayed.length && off < Float.MAX_VALUE; i += 3) {
+            off = Math.max(off, Math.abs(replayed[i + 1] - raced[i + 1]));
+            moved += i + 2 < stood.length && Math.abs(replayed[i + 1] - stood[i + 1]) < 0.5F ? 0 : 1;
+        }
+        boolean only = weather.movesInReplays(WeatherFeature.FALL_ITEMS)
+                && weather.movesInReplays(WeatherFeature.FALL_ITEMS + Fall.SHELLS - 1)
+                && weather.movesInReplays(WeatherFeature.SPLASH_ITEM) && !weather.movesInReplays(WeatherFeature.LENS_ITEM)
+                && !weather.movesInReplays(WeatherFeature.SNOW_BED_ITEM)
+                && !weather.movesInReplays(WeatherFeature.RAIN_CROWN_ITEMS);
+        check(F, "in a replay the snow falls on as in the race", replayed.length > 30 && off < 0.01F
+                && moved > replayed.length / 6 && only, replayed.length / 3 + " flakes three replay ticks on, "
+                        + n(off) + " off where the race's would be (" + raced.length / 3 + "), " + moved
+                        + " moved on from the race's last tick; the fall and splashes alone on the replay's clock "
+                        + only);
+    }
+
     /** Rain splashes on the flat ground; snow does not. */
     private void splashes() {
         start(Weather.RAIN);
@@ -1248,6 +1283,8 @@ public final class WeatherCheck {
         drive(80F, 0F, true);
         int wetGround = weather.tyres();
         float wet = weather.tyreRoll(0);
+        weather.replayTick(); // the highlight as the race ends: a replay keeps the cars' places, not their wheels down
+        float inReplay = weather.tyreRoll(0);
         weather.raceEnded(v);
         int dry = weather.tyres();
         float afterRace = weather.tyreRoll(0);
@@ -1288,10 +1325,11 @@ public final class WeatherCheck {
         }
         check(F, "the tyres are heard on the wet road and in the snow as they roll", snowGround == 2 && rolling > 0.4F
                 && slower < rolling && inAir == 0F && standing == 0F && wetGround == 1 && wet > 0.4F && dry == 0
-                && afterRace == 0F && worstGrains < 0.5F && leastLoop > 0.8F,
+                && inReplay == 0F && afterRace == 0F && worstGrains < 0.5F && leastLoop > 0.8F,
                 "in snow (ground " + snowGround + ") at 80 a tick " + n(rolling) + ", at 30 " + n(slower) + ", in the air "
                         + n(inAir) + ", standing " + n(standing) + "; on the wet road (ground " + wetGround + ") "
-                        + n(wet) + "; after the race ground " + dry + ", " + n(afterRace) + ". How much the loudness"
+                        + n(wet) + ", in its highlight " + n(inReplay) + "; after the race ground " + dry + ", "
+                        + n(afterRace) + ". How much the loudness"
                         + " repeats at the recording's length, laid grain by grain: " + rhythm);
     }
 

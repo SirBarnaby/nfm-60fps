@@ -655,6 +655,43 @@ public final class Features {
         raceEnded(lastView);
     }
 
+    /** The race in play was won or lost, its highlight next: see {@link Feature#raceFinished}. */
+    public static void raceFinished() {
+        if (!racing) {
+            return;
+        }
+        for (int f = 0; f < ALL.length; f++) {
+            if (active[f]) {
+                try {
+                    ALL[f].raceFinished(lastView);
+                } catch (RuntimeException e) {
+                    fail(f, e);
+                }
+            }
+        }
+    }
+
+    /** A tick of a replay of the race has played: see {@link Feature#replayTick}. */
+    public static void replayTick() {
+        if (!racing) {
+            return;
+        }
+        for (int f = 0; f < ALL.length; f++) {
+            if (active[f]) {
+                try {
+                    ALL[f].replayTick();
+                } catch (RuntimeException e) {
+                    fail(f, e);
+                }
+            }
+        }
+    }
+
+    /** Whether item {@code item} of feature {@code feature} moves on the replay's clock: {@link Feature#movesInReplays}. */
+    public static boolean movesInReplays(int feature, int item) {
+        return feature < ALL.length && active[feature] && ALL[feature].movesInReplays(item);
+    }
+
     /** Asks every feature that is on what it draws in this frame. */
     public static void queue(DrawQueue queue) {
         if (COST) { // a new scene: the one before is summed up

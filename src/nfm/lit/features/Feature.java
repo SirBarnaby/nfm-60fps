@@ -114,6 +114,32 @@ public interface Feature {
     }
 
     /**
+     * The race was won or lost and the game plays its highlight next, with the extras still on
+     * ({@link #raceEnded} follows after it): what a feature keeps from a race is saved now, as the
+     * player may quit the game during the highlight.
+     */
+    default void raceFinished(RaceView race) {
+    }
+
+    /**
+     * A tick of a replay of the race has played (the instant replay, the highlight as the race ends):
+     * the race stands at its last tick while the replay's cars move. What a feature draws from a clock
+     * of its own (the falling weather) goes on with this one.
+     */
+    default void replayTick() {
+    }
+
+    /**
+     * Whether item {@code item} of those queued is drawn from the replay's clock ({@link #replayTick}),
+     * so it moves between the ticks in a replay as in the race. Every other item stands still in a
+     * replay, where the race's last tick left it, rather than moving on towards a tick the race never
+     * takes and jumping back at each of the replay's.
+     */
+    default boolean movesInReplays(int item) {
+        return false;
+    }
+
+    /**
      * A frame of the race is about to be drawn: say what this feature draws
      * in it, and where in the game's back-to-front order ({@link DrawQueue}).
      */

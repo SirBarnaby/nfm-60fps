@@ -398,6 +398,30 @@ public final class WeatherFeature implements Feature {
         snow.stop();
     }
 
+    /**
+     * A tick of a replay: the race stands at its last tick, but what falls goes on falling with the replay,
+     * as it would have fallen (its pattern is the clock's), round a camera that is not the player's car (so
+     * not streaked as if rushing with it). The tyres are not heard: a replay keeps the cars' places, not
+     * their wheels on the ground. The race's next tick takes its own clock back.
+     */
+    @Override
+    public void replayTick() {
+        if (kind == Weather.DRY) {
+            return;
+        }
+        tick++;
+        java.util.Arrays.fill(camVX, 0F);
+        java.util.Arrays.fill(camVY, 0F);
+        java.util.Arrays.fill(camVZ, 0F);
+        java.util.Arrays.fill(rolls, 0F);
+    }
+
+    /** In a replay the snow and rain fall on, and the rain splashes on the ground, with the replay's clock. */
+    @Override
+    public boolean movesInReplays(int item) {
+        return item >= FALL_ITEMS && item < FALL_ITEMS + Fall.SHELLS || item == SPLASH_ITEM;
+    }
+
     /* ------------------------------------------------------------ drawing */
 
     @Override

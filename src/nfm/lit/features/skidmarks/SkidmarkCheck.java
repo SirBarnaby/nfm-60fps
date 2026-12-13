@@ -1062,8 +1062,10 @@ public final class SkidmarkCheck {
                 psi += 40F / r / DEG;
             }
             int counted = first.cells();
-            first.raceEnded(v);
+            // won or lost: kept before the highlight, which the player may quit the game during
+            first.raceFinished(v);
             boolean saved = Files.isRegularFile(SkidZonesFeature.file(v));
+            first.raceEnded(v);
 
             SkidZonesFeature second = new SkidZonesFeature();
             v.tick = 0;
@@ -1079,8 +1081,8 @@ public final class SkidmarkCheck {
                         SkidZonesFeature.centreZ(second.shownKey[c]) - slidZ) <= 400F;
             }
             check(F, "skid zones: second race shows them", saved && second.shown > 0 && drawn > 0 && found,
-                    counted + " squares slid in, file kept " + saved + ", " + second.shown + " shown, " + drawn
-                            + " drawn");
+                    counted + " squares slid in, file kept as the race was won " + saved + ", " + second.shown
+                            + " shown, " + drawn + " drawn");
 
             // the toggle: off, the zones are not a feature of the race at all
             FeatureSettings.set(SkidZonesFeature.ID, 0);

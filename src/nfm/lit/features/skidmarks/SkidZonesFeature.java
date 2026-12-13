@@ -47,6 +47,8 @@ public final class SkidZonesFeature implements Feature {
     private final float[] height = new float[ROOM];
     private final boolean[] used = new boolean[ROOM];
     private int cells;
+    /** This race slid somewhere since its grid was last saved. */
+    private boolean unsaved;
 
     /* last race's heaviest squares, shown */
     final int[] shownKey = new int[SHOWN];
@@ -71,6 +73,7 @@ public final class SkidZonesFeature implements Feature {
         slip.reset();
         Arrays.fill(used, false);
         cells = 0;
+        unsaved = false;
         shown = 0;
         shownMax = 0F;
         load(file(race));
@@ -88,13 +91,24 @@ public final class SkidZonesFeature implements Feature {
         }
     }
 
+    /** Won or lost: the grid is saved before the highlight, which the player may quit the game during. */
+    @Override
+    public void raceFinished(RaceView race) {
+        keep(race != null ? race : started);
+    }
+
     @Override
     public void raceEnded(RaceView race) {
-        RaceView r = race != null ? race : started;
+        keep(race != null ? race : started);
         started = null;
-        if (r == null || !r.keepsFiles || cells == 0) {
+    }
+
+    /** Saves the race's grid, if it slid anywhere since it was last saved (and the race may write files). */
+    private void keep(RaceView r) {
+        if (r == null || !r.keepsFiles || !unsaved) {
             return;
         }
+        unsaved = false;
         save(file(r));
     }
 
@@ -134,6 +148,7 @@ public final class SkidZonesFeature implements Feature {
         }
         heat[i] += amount;
         height[i] = Math.min(height[i], y);
+        unsaved = true;
     }
 
     /** The slot of square {@code k}: where it is, or the free one it would take; -1 when full. */

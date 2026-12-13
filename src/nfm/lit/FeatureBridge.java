@@ -42,6 +42,12 @@ final class FeatureBridge {
     static boolean drawing;
     /** True while run-ahead's tick ahead is drawn (renderAheadScene): there the last real tick is at share 0. */
     static boolean ahead;
+    /**
+     * True from a tick of a replay of the race (the instant replay, the highlight as it ends) until the
+     * race's next real tick: the extras are drawn standing as the race's last tick left them, all but
+     * what moves on the replay's clock ({@link nfm.lit.features.Feature#movesInReplays}).
+     */
+    private static boolean replaying;
     private static int cars;
 
     /*
@@ -280,6 +286,7 @@ final class FeatureBridge {
         Features.leftRace();
         TICK.use(racers, controls, scene, trackers, checkpoints);
         ui = gameUi;
+        replaying = false;
         flashWanted = false;
         Features.raceStarting(TICK, RaceRandom.derive(seed, RaceRandom.STREAM_EXTRAS));
         view.keepsFiles = keepsFiles;
@@ -566,6 +573,20 @@ final class FeatureBridge {
         };
     }
 
+    /**
+     * A tick of a replay of the race has played (the instant replay, the highlight): until the race's next
+     * real tick the extras stand as it left them, and what falls on the replay's clock (the weather) falls on.
+     */
+    static void replayTick() {
+        replaying = true;
+        Features.replayTick();
+    }
+
+    /** The race was won or lost and its highlight comes next: the extras save what they keep from a race now. */
+    static void raceFinished() {
+        Features.raceFinished();
+    }
+
     /** A hit of {@code force} on car {@code car}'s corner {@code wheel}, along {@code axis} (0 x, 1 y, 2 z). */
     static void hit(int car, int wheel, int axis, float force) {
         if (hits == RaceView.MAX_HITS || !realTick()) {
@@ -634,6 +655,7 @@ final class FeatureBridge {
 
     /** A real race tick has ended: the view is filled and handed to the extras. */
     static void afterTick(Madness[] racers, Control[] controls, ContO[] scene, Trackers trackers, int ticks) {
+        replaying = false;
         if (!starting && !Features.anyActive() && !Features.anySwitchedOn()) {
             clearTick();
             return;
@@ -1058,7 +1080,7 @@ final class FeatureBridge {
         // its tyres on the wet road or in the snow, as fast as it rolls there
         nfm.lit.features.weather.WeatherFeature weather = nfm.lit.features.weather.WeatherFeature.FEATURE;
         car.tyres = weather.tyres();
-        car.tyreRoll = weather.tyreRoll(c);
+        car.tyreRoll = weather.tyreRoll(c); // none in a replay (WeatherFeature.replayTick)
     }
 
     /* ------------------------------------------------------------- drawing */
@@ -1091,6 +1113,7 @@ final class FeatureBridge {
         }
         queue.sort();
         canvas.begin(target, share, ahead ? 0F : 1F, scene, cars);
+        canvas.still(replaying);
         drawing = true;
     }
 
@@ -1154,7 +1177,14 @@ final class FeatureBridge {
     private static void drawItem(int feature, int item) {
         canvas.startItem();
         canvas.tag(feature, item);
+        boolean clocked = replaying && Features.movesInReplays(feature, item);
+        if (clocked) {
+            canvas.still(false); // it falls on with the replay's clock
+        }
         Features.draw(feature, item, canvas);
+        if (clocked) {
+            canvas.still(true);
+        }
         canvas.endItem();
     }
 

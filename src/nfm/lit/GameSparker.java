@@ -9716,6 +9716,7 @@ public class GameSparker extends Panel implements Runnable {
                     } while (++racer < GameFacts.numberOfPlayers);
                 }
                 drawSimulationStep();
+                FeatureBridge.replayTick(); // the extras stand as the race left them; the weather falls on
 
                 if (u[0].enter || u[0].handb || mouses == 1) {
                     replayFrame = 299;
@@ -9759,6 +9760,7 @@ public class GameSparker extends Panel implements Runnable {
                 endOverlayTick();
             }
             if (gameUi.fase == Phase.CAUGHTHIGHLIGHT) {
+                FeatureBridge.raceFinished(); // won or lost: the extras keep what they keep from a race now
                 if (record.hcaught && record.wasted == 0 && record.whenwasted != 229 && checkpoints.stage <= 2
                         && gameUi.looped != 0)
                     record.hcaught = false;
@@ -9805,6 +9807,7 @@ public class GameSparker extends Panel implements Runnable {
                     while (++racer < GameFacts.numberOfPlayers);
                 }
                 drawSimulationStep();
+                FeatureBridge.replayTick(); // the extras stand as the race left them; the weather falls on
 
                 int racer = 0;
                 do {
